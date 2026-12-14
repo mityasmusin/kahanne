@@ -1021,8 +1021,8 @@ function patchFacade(mat){
         diffuseColor.rgb = mix(diffuseColor.rgb, rsn, s*.95);
       }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, gWin);')
-      // time machine: a building whose year is only a guess is drawn pale, like an unpainted model
-      .replace('#include <opaque_fragment>', 'if (vPale > 0.){ float tl = dot(outgoingLight, vec3(.3,.59,.11)); outgoingLight = mix(outgoingLight, vec3(tl)*.62 + vec3(.3,.31,.36), vPale*.8); }\n#include <opaque_fragment>');
+      // time machine: a building whose year is only a guess is drawn pale, like an unpainted model (its paint, not its light: at night it is as dark as its neighbours)
+      .replace('#include <alphatest_fragment>', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9,.9,.94), .78*vPale);\n#include <alphatest_fragment>');
   };
 }
 
