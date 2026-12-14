@@ -85,23 +85,45 @@ export function buildLife({ P, personGeometry, tint, camera, water }){
       p.y -= .015; M.compose(p, q.identity(), s.setScalar(k.size*1.25)); kidSh.setMatrixAt(i, M); });
     kidIm.instanceMatrix.needsUpdate = kidSh.instanceMatrix.needsUpdate = true; };
 
-  /* --- summer: pedal catamarans, keeping to the right as they go up the river and come back --- */
+  /* --- summer: the pedal boats hired out at the pier on the Kupala Park embankment, as they were in the summer of 2026:
+     pink flamingos and little car-shaped boats under white parasols, and white swans. Low, wide moulded hulls, cream
+     seats, a number plate on the side, and everybody in an orange life jacket. They keep to the right going up the river and back. --- */
   const boats = new THREE.Group(); group.add(boats);
-  const boatGeo = (() => { const cap = (r, len, x, y, z) => { const g = new THREE.CapsuleGeometry(r, len, 3, 8); g.rotateX(Math.PI/2); g.translate(x, y, z); return g; };
-    const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; }, sph = (r, x, y, z) => { const g = new THREE.SphereGeometry(r, 10, 7); g.translate(x, y, z); return g; };
-    const SEAT = [.2, .28, .42], DECK = [.86, .84, .78], POST = [.82, .82, .8], SKIN = [.96, .8, .68], DARK = [.16, .17, .2];
-    const parts = [[cap(.2, 2.0, .6, .06, 0), W], [cap(.2, 2.0, -.6, .06, 0), W], [box(1.35, .06, 1.5, 0, .3, 0), DECK],
-      [box(1.1, .08, .42, 0, .44, -.28), SEAT], [box(1.1, .4, .08, 0, .66, -.5), SEAT], [box(.46, .2, .3, 0, .42, .3), DARK], [box(1.45, .05, 1.55, 0, 1.74, -.05), W]];
-    for (const x of [.64, -.64]) for (const z of [.66, -.76]) parts.push([rod([x, .3, z], [x, 1.74, z], .02), POST]);
-    for (const [x, c, hair] of [[.28, [.92, .45, .36], [.3, .2, .12]], [-.28, [.28, .52, .8], [.85, .7, .3]]]){
-      const torso = new THREE.CapsuleGeometry(.16, .28, 3, 8); torso.translate(x, .82, -.3); parts.push([torso, c]);
-      parts.push([sph(.14, x, 1.17, -.28), SKIN]); const h = new THREE.SphereGeometry(.15, 10, 5, 0, Math.PI*2, 0, Math.PI*.45); h.translate(x, 1.19, -.3); parts.push([h, hair]);
-      parts.push([rod([x, .56, -.2], [x, .52, .26], .06), DARK]); }
-    return paint(parts); })();
+  const OFFW = [.97, .97, .95], CREAM = [.93, .88, .76], SKIN = [.96, .8, .68], VEST = [.93, .36, .1], DARK = [.13, .13, .15], POLE = [.8, .81, .83];
+  const capZ = (r, len, x, y, z) => new THREE.CapsuleGeometry(r, len, 3, 8).rotateX(Math.PI/2).translate(x, y, z), capX = (r, len, x, y, z) => new THREE.CapsuleGeometry(r, len, 3, 8).rotateZ(Math.PI/2).translate(x, y, z);
+  const boxAt = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), orb = (r, sx, sy, sz, x, y, z) => new THREE.SphereGeometry(r, 12, 8).scale(sx, sy, sz).translate(x, y, z);
+  const tube = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), 18, r, 8, false);
+  // what every boat has: the hull (it takes the boat's own colour), two seats, two people pedalling, the number plates
+  const hull = () => [[boxAt(1.36, .24, 2.5, 0, .3, 0), W], [capZ(.3, 2.0, .68, .2, 0), W], [capZ(.3, 2.0, -.68, .2, 0), W], [capX(.27, 1.0, 0, .24, 1.25), W], [capX(.27, 1.0, 0, .24, -1.25), W],
+    ...[.36, -.36].flatMap(x => [[boxAt(.6, .12, .5, x, .5, -.28), CREAM], [orb(.34, 1, 1.05, .38, x, .8, -.56), CREAM],
+      [new THREE.CapsuleGeometry(.16, .3, 3, 8).translate(x, .92, -.32), VEST], [orb(.145, 1, 1, 1, x, 1.3, -.3), SKIN],
+      [new THREE.SphereGeometry(.155, 10, 5, 0, Math.PI*2, 0, Math.PI*.48).translate(x, 1.31, -.32), x > 0 ? [.3, .2, .12] : [.78, .62, .3]],
+      [rod([x, .6, -.18], [x, .5, .3], .06), DARK]]),
+    ...[.985, -.985].flatMap(x => [[boxAt(.02, .15, .46, x, .25, .15), OFFW], [boxAt(.026, .05, .32, x, .25, .15), DARK]])];
+  // the white parasol over the seats, on four thin poles
+  const parasol = () => [[new THREE.SphereGeometry(1, 16, 4, 0, Math.PI*2, 0, Math.PI/2).scale(1, .3, 1).translate(0, 1.8, -.3), OFFW], [new THREE.TorusGeometry(1, .04, 6, 22).rotateX(Math.PI/2).translate(0, 1.8, -.3), OFFW],
+    ...[[.62, .3], [-.62, .3], [.62, -.9], [-.62, -.9]].map(([x, z]) => [rod([x, .4, z], [x, 1.82, z], .018), POLE])];
+  const flamingoGeo = paint([...hull(), ...parasol(),
+    [tube([[0, .3, 1.2], [0, .85, 1.42], [0, 1.45, 1.2], [0, 1.95, 1.22], [0, 2.12, 1.42]], .13), W], [orb(.19, 1, 1, 1.1, 0, 2.12, 1.48), W],
+    [rod([0, 2.08, 1.6], [0, 1.94, 1.8], .1, .085), OFFW], [rod([0, 1.94, 1.8], [0, 1.76, 1.83], .085, .03), DARK],             // the heavy bent bill, white with a black tip
+    ...[.15, -.15].map(x => [orb(.035, 1, 1, 1, x, 2.17, 1.56), DARK]), [orb(.26, 1.2, .7, 1, 0, .5, -1.32), W]]);
+  const swanGeo = paint([...hull(),
+    [tube([[0, .3, 1.18], [0, .95, 1.46], [0, 1.6, 1.22], [0, 2.05, 1.2], [0, 2.2, 1.4]], .12), W], [orb(.17, 1, 1, 1.15, 0, 2.2, 1.46), W],
+    [rod([0, 2.17, 1.6], [0, 2.06, 1.9], .075, .03), [.95, .47, .08]], [orb(.06, 1, 1, 1, 0, 2.25, 1.6), DARK], ...[.13, -.13].map(x => [orb(.03, 1, 1, 1, x, 2.25, 1.54), DARK]),
+    ...[.86, -.86].map(x => [orb(.62, .16, .62, 1.3, x, .72, -.3).rotateZ(x > 0 ? -.12 : .12), W]),                                    // the raised wings on either side
+    [new THREE.ConeGeometry(.34, .7, 8).rotateX(-1.0).translate(0, .62, -1.45), W]]);
+  const carGeo = paint([...hull(), ...parasol(),
+    ...[[.7, .88], [-.7, .88], [.7, -.88], [-.7, -.88]].flatMap(([x, z]) => [[orb(.44, .5, .78, 1, x, .34, z), W],                     // four moulded wings, a wheel in each
+      [new THREE.CylinderGeometry(.3, .3, .05, 16).rotateZ(Math.PI/2).translate(x + Math.sign(x)*.215, .3, z), DARK], [new THREE.CylinderGeometry(.13, .13, .06, 10).rotateZ(Math.PI/2).translate(x + Math.sign(x)*.22, .3, z), OFFW]]),
+    [orb(.62, 1, .42, .9, 0, .38, 1.02), W], ...[.36, -.36].map(x => [orb(.1, 1, 1, .6, x, .46, 1.5), [1, .93, .7]]),                // the bonnet and its two lamps
+    ...[.56, -.56].map(x => [rod([x, .5, .48], [x, .98, .36], .022), POLE]), [rod([-.56, .98, .36], [.56, .98, .36], .022), POLE],      // the frame of a windscreen
+    [new THREE.TorusGeometry(.13, .022, 6, 12).rotateX(.5).translate(.36, .82, .12), DARK]]);
+  const KINDS = { f:{ geo:flamingoGeo, cols:[0xe0218a, 0xec4a9c, 0xd92b7c, 0xf2609f] }, c:{ geo:carGeo, cols:[0xb79cc8, 0x1f4d3e, 0x1d2f63, 0x17a2a4] }, s:{ geo:swanGeo, cols:[0xffffff, 0xffffff] } };
+  const ORDER = 'fcsfcfcscf';       // going round: four flamingos, four cars and two swans
   const routes = [[1, 41, 7], [46, 58, 3]].map(([a, b, n]) => ({ C:circuit(MID.slice(a, b + 1), p => Math.max(3.5, Math.min(7, p[2] - 8))), n }));
-  const fleet = []; routes.forEach((r, ri) => { for (let i=0;i<r.n;i++) fleet.push({ C:r.C, d0:(i + hash(ri*9 + i)*.6)/r.n*r.C.len, v:.85 + .5*hash(ri*17 + i + .4), ph:hash(i + ri*3.3)*6.28 }); });
-  const boatIm = inst(boatGeo, fleet.length); fleet.forEach((b, i) => boatIm.setColorAt(i, col.set(COATS[(i*2) % 8]))); boats.add(boatIm);
-  const boatTick = t => { fleet.forEach((b, i) => place(b.C, b.d0 + t*b.v, -.02 + Math.sin(t*1.3 + b.ph)*.03, Math.sin(t*.9 + b.ph)*.035, 1.25, boatIm, i, true)); boatIm.instanceMatrix.needsUpdate = true; };
+  const fleet = []; routes.forEach((r, ri) => { for (let i=0;i<r.n;i++) fleet.push({ C:r.C, d0:(i + hash(ri*9 + i)*.6)/r.n*r.C.len, v:.8 + .45*hash(ri*17 + i + .4), ph:hash(i + ri*3.3)*6.28, kind:ORDER[fleet.length] }); });
+  for (const k in KINDS){ const K = KINDS[k], mine = fleet.filter(b => b.kind === k); K.im = inst(K.geo, mine.length); mine.forEach((b, i) => { b.im = K.im; b.i = i; K.im.setColorAt(i, col.set(K.cols[i % K.cols.length])); }); boats.add(K.im); }
+  const boatTick = t => { fleet.forEach(b => place(b.C, b.d0 + t*b.v, -.02 + Math.sin(t*1.3 + b.ph)*.03, Math.sin(t*.9 + b.ph)*.03, 1, b.im, b.i, true)); for (const k in KINDS) KINDS[k].im.instanceMatrix.needsUpdate = true; };
 
   /* --- whenever there is no snow: cyclists on the path along the river --- */
   const bikes = new THREE.Group(); group.add(bikes);
@@ -167,5 +189,5 @@ export function buildLife({ P, personGeometry, tint, camera, water }){
     if (skate.visible) skateTick(t); if (boats.visible) boatTick(t); if (bikes.visible) bikeTick(t);
     el.visible = camera.position.distanceToSquared(el.position) < 1300*1300; if (el.visible) elTick(t); };
   elTick(0); tick(0, 'summer'); skateTick(0);
-  return { group, tick, rinks:RINKS, elephant:el, meshes:{ kids:kidIm, boats:boatIm, bikes:bikeIm } };
+  return { group, tick, rinks:RINKS, elephant:el, meshes:{ kids:kidIm, boats:KINDS.f.im, cars:KINDS.c.im, swans:KINDS.s.im, bikes:bikeIm } };
 }
