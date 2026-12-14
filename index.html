@@ -237,6 +237,7 @@ import { buildTraffic, animateTraffic, personGeometry, tintWhiteOnly } from './t
 import { prepLandmarks, buildLandmarks } from './landmarks.js';
 import { buildParks } from './parks.js';
 import { buildWinter } from './winter.js';
+import { buildLife } from './life.js';
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
@@ -545,7 +546,7 @@ function G(x, y){
 }
 const P0 = (x,y,h=0) => new THREE.Vector3(x, h, -y);           // data: x east, y north (metres), h above sea... above the model's zero
 const P = (x,y,h=0) => new THREE.Vector3(x, h + G(x,y), -y);   // h above the local ground
-let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
+let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
 const toLL = (x,y) => [D.meta.origin[0] + x/D.meta.kx, D.meta.origin[1] + y/D.meta.ky];
 const fromLL = (lon,lat) => [(lon-D.meta.origin[0])*D.meta.kx, (lat-D.meta.origin[1])*D.meta.ky];
 function signedArea(r){ let a=0; for(let i=0,n=r.length/2;i<n;i++){const j=(i+1)%n; a+=r[2*i]*r[2*j+1]-r[2*j]*r[2*i+1];} return a/2; }
@@ -2039,6 +2040,7 @@ async function load(){
   for (const g of [fam.group, figs.group, att.group]) liftPeople(g);
   cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
+  life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
   { // a few people out on their balconies, looking at the street
     const hb = i => ((i*2654435761)>>>0)/4294967296, list = (det.balconies || []).filter((b, i) => hb(i*5 + 2) < .11);
@@ -2733,6 +2735,7 @@ function frame(t){
   if (!markers && fam && figs && wnt) setupMarkers();
   if (markers) animMarkers(performance.now()/1000);
   if (wnt) wnt.tick(performance.now()/1000);
+  if (life){ life.group.visible = camD < 2600; if (life.group.visible) life.tick(REDUCED ? 0 : performance.now()/1000, state.season); }
   // while moving, redraw the shadow map at most four times a second (once a second if only far-off tiles changed); once still, straight away
   if (renderer.shadowMap.enabled && ((shadowDirty && (!moving || t - lastShadowT > 250)) || (shadowSoft && (!moving || t - lastShadowT > 1000)))){ renderer.shadowMap.needsUpdate = true; shadowDirty = shadowSoft = false; lastShadowT = t; }
   camPrev.copy(camera.position); tgtPrev.copy(controls.target);

@@ -2,6 +2,7 @@
    in the Painted style, ice floes in winter), granite embankment walls with coping and parapet, and bridges
    with decks, side beams, piers and railings. */
 import * as THREE from 'three';
+import { RINKS } from './life.js';
 
 const LEVEL = -3.1;          // water surface below street level (the Svislač runs ~3 m under its embankments)
 const NOISE = `
@@ -43,6 +44,7 @@ export function buildRiver(ctx){
   const uni = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
     uTime:{ value:0 }, uDeep:{ value:new THREE.Color(0x1d3f52) }, uSky:{ value:new THREE.Color(0x6f9fd6) }, uHor:{ value:new THREE.Color(0xdce6ec) },
     uSun:{ value:new THREE.Vector3(-.55,.62,.56) }, uSunC:{ value:new THREE.Color(0xfff1dc) }, uPaint:{ value:0 }, uSnow:{ value:0 }, uNight:{ value:0 } }]);
+  uni.uRink = { value:RINKS.map(([x, y, r]) => new THREE.Vector3(x, -y, r)) };      // the patches of ice swept clear for skating (see life.js)
   uni.uPaint = U.paint; uni.uSnow = U.snow; uni.uNight = U.dark || U.night; uni.uTime = U.time; uni.uNoiseT = U.noiseT;
   const mat = new THREE.ShaderMaterial({ uniforms:uni, fog:true, transparent:false,
     vertexShader:`varying vec3 vW;
@@ -52,7 +54,7 @@ export function buildRiver(ctx){
         #include <fog_vertex>
       }`,
     fragmentShader:`uniform float uTime; uniform vec3 uDeep; uniform vec3 uSky; uniform vec3 uHor; uniform vec3 uSun; uniform vec3 uSunC;
-      uniform float uPaint; uniform float uSnow; uniform float uNight; varying vec3 vW;
+      uniform float uPaint; uniform float uSnow; uniform float uNight; uniform vec3 uRink[3]; varying vec3 vW;
       #include <fog_pars_fragment>
       ${NOISE}
       float waves(vec2 p){ return fbm(p*.09 + vec2(uTime*.05, uTime*.03)) + .5*fbm(p*.31 - vec2(uTime*.11, -uTime*.07)); }
@@ -78,9 +80,22 @@ export function buildRiver(ctx){
           float sfade = 1. - smoothstep(250., 900., dist);
           col = mix(col, vec3(.85,.88,.9), stroke*.9*sfade);
         }
-        // winter: drifting ice floes with snow
-        float ice = uSnow * smoothstep(.56, .66, fbm(p*.025 + vec2(uTime*.004, 0.)));
-        col = mix(col, mix(vec3(.82,.88,.92), vec3(.95,.97,.99), vn(p*.4)), ice);
+        // winter: the river is frozen over and snowed on, with the wind baring the ice here and there and a few dark leads of
+        // open water left; and where children skate, the snow has been swept off into a low bank round the clear ice
+        if (uSnow > .01) {
+          float rk = 0., bank = 0., hold = 0., ring = 0.;
+          for (int i = 0; i < 3; i++){ float d = length(p - uRink[i].xy) - uRink[i].z;
+            rk = max(rk, 1. - smoothstep(-.5, .2, d)); bank = max(bank, 1. - smoothstep(.4, 2.6, d)); hold = max(hold, 1. - smoothstep(8., 26., d));
+            ring = max(ring, (1. - smoothstep(-.5, .2, d))*smoothstep(.9, 1., sin((d + 5.*vn(p*.09 + float(i)*7.))*2.9))*smoothstep(.42, .6, vn(p*.23 + 3.))); }
+          float ice = max(smoothstep(.31, .37, fbm(p*.025)), hold);
+          vec3 snowC = mix(vec3(.80,.87,.93), vec3(.94,.96,.99), vn(p*.4));
+          snowC = mix(snowC, vec3(.64,.76,.88), .7*smoothstep(.47, .6, fbm(p*.07 + 9.)));        // bare, wind-swept ice
+          vec3 clearC = mix(vec3(.47,.63,.80), vec3(.62,.76,.89), vn(p*.17));
+          clearC = mix(clearC, sky, clamp(fr*.9, 0., .4)) + .07*ring*(1. - smoothstep(50., 220., dist));      // glossy, and scored by skates
+          vec3 iceC = mix(snowC, vec3(.97,.98,1.), bank);
+          iceC = mix(iceC, clearC, rk);
+          col = mix(col, iceC, uSnow*ice);
+        }
         col *= mix(1., .45, uNight);
         gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
