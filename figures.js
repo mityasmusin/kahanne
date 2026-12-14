@@ -3,6 +3,40 @@
    Every figure takes the place of an existing bench nearest to its chosen spot, so it sits beside a path and faces it.
    Quotes: checked against published texts, December 2026. All but Karatkievič's are long out of copyright; his is a single short line. */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* Welding. A figure or a balcony is put together from dozens of little parts (fingers, buttons, balusters), and every part
+   built on its own is a separate job for the browser on every frame, however small it is. The parts under `root` that never
+   move and share a material are welded here into one mesh per material: the picture is exactly the same, the work far less.
+   Left alone: anything invisible (the boxes that catch clicks), see-through, instanced, with children or with a special shader. */
+export function fuse(root){
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), plain = THREE.Material.prototype.onBeforeCompile;
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o === root || o.children.length || !o.visible || o.userData.keep) return;
+    const m = o.material, g0 = o.geometry;
+    if (Array.isArray(m) || m.visible === false || m.transparent || m.vertexColors || m.onBeforeCompile !== plain || !g0.attributes.position || !g0.attributes.normal) return;
+    for (let q = o.parent; q && q !== root; q = q.parent) if (!q.visible) return;
+    rel.multiplyMatrices(inv, o.matrixWorld);
+    const g = g0.index ? g0.toNonIndexed() : g0.clone();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2), 2));
+    g.clearGroups(); g.applyMatrix4(rel);
+    if (rel.determinant() < 0) for (const a of Object.values(g.attributes)){ const e = a.array, n = a.itemSize;      // mirrored part: keep its faces facing out
+      for (let i = 0; i + 3*n <= e.length; i += 3*n) for (let k = 0; k < n; k++){ const t = e[i + n + k]; e[i + n + k] = e[i + 2*n + k]; e[i + 2*n + k] = t; } }
+    const key = m.uuid + '|' + o.castShadow + '|' + o.receiveShadow + '|' + o.renderOrder + '|' + o.layers.mask;
+    let b = buckets.get(key); if (!b) buckets.set(key, b = { m, o, geos:[], old:[] });
+    b.geos.push(g); b.old.push(o);
+  });
+  for (const b of buckets.values()){
+    if (b.geos.length < 2) continue;
+    const g = mergeGeometries(b.geos, false); if (!g) continue;
+    const mesh = new THREE.Mesh(g, b.m); mesh.castShadow = b.o.castShadow; mesh.receiveShadow = b.o.receiveShadow; mesh.renderOrder = b.o.renderOrder; mesh.layers.mask = b.o.layers.mask; mesh.userData.fused = b.old.length;
+    for (const o of b.old) o.parent.remove(o);
+    root.add(mesh);
+  }
+  return root;
+}
 
 export const FIGURES = [
   { id:'skaryna', n:'Francysk Skaryna', o:'Францыск Скарына', y:'c. 1470 – c. 1551', role:'First printer', at:[-1450, -1260],
@@ -158,6 +192,7 @@ export function buildFigures({ D, P, camera }){
     const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true, fog:false })); mark.renderOrder = 5;
     mark.position.copy(g.position); mark.position.y += 3.9; mark.userData.figure = i; group.add(mark); pick.push(mark);
   });
+  fuse(group);
   const tick = () => { for (const s of pick) if (s.isSprite){ const d = camera.position.distanceTo(s.position), k = THREE.MathUtils.clamp(d*.024, 1.2, 10); s.scale.set(k, k, 1); s.visible = d < 1100; } };
   return { group, pick, tick, list:D.figs };
 }
@@ -209,5 +244,6 @@ export function buildAttendant({ P, camera }){
   g.scale.setScalar(S); g.position.copy(P(X0, Y0, 0)); g.rotation.y = -THREE.MathUtils.degToRad(DIR); group.add(g);
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 1), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(0, 1.1, 0); hit.userData.attendant = 1; g.add(hit); pick.push(hit);
   const tgt = g.position.clone(); tgt.y += 1.2*S;
+  fuse(group);
   return { group, pick, tgt, dir:DIR };
 }

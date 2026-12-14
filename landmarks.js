@@ -489,12 +489,17 @@ function postOffice(){
    and the pillared entrance between the towers. */
 const GOV = { id:'w100041810', o:[-1619.76, -1108.67], f:[.4932, -.8699] };
 function govHouse(){
-  const B = new Builder(), WH = 0xf2eee4, GL = 0x34414f, MU = 0xe8e4da, DK = 0x2a2e33;
+  const B = new Builder(), WH = 0xf2eee4, GL = 0x5a6c82, MU = 0xeeeae0, DK = 0x3b4450;
+  // each stair tower has one narrow strip of glazing up its middle (about two fifths of the tower's width, as on the panoramas):
+  // blue-grey glass in small panes behind a white grid, set between two slim white piers
   for (const [x0, x1, z] of [[-18.9, -12.4, 5.1], [12.0, 19.2, 5.2]]){
-    B.blk(x0 + .5, x1 - .5, z, z + .25, 4.2, 29.6, GL);
-    for (let y = 4.2; y <= 29.7; y += 3.43) B.blk(x0 + .5, x1 - .5, z + .2, z + .38, y - .12, y + .12, MU);
-    for (const t of [1/3, 2/3]) B.blk(x0 + .5 + (x1 - x0 - 1)*t - .06, x0 + .5 + (x1 - x0 - 1)*t + .06, z + .2, z + .36, 4.2, 29.6, MU);
-    for (const x of [x0 + .25, x1 - .25]) B.blk(x - .25, x + .25, z, z + .4, 0, 30.9, WH);
+    const c = (x0 + x1)/2, hw = (x1 - x0)*.21, a = c - hw, b = c + hw;
+    B.blk(a, b, z, z + .25, 4.2, 29.6, GL);
+    for (let y = 4.2, k = 0; y <= 29.7; y += 3.43/2, k++) B.blk(a, b, z + .2, z + .38, y - (k % 2 ? .05 : .13), y + (k % 2 ? .05 : .13), MU);
+    for (const t of [1/3, 2/3]) B.blk(a + (b - a)*t - .06, a + (b - a)*t + .06, z + .2, z + .36, 4.2, 29.6, MU);
+    for (const x of [a - .18, b + .18]) B.blk(x - .18, x + .18, z, z + .4, 3.9, 29.9, WH);
+    B.blk(a - .36, b + .36, z, z + .4, 29.6, 29.95, WH); B.blk(a - .36, b + .36, z, z + .4, 3.85, 4.2, WH);
+    for (const x of [x0 + .25, x1 - .25]) B.blk(x - .25, x + .25, z, z + .4, 0, 30.9, WH);       // the tower's own white corners
     B.blk(x0, x1, z, z + .5, 30.2, 31.1, WH); }
   // entrance: square pillars in front of a dark recess
   B.blk(-12.2, 12.0, 4.9, 5.25, .4, 3.2, DK);

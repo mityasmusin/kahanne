@@ -25,6 +25,7 @@ body.touring #tourSkip{display:block}
 #loadq{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,#1d2433 0%,#0e1219 75%);transition:opacity 1.2s ease}
 #loadq p{margin:0;padding:0 24px;font:italic 400 clamp(26px,5vw,52px)/1.2 Georgia,"Times New Roman",serif;color:#f3e6c8;text-align:center;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.5);animation:lqIn 1.6s ease both}
 #loadq.out{opacity:0}
+#stat{position:fixed;left:10px;bottom:46px;z-index:9;margin:0;padding:8px 10px;border-radius:8px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#e9f1e2;background:rgba(10,14,20,.78);pointer-events:none;display:none;max-width:calc(100vw - 20px);overflow:hidden}
 #loadbar{position:relative;width:min(240px,54vw);height:3px;margin-top:30px;border-radius:2px;background:rgba(243,230,200,.16);overflow:hidden;animation:lqIn 1.6s ease both}
 #loadbar i{position:absolute;inset:0;border-radius:2px;background:#f3e6c8;transform-origin:0 50%;transform:scaleX(.04);transition:transform .7s cubic-bezier(.2,.6,.3,1)}
 #loadbar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:lqSheen 1.5s linear infinite}
@@ -64,8 +65,8 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 </style>
 <div id="map" aria-label="3D map of Independence Avenue, Minsk"></div>
 <div id="loadq" lang="be"><p>ці то горад, ці то каханне</p><div id="loadbar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div></div>
-<section id="top">
-  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="true">–</button></div>
+<section id="top" class="closed">
+  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="false">☰</button></div>
   <div id="body">
     <p class="lead" id="status"></p>
     <label class="h" for="q" id="lFind">Find a place</label>
@@ -166,7 +167,7 @@ import { prepLandmarks, buildLandmarks } from './landmarks.js';
 import { buildParks } from './parks.js';
 import { buildWinter } from './winter.js';
 import { RESIDENTS } from './residents.js';
-import { prepFigures, buildFigures, buildAttendant } from './figures.js';
+import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
 {
 const $ = s => document.querySelector(s);
@@ -1494,6 +1495,7 @@ function buildResidents(){
     star.position.copy(at(.55, 0, 2.75)); star.scale.set(1.3, 1.3, 1); star.userData.resident = i; group.add(star); pick.push(star);
     const hit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 1.2), new THREE.MeshBasicMaterial({ visible:false })); hit.position.copy(at(.55, 0, 1.1)); hit.rotation.y = rot; hit.userData.resident = i; group.add(hit); pick.push(hit); });
   fig.castShadow = true; group.add(fig);
+  fuse(group);          // 45 balconies with 14 iron bars each: one mesh for the iron, one for the slabs
   // stars stay a readable size on screen: grow with distance, hidden far away
   group.onBeforeRender = () => {};
   const tick = () => { for (const s2 of pick) if (s2.isSprite){ const d = camera.position.distanceTo(s2.position); const k = THREE.MathUtils.clamp(d*.022, 1.1, 9); s2.scale.set(k, k, 1); s2.visible = d < 900; } };
@@ -1838,13 +1840,23 @@ function tourStops(){
     { c:[660, 600, 360], t:[230, 170, 0], d:3.6 }
   ];
 }
+/* The flyover alternates two paces. At a sight it almost stands still, drifting a few metres, for as long as its caption
+   takes to read (longer captions, longer stays); between sights it simply flies, at an unhurried pace. The speed never
+   jumps: each flight leaves at the drift speed of the stop behind it and arrives at the drift speed of the next. */
 function startTour(){
   if (!D || REDUCED) return;
   select(null); fly = null;
-  const S = tourStops(), knots = [0];
-  for (let i=1;i<S.length;i++) knots.push(knots[i-1] + S[i].d);
-  const pt = ([x, y, h]) => P(x, y, h);
-  tour = { S, knots, T:knots[knots.length-1], t0:performance.now(), cam:new THREE.CatmullRomCurve3(S.map(s => pt(s.c)), false, 'centripetal'), tgt:new THREE.CatmullRomCurve3(S.map(s => pt(s.t)), false, 'centripetal'), cap:-1 };
+  const S = tourStops(), n = S.length, pt = ([x, y, h]) => P(x, y, h), cams = S.map(s => pt(s.c));
+  const stay = S.map((s, i) => s.cap ? THREE.MathUtils.clamp(2 + ((s.cap || '').length + (s.sub || '').length)*.028, 3.2, 5) : 0);       // seconds at each sight
+  const dU = S.map((s, i) => stay[i] ? .045/(n - 1) : 0), uAt = i => i/(n - 1);                                                        // how far it drifts meanwhile
+  const ph = []; let t = 0;
+  for (let i=0;i<n;i++){
+    if (i){ const d = THREE.MathUtils.clamp(1.75 + cams[i].distanceTo(cams[i-1])/245, 2.6, 5), a = uAt(i-1) + dU[i-1], b = uAt(i) - dU[i];
+      const v0 = stay[i-1] ? (i-1 ? 2 : 1)*dU[i-1]/stay[i-1] : 0, v1 = stay[i] ? 2*dU[i]/stay[i] : 0;
+      ph.push({ t0:t, t1:t + d, a, b, m0:v0*d, m1:v1*d, stop:-1 }); t += d; }
+    if (stay[i]){ const a = i ? uAt(i) - dU[i] : 0, b = uAt(i) + dU[i]; ph.push({ t0:t, t1:t + stay[i], a, b, stop:i }); t += stay[i]; }
+  }
+  tour = { S, ph, T:t, t0:performance.now(), cam:new THREE.CatmullRomCurve3(cams, false, 'centripetal'), tgt:new THREE.CatmullRomCurve3(S.map(s => pt(s.t)), false, 'centripetal'), cap:-1 };
   document.body.classList.add('touring');
 }
 function endTour(){
@@ -1853,15 +1865,17 @@ function endTour(){
 }
 function tourStep(now){
   const tt = tour.hold ?? Math.max(0, (now - tour.t0)/1000); if (tt >= tour.T){ endTour(); return; }
-  const k = tour.knots; let i = 0; while (i < k.length - 2 && tt > k[i+1]) i++;
-  const f = (tt - k[i])/(k[i+1] - k[i]), e = f - Math.sin(2*Math.PI*f)/(2*Math.PI)*.55;      // slower near each highlight, never stopping
-  const u = THREE.MathUtils.clamp((i + e)/(k.length - 1), 0, 1);
+  const ph = tour.ph; let i = 0; while (i < ph.length - 1 && tt >= ph[i].t1) i++;
+  const q = ph[i], f = THREE.MathUtils.clamp((tt - q.t0)/(q.t1 - q.t0), 0, 1), f2 = f*f, f3 = f2*f;
+  const u = THREE.MathUtils.clamp(q.stop >= 0 ? q.a + (q.b - q.a)*f : (2*f3 - 3*f2 + 1)*q.a + (f3 - 2*f2 + f)*q.m0 + (3*f2 - 2*f3)*q.b + (f3 - f2)*q.m1, 0, 1);
   camera.position.copy(tour.cam.getPoint(u)); controls.target.copy(tour.tgt.getPoint(u));
   const gnd = G(camera.position.x, -camera.position.z) + 8; if (camera.position.y < gnd) camera.position.y = gnd;
-  const near = f < .45 ? i : f > .55 ? i + 1 : -1, s = near >= 0 ? tour.S[near] : null, show = s && s.cap ? near : -1;
+  // the caption (and the gold outline) comes up just before the camera settles and leaves as it pulls away
+  let show = -1; for (const r of ph) if (r.stop >= 0 && tt > r.t0 - .7 && tt < r.t1 + .25) show = r.stop;
+  const s2 = show >= 0 ? tour.S[show] : null;
   if (show !== tour.cap){ tour.cap = show; const el = $('#tourCap');
     if (show < 0){ el.classList.remove('on'); setHi(null); }
-    else { el.querySelector('b').textContent = s.cap; el.querySelector('span').textContent = s.sub || ''; el.classList.add('on'); setHi(s.hi || null); } }
+    else { el.querySelector('b').textContent = s2.cap; el.querySelector('span').textContent = s2.sub || ''; el.classList.add('on'); setHi(s2.hi || null); } }
 }
 $('#tourBtn').addEventListener('click', () => tour ? endTour() : startTour());
 window.__tourHold = (sec) => { if (!tour) startTour(); if (tour) tour.hold = sec; };   // for checking frames
@@ -1972,23 +1986,31 @@ const rt = new THREE.WebGLRenderTarget(2, 2, { samples: devicePixelRatio < 1.5 ?
 rt.depthTexture = new THREE.DepthTexture(2, 2); rt.depthTexture.type = THREE.FloatType;
 const postCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1), postScene = new THREE.Scene();
 const postMat = new THREE.ShaderMaterial({
-  uniforms:{ uNoiseT:U.noiseT, tCol:{ value:rt.texture }, tDep:{ value:rt.depthTexture }, uRes:{ value:new THREE.Vector2(2,2) }, uNear:{ value:3 }, uFar:{ value:14000 }, uInk:{ value:new THREE.Color(0x35291f) }, uPx:{ value:1 }, uToon:{ value:0 }, tMask:{ value:null }, uHi:{ value:0 }, uPlain:{ value:0 } },
+  uniforms:{ uNoiseT:U.noiseT, tCol:{ value:rt.texture }, tDep:{ value:rt.depthTexture }, uRes:{ value:new THREE.Vector2(2,2) }, uNear:{ value:3 }, uFar:{ value:14000 }, uInk:{ value:new THREE.Color(0x35291f) }, uPx:{ value:1 }, uToon:{ value:0 }, tMask:{ value:null }, uHi:{ value:0 }, uGlow:{ value:.6 }, uPlain:{ value:0 } },
   vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader:`uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform vec3 uInk; uniform float uPx; uniform float uToon; uniform sampler2D tMask; uniform float uHi; uniform float uPlain; varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform vec3 uInk; uniform float uPx; uniform float uToon; uniform sampler2D tMask; uniform float uHi; uniform float uGlow; uniform float uPlain; varying vec2 vUv;
     ${NOISE}
-    float lin(vec2 uv){ float z = texture2D(tDep, uv).x*2. - 1.; return 2.*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }
+    float lin(vec2 uv){ float z = textureLod(tDep, uv, 0.).x*2. - 1.; return 2.*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }
     float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
     void main(){
       vec2 px = uPx/uRes * (1. + uToon*.55);
       vec2 wob = (vec2(vn(vUv*uRes/22.), vn(vUv*uRes/22. + 9.)) - .5) * 1.6 * px * (1. - uToon*.55);
       vec2 uv = vUv + wob;
-      float dc = lin(uv), e = 0., ce = 0.;
-      vec3 c0 = texture2D(tCol, uv).rgb; float l0 = lum(c0);
-      vec2 o[4]; o[0]=vec2(px.x,0.); o[1]=vec2(-px.x,0.); o[2]=vec2(0.,px.y); o[3]=vec2(0.,-px.y);
-      for (int i=0;i<4;i++){ e += abs(lin(uv+o[i]) - dc); ce += abs(lum(texture2D(tCol, uv+o[i]).rgb) - l0); }
-      float edge = max(smoothstep(.035 - uToon*.01, .09 - uToon*.03, e/dc), smoothstep(.2 + uToon*.12, .45 + uToon*.15, ce/(l0 + .06))*(.6 - uToon*.25));
-      edge *= mix(1., .35, smoothstep(250., 900., dc)) ;
-      edge *= 1. - smoothstep(900., 3200., dc);
+      float dc = lin(uv), edge = 0.;
+      if (dc < 3200.){      // the ink line fades to nothing by 3200 m (and the sky and the open ground lie beyond that), so its eight extra samples are only taken nearer
+        float ce = 0.;
+        vec3 c0 = textureLod(tCol, uv, 0.).rgb; float l0 = lum(c0);
+        vec2 st = max(vec2(1.), floor(px*uRes + .5))/uRes;      // a whole number of pixels to each side, so both sides are measured alike
+        vec2 o[4]; o[0]=vec2(st.x,0.); o[1]=vec2(-st.x,0.); o[2]=vec2(0.,st.y); o[3]=vec2(0.,-st.y);
+        for (int i=0;i<4;i++) ce += abs(lum(textureLod(tCol, uv+o[i], 0.).rgb) - l0);
+        // depth edges: a roof or wall seen at a slant gets steadily farther across every pixel, by the same amount on both sides.
+        // That is not an edge (counting it flooded slanted roofs with ink and left pale loops in it), so only the uneven part counts:
+        // a step, a corner, or something thin standing in front
+        float e = abs(lin(uv+o[0]) + lin(uv+o[1]) - 2.*dc) + abs(lin(uv+o[2]) + lin(uv+o[3]) - 2.*dc);
+        edge = max(smoothstep(.035 - uToon*.01, .09 - uToon*.03, e/dc), smoothstep(.2 + uToon*.12, .45 + uToon*.15, ce/(l0 + .06))*(.6 - uToon*.25));
+        edge *= mix(1., .35, smoothstep(250., 900., dc)) ;
+        edge *= 1. - smoothstep(900., 3200., dc);
+      }
       vec3 col = texture2D(tCol, vUv).rgb;
       float l = lum(col); if (uPlain < .5) col = mix(vec3(l), col, 1.24 + uToon*.16);
       if (uPlain > .5){ /* other styles: the picture as it is, only the outline is added */ }
@@ -2003,14 +2025,17 @@ const postMat = new THREE.ShaderMaterial({
         col *= .95 + .07*vn(gl_FragCoord.xy/2.2) + .03*vn(gl_FragCoord.xy/40.);
       }
       if (uHi > 0.){
-        // a gold ring round the visible part of the highlighted building, and a faint warm wash over it
-        float d0 = lin(vUv);
+        // a gold ring round the visible part of the highlighted building, a warm wash over it, and a soft light spilling
+        // out round it; the ring, the wash and the light breathe slowly (uGlow goes 0..1 and back), so the eye catches them in any style
         #define MK(q) (texture2D(tMask, q).g > .5 && texture2D(tMask, q).r <= lin(q)*1.004 + .6 ? 1. : 0.)
-        float m0 = MK(vUv), mo = 0.; vec2 r = 2.2/uRes;
-        for (int i=0;i<8;i++){ float a = float(i)*.785398; mo += MK(vUv + vec2(cos(a), sin(a))*r); }
+        float m0 = MK(vUv), mo = 0., mg = 0.; vec2 r = 2.2/uRes * max(1., uPx/1.25);
+        float jit = h2(gl_FragCoord.xy)*.785398, reach = 3. + 2.2*uGlow;
+        for (int i=0;i<8;i++){ float a = float(i)*.785398; mo += MK(vUv + vec2(cos(a), sin(a))*r);
+          if (m0 < .5) mg += MK(vUv + vec2(cos(a + jit), sin(a + jit))*r*reach) + MK(vUv + vec2(cos(a - jit + .39), sin(a - jit + .39))*r*reach*.55); }
         float ring = m0 > .5 ? (mo < 7.5 ? 1. : 0.) : (mo > .5 ? 1. : 0.);
-        col = mix(col, col*vec3(1.08,1.02,.88) + vec3(.05,.035,0.), m0*.5*uHi);
-        col = mix(col, vec3(1.,.66,.08), ring*uHi);
+        col = mix(col, col*vec3(1.08,1.02,.88) + vec3(.05,.035,0.), m0*(.34 + .32*uGlow)*uHi);
+        col = mix(col, vec3(1.,.74,.22), min(1., mg/9.)*(.22 + .5*uGlow)*uHi);
+        col = mix(col, mix(vec3(1.,.64,.06), vec3(1.,.84,.4), uGlow), ring*uHi);
       }
       gl_FragColor = vec4(col, 1.);
       #include <tonemapping_fragment>
@@ -2173,16 +2198,11 @@ function fitShadow(){
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IDLE_GAP = matchMedia('(pointer:coarse)').matches ? 31 : 15;
-let ftAvg = 16, slow = 0, fast = 0, lastFrameT = 0, lastMoveT = 0, lastShadowT = 0;
+let lastFrameT = 0, lastMoveT = 0, lastShadowT = 0;
 const camPrev = new THREE.Vector3(), tgtPrev = new THREE.Vector3();
-const PR_MAX = Math.min(devicePixelRatio, 2), PR_MIN = Math.max(.75, Math.min(1, PR_MAX*.6));
-function adaptResolution(dt){
-  // dynamic resolution: drop the pixel ratio while frames are slow, restore it when there is headroom
-  ftAvg = ftAvg*.92 + dt*.08;
-  const pr = renderer.getPixelRatio();
-  if (ftAvg > 24 && pr > PR_MIN){ if (++slow > 20){ renderer.setPixelRatio(Math.max(PR_MIN, pr - .15)); sizePost(); slow = 0; } } else slow = 0;
-  if (ftAvg < 13 && pr < PR_MAX){ if (++fast > 180){ renderer.setPixelRatio(Math.min(PR_MAX, pr + .1)); sizePost(); fast = 0; } } else fast = 0;
-}
+/* The picture is always drawn at full sharpness. An earlier version lowered the resolution whenever frames came slowly, but
+   a browser often slows the frames itself (a phone saving power, a page shown inside another page before it is touched),
+   and on a 60 Hz screen the sharpness then never came back: the map stayed blocky for no reason. */
 /* a steady pace on fast displays (90 Hz and up): when a frame takes a little longer than one refresh, some frames stay on
    screen for one refresh and some for two, and movement looks jerky although the average rate is high. Then it is better
    to draw on every second (or third) refresh: an even 60 (or 40) pictures a second. Every so often the full rate is tried again. */
@@ -2205,6 +2225,42 @@ function paceSkip(t, moving){
   else if (PACE.probe && PACE.hist.length >= 36 && late < 4){ PACE.probe = 0; PACE.wait = 6000; }
   return false;
 }
+/* a small readout for tuning (click the title three times): what a frame costs on this very device - how evenly the
+   pictures arrive, how long the script and the graphics chip take, how much is drawn and at what size. Off, it costs nothing. */
+const STAT = { on:false, el:null, ext:null, name:'', gaps:[], js:[], gpu:{}, q:[], busy:false, shown:0, clicks:[] };
+function statToggle(){
+  const gl = renderer.getContext();
+  if (!STAT.el){ STAT.el = document.createElement('pre'); STAT.el.id = 'stat'; document.body.appendChild(STAT.el);
+    try { STAT.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'); const d = gl.getExtension('WEBGL_debug_renderer_info'); STAT.name = String(d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (_){ } }
+  STAT.on = !STAT.on; STAT.el.style.display = STAT.on ? 'block' : 'none'; renderer.info.autoReset = !STAT.on; STAT.gaps.length = STAT.js.length = 0; STAT.gpu = {};
+}
+$('#hTitle').addEventListener('click', e => { const n = e.timeStamp || performance.now(); STAT.clicks = STAT.clicks.filter(c => n - c < 900); STAT.clicks.push(n); if (STAT.clicks.length >= 3){ STAT.clicks.length = 0; statToggle(); } });
+function timed(name, draw){      // draw, and (with the readout on) ask the graphics chip how long it took
+  const X = STAT.ext; if (!STAT.on || !X || STAT.busy){ draw(); return; }
+  const gl = renderer.getContext(); let q = null;
+  try { q = gl.createQuery(); gl.beginQuery(X.TIME_ELAPSED_EXT, q); STAT.busy = true; } catch (_){ q = null; }
+  try { draw(); } finally { if (q){ try { gl.endQuery(X.TIME_ELAPSED_EXT); STAT.q.push([name, q]); } catch (_){ } } STAT.busy = false; }
+}
+function statFrame(t, gap, j0, moving){
+  const gl = renderer.getContext(), X = STAT.ext, I = renderer.info.render;
+  STAT.gaps.push([t, gap, moving]); while (STAT.gaps.length && t - STAT.gaps[0][0] > 2500) STAT.gaps.shift();
+  STAT.js.push(performance.now() - j0); if (STAT.js.length > 90) STAT.js.shift();
+  if (X) try { const bad = gl.getParameter(X.GPU_DISJOINT_EXT);
+    while (STAT.q.length && (gl.getQueryParameter(STAT.q[0][1], gl.QUERY_RESULT_AVAILABLE) || STAT.q.length > 40)){ const [name, q] = STAT.q.shift();
+      if (!bad && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)){ const ms = gl.getQueryParameter(q, gl.QUERY_RESULT)/1e6; const g = STAT.gpu[name] ||= { a:ms, m:ms }; g.a += (ms - g.a)*.1; g.m = Math.max(g.m*.98, ms); }
+      gl.deleteQuery(q); } } catch (_){ STAT.ext = null; }
+  const calls = I.calls, tris = I.triangles; renderer.info.reset();
+  if (t - STAT.shown < 400) return; STAT.shown = t;
+  const G = STAT.gaps.filter(g => g[1] > 0 && g[1] < 5000), mv = G.filter(g => g[2]), use = mv.length > 8 ? mv : G, avg = use.reduce((a, g) => a + g[1], 0)/Math.max(1, use.length), worst = use.reduce((a, g) => Math.max(a, g[1]), 0);
+  const base = PACE.win.length ? Math.min(...PACE.win) : 16.7, late = use.filter(g => g[1] > avg*1.4).length, js = STAT.js.reduce((a, b) => a + b, 0)/Math.max(1, STAT.js.length);
+  const cv = renderer.domElement, gp = Object.entries(STAT.gpu).map(([k, g]) => `${k} ${g.a.toFixed(1)} (peak ${g.m.toFixed(1)})`).join(' · ');
+  STAT.el.textContent = `${innerWidth}×${innerHeight} at ×${renderer.getPixelRatio()} = ${cv.width}×${cv.height} px · screen ×${devicePixelRatio} ${Math.round(1000/base)} Hz
+${STAT.name}
+${mv.length > 8 ? 'moving' : 'resting'}: ${use.length ? (1000/avg).toFixed(0) : '–'} pictures/s · gap avg ${avg.toFixed(1)} ms, worst ${worst.toFixed(0)} ms, uneven ${late}/${use.length} · pace 1/${PACE.n}
+script ${js.toFixed(1)} ms per frame · draws ${calls} · triangles ${(tris/1e6).toFixed(2)}M
+chip (ms): ${gp || (X ? 'measuring…' : 'this browser does not report it')}
+${state.style}/${state.season} · shadows ${renderer.shadowMap.enabled ? 'on' : 'off'} · snow ${flakes?.visible ? 'on' : 'off'} · touch ${matchMedia('(pointer:coarse)').matches ? 'yes' : 'no'}`;
+}
 function frame(t){
   requestAnimationFrame(frame);
   const moving = tour || fly || held || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
@@ -2212,8 +2268,7 @@ function frame(t){
   if (paceSkip(t, moving)) return;
   // when the view rests, cars, snow and water keep moving at an even 60 pictures a second (30 on phones and tablets, to spare the battery)
   if (!moving && t - lastMoveT > 1500 && t - lastFrameT < IDLE_GAP) return;
-  const fdt = t - lastFrameT; lastFrameT = t;
-  if (fdt < 200 && moving) adaptResolution(fdt);
+  const statGap = t - lastFrameT, statJ0 = STAT.on ? performance.now() : 0; lastFrameT = t;
   if (tour) tourStep(t);
   if (fly){
     const k = Math.min(1,(t-fly.t0)/(fly.ms||1400)), e = k<.5 ? 4*k**3 : 1-(-2*k+2)**3/2;
@@ -2257,10 +2312,12 @@ function frame(t){
   if (STYLES[state.style].paint || plainPost){
     if (HI.id && HI.a > .01){ const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
       renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(maskScene, camera); renderer.setClearColor(cc, ca); }
-    postMat.uniforms.tMask.value = maskRT.texture; postMat.uniforms.uHi.value = HI.id ? HI.a : 0;
-    renderer.setRenderTarget(rt); renderer.render(scene, camera);
-    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
-  } else renderer.render(scene, camera);
+    postMat.uniforms.tMask.value = maskRT.texture; postMat.uniforms.uHi.value = HI.id ? HI.a : 0; postMat.uniforms.uGlow.value = REDUCED ? .6 : .5 - .5*Math.cos(t/1000*3.3);
+    const sh = renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate;
+    timed(sh ? 'scene+shadow map' : 'scene', () => { renderer.setRenderTarget(rt); renderer.render(scene, camera); });
+    timed('outline pass', () => { renderer.setRenderTarget(null); renderer.render(postScene, postCam); });
+  } else { const sh = renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate; timed(sh ? 'scene+shadow map' : 'scene', () => renderer.render(scene, camera)); }
+  if (STAT.on) statFrame(t, statGap, statJ0, moving);
 }
 addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizePost(); labelsDirty = true; });
 load().then(() => { requestAnimationFrame(frame);

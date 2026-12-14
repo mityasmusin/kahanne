@@ -99,6 +99,18 @@ export function buildRiver(ctx){
   const inR = (r, x, y) => { let c = false; for (let i=0, j=r.length-2; i<r.length; j=i, i+=2) if ((r[i+1] > y) !== (r[j+1] > y) && x < (r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1]) + r[i]) c = !c; return c; };
   const wb = water.map(rs => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (let i=0;i<rs[0].length;i+=2){ x0 = Math.min(x0, rs[0][i]); x1 = Math.max(x1, rs[0][i]); y0 = Math.min(y0, rs[0][i+1]); y1 = Math.max(y1, rs[0][i+1]); } return [x0, y0, x1, y1]; });
   const otherWater = (self, x, y) => water.some((rs, k) => rs !== self && x > wb[k][0] && x < wb[k][2] && y > wb[k][1] && y < wb[k][3] && inR(rs[0], x, y) && !rs.slice(1).some(h => inR(h, x, y)));
+  // the footprints of the bridge decks, and a bank edge cut into the stretches that lie under a deck and those that do not
+  const decks = (D.bridges || []).flatMap(([w0, cls, c]) => { const hw = (w0 + (cls === 'path' ? 1 : 3.5))/2 + .4, list = [];
+    for (let i=0;i<c.length-2;i+=2){ const L = Math.hypot(c[i+2]-c[i], c[i+3]-c[i+1]); if (L > .2) list.push([c[i], c[i+1], (c[i+2]-c[i])/L, (c[i+3]-c[i+1])/L, L, hw]); } return list; });
+  const underDeck = (x, y) => decks.some(([x0, y0, ux, uy, L, hw]) => { const s2 = (x-x0)*ux + (y-y0)*uy; return s2 > -5 && s2 < L + 5 && Math.abs((y-y0)*ux - (x-x0)*uy) < hw; });
+  const cutAtDecks = (a, b, L) => {
+    const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+    if (!decks.some(([x0, y0, ux, uy, Ld, hw]) => Math.hypot(x0 + ux*Ld/2 - mx, y0 + uy*Ld/2 - my) < L/2 + Ld/2 + hw + 8)) return [[0, L, false]];
+    const n = Math.max(1, Math.ceil(L/.5)), out = []; let d0 = 0, cur = null;
+    for (let k=0;k<n;k++){ const t = (k + .5)/n, u = underDeck(a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t);
+      if (cur === null) cur = u; else if (u !== cur){ const d = k/n*L; out.push([d0, d, cur]); d0 = d; cur = u; } }
+    out.push([d0, L, cur]); return out;
+  };
   let skipped = 0;
   for (const rings of water){
     const area = rings.reduce((s2, ring, k) => { const v = []; for (let i=0;i<ring.length;i+=2) v.push(new THREE.Vector2(ring[i], ring[i+1])); return s2 + (k ? -1 : 1)*Math.abs(THREE.ShapeUtils.area(v)); }, 0);
@@ -111,6 +123,7 @@ export function buildRiver(ctx){
       let run = 0, nextStair = 70;
       for (let i=0;i<v.length;i++){
         const a = v[i], b = v[(i+1)%v.length], L = a.distanceTo(b); if (L < .3) continue;
+        const a_ = a, b_ = b, L_ = L;
         const nIn = new THREE.Vector3(-(b.y - a.y)/L, 0, -(b.x - a.x)/L);    // scene normal pointing into the water
         const o = new THREE.Vector2(-(b.y - a.y)/L, (b.x - a.x)/L).multiplyScalar(-1);   // unit vector towards the bank
         { const mx = (a.x + b.x)/2 + o.x*1.5, my = (a.y + b.y)/2 + o.y*1.5; if (otherWater(rings, mx, my)){ skipped++; continue; } }
@@ -121,23 +134,28 @@ export function buildRiver(ctx){
           quad(grassPos, grassNor, P(a.x, a.y, LEVEL - .3), P(b.x, b.y, LEVEL - .3), P(b2.x, b2.y, .02), P(a2.x, a2.y, .02), up);
           continue;
         }
-        quad(wallPos, wallNor, P(a.x, a.y, LEVEL - .6), P(b.x, b.y, LEVEL - .6), P(b.x, b.y, .3), P(a.x, a.y, .3), nIn);
-        // coping slab, slightly proud of the wall face, then a low granite plinth carrying the railing
-        const a0 = a.clone().addScaledVector(o, -.12), b0 = b.clone().addScaledVector(o, -.12);
-        const a2 = a.clone().addScaledVector(o, .7), b2 = b.clone().addScaledVector(o, .7);
-        quad(copPos, copNor, P(a0.x, a0.y, .12), P(b0.x, b0.y, .12), P(b0.x, b0.y, .45), P(a0.x, a0.y, .45), nIn);
-        quad(copPos, copNor, P(a0.x, a0.y, .45), P(b0.x, b0.y, .45), P(b2.x, b2.y, .45), P(a2.x, a2.y, .45), new THREE.Vector3(0,1,0));
-        quad(copPos, copNor, P(b2.x, b2.y, .02), P(a2.x, a2.y, .02), P(a2.x, a2.y, .45), P(b2.x, b2.y, .45), nIn.clone().negate());
-        // cast-iron railing between granite posts every ~3.6 m
-        const am = a.clone().addScaledVector(o, .3), bm = b.clone().addScaledVector(o, .3), u = L/2.2;
-        for (const [p, t] of [[P(am.x, am.y, .45),[0,0]],[P(bm.x, bm.y, .45),[u,0]],[P(bm.x, bm.y, 1.4),[u,1]],[P(am.x, am.y, .45),[0,0]],[P(bm.x, bm.y, 1.4),[u,1]],[P(am.x, am.y, 1.4),[0,1]]]){ railPos.push(p.x, p.y, p.z); railUv.push(...t); railNor.push(nIn.x, 0, nIn.z); }
-        for (let d = (run % 3.6 ? 3.6 - run % 3.6 : 0); d < L; d += 3.6){ const c = am.clone().lerp(bm, d/L); posts.push([c.x, c.y, Math.atan2(b.y - a.y, b.x - a.x)]); }
-        // a flight of steps down to a landing at the water every ~140 m of straight-ish wall
-        if (run + L > nextStair && L > 14){
-          const t0 = Math.max(0, nextStair - run) / L, c = a.clone().lerp(b, Math.min(.85, Math.max(.15, t0)));
-          stairs.push([c.x, c.y, Math.atan2(b.y - a.y, b.x - a.x), o.x, o.y]); nextStair = run + L + 140;
+        // under a bridge the bank is only a wall below the deck: its coping, posts and railing would otherwise run straight across the roadway
+        for (const [d0, d1, under] of cutAtDecks(a_, b_, L_)){
+          const a = a_.clone().lerp(b_, d0/L_), b = a_.clone().lerp(b_, d1/L_), L = d1 - d0;
+          if (under){ quad(wallPos, wallNor, P(a.x, a.y, LEVEL - .6), P(b.x, b.y, LEVEL - .6), P(b.x, b.y, -1.15), P(a.x, a.y, -1.15), nIn); run += L; continue; }
+          quad(wallPos, wallNor, P(a.x, a.y, LEVEL - .6), P(b.x, b.y, LEVEL - .6), P(b.x, b.y, .3), P(a.x, a.y, .3), nIn);
+          // coping slab, slightly proud of the wall face, then a low granite plinth carrying the railing
+          const a0 = a.clone().addScaledVector(o, -.12), b0 = b.clone().addScaledVector(o, -.12);
+          const a2 = a.clone().addScaledVector(o, .7), b2 = b.clone().addScaledVector(o, .7);
+          quad(copPos, copNor, P(a0.x, a0.y, .12), P(b0.x, b0.y, .12), P(b0.x, b0.y, .45), P(a0.x, a0.y, .45), nIn);
+          quad(copPos, copNor, P(a0.x, a0.y, .45), P(b0.x, b0.y, .45), P(b2.x, b2.y, .45), P(a2.x, a2.y, .45), new THREE.Vector3(0,1,0));
+          quad(copPos, copNor, P(b2.x, b2.y, .02), P(a2.x, a2.y, .02), P(a2.x, a2.y, .45), P(b2.x, b2.y, .45), nIn.clone().negate());
+          // cast-iron railing between granite posts every ~3.6 m
+          const am = a.clone().addScaledVector(o, .3), bm = b.clone().addScaledVector(o, .3), u = L/2.2;
+          for (const [p, t] of [[P(am.x, am.y, .45),[0,0]],[P(bm.x, bm.y, .45),[u,0]],[P(bm.x, bm.y, 1.4),[u,1]],[P(am.x, am.y, .45),[0,0]],[P(bm.x, bm.y, 1.4),[u,1]],[P(am.x, am.y, 1.4),[0,1]]]){ railPos.push(p.x, p.y, p.z); railUv.push(...t); railNor.push(nIn.x, 0, nIn.z); }
+          for (let d = (run % 3.6 ? 3.6 - run % 3.6 : 0); d < L; d += 3.6){ const c = am.clone().lerp(bm, d/L); posts.push([c.x, c.y, Math.atan2(b.y - a.y, b.x - a.x)]); }
+          // a flight of steps down to a landing at the water every ~140 m of straight-ish wall
+          if (run + L > nextStair && L > 14){
+            const t0 = Math.max(0, nextStair - run) / L, c = a.clone().lerp(b, Math.min(.85, Math.max(.15, t0)));
+            stairs.push([c.x, c.y, Math.atan2(b.y - a.y, b.x - a.x), o.x, o.y]); nextStair = run + L + 140;
+          }
+          run += L;
         }
-        run += L;
       }
     }
   }
