@@ -238,6 +238,7 @@ import { prepLandmarks, buildLandmarks } from './landmarks.js';
 import { buildParks } from './parks.js';
 import { buildWinter } from './winter.js';
 import { buildLife } from './life.js';
+import { buildPlaces } from './places.js';
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
@@ -546,7 +547,7 @@ function G(x, y){
 }
 const P0 = (x,y,h=0) => new THREE.Vector3(x, h, -y);           // data: x east, y north (metres), h above sea... above the model's zero
 const P = (x,y,h=0) => new THREE.Vector3(x, h + G(x,y), -y);   // h above the local ground
-let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
+let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, plc, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
 const toLL = (x,y) => [D.meta.origin[0] + x/D.meta.kx, D.meta.origin[1] + y/D.meta.ky];
 const fromLL = (lon,lat) => [(lon-D.meta.origin[0])*D.meta.kx, (lat-D.meta.origin[1])*D.meta.ky];
 function signedArea(r){ let a=0; for(let i=0,n=r.length/2;i<n;i++){const j=(i+1)%n; a+=r[2*i]*r[2*j+1]-r[2*j]*r[2*i+1];} return a/2; }
@@ -1507,6 +1508,7 @@ function applySeason(){
   if (det?.newyear) det.newyear.visible = state.season === 'winter';
   if (wnt) wnt.group.visible = state.season === 'winter';
   if (cafs) cafs.setSeason(state.season);
+  if (plc) plc.setSeason(state.season);
   if (mon?.garlands) mon.garlands.visible = state.season === 'winter' || state.season === 'autumn';
   if (riv?.mat){ styleRiver(riv, S); riv.mat.uniforms.uSky.value.copy(skyU.top.value); riv.mat.uniforms.uHor.value.copy(skyU.hor.value); }
   if (hedgeMesh) hedgeMesh.material.color.set(S.hedge).lerp(new THREE.Color(0x6b5a45), Z.leaves ? 0 : .5);
@@ -1705,6 +1707,7 @@ function applyLayers(){
   if (fam) fam.group.visible = state.layers.residents;
   if (figs) figs.group.visible = state.layers.figures;
   if (cafs) cafs.group.visible = state.layers.cafes;
+  if (plc) plc.group.visible = state.layers.cafes;
   if (trf) trf.group.visible = state.layers.traffic;
   if (TM.past) tmLayers();
   if (pinMesh) pinMesh.visible = pinStems.visible = state.layers.pins;
@@ -2039,6 +2042,7 @@ async function load(){
   att = buildAttendant({ P, camera }); scene.add(att.group); window.__att = att;
   for (const g of [fam.group, figs.group, att.group]) liftPeople(g);
   cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
+  plc = buildPlaces({ P, camera }); scene.add(plc.group); window.__plc = plc; plc.setSeason(state.season);
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
   life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
