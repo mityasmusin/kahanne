@@ -15,14 +15,13 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers, static assets)
 
-Connected through Cloudflare Pages Git integration. Settings:
+Connected to Cloudflare through Git (Workers Builds). `wrangler.jsonc` tells Cloudflare to serve this
+folder as static files; `.assetsignore` keeps the README and config files from being published.
 
-- Production branch: `main`
-- Framework preset: None
 - Build command: (empty)
-- Build output directory: `/`
+- Deploy command: `npx wrangler deploy`
 
 Every push to `main` redeploys the site.
 

@@ -1,0 +1,8 @@
+{
+  // Static site served by Cloudflare Workers (static assets only, no Worker script).
+  "name": "3d",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "."
+  }
+}
