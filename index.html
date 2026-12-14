@@ -159,6 +159,23 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #places::-webkit-scrollbar{display:none}
 #places button{flex:none;font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;backdrop-filter:blur(8px)}
 #places button:hover{border-color:var(--acc)}
+#places #tmOpen{display:flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* the time machine's bar: the year, the avenue's name in that year, a slider */
+#tm{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:2;width:min(600px,calc(100vw - 24px));padding:12px 14px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+#tm[hidden]{display:none}
+body.tm #places{display:none}body.tm #tourCap{bottom:200px}
+#tm .row{display:flex;align-items:center;gap:12px}
+#tmPlay{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+#tmPlay .pa,#tmPlay[data-on="1"] .pl{display:none}#tmPlay[data-on="1"] .pa{display:block}
+#tm .yr{flex:1;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+#tmYear{font:600 30px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#tmName{font-size:14.5px;color:var(--mute)}
+#tmClose{flex:none;width:40px;height:40px;border:0;background:none;font-size:17px;cursor:pointer;border-radius:10px;color:var(--mute)}
+#tmRange{display:block;width:100%;height:30px;margin:6px 0 0;accent-color:var(--acc);cursor:pointer}
+#tmNote{margin:2px 0 0;font-size:11.5px;line-height:1.35;color:var(--mute)}
+@media(max-width:700px){#tm{bottom:12px}#tmYear{font-size:26px}}
+/* on a touch screen the year bar takes the room of the turn and tilt buttons (two fingers do the same) */
+@media (pointer:coarse){body.tm #nav button[data-a^=r],body.tm #nav button[data-a^=t]{display:none}}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px;display:none;max-width:calc(100vw - 32px)}
 #toast.on{display:block}
 #toast input{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:13px;width:min(300px,70vw);margin-top:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#1c1f26);color:inherit}
@@ -185,6 +202,15 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
   <button id="share" title="Share this view (C)" aria-label="Share this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 14V3.500M7 7.300l4-4 4 4M5.500 11v6.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <nav id="places" aria-label="Jump to a place"></nav>
+<div id="tm" hidden>
+  <div class="row">
+    <button id="tmPlay" type="button" data-on="0"><svg class="pl" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.500 3.200v11.600l9.500-5.800z" fill="currentColor"/></svg><svg class="pa" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.500 3.500h3v11h-3zM10.500 3.500h3v11h-3z" fill="currentColor"/></svg></button>
+    <div class="yr"><b id="tmYear"></b><span id="tmName"></span></div>
+    <button id="tmClose" type="button">✕</button>
+  </div>
+  <input id="tmRange" type="range" step="1">
+  <p id="tmNote"></p>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tourCap" aria-live="polite"><b></b><span></span></div><button id="tourSkip" type="button">Skip tour ✕</button>
 <div id="labels"></div>
@@ -305,7 +331,8 @@ const SEASONS = {
 };
 const U = { two:{ value:1 }, paint:{ value:0 }, toon:{ value:0 }, snow:{ value:0 }, night:{ value:0 }, time:{ value:0 }, glitter:{ value:0 },
   tale:{ value:0 }, sun:{ value:new THREE.Vector3(0, 1, 0) },     // shared shader controls (tale: the winter-tale look; sun: direction the light comes from)
-  glowW:{ value:0 }, litF:{ value:.5 }, dark:{ value:0 } };      // glowW: how brightly windows are lit from inside; litF: what share of them; dark: how far the unlit water is dimmed
+  glowW:{ value:0 }, litF:{ value:.5 }, dark:{ value:0 },
+  year:{ value:9999 }, paleK:{ value:0 } };      // time machine: the year shown (buildings of later years are not there yet); paleK: mark the buildings whose year is a guess      // glowW: how brightly windows are lit from inside; litF: what share of them; dark: how far the unlit water is dimmed
 const SNOWC = 'vec3(.93,.95,.99)';
 /* smooth value noise for every shader. The random lattice lives in a small texture; each texel carries the four corners
    of its cell, so one fetch replaces four sine hashes and the blend between corners stays exact */
@@ -813,6 +840,7 @@ function buildBuildings(){
   g.setAttribute('ext', new THREE.Float32BufferAttribute(ext,4));
   g.setAttribute('ext2', new THREE.Float32BufferAttribute(ext2,4));
   g.userData.fid = new Uint32Array(fid);
+  { const born = new Int16Array(fid.length); for (let i=0;i<fid.length;i++) born[i] = TM.born[fid[i]]; g.setAttribute('born', new THREE.BufferAttribute(born, 1)); }
   g.computeBoundingSphere();
   const mat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.88, metalness:0 });
   patchFacade(mat);
@@ -821,6 +849,7 @@ function buildBuildings(){
   const m = new THREE.Mesh(g, mat);
   m.userData.mats = { std:mat, toon };
   m.castShadow = m.receiveShadow = true;
+  m.customDepthMaterial = tmShape(new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking }), true);      // shadows follow the rising walls
   return m;
 }
 let RAMP = null;
@@ -831,12 +860,35 @@ function toonRamp(){
 }
 // light steps from shade to sun; the naive look keeps them close together, so walls stay nearly flat in colour
 function setRamp(v){ const d = RAMP.image.data; v.forEach((x, i) => { d[i*4] = d[i*4+1] = d[i*4+2] = x; d[i*4+3] = 255; }); RAMP.needsUpdate = true; }
+/* Time machine. Every vertex of a building carries the year it was built (born = 2*year, +1 when the year is only a guess).
+   With the year shown (uYear) earlier than that, the building is not there; over the last year or so before it, it rises
+   from the ground: each vertex is lowered by its own height above the building's foot (fac.y). At uYear = 9999, the usual
+   state, nothing moves at all. */
+const TM_VERT = 'attribute float born; uniform float uYear; uniform float uPaleK; varying float vPale; float tmGrow = 1.;';
+const TM_GROW = 'float tmYear = floor(born*.5); tmGrow = smoothstep(tmYear - 1.2, tmYear, uYear); transformed.y -= fac.y*(1. - tmGrow); vPale = uPaleK*(born - 2.*tmYear);';
+const TM_CULL = 'if (tmGrow <= 0.) gl_Position = vec4(0., 0., -2., 1.);';
+// the same for materials that only need the shape (the shadow pass, the depth-first copy): grow = true for the building mesh itself
+function tmShape(mat, grow){
+  mat.onBeforeCompile = sh => { sh.uniforms.uYear = U.year; sh.uniforms.uPaleK = U.paleK;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + TM_VERT + (grow ? '\nattribute vec4 fac;' : ''))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (grow ? TM_GROW : 'tmGrow = step(floor(born*.5), uYear);'))
+      .replace('#include <project_vertex>', '#include <project_vertex>\n' + TM_CULL); };
+  mat.customProgramCacheKey = () => 'tmShape' + (grow ? 1 : 0); return mat;
+}
+// details and the like: not there until their building's year has come (no rising). Keeps whatever the material already does.
+function tmHide(mat){
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  mat.onBeforeCompile = (sh, r) => { prev.call(mat, sh, r); sh.uniforms.uYear = U.year;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float born; uniform float uYear;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nif (floor(born*.5) > uYear) gl_Position = vec4(0., 0., -2., 1.);'); };
+  mat.customProgramCacheKey = () => key + '|tmHide'; return mat;
+}
 function patchFacade(mat){
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uNoiseT:U.noiseT, uTwo:U.two, uNight:U.night, uPaint:U.paint, uSnow:U.snow, uToon:U.toon, uTale:U.tale, uSun:U.sun, uGlowW:U.glowW, uLitF:U.litF });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fac; attribute vec2 aux; attribute vec2 sty; attribute vec4 ext; attribute vec4 ext2; varying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFac = fac; vAux = aux; vSty = sty; vExt = ext; vExt2 = ext2; vUp = normalize(mat3(modelMatrix)*objectNormal).y; vWxz = (modelMatrix*vec4(transformed, 1.)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz; uniform float uTwo; uniform float uNight; uniform float uPaint; uniform float uSnow; uniform float uToon; uniform float uTale; uniform vec3 uSun; uniform float uGlowW; uniform float uLitF; float gWin = 0.;'+NOISE+DRIFT+`
+    Object.assign(sh.uniforms, { uNoiseT:U.noiseT, uTwo:U.two, uNight:U.night, uPaint:U.paint, uSnow:U.snow, uToon:U.toon, uTale:U.tale, uSun:U.sun, uGlowW:U.glowW, uLitF:U.litF, uYear:U.year, uPaleK:U.paleK });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + TM_VERT + '\nattribute vec4 fac; attribute vec2 aux; attribute vec2 sty; attribute vec4 ext; attribute vec4 ext2; varying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\n' + TM_CULL).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + TM_GROW + '\nvFac = fac; vAux = aux; vSty = sty; vExt = ext; vExt2 = ext2; vUp = normalize(mat3(modelMatrix)*objectNormal).y; vWxz = (modelMatrix*vec4(transformed, 1.)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz; varying float vPale; uniform float uTwo; uniform float uNight; uniform float uPaint; uniform float uSnow; uniform float uToon; uniform float uTale; uniform vec3 uSun; uniform float uGlowW; uniform float uLitF; float gWin = 0.;'+NOISE+DRIFT+`
       // window opening with optional round top; returns 0..1 coverage
       float opening(vec2 f, vec2 lo, vec2 hi, float arch, vec2 e){
         float r = smoothstep(lo.x-e.x, lo.x+e.x, f.x) * (1.-smoothstep(hi.x-e.x, hi.x+e.x, f.x))
@@ -968,7 +1020,9 @@ function patchFacade(mat){
         if (uTale > 0. && s > 0.) { vec2 dp = vWxz*1.6 + bid*7.; rsn = mix(rsn, rsn * driftTone(dp, uSun, max(fwidth(dp.x), fwidth(dp.y))), uTale); s = mix(s, uSnow * smoothstep(.3, .75, vUp), uTale); }   // winter tale: drifted snow, the whole roof under it
         diffuseColor.rgb = mix(diffuseColor.rgb, rsn, s*.95);
       }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, gWin);');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, gWin);')
+      // time machine: a building whose year is only a guess is drawn pale, like an unpainted model
+      .replace('#include <opaque_fragment>', 'if (vPale > 0.){ float tl = dot(outgoingLight, vec3(.3,.59,.11)); outgoingLight = mix(outgoingLight, vec3(tl)*.62 + vec3(.3,.31,.36), vPale*.8); }\n#include <opaque_fragment>');
   };
 }
 
@@ -1443,6 +1497,7 @@ function applySeason(){
   if (riv?.mat){ styleRiver(riv, S); riv.mat.uniforms.uSky.value.copy(skyU.top.value); riv.mat.uniforms.uHor.value.copy(skyU.hor.value); }
   if (hedgeMesh) hedgeMesh.material.color.set(S.hedge).lerp(new THREE.Color(0x6b5a45), Z.leaves ? 0 : .5);
   liveBase(); liveLook();
+  if (TM.past) tmLayers();
 }
 
 /* ---------- Minsk right now ----------
@@ -1637,6 +1692,7 @@ function applyLayers(){
   if (figs) figs.group.visible = state.layers.figures;
   if (cafs) cafs.group.visible = state.layers.cafes;
   if (trf) trf.group.visible = state.layers.traffic;
+  if (TM.past) tmLayers();
   if (pinMesh) pinMesh.visible = pinStems.visible = state.layers.pins;
   labelBox.style.display = state.layers.streets ? '' : 'none';
   sun.castShadow = state.layers.shadows;
@@ -1781,7 +1837,7 @@ function animMarkers(sec){
   if (OCC) for (let n = 0; n < 24 && occI < markers.length; n++, occI++){ const m = markers[occI]; m.hid = hiddenByHouse(m.sp.position.x, m.y0, -m.sp.position.z); }
   for (const m of markers){ const { sp, halo } = m, d = camera.position.distanceTo(sp.position), k = THREE.MathUtils.clamp(d*.036, 1.3, 12);
     const beat = calm ? 1 : 1 + .05*Math.sin(sec*4.4 + m.ph);
-    m.a = m.a === undefined ? (m.hid ? 0 : 1) : THREE.MathUtils.clamp(m.a + (m.hid ? -.14 : .14), 0, 1);
+    m.a = m.a === undefined ? (m.hid ? 0 : 1) : THREE.MathUtils.clamp(m.a + (m.hid || m.gone ? -.14 : .14), 0, 1);
     sp.material.opacity = m.a; sp.visible = m.a > .02;
     sp.position.y = m.y0 + (calm ? 0 : Math.sin(sec*2.2 + m.ph)*.05*k);
     const ks = sp.userData.story !== undefined ? .8 : 1; sp.scale.set(k*.8*beat*ks, k*beat*ks, 1);
@@ -1860,8 +1916,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
   if (hit.object.userData.figure !== undefined) return showFigure(hit.object.userData.figure);
   if (hit.object.userData.resident !== undefined) return showResident(hit.object.userData.resident);
-  if (hit.object.userData.pi !== undefined) return select({ type:'b', i:hit.object.userData.pi });
-  select({ type:'b', i: hit.object.geometry.userData.fid[hit.face.a] });
+  const hpi = hit.object.userData.pi !== undefined ? hit.object.userData.pi : hit.object.geometry.userData.fid?.[hit.face.a];
+  if (hpi === undefined || !built(hpi)) return select(null);      // in the time machine: a house that is not there yet
+  select({ type:'b', i:hpi });
 });
 
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
@@ -1870,7 +1927,7 @@ renderer.domElement.addEventListener('pointerup', e => {
     const objs = []; if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
     const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
-    let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id]) sid = id; }
+    let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id] && built(pi)) sid = id; }
     if (!state.sel || !STORIES[D.bp[state.sel.i]?.id]) setHi(sid);
     renderer.domElement.style.cursor = (h0 && h0.object !== bMesh) || sid ? 'pointer' : ''; }); }
 function pinHint(){ let seen = false; try { seen = localStorage.getItem('pinHint') === '1'; localStorage.setItem('pinHint', '1'); } catch (_){ }
@@ -1922,7 +1979,7 @@ async function load(){
   status(tr('load.city'));
   loadP(.57); await breathe();
   D = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
-  prepLandmarks(D); prepFigures(D);
+  prepLandmarks(D); prepFigures(D); tmYears();
   mark('parse'); loadP(.63); await breathe();
   const FC = applyFocus();
 
@@ -1942,12 +1999,18 @@ async function load(){
   { // depth first: the buildings' shape goes into the depth buffer before anything is coloured, so the sky, the ground and the
     // far walls that end up hidden behind nearer walls are skipped instead of being shaded and then painted over.
     // The copy sits a hair further back than the real walls, so it can only ever hide what they would hide anyway.
-    const pre = new THREE.Mesh(bMesh.geometry, new THREE.MeshBasicMaterial({ colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:2, fog:false, toneMapped:false }));
+    const pre = new THREE.Mesh(bMesh.geometry, tmShape(new THREE.MeshBasicMaterial({ colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:2, fog:false, toneMapped:false }), true));
     pre.renderOrder = -1000; pre.raycast = () => {}; pre.userData.depthFirst = true; scene.add(pre); }
   mark('buildings'); loadP(.74);
   status(tr('load.detail')); await breathe();
   det = buildDetails({ D, P:P0, baseOf: bi => BASE[bi] || 0, ringV2, bInfo, toonRamp, snowy, victory: D.objects.find(o => o[0] === 'victory') });
   scene.add(det.group); window.__det = det;
+  { // the merged details (cornices, porticoes, towers...) appear with their building
+    const g = det.mesh.geometry, born = new Int16Array(g.attributes.position.count);
+    for (const [s0, n, , bi] of det.ranges){ const v = TM.born[bInfo[bi]?.pi] || 0; born.fill(v, s0, s0 + n); }
+    g.setAttribute('born', new THREE.BufferAttribute(born, 1));
+    tmHide(det.mesh.userData.mats.std); tmHide(det.mesh.userData.mats.toon);
+    det.mesh.customDepthMaterial = tmShape(new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking }), false); }
   mark('details'); loadP(.8); await breathe();
   treeMeshes = buildTrees(); scene.add(...treeMeshes);
   hedgeMesh = buildHedges(); scene.add(hedgeMesh);
@@ -2007,9 +2070,8 @@ async function load(){
       const az = (Math.atan2(tx - c.x, c.z - t.z)*180/Math.PI + 360) % 360;
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
-  if (ownSite) controls.addEventListener('change', () => { clearTimeout(hashT); hashT = setTimeout(() => { if (tour || fly || !HASHED && !moved1) return;
-    HASHED = viewLink(); try { history.replaceState(null, '', '#' + HASHED); } catch (_){ } }, 700); });
-  window.MinskMap = { goCode, viewLink, readLink, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  controls.addEventListener('change', syncHash);
+  window.MinskMap = { goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
     setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
@@ -2046,8 +2108,8 @@ const ownSite = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test
 let OPEN = '';      // the open card, for the link: b.<building>, f.<writer>, r.<resident>
 function readLink(str){
   const m = /v:\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*([\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)(?:\s*[,_]\s*(-?[\d.]+))?/i.exec(str || ''); if (!m) return null;
-  const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
-  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null };
+  const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str), ym = /[;&]y=(\d{4})\b/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
+  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null, y:ym ? +ym[1] : 0 };
 }
 const hashLink = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (_){ } return readLink(h); };
 function viewLink(){
@@ -2055,6 +2117,7 @@ function viewLink(){
   let s = viewCode() + (Math.abs(h) > 2 ? ',' + h : '');
   if (OPEN && $('#card').classList.contains('on')) s += ';o=' + encodeURIComponent(OPEN);
   if (!LIVE.on) s += ';look=' + state.style + '.' + state.season;
+  if (TM.on && TM.year <= NOW_YEAR) s += ';y=' + Math.floor(TM.year + 1e-6);
   return s;
 }
 function openCard(code){
@@ -2066,11 +2129,105 @@ function openCard(code){
 function goLink(L, ms=900){
   if (!L) return false; if (tour) endTour();
   if (L.look && (LIVE.on || L.look[0] !== state.style || L.look[1] !== state.season)){ LIVE.on = false; state.style = L.look[0]; state.season = L.look[1]; pressSegs(); nowChip(); applyStyle(); }
-  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open); return true;
+  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open);
+  if (L.y) tmOpen(L.y, false); else if (TM.on) tmClose();
+  return true;
 }
 function goCode(s){ return goLink(readLink(s)); }
 addEventListener('hashchange', () => { if (D && location.hash.slice(1) !== HASHED) goLink(hashLink()); });
-let HASHED = '', hashT = 0, LINKED = null, moved1 = false;      // on the map's own site the address follows the view, so the browser's own "share" hands out the same link
+let HASHED = '', hashT = 0, LINKED = null, moved1 = false;
+function syncHash(){ if (!ownSite) return; clearTimeout(hashT); hashT = setTimeout(() => { if (tour || fly || !HASHED && !moved1) return;
+  HASHED = viewLink(); try { history.replaceState(null, '', '#' + HASHED); } catch (_){ } }, 700); }      // on the map's own site the address follows the view, so the browser's own "share" hands out the same link
+/* ---------- time machine: the avenue as it was built ----------
+   A slider of years, from the summer of 1944 to today. Houses rise in the year they were built and the avenue carries the
+   name it had then. Only buildings that still stand today can be shown (what the war and later rebuilding took away is not
+   on today's map). Years come from OpenStreetMap and from the stories; a house with no year there gets the year of the dated
+   houses around it and is drawn pale, to say that its year is a guess. */
+const NOW_YEAR = new Date(Date.now() + 3*3600e3).getUTCFullYear();
+const TM = { on:false, min:1944, year:NOW_YEAR, shown:NOW_YEAR, playing:false, playAt:0, born:null, years:[], past:false, lastInt:-1, lastT:0, drag:false };
+const TM_HAND = { w25327560:2001 };       // years known better than the map knows them: the Palace of the Republic opened on the last day of 2001
+const TM_NAMES = [[1944, 'tm.n1'], [1952, 'tm.n2'], [1961, 'tm.n3'], [1991, 'tm.n4'], [2005, 'tm.n5']];      // the avenue's name, from which year
+const built = pi => !TM.on || !TM.born || (TM.born[pi] >> 1) <= TM.shown;
+function tmYears(){
+  const n = D.bp.length, yr = new Int16Array(n), est = new Uint8Array(n), cx = new Float32Array(n), cy = new Float32Array(n), big = new Float32Array(n);
+  D.b.forEach(r => { const v = r[0][0], pi = r[3], m = v.length/2; let a = 0, sx = 0, sy = 0;
+    for (let i=0;i<m;i++){ const j = (i+1) % m; a += v[2*i]*v[2*j+1] - v[2*j]*v[2*i+1]; sx += v[2*i]; sy += v[2*i+1]; }
+    a = Math.abs(a)/2 + 1e-3; if (a >= big[pi]){ big[pi] = a; cx[pi] = sx/m; cy[pi] = sy/m; } });
+  // "1949–1953" counts as 1953 (the year it was finished), "1860s" as 1865
+  const storyYear = t => { t = String(t || '').split('(')[0]; const m = t.match(/\d{4}/g); return m ? +m[m.length-1] + (/\d{4}s/.test(t) ? 5 : 0) : 0; };
+  const idYear = {}; for (const [id, S] of Object.entries(STORIES)){ const y = storyYear(S.y); if (y) idYear[id] = y; } Object.assign(idYear, TM_HAND);
+  const dated = [];
+  D.bp.forEach((p, i) => { if (!p) return; let y = idYear[p.id] || +p.y || 0; if (!y && p.t === 'construction') y = NOW_YEAR;
+    if (y){ yr[i] = Math.min(y, NOW_YEAR); if (big[i]) dated.push(i); } });
+  // no year on the map: the middle year of the dated houses within a short walk, marked as a guess
+  D.bp.forEach((p, i) => { if (!p || yr[i]) return; let y = 0;
+    if (big[i]) for (const [R, need] of [[90, 3], [160, 3], [260, 3], [500, 2], [1e5, 1]]){ const ys = [];
+      for (const j of dated){ const dx = cx[j] - cx[i], dy = cy[j] - cy[i]; if (dx*dx + dy*dy <= R*R) ys.push(yr[j]); }
+      if (ys.length >= need){ ys.sort((a, b) => a - b); y = ys[ys.length >> 1]; break; } }
+    const lv = parseFloat(p.l) || 0; if (lv >= 14) y = Math.max(y, 1975); else if (lv >= 9) y = Math.max(y, 1965);      // tall panel houses came late
+    yr[i] = y || 1950; est[i] = 1; });
+  TM.born = new Int16Array(n); for (let i=0;i<n;i++) TM.born[i] = yr[i]*2 + est[i];
+  TM.years = Array.from(yr).filter((y, i) => big[i]).sort((a, b) => a - b);
+}
+const tmSpeed = y => y < 1946 ? 1 : y < 1964 ? 1.5 : y < 1990 ? 4 : 7;      // years a second while playing: slowly through the years when most was built
+function tmOpen(year, play = true){
+  if (!D || !TM.born) return; if (tour) endTour();
+  TM.on = true; TM.year = THREE.MathUtils.clamp(year ?? TM.min, TM.min, NOW_YEAR); TM.playing = false; TM.playAt = play ? performance.now() + 1500 : 0; TM.lastInt = -1;
+  document.body.classList.add('tm'); $('#tm').hidden = false; $('#tmRange').min = TM.min; $('#tmRange').max = NOW_YEAR; tmUI(); syncHash();
+}
+function tmClose(){ if (!TM.on) return; TM.playing = false; TM.playAt = 0; TM.year = NOW_YEAR + 1; document.body.classList.remove('tm'); $('#tm').hidden = true; syncHash(); }      // the houses come back first; then it switches itself off
+function tmPlay(on){ TM.playAt = 0; TM.playing = on; if (on && TM.year >= NOW_YEAR) TM.year = TM.min; tmUI(); }
+function tmUI(){
+  const y = Math.min(NOW_YEAR, Math.floor(TM.year + 1e-6)); let name = TM_NAMES[0][1]; for (const [from, k] of TM_NAMES) if (y >= from) name = k;
+  $('#tmYear').textContent = y; $('#tmName').textContent = tr(name); if (!TM.drag) $('#tmRange').value = y;
+  let a = 0; for (const b of TM.years){ if (b > y) break; a++; }
+  $('#tmNote').textContent = tr('tm.count', { a, b:TM.years.length }) + ' · ' + tr('tm.note');
+  const pb = $('#tmPlay'); pb.dataset.on = TM.playing ? 1 : 0; pb.setAttribute('aria-label', tr(TM.playing ? 'tm.pause' : 'tm.play')); pb.title = pb.getAttribute('aria-label');
+  $('#tmClose').setAttribute('aria-label', tr('close')); $('#tmRange').setAttribute('aria-label', tr('tm.year'));
+}
+// what cannot rise smoothly: details kept as separate pieces, people, shop signs, markers
+function tmLayers(){
+  const past = TM.past, y = TM.on ? TM.shown : 9999;
+  const hide = o => { if (past){ if (o.userData.tmWas === undefined) o.userData.tmWas = o.visible; o.visible = false; } else if (o.userData.tmWas !== undefined){ o.visible = o === det?.newyear ? state.season === 'winter' : o.userData.tmWas; delete o.userData.tmWas; } };
+  if (fam) fam.group.visible = state.layers.residents && !past;
+  if (cafs) cafs.group.visible = state.layers.cafes && !past;
+  if (det){ for (const c of det.group.children) if (c !== det.mesh && !c.isTile && !c.userData.list) hide(c);      // roof lettering, signs, shop-window displays, parapets
+    for (const rec of TILED){ const m = rec.master; if (m.userData.list) continue; if (m.userData.balcony || rec.tiles[0]?.t.parent === det.group) hide(m); }
+    // balconies, dormers, chimneys, columns, awnings, statues: each piece is there once its house is
+    for (const im of Object.values(det.inst)){ const L = im?.userData.list; if (!L) continue;
+      const a = im.instanceMatrix.array, M0 = im.userData.M0 ||= a.slice(), vis = im.userData.tmVis ||= new Uint8Array(L.length).fill(1); let ch = false;
+      for (let i=0;i<L.length;i++){ const it = L[i], v = (TM.born[D.b[it[it.length-1]][3]] >> 1) <= y ? 1 : 0; if (v === vis[i]) continue; vis[i] = v; ch = true;
+        if (v) a.set(M0.subarray(i*16, i*16 + 16), i*16); else { a.fill(0, i*16, i*16 + 12); a[i*16 + 15] = 1; } }      // not yet: shrunk to a point where it will be
+      if (ch) im.instanceMatrix.needsUpdate = true; } }
+  if (trf) for (const c of trf.group.children) if (c.userData.balcony && !c.isTile) hide(c);
+  if (mon?.victory){ mon.victory.visible = y >= 1954; if (mon.flame) mon.flame.visible = y >= 1961; }      // the Victory monument, 1954; its eternal flame, 1961
+  if (mon){ for (const c of mon.group.children) if (c.userData.since && !c.isTile) c.visible = y >= c.userData.since;      // the TV tower, metro entrances, the Palace's frieze
+    for (const rec of TILED) if (rec.master.userData.since) rec.master.visible = y >= rec.master.userData.since;
+    for (const m of mon.signs || []) hide(m); }
+  for (const m of markers || []) m.gone = past && m.sp.userData.resident !== undefined;
+}
+// landmark models rise like the houses do
+function tmLandmarks(){
+  if (!lmk) return; const y = TM.on ? TM.shown : 9999;
+  for (const o of lmk.group.children){ if (o.userData.tmPi === undefined){ let pi = o.userData.pi ?? o.userData.tmOf; if (pi === undefined) o.traverse(c => { if (pi === undefined && c.userData.pi !== undefined) pi = c.userData.pi; }); o.userData.tmPi = pi ?? -1; o.userData.tmSy = o.scale.y; }
+    const pi = o.userData.tmPi; if (pi < 0) continue; const by = TM.born[pi] >> 1, g = sst(by - 1.2, by, y); o.visible = g > 0; o.scale.y = o.userData.tmSy*Math.max(g, .001); }
+}
+// every frame while the time machine is on. Returns true while the picture is changing.
+function tmFrame(t, dt){
+  if (!TM.on) return false;
+  if (TM.playAt && t >= TM.playAt && !TM.drag) tmPlay(true);
+  if (TM.playing){ TM.year = Math.min(NOW_YEAR, TM.year + tmSpeed(TM.year)*dt); if (TM.year >= NOW_YEAR) TM.playing = false; }
+  const was = TM.shown, target = Math.min(TM.year, NOW_YEAR + 1);
+  TM.shown = TM.playing ? TM.year : Math.abs(target - was) < .01 ? target : was + (target - was)*Math.min(1, dt*5);
+  const closing = TM.year > NOW_YEAR, changing = TM.shown !== was || TM.playing;
+  if (closing && TM.shown >= NOW_YEAR){ TM.on = false; TM.shown = TM.year = NOW_YEAR; }      // back in the present: everything as it is
+  U.year.value = TM.on ? TM.shown : 9999; const past = TM.on && TM.shown < NOW_YEAR - .5; U.paleK.value = past ? 1 : 0;
+  const yi = TM.on ? Math.floor(TM.shown) : 9999;
+  if (past !== TM.past || (yi !== TM.lastInt && t - TM.lastT > 110) || !TM.on){ TM.past = past; TM.lastInt = yi; TM.lastT = t; tmLayers(); if (TM.on) tmUI(); }
+  tmLandmarks();
+  if (changing) shadowDirty = true;
+  return changing;
+}
 /* ---------- the opening flyover: one continuous glide along the avenue, slowing at a few highlights with a caption ---------- */
 let tour = null;
 const TOUR_SEEN = 'tourSeen1';
@@ -2092,7 +2249,7 @@ function tourStops(){
    takes to read (longer captions, longer stays); between sights it simply flies, at an unhurried pace. The speed never
    jumps: each flight leaves at the drift speed of the stop behind it and arrives at the drift speed of the next. */
 function startTour(){
-  if (!D || REDUCED) return;
+  if (!D || REDUCED) return; if (TM.on) tmClose();
   select(null); fly = null;
   const S = tourStops(), n = S.length, pt = ([x, y, h]) => P(x, y, h), cams = S.map(s => pt(s.c));
   const stay = S.map((s, i) => s.cap ? THREE.MathUtils.clamp(2 + ((s.cap || '').length + (s.sub || '').length)*.028, 3.2, 5) : 0);       // seconds at each sight
@@ -2146,7 +2303,7 @@ function staticUI(){
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
   const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr');
-  nowChip();
+  nowChip(); if (TM.on) tmUI();
   $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
 }
 function setLang(l){
@@ -2162,9 +2319,16 @@ $('#langs').addEventListener('click', e => { const b = e.target.closest('button'
   L.classList.remove('open'); if (b.dataset.k !== LANG) setLang(b.dataset.k); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#langs')) $('#langs').classList.remove('open'); });
 staticUI();
-function placesUI(){ $('#places').innerHTML = ''; for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
+function placesUI(){ $('#places').innerHTML = '';
+  { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'tmOpen';
+    bt.innerHTML = '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.200 5.400A7 7 0 1 1 2 9.300M3.200 2v3.600h3.600M9 5.200V9l2.700 1.800" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(tr('tm.open'));
+    bt.addEventListener('click', () => tmOpen()); $('#places').append(bt); }
+  for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
 $('#street').addEventListener('click', streetLevel); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
+$('#tmPlay').addEventListener('click', () => tmPlay(!TM.playing)); $('#tmClose').addEventListener('click', tmClose);
+{ const r = $('#tmRange'); r.addEventListener('input', () => { TM.playing = false; TM.playAt = 0; TM.year = +r.value; tmUI(); syncHash(); });
+  r.addEventListener('pointerdown', () => { TM.drag = true; }); for (const ev of ['pointerup', 'pointercancel', 'change', 'blur']) r.addEventListener(ev, () => { TM.drag = false; }); }
 $('#nowLive').addEventListener('click', () => setHour('now')); $('#nowDay').addEventListener('click', () => setHour('day')); $('#nowNight').addEventListener('click', () => setHour('night'));
 function streetLevel(){ const v = viewNow(); flyView(v.x, v.y, 55, v.b, 6, 700); }
 function overview(){ const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
@@ -2357,9 +2521,9 @@ function tileize(master, cat, size){
       // far stand-in sharing the same instances (matrices and colours are copied alongside)
       T.far = new THREE.InstancedMesh(lowCrown(master.userData.kind), master.material, idx.length);
       T.far.castShadow = master.castShadow; T.far.userData = master.userData; T.far.matrixAutoUpdate = false; T.far.visible = false; T.near = true;
-      parent.add(T.far);
+      T.far.isTile = true; parent.add(T.far);
     }
-    tiles.push(T); parent.add(t);
+    t.isTile = true; tiles.push(T); parent.add(t);
   }
   parent.remove(master);
   const rec = { master, cat, tiles, mv:-1, cv:-1, vis:null };
@@ -2517,7 +2681,8 @@ ${state.style}/${state.season} · shadows ${renderer.shadowMap.enabled ? 'on' : 
 }
 function frame(t){
   requestAnimationFrame(frame);
-  const moving = tour || fly || held || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
+  const tmBusy = tmFrame(t, Math.min(.1, (t - (TM.ft || t))/1000)); TM.ft = t;
+  const moving = tour || fly || held || tmBusy || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
   if (moving) lastMoveT = t;
   if (paceSkip(t, moving)) return;
   // when the view rests, cars, snow and water keep moving at an even 60 pictures a second (30 on phones and tablets, to spare the battery)
@@ -2559,7 +2724,7 @@ function frame(t){
   // outline fade; on touch screens the story buildings glow briefly each time the view comes to rest
   HI.a += (HI.want - HI.a)*Math.min(1, dt*8);
   if (touchOnly && !state.sel){ if (moving) HI.rest = 0; else { HI.rest = (HI.rest || 0) + dt;
-      if (HI.rest > .7 && HI.rest < 3.2 && !HI.id){ const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return camera.position.distanceTo(P(c.x, c.y, 0)) < 700; });
+      if (HI.rest > .7 && HI.rest < 3.2 && !HI.id){ const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return built(c.pi) && camera.position.distanceTo(P(c.x, c.y, 0)) < 700; });
         if (ids.length){ maskScene.clear(); for (const id of ids) for (const m of hiMeshes(id)) maskScene.add(m); HI.id = '*'; HI.want = 1; } }
       if (HI.rest > 3.2 && HI.id === '*') HI.want = 0;
       if (HI.id === '*' && HI.want === 0 && HI.a < .02){ maskScene.clear(); HI.id = null; } } }
@@ -2579,7 +2744,7 @@ addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspe
 load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
   requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
-  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); return; }      // a link shows its own view; the flyover waits for another visit
+  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.y) setTimeout(() => tmOpen(LINKED.y, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
   let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>

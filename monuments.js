@@ -187,7 +187,7 @@ function textTexture(text, font, track){
 }
 const FRIEZES = [
   // u: along the front; n: outward front normal (data coords); c: band centre; la x ls: band size; z0..z1: height
-  { text:'ПАЛАЦ РЭСПУБЛІКІ', u:[.8,.6], n:[.6,-.8], c:[-610.8, -303.5], la:85.4, ls:113.5, z0:28.5, z1:35.2, color:0xeee9e0, ink:0x4a3c2e, tw:34 },
+  { text:'ПАЛАЦ РЭСПУБЛІКІ', u:[.8,.6], n:[.6,-.8], c:[-610.8, -303.5], la:85.4, ls:113.5, z0:28.5, z1:35.2, color:0xeee9e0, ink:0x4a3c2e, tw:34, since:2001 },
 ];
 export function buildMonuments(ctx){
   const { D, P, snowy, U } = ctx;
@@ -413,7 +413,7 @@ export function buildMonuments(ctx){
       addCyl(L, .16, .1, hh, Math.cos(a)*rr, yR, Math.sin(a)*rr, k % 3 ? RED : WHITE, 5); }
     const yT = yR, mH = Math.max(10, h - yT);
     for (let i=0;i<4;i++) addCyl(L, .45 - i*.08, .37 - i*.08, mH/4, 0, yT + i*mH/4, 0, i % 2 ? WHITE : RED, 6);
-    const m = new THREE.Mesh(merged(L), vmat()); m.position.copy(P(x, y, 0)); m.castShadow = true; group.add(m);
+    const m = new THREE.Mesh(merged(L), vmat()); m.position.copy(P(x, y, 0)); m.castShadow = true; m.userData.since = 1956; group.add(m);      // television came to Minsk on 1 January 1956
   }
   // metro entrances: granite-walled stair wells with the red "M" / "пераход" light box on a post at the open end
   const metros = by('metro');
@@ -441,6 +441,7 @@ export function buildMonuments(ctx){
     const well = new THREE.InstancedMesh(wg, [0,1,2,3,4,5].map(i => i === 2 ? new THREE.MeshLambertMaterial({ map:stex }) : new THREE.MeshLambertMaterial({ color:0x6f6a64 })), metros.length);
     for (let i=0;i<metros.length;i++){ im.getMatrixAt(i, M); well.setMatrixAt(i, M); }
     im.castShadow = im.receiveShadow = true; pole.castShadow = true; group.add(im, pole, sign, well); out.metroSign = sign;
+    for (const o of [im, pole, sign, well]) o.userData.since = 1984;      // the metro opened in 1984
   }
   // planters: granite flower boxes (flowers in summer, fir branches in winter) and round pots holding thujas
   for (const kind of [0, 1]){
@@ -474,6 +475,7 @@ export function buildMonuments(ctx){
     const tw = F.tw, plane = new THREE.Mesh(new THREE.PlaneGeometry(tw, tw/16), new THREE.MeshStandardMaterial({ color:F.ink, map:tex, alphaMap:tex, transparent:true, alphaTest:.05, depthWrite:false, roughness:.45, metalness:.5 }));
     const fx = F.c[0] + F.n[0]*(F.ls/2 + .06), fy = F.c[1] + F.n[1]*(F.ls/2 + .06);
     plane.position.copy(P(fx, fy, F.z0 + H*.5)); plane.rotation.y = th; group.add(plane);
+    box.userData.since = plane.userData.since = F.since || 0;      // for the time machine: not there before this year
   }
   for (const sg of SIGNS){
     const { tex, aspect } = textTexture(sg.text, sg.font, sg.track || 0), H = sg.h*1.25;
@@ -489,7 +491,7 @@ export function buildMonuments(ctx){
       g.fillStyle = 'rgba(150,170,180,.35)'; g.fillRect(16, r + 6, W/2 - 22, Hh - r - 20); g.fillRect(W/2 + 6, r + 6, W/2 - 22, Hh - r - 20);
       const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace;
       const d = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), new THREE.MeshStandardMaterial({ map:t2, transparent:true, alphaTest:.5, roughness:.6 }));
-      const o2 = (sg.off ?? .12) - .04; d.position.copy(P(sg.p[0] + sg.n[0]*o2, sg.p[1] + sg.n[1]*o2, dh/2)); d.rotation.y = m.rotation.y; group.add(d);
+      const o2 = (sg.off ?? .12) - .04; d.position.copy(P(sg.p[0] + sg.n[0]*o2, sg.p[1] + sg.n[1]*o2, dh/2)); d.rotation.y = m.rotation.y; group.add(d); out.signs.push(d);
     }
   }
   return out;

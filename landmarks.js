@@ -610,13 +610,13 @@ export function buildLandmarks(ctx){
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const tg = new THREE.CylinderGeometry(T.r, T.r, T.h, 48, 1, true, -T.arc/2, T.arc); tg.translate(0, T.y + T.h/2, 0);
       const tm = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ color:T.ink, map:tex, alphaMap:tex, transparent:true, alphaTest:.08, depthWrite:false, roughness:.5, metalness:.4 }));
-      tm.position.copy(m.position); tm.rotation.y = m.rotation.y; group.add(tm); }
+      tm.position.copy(m.position); tm.rotation.y = m.rotation.y; tm.userData.tmOf = pi; group.add(tm); }
     if (model.flat){ const T = model.flat, cv = document.createElement('canvas'); cv.width = 2048; cv.height = 256;
       const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.font = 'italic 600 150px "Snell Roundhand", "Segoe Script", "Brush Script MT", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(T.s, 1024, 132, 1980);
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const tm = new THREE.Mesh(new THREE.PlaneGeometry(T.w, T.h), new THREE.MeshStandardMaterial({ color:T.ink, map:tex, alphaMap:tex, transparent:true, alphaTest:.08, depthWrite:false, roughness:.6 }));
-      tm.position.set(T.x, T.y, T.z); const holder = new THREE.Group(); holder.position.copy(m.position); holder.rotation.y = m.rotation.y; holder.add(tm); group.add(holder); }
+      tm.position.set(T.x, T.y, T.z); const holder = new THREE.Group(); holder.position.copy(m.position); holder.rotation.y = m.rotation.y; holder.add(tm); holder.userData.tmOf = pi; group.add(holder); }
     return m;
   };
   const cb = CIRCUS.bearing*D2R;
