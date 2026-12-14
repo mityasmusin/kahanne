@@ -1,0 +1,2273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Independence Avenue, Minsk, in 3D</title>
+<meta name="claude:search" content="An interactive 3D map of central Minsk along Independence Avenue and Lenina, Karla Marksa, Kiselyova and Zakharova streets, built from OpenStreetMap with facade details: cornices, balconies, dormers, porticos, towers, monuments, lamps, fountains, a river with embankments and bridges, cars and people. A naive-painting style is the default, with realistic, map, night and paper-model looks and four seasons including snowy winter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#14161c);--ink:light-dark(#1b1d22,#eceae6);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3ddd3,#2c3039);--acc:#c8102e;--panel:light-dark(rgba(251,248,243,.94),rgba(20,22,28,.92))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#card ol.tl{list-style:none;margin:10px 0 4px;padding:0;border-left:2px solid #c9b48e;font-size:13px;color:#555}#card ol.tl li{padding:2px 0 2px 10px;position:relative}#card ol.tl li:before{content:'';position:absolute;left:-5px;top:8px;width:8px;height:8px;border-radius:50%;background:#c9b48e}
+#tourCap{position:fixed;left:50%;bottom:120px;transform:translate(-50%,8px);max-width:min(560px,86vw);text-align:center;padding:12px 18px;border-radius:14px;background:light-dark(rgba(255,252,245,.9),rgba(24,26,32,.88));box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transition:opacity .6s,transform .6s;pointer-events:none;z-index:30}
+#tourCap.on{opacity:1;transform:translate(-50%,0)}#tourCap b{display:block;font-size:17px;letter-spacing:.01em}#tourCap span{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}
+#tourSkip{position:fixed;right:16px;bottom:120px;z-index:31;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:13px;cursor:pointer;display:none}
+body.touring #tourSkip{display:block}
+#loadq{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,#1d2433 0%,#0e1219 75%);transition:opacity 1.2s ease}
+#loadq p{margin:0;padding:0 24px;font:italic 400 clamp(26px,5vw,52px)/1.2 Georgia,"Times New Roman",serif;color:#f3e6c8;text-align:center;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.5);animation:lqIn 1.6s ease both}
+#loadq.out{opacity:0}
+#loadbar{position:relative;width:min(240px,54vw);height:3px;margin-top:30px;border-radius:2px;background:rgba(243,230,200,.16);overflow:hidden;animation:lqIn 1.6s ease both}
+#loadbar i{position:absolute;inset:0;border-radius:2px;background:#f3e6c8;transform-origin:0 50%;transform:scaleX(.04);transition:transform .7s cubic-bezier(.2,.6,.3,1)}
+#loadbar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:lqSheen 1.5s linear infinite}
+@keyframes lqSheen{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
+@keyframes lqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#loadq p,#loadbar{animation:none}#loadq{transition:none}#loadbar::after{display:none}#loadbar i{transition:none}}
+</style>
+</head>
+<body>
+<style>
+#map{position:fixed;inset:0;touch-action:none}
+#map canvas{display:block}
+#top{z-index:2;position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+#head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px}
+h1{font:600 21px/1.1 Unbounded,sans-serif;margin:0;flex:1;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+#tog{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
+#body{overflow:auto;padding:0 16px 14px}
+#top.closed #body{display:none}
+.lead{margin:0 0 10px;color:var(--mute);font-size:14px}
+label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#langs{flex-wrap:nowrap;gap:2px}#langs:not(.open) button[aria-pressed=false]{display:none}#langs button{min-height:34px;padding:4px 8px;font-size:13px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px}
+.chk label{display:flex;align-items:center;gap:6px;min-height:34px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+#q{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1f26)}
+#res{list-style:none;margin:4px 0 0;padding:0}
+#res button{width:100%;text-align:left;background:none;border:0;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:14px}
+#res button:hover{background:light-dark(#efe9df,#262a33)}
+#res small{color:var(--mute)}
+#legend{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px}
+#legend div{display:flex;align-items:center;gap:8px}
+#legend i{width:22px;height:12px;border-radius:3px;flex:none}
+</style>
+<div id="map" aria-label="3D map of Independence Avenue, Minsk"></div>
+<div id="loadq" lang="be"><p>ці то горад, ці то каханне</p><div id="loadbar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div></div>
+<section id="top">
+  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="true">–</button></div>
+  <div id="body">
+    <p class="lead" id="status"></p>
+    <label class="h" for="q" id="lFind">Find a place</label>
+    <input id="q" type="search" placeholder="Building, street or memorial" autocomplete="off">
+    <ul id="res"></ul>
+    <label class="h" id="lStyle">Style</label>
+    <div class="seg" id="styles"></div>
+    <label class="h" id="lSeason">Season</label>
+    <div class="seg" id="seasons"></div>
+    <label class="h" style="display:none">Colour buildings by</label>
+    <div class="seg" id="modes" style="display:none"></div>
+    <div id="legend" style="display:none"></div>
+    <label class="h" id="lShow">Show</label>
+    <div class="chk" id="layers"></div>
+    <p id="attr"></p>
+  </div>
+</section>
+
+<style>
+#card{z-index:3;position:fixed;right:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:16px 18px;display:none;backdrop-filter:blur(8px);max-height:calc(100vh - 80px);overflow:auto}
+#card.on{display:block}
+#card h2{font:600 17px/1.25 Unbounded,sans-serif;margin:0 40px 4px 0}
+#card .sub{color:var(--mute);margin:0 0 10px;font-size:14px}
+#card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+#card dt{color:var(--mute)}
+#card dd{margin:0}
+#card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:22px;cursor:pointer;border-radius:8px}
+#card .links{margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+#card blockquote.quote{font-size:18px;line-height:1.4;font-family:Georgia,'Times New Roman',serif}
+#card blockquote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--acc);font-size:14px}
+@media(max-width:700px){#card{top:auto;bottom:40px;right:16px}}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:700;color:var(--lc,#2a2c31);text-shadow:0 0 3px var(--lh,#fff),0 0 3px var(--lh,#fff),0 0 6px var(--lh,#fff);will-change:transform}
+#attr{margin:14px 0 0;font-size:11px;color:var(--mute)}
+#attr a{color:inherit}
+#help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 32px);position:fixed;left:16px;bottom:8px;font-size:12px;color:var(--mute);background:var(--panel);padding:3px 8px;border-radius:6px}
+@media(max-width:700px){#help{display:none}}
+</style>
+<style>
+#nav{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100vh - 110px);gap:6px}
+#nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;font-size:19px;line-height:1;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#nav button:active{background:light-dark(#efe9df,#262a33)}
+#nav .gap{height:6px}
+#nav button svg{pointer-events:none}
+#places{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:1;display:flex;gap:6px;max-width:calc(100vw - 24px);overflow-x:auto;padding:4px;scrollbar-width:none}
+#places::-webkit-scrollbar{display:none}
+#places button{flex:none;font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;backdrop-filter:blur(8px)}
+#places button:hover{border-color:var(--acc)}
+#toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px;display:none;max-width:calc(100vw - 32px)}
+#toast.on{display:block}
+#toast input{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:13px;width:min(300px,70vw);margin-top:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#1c1f26);color:inherit}
+@media (max-height:520px){#nav button{width:36px;height:36px}#nav{gap:4px}}
+/* with a mouse, turning, tilting and zooming are on the mouse: keep only the view buttons */
+@media (hover:hover) and (pointer:fine){#nav button[data-a],#nav .gap{display:none}}
+@media (pointer:coarse){#nav button{width:38px;height:38px;border-radius:10px;font-size:16px}#nav{gap:4px;right:10px}#nav .gap{height:2px}}
+#needle{display:block;transition:none}
+</style>
+<div id="nav" aria-label="Map view controls">
+  <button id="north" title="Reset to north (N)" aria-label="Compass: reset view to north"><svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 15 11H7Z" fill="#c8102e"/><path d="M11 20 7 11h8Z" fill="currentColor" opacity=".55"/><text x="11" y="9.6" font-size="0" fill="#fff">N</text></svg></button>
+  <div class="gap"></div>
+  <button data-a="rl" title="Rotate left (Q)" aria-label="Rotate left">⟲</button>
+  <button data-a="rr" title="Rotate right (E)" aria-label="Rotate right">⟳</button>
+  <button data-a="tu" title="Tilt up (R)" aria-label="Tilt towards the horizon">⤒</button>
+  <button data-a="td" title="Tilt down (F)" aria-label="Tilt towards a top-down view">⤓</button>
+  <div class="gap"></div>
+  <button data-a="zi" title="Zoom in (+)" aria-label="Zoom in">+</button>
+  <button data-a="zo" title="Zoom out (−)" aria-label="Zoom out">−</button>
+  <div class="gap"></div>
+  <button id="street" title="Street level (V)" aria-label="Drop to street level"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.5" r="2.6" fill="currentColor"/><path d="M6.5 20v-7.5a4.5 4.5 0 0 1 9 0V20z" fill="currentColor"/></svg></button>
+  <button id="over" title="Overview (O)" aria-label="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button id="tourBtn" title="Play the tour (T)" aria-label="Play the flyover tour"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 4.5v13l11-6.5z" fill="currentColor"/></svg></button>
+  <button id="share" title="Copy this view as a short code (C)" aria-label="Copy this view as a short code"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.5c-3.3 0-6 2.6-6 5.9 0 4.3 6 11.1 6 11.1s6-6.800 6-11.100c0-3.300-2.700-5.900-6-5.900z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="8.500" r="2" fill="currentColor"/></svg></button>
+</div>
+<nav id="places" aria-label="Jump to a place"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tourCap" aria-live="polite"><b></b><span></span></div><button id="tourSkip" type="button">Skip tour ✕</button>
+<div id="labels"></div>
+<aside id="card" aria-live="polite"></aside>
+<div id="help">Drag to move · right-drag or Shift-drag to turn and tilt · scroll zooms to the pointer · double-click to fly in · arrows or WASD to move · click a building</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import { T, LANGS, FIG_I18N } from './i18n.js';
+import { STORIES_I18N } from './stories.i18n.js';
+import { RES_I18N } from './residents.i18n.js';
+import { STORIES } from './stories.js';
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildDetails, colourDetails, CLS } from './details.js';
+import { buildMonuments, animateMonuments, fenceTex } from './monuments.js';
+import { buildRiver, styleRiver } from './river.js';
+import { buildTraffic, animateTraffic, personGeometry, tintWhiteOnly } from './traffic.js';
+import { prepLandmarks, buildLandmarks } from './landmarks.js';
+import { buildParks } from './parks.js';
+import { buildWinter } from './winter.js';
+import { RESIDENTS } from './residents.js';
+import { prepFigures, buildFigures, buildAttendant } from './figures.js';
+import { buildCafes } from './cafes.js';
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status = t => { $('#status').textContent = t; };
+/* ---------- language: Belarusian by default, Russian and English on request ---------- */
+let LANG = 'be'; try { const l = localStorage.getItem('lang'); if (l === 'ru' || l === 'en') LANG = l; } catch (_){ }
+const tr = (k, v) => { let s = T[k]?.[LANG] ?? T[k]?.en ?? k; if (v) for (const n in v) s = s.replace('{' + n + '}', v[n]); return s; };
+let cardAgain = null;
+
+/* ---------- Styles: add a new look by adding an entry here ----------
+   real: use OpenStreetMap wall/roof colours and a realistic palette; night: lit windows */
+const STYLES = {
+  cartoon: null,
+  paint: { label:'Painted', sky:[0x3f86d6,0xc4dcef], fog:[0xdbe6ef,1700,6800], exposure:1.06, env:0.3, paint:true, real:true,
+    ground:[0xcdc3ac,0xc0b59c], green:[0x7aa04a,0x6a9240], wood:[0x5d8a3c,0x4e7a33], flower:[0x8fae4a,0xe0604a], plaza:[0xdcd1bc,0xcdc2ac],
+    water:[0x3d93ad,0x2f7f99], road_major:[0x6e6f73,0x636468], road_minor:[0x7a7b7f,0x6e6f73], road_service:[0x8a8780,0x7e7b74], road_path:[0xd0c4aa,0xc1b398], road_cycle:[0xb4644e,0xa55a46],
+    rail:0x3b3a38, sidewalk:[0xd4cab7,0xc5bba7], curb:0xa69d8f, mark:0xf6f2e8, marks:true,
+    broad:0xffffff, conifer:0x2f5a3a, birch:0xffffff, trunk:0x4b3a2e, hedge:0x4e7a33, branch:0x4a3d35,
+    sun:[1.6,0xfff0d4], amb:[2.25,0xe8f0ff,0xc9b896], lab:['#2b2420','#fbf6ea'] },
+  real: { label:'Realistic', sky:[0x4686d4,0xc6dcef], fog:[0xd0e0ec,1800,7500], exposure:1.08, env:0.55,
+    ground:[0xb3b1a8,0xa3a78f], green:[0x6c8c3f,0x58772f], wood:[0x4d6b2c,0x3c5a24], flower:[0x8a9a48,0xc9584a],
+    plaza:[0xc4bfb4,0xb4afa4], water:[0x3f6a86,0x2f5670], road_major:[0x55575a,0x4b4d50], road_minor:[0x5e6063,0x55575a],
+    road_service:[0x6a6b6a,0x61625f], road_path:[0xaeaaa1,0x9f9b92], road_cycle:[0x9a4e3e,0x8d4637], rail:0x3b3a38, sidewalk:[0xbab6ad,0xa9a59c], curb:0x9d9a94, mark:0xe8e6df, marks:true,
+    broad:0x5a7c33, conifer:0x2e4a2b, birch:0x86a043, trunk:0x5b4432, hedge:0x4c6b2a,
+    sun:[3.0,0xfff0d6], amb:[0.95,0xcfe0ff,0x8b7f66], real:true, lab:['#1d1f24','#ffffff'] },
+  map: { label:'Map', sky:[0xdfe8ef,0xdfe8ef], fog:[0xdfe8ef,2600,7000], exposure:1.05, env:0.25,
+    ground:[0xe9e4da,0xe6e0d4], green:[0xbcd39a,0xb4cc90], wood:[0x9fc07f,0x97b877], flower:[0xc8d79c,0xe3a0a0], plaza:[0xf4f0e8,0xf0ece3],
+    water:[0x8fc1dc,0x86b9d4], road_major:[0xffffff,0xffffff], road_minor:[0xfbfaf7,0xfbfaf7], road_service:[0xf2efe9,0xf2efe9], road_path:[0xe0d6c4,0xe0d6c4], road_cycle:[0xeab3a0,0xeab3a0], rail:0x8a8378, sidewalk:[0xefebe3,0xefebe3], curb:0xd8d2c6, mark:0xffffff,
+    building:0xf3efe8, heritage:0xf0e0cc, worship:0xf0dfb0, broad:0x5f9150, conifer:0x3f7046, birch:0x79a05a, trunk:0x7a5a3c, hedge:0x5f9150,
+    sun:[2.1,0xfff3e0], amb:[1.2,0xdfe8ff,0xb8a890], lab:['#2a2c31','#ffffff'] },
+  night: { label:'Night', sky:[0x070b18,0x26324f], fog:[0x1a2440,1600,6200], exposure:1.35, env:0.2, night:true, real:true,
+    ground:[0x2d323d,0x282d36], green:[0x22352a,0x1d2e24], wood:[0x1b2c21,0x17261c], flower:[0x26382a,0x3a2a2e], plaza:[0x3d3f47,0x37393f],
+    water:[0x1a3550,0x152d45], road_major:[0x6d5c40,0x625238], road_minor:[0x4c4740,0x45403a], road_service:[0x3b3b3e,0x353538], road_path:[0x3c3e45,0x36383f], road_cycle:[0x4a3433,0x42302f], rail:0x5d6577, sidewalk:[0x45464c,0x404147], curb:0x55565c, mark:0x9a978e, marks:true,
+    broad:0x2e4a36, conifer:0x1f3626, birch:0x3a553f, trunk:0x352c26, hedge:0x263d2b,
+    sun:[0.45,0x9db3ff], amb:[1.15,0x7183bd,0x232a38], lab:['#f0e6cf','#0b1020'] },
+  paper: { label:'Paper model', sky:[0xf3f2ef,0xf3f2ef], fog:[0xf3f2ef,3000,7500], exposure:1.0, env:0.5, paper:true,
+    ground:[0xe6e4df,0xe6e4df], green:[0xdcdcd5,0xdcdcd5], wood:[0xd2d2ca,0xd2d2ca], flower:[0xdcdcd5,0xdcdcd5], plaza:[0xeeece8,0xeeece8],
+    water:[0xc9d3d9,0xc9d3d9], road_major:[0xf7f6f3,0xf7f6f3], road_minor:[0xf5f4f1,0xf5f4f1], road_service:[0xefeeea,0xefeeea], road_path:[0xe2e0db,0xe2e0db], road_cycle:[0xe6d6d0,0xe6d6d0], rail:0xb8b5ae, sidewalk:[0xefeeea,0xefeeea], curb:0xdedcd6, mark:0xffffff,
+    building:0xffffff, heritage:0xffffff, worship:0xffffff, broad:0xe1e2da, conifer:0xd5d7cd, birch:0xe6e7df, trunk:0xc2beb5, hedge:0xdcdcd5,
+    sun:[2.0,0xffffff], amb:[1.3,0xffffff,0xd8d6d0], lab:['#4a4a48','#ffffff'] },
+};
+/* cartoon: a naive-painting look. Warm ochre, peach and olive walls with white trim, brown tile and slate roofs,
+   lilac-grey streets, round tree crowns with their dark branches drawn on, a brushed teal sky and flat, almost
+   shadowless light. Small architectural differences matter little in it, which makes it forgiving. */
+STYLES.cartoon = { ...STYLES.paint, label:'Cartoon', cartoon:true, sky:[0x1f6fae,0x86c9dc], fog:[0x9ed2e2,2400,8200], exposure:1.0,
+  ground:[0xcbc5be,0xc0b9b2], green:[0x6a9450,0x5f8847], wood:[0x5c8848,0x527c40], flower:[0x8fb84a,0xe0604a], plaza:[0xcfcbca,0xc3bebd],
+  water:[0x2f86c4,0x2a74b0], road_major:[0x8d8c98,0x83828e], road_minor:[0x96959f,0x8c8b95], road_service:[0x9f9da4,0x95939a],
+  road_path:[0xd8cfbd,0xcdc3b0], road_cycle:[0xc06a50,0xb3604a], sidewalk:[0xcccacd,0xc1bfc3], curb:0xa5a2a6, mark:0xfaf8f2,
+  conifer:0x2f7a68, trunk:0x3a2c26, branch:0x2e2622, hedge:0x4f8a3f,
+  sun:[1.15,0xfff4e0], amb:[2.0,0xf4f6ff,0xe4d8c2], lab:['#2a2018','#fffaf0'] };
+// walls and roofs for the naive look, used where a building has no checked colour of its own
+const NAIVE_WALLS = [0xe9c877,0xe6bf6a,0xf0d48a,0xe8b98a,0xdf9f6a,0xe6c9a8,0xc9cf9e,0xd6d2c4,0xcfc6cf,0xf0e2b8,0xe3b0a0,0xd9c28a,0xe9c877,0xf0d48a];
+const NAIVE_ROOFS = [0x8a4a35,0x9a5540,0x7a4030,0x6f7f8c,0x5f6d78,0x8f6048,0x70564a,0x8a4a35];
+const NAIVE_FLAT = [0x94604a,0x7a828c,0xa06a52,0x6f7780,0x8a5a48,0x8a7466];
+// crown colours for the naive look, by season
+const NAIVE_CROWNS = {
+  spring:[0x8fbf4a,0x6fae45,0xa6cf62,0x4f9a48,0xf0c4d0,0xf4efe2,0xc7b0d8,0x7fb85a],
+  summer:[0x4f9a3f,0x3f8a3a,0x67a845,0x2f7a40,0x7fb24a,0x5a9a36],
+  autumn:[0xd9772b,0xc45a28,0x9a5a2c,0xe0a030,0x7f9a3c,0x5f8a3a,0xb8862b,0x8a4a2a,0xe6b84a,0x6f9a44] };
+/* realistic palettes when OpenStreetMap has no colour */
+const WALLS_OLD = [0xe9dfc8,0xf0e6cf,0xe6d9b4,0xddd2bd,0xeadfcf,0xd9cfba,0xf2eadb];
+const WALLS_NEW = [0xe7e5e0,0xd9d7d2,0xcfcfcb,0xece9e3,0xd2cdc4,0xbfc3c4,0xe0ddd5];
+const ROOFS_PITCHED = [0x6f7376,0x5f6467,0x7c5547,0x55665c,0x7a7e80,0x8a5b48];
+const ROOF_FLAT = [0x8f8c86,0x9a978f,0x85827c];
+
+/* painted look: warm, saturated facades and tiled roofs, as in naive paintings of Minsk */
+// Minsk facades are mostly cream, warm white, pale yellow, light beige and grey; hardly anything is orange
+const PAINT_WALLS = [0xefe6d2,0xf3efe6,0xeee0b0,0xe3d6bd,0xd9d8d3,0xcfc8bb,0xe8e2d4,0xe9dcae,0xdcdcd6,0xe6dccb];
+const PAINT_ROOFS = [0x9a9da0,0x6f7378,0x868a8e,0x7a5446,0x6f8070,0x8b8e92,0x5f6468,0xa3a6a8];   // mostly grey sheet metal, a few brown tiles
+
+/* ---------- Seasons: edit or add entries here; the default is state.season ----------
+   snow: 0-1 cover on roofs, ground, conifers and hedges; snowfall: falling flakes; leaves: false = bare deciduous trees;
+   broad/birch: crown colours to pick from; holes: 0-1 how much the branches show through the leaves;
+   grass: tint for lawns and woods; skyGrey: how overcast the sky turns; fairy: pastel winter-tale sky and glittering snow */
+const SEASONS = {
+  winter: { label:'Winter', snow:1, snowfall:true, leaves:false, grass:0x8e9873, skyGrey:0, fairy:true,
+    broad:[0x6d7a4a], birch:[0x8a9a55] },
+  spring: { label:'Spring', snow:0, snowfall:false, leaves:true, holes:.3, grass:0x86b44a, skyGrey:0,
+    broad:[0x8fbf4a,0x9fcd55,0x7fb23f,0xa6cf62,0xf2c9d6,0xf6efe6], birch:[0xa9cf5a,0xb5d86a] },
+  summer: { label:'Summer', snow:0, snowfall:false, leaves:true, holes:.12, grass:0x6c8c3f, skyGrey:0,
+    broad:[0x4f7d2f,0x5d8a35,0x46702b,0x66923a,0x58823a], birch:[0x75a03e,0x82aa45] },
+  autumn: { label:'Autumn', snow:0, snowfall:false, leaves:true, holes:.4, grass:0x8e9150, skyGrey:.15,
+    broad:[0xd8792c,0xe5b23a,0x8a9a3c,0xb5482a,0x6f8a3a,0xc9962e,0xe08a2e], birch:[0xe5c048,0xd9a83a,0xeccb5a] },
+};
+const U = { two:{ value:1 }, paint:{ value:0 }, toon:{ value:0 }, snow:{ value:0 }, night:{ value:0 }, time:{ value:0 }, glitter:{ value:0 },
+  tale:{ value:0 }, sun:{ value:new THREE.Vector3(0, 1, 0) } };   // shared shader controls (tale: the winter-tale look; sun: direction to the sun)
+const SNOWC = 'vec3(.93,.95,.99)';
+/* smooth value noise for every shader. The random lattice lives in a small texture; each texel carries the four corners
+   of its cell, so one fetch replaces four sine hashes and the blend between corners stays exact */
+U.noiseT = { value:(() => { const N = 512, v = new Uint8Array(N*N), d = new Uint8Array(N*N*4); let a = 0x9e3779b9;
+  for (let i=0;i<N*N;i++){ a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; v[i] = ((t ^ (t >>> 14)) >>> 0) >>> 24; }
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const k = (y*N + x)*4, x1 = (x + 1) & (N - 1), y1 = (y + 1) & (N - 1);
+    d[k] = v[y*N + x]; d[k+1] = v[y*N + x1]; d[k+2] = v[y1*N + x]; d[k+3] = v[y1*N + x1]; }
+  const tx = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType); tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.needsUpdate = true; return tx; })() };
+const NOISE_VN = `
+uniform sampler2D uNoiseT;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = p - i; f = f*f*(3.-2.*f);
+  vec4 t = texelFetch(uNoiseT, ivec2(i) & 511, 0);
+  return mix(mix(t.x, t.y, f.x), mix(t.z, t.w, f.x), f.y); }`;
+
+/* ---------- Colour modes ---------- */
+const ERAS = [
+  [0,1799,'Before 1800',0x7a1f2b],[1800,1899,'1800–1899',0xc8102e],[1900,1940,'1900–1940',0xe9822e],
+  [1941,1960,'1941–1960',0xf2c14e],[1961,1991,'1961–1991',0x5aa4a0],[1992,2100,'1992 onward',0x3561a8]];
+const TYPES = [
+  ['Housing',0xe0b07a,t=>/^(apartments|residential|house|detached|dormitory)$/.test(t)],
+  ['Shops & offices',0x6f9fd8,t=>/^(commercial|retail|office|hotel|kiosk|supermarket)$/.test(t)],
+  ['Public & culture',0xb889c9,t=>/^(public|civic|government|university|school|college|hospital|museum|theatre|train_station|transportation|stadium|kindergarten)$/.test(t)],
+  ['Religious',0xc8102e,(t,p)=>p.rel||/^(church|cathedral|chapel|mosque|synagogue|monastery)$/.test(t)],
+  ['Industrial & service',0x9a948a,t=>/^(industrial|warehouse|service|garage|garages|roof|construction|transformer_tower)$/.test(t)],
+];
+const HRAMP = [[0,0xf6efd9],[12,0xf4c98a],[25,0xe8854a],[45,0xc8102e],[80,0x5a0c2a]];
+const lerpC = (a,b,t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
+const UNKNOWN = 0xd9d5ce;
+const MODES = {
+  style: { label:'Style', color:null, legend:()=>[] },
+  height:{ label:'Height', color:(p,h) => { for (let i=1;i<HRAMP.length;i++) if (h<=HRAMP[i][0]) return lerpC(HRAMP[i-1][1],HRAMP[i][1],(h-HRAMP[i-1][0])/(HRAMP[i][0]-HRAMP[i-1][0])); return new THREE.Color(HRAMP.at(-1)[1]); },
+    legend:()=>HRAMP.map(([h,c])=>[c, h? `${h} m` : 'Low']) },
+  year:  { label:'Year built', color:p => { if (!p.y) return UNKNOWN; const e = ERAS.find(e=>p.y>=e[0]&&p.y<=e[1]); return e? e[3] : UNKNOWN; },
+    legend:()=>[...ERAS.map(e=>[e[3],e[2]]), [UNKNOWN,'No date in OpenStreetMap']] },
+  type:  { label:'Type', color:p => { const r = TYPES.find(([,,f])=>f(p.t||'',p)); return r? r[1] : UNKNOWN; },
+    legend:()=>[...TYPES.map(([l,c])=>[c,l]), [UNKNOWN,'Other or unspecified']] },
+};
+
+const PIN = { memorial:['Memorials & plaques',0xc8102e], artwork:['Public art',0x3561a8], museum:['Museums & sights',0xe9822e], other:['Other historic',0x6b4fa0] };
+const pinKind = k => k==='memorial'||k==='monument'||k==='tomb'||k==='wayside_cross' ? 'memorial' : k==='artwork' ? 'artwork' : (k==='museum'||k==='attraction'||k==='viewpoint') ? 'museum' : 'other';
+
+const state = { style:'cartoon', season:'winter', mode:'style', layers:{ trees:true, traffic:true, snowfall:true, pins:false, residents:true, figures:true, cafes:true, streets:false, shadows:true }, sel:null };
+
+/* ---------- Renderer, sky, light ---------- */
+const box = $('#map');
+// on high-density screens the pixels are small enough that multisampling costs more than it shows
+const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 1.5, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;     // the shadow map is redrawn only when the view box moves or the scene changes
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 3, 14000);
+const controls = new MapControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .11; controls.panSpeed = 1.7; controls.zoomToCursor = true; controls.zoomSpeed = 1.4; controls.rotateSpeed = .7;
+controls.maxPolarAngle = Math.PI*0.48; controls.minDistance = 8; controls.maxDistance = 5200;
+controls.screenSpacePanning = false;
+
+const skyU = { top:{ value:new THREE.Color() }, hor:{ value:new THREE.Color() }, cloud:{ value:0 }, cloudC:{ value:new THREE.Color(0xffffff) }, brush:{ value:0 }, tale:U.tale, sunD:U.sun, uNoiseT:U.noiseT };
+const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 16), new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false, uniforms:skyU,
+  vertexShader:'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader:`uniform vec3 top; uniform vec3 hor; uniform float cloud; uniform vec3 cloudC; uniform float brush; uniform float tale; uniform vec3 sunD; varying vec3 vP;
+${NOISE_VN}
+float fbm(vec2 p){ return .5*vn(p)+.3*vn(p*2.3)+.2*vn(p*5.1); }
+void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0., 1.);
+  vec3 c = mix(hor, top, pow(h, .55));
+  float sdot = max(dot(d, sunD), 0.);
+  if (tale > 0.){   // winter tale: a band of pale gold along the horizon and a warm glow round the low sun
+    c = mix(c, vec3(1.,.9,.7), tale*exp(-h*13.)*.42);
+    c = mix(c, vec3(1.,.82,.62), tale*pow(sdot, 5.)*.5);
+  }
+  vec2 q = d.xz/(d.y+.12)*1.6;
+  if (d.y > .02 && cloud > 0.){      // clouds only exist above the horizon
+    float cl = smoothstep(.46, .7, fbm(q + vec2(3.1, 7.7))) * smoothstep(.02, .14, d.y);
+    c = mix(c, cloudC, cl*cloud*(1. - brush*.75)); }
+  if (brush > 0.){
+    // painted sky: long horizontal brush strokes, darker blue dabs high up and pale streaks of cloud lower down
+    float az = atan(d.z, d.x), wr = smoothstep(2.4, 3.14159, abs(az))*.5, az2 = az - sign(az)*6.28318;
+    float e1 = d.y*34., e2 = d.y*80.;
+    float sA = mix(vn(vec2(az*2.6, e1)), vn(vec2(az2*2.6, e1)), wr), sB = mix(vn(vec2(az*6.5 + 5., e2)), vn(vec2(az2*6.5 + 5., e2)), wr);
+    float st = sA*.62 + sB*.38;
+    c = mix(c, c*vec3(.66,.8,.97), brush*smoothstep(.48, .7, st)*.85);
+    c = mix(c, c*1.14 + vec3(.03,.07,.07), brush*smoothstep(.5, .26, st)*.75);
+    if (d.y > .02 && d.y < .8){       // the pale streaks of cloud lie in a band above the horizon
+      float wc = mix(vn(vec2(az*1.7 + 11., d.y*22. + 3.)), vn(vec2(az2*1.7 + 11., d.y*22. + 3.)), wr)*.7 + sB*.3;
+      c = mix(c, cloudC, brush*smoothstep(.6, .78, wc)*.62*smoothstep(.02, .2, d.y)*(1. - smoothstep(.45, .8, d.y))); }
+  }
+  if (tale > 0.){   // the sun itself: a pale disc with a soft halo
+    c = mix(c, vec3(1.,.93,.74), tale*pow(sdot, 220.)*.6);
+    c = mix(c, vec3(1.,.97,.86), tale*smoothstep(.99885, .99915, sdot));
+  }
+  gl_FragColor = vec4(c, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`
+}));
+sky.renderOrder = -100; scene.add(sky);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1);
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+const SUN_HIGH = [-0.55, 0.62, 0.56], SUN_LOW = [-0.6, 0.43, 0.58];      // the usual sun, and the low sun of a winter afternoon
+const SUN_DIR = U.sun.value.set(...SUN_HIGH).normalize();
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096,4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.6;
+scene.add(hemi, sun, sun.target);
+
+/* ---------- shared shader bits ---------- */
+const NOISE = NOISE_VN + `
+float fbm(vec2 p){ return .5*vn(p)+.3*vn(p*2.7)+.2*vn(p*7.3); }`;
+/* snow that lies in drifts: the height of the snow is a soft noise, and each point is toned by whether its slope faces
+   the sun (warm white) or turns away from it (blue); far away only the broad dunes are kept, so it never shimmers */
+const DRIFT = `
+float driftH(vec2 p){ return fbm(p*.085) + .3*vn(p*.42); }
+vec3 driftTone(vec2 p, vec3 sun, float px){      // px: size of a pixel in p's units (taken outside any branch)
+  vec2 sd = normalize(sun.xz + vec2(1e-4, 0.));
+  float near = clamp(1.4 - px*1.6, 0., 1.);
+  float fine = 0.; if (near > 0.) fine = driftH(p + sd*.5) - driftH(p - sd*.5);     // fine ripples fade out with distance: no need to work them out there
+  float wide = fbm((p + sd*5.)*.021) - fbm((p - sd*5.)*.021);
+  float lit = clamp(.5 - fine*1.5*near - wide*2.2, 0., 1.);
+  float lt = mix(smoothstep(.36, .6, lit), lit, .3);
+  return mix(vec3(.72,.81,1.03), vec3(1.05,1.02,.96), lt);
+}`;
+
+/* flat ground layers with a second colour mixed in by world-space noise (grass patches, worn asphalt) */
+function groundMat(scale, dots=false, tiles=0, o={}){
+  const m = o.water ? new THREE.MeshStandardMaterial({ depthWrite:false, roughness:.12, metalness:.1 }) : new THREE.MeshLambertMaterial({ depthWrite:false });
+  m.userData.B = { value:new THREE.Color() };
+  m.customProgramCacheKey = () => `ground|${scale}|${dots}|${tiles}|${o.water?1:0}|${o.snow ?? 1}`;   // each variant gets its own shader
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uB = m.userData.B; sh.uniforms.uNoiseT = U.noiseT; sh.uniforms.uSnow = U.snow; sh.uniforms.uPaint = U.paint; sh.uniforms.uGlitter = U.glitter; sh.uniforms.uToon = U.toon; sh.uniforms.uTale = U.tale; sh.uniforms.uSun = U.sun;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix*vec4(position,1.)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWP; uniform vec3 uB; uniform float uSnow; uniform float uPaint; uniform float uGlitter; uniform float uToon; uniform float uTale; uniform vec3 uSun;'+NOISE+DRIFT)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // how much snow lies here comes first: under full snow the ground's own pattern is never seen, and without snow the drifts are not
+        float snowK = ${(o.snow ?? 1).toFixed(2)};
+        float sn = uSnow * min(1., snowK*1.4);
+        ${(o.snow ?? 1) >= 1 ? '' : 'if (sn > 0.) sn *= smoothstep(.2, .55, fbm(vWP*.06) + snowK - .45);'}
+        ${tiles ? `vec2 tg = vWP/${tiles.toFixed(2)}; vec2 tgw = fwidth(tg);` : ''}
+        vec2 gw6 = fwidth(vWP*6.); float dpx = max(fwidth(vWP.x), fwidth(vWP.y));
+        if (sn < 1.) {
+          float n = fbm(vWP*${scale.toFixed(3)});
+          diffuseColor.rgb = mix(diffuseColor.rgb, uB, smoothstep(.35,.75,n));
+          diffuseColor.rgb *= .93 + .14*vn(vWP*1.7);
+          ${dots ? 'float d = step(.78, vn(vWP*2.3)); diffuseColor.rgb = mix(diffuseColor.rgb, uB*1.1, d);' : ''}
+          ${tiles ? `vec2 tf = abs(fract(tg)-.5);
+            float joint = max(smoothstep(.46,.5,tf.x), smoothstep(.46,.5,tf.y));
+            float fade = clamp(1.-max(tgw.x,tgw.y)*3.,0.,1.);
+            diffuseColor.rgb *= 1. - .16*joint*fade; diffuseColor.rgb *= .96 + .08*h2(floor(tg));` : ''}
+          diffuseColor.rgb *= mix(1., mix(.9 + .2*h2(floor(vWP*2.2)), .95 + .1*vn(vec2(vWP.x*.9, vWP.y*.35) + 3.), uToon), uPaint);   // brush tone: speckle, or soft strokes in the naive look
+          ${o.water ? `float rp = step(.83, vn(vec2(vWP.x*.45, vWP.y*1.9))) * step(.5, vn(vWP*.9));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95), rp*uPaint*.85);` : ''}
+        }
+        if (sn > 0.) {
+          vec3 snowC = ${SNOWC};
+          if (uTale < 1.) snowC = mix(snowC, vec3(.86,.9,1.), .3*smoothstep(.35, .75, fbm(vWP*.11)));   // blue-shadowed drifts
+          if (uTale > 0.) snowC = mix(snowC, ${SNOWC} * driftTone(vWP, uSun, dpx), uTale);           // winter tale: drifts with a sunlit and a blue side (replaces the plain tone)
+          vec2 gc = floor(vWP*6.);
+          float gl = step(.986, h2(gc + floor(cameraPosition.xz*.35 + cameraPosition.y*.2)));        // glints come and go as you move
+          float gNear = clamp(1. - max(gw6.x, gw6.y)*1.5, 0., 1.);
+          snowC += uGlitter * gl * gNear * vec3(.95, .97, 1.1) * 1.4;
+          diffuseColor.rgb = mix(diffuseColor.rgb, snowC * (.96 + .05*vn(vWP*.8)), sn);
+        }`);
+  };
+  return m;
+}
+
+/* ---------- data helpers ---------- */
+/* ---------- terrain: ground height (m) from an elevation grid, smoothed to the street-level surface ---------- */
+let TER = null;
+function G(x, y){
+  const t = TER; if (!t) return 0;
+  const fx = Math.min(Math.max((x - t.x0)/t.dx, 0), t.nx - 1.0001), fy = Math.min(Math.max((y - t.y0)/t.dy, 0), t.ny - 1.0001);
+  const i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, k = j*t.nx + i, h = t.h;
+  return (h[k]*(1-a) + h[k+1]*a)*(1-b) + (h[k+t.nx]*(1-a) + h[k+t.nx+1]*a)*b;
+}
+const P0 = (x,y,h=0) => new THREE.Vector3(x, h, -y);           // data: x east, y north (metres), h above sea... above the model's zero
+const P = (x,y,h=0) => new THREE.Vector3(x, h + G(x,y), -y);   // h above the local ground
+let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
+const toLL = (x,y) => [D.meta.origin[0] + x/D.meta.kx, D.meta.origin[1] + y/D.meta.ky];
+const fromLL = (lon,lat) => [(lon-D.meta.origin[0])*D.meta.kx, (lat-D.meta.origin[1])*D.meta.ky];
+function signedArea(r){ let a=0; for(let i=0,n=r.length/2;i<n;i++){const j=(i+1)%n; a+=r[2*i]*r[2*j+1]-r[2*j]*r[2*i+1];} return a/2; }
+function ringV2(r, wantCCW){ const v=[]; for(let i=0;i<r.length;i+=2) v.push(new THREE.Vector2(r[i],r[i+1])); if ((signedArea(r)>0)!==wantCCW) v.reverse(); return v; }
+const hashI = i => ((i*2654435761)>>>0) / 4294967296;
+/* OSM colour tags are often plain words ("red", "green"); map those to believable building materials and soften the rest */
+const REALC = { red:0xa4553f, darkred:0x7f3b30, green:0x56715a, darkgreen:0x3f5646, lightgreen:0x9db58e, blue:0x4f6683, lightblue:0x9db4c8,
+  yellow:0xe3cc85, lightyellow:0xeee2b4, orange:0xc8814f, brown:0x6f5140, white:0xf0eee8, black:0x3c3c3c, gray:0x8e8e8b, grey:0x8e8e8b,
+  maroon:0x6e3a32, pink:0xe2b8ae, beige:0xe2d5b8, silver:0xb7b8b6, gold:0xc9a54e, cyan:0x8cb6b4, teal:0x4d7672, purple:0x7a6680 };
+const cssColor = s => { if (!s) return null; const c = new THREE.Color();
+  if (REALC[s] !== undefined) return c.set(REALC[s]);
+  try { if (s[0]==='#' || THREE.Color.NAMES[s]!==undefined) { c.setStyle(s); const l = c.r*.3+c.g*.59+c.b*.11; return c.lerp(new THREE.Color(l,l,l), .2); } } catch(e){} return null; };
+
+// split long triangles so flat layers can follow the terrain between their corners
+function emitTri(pos, A, B, C, y, depth=0){
+  const ab = A.distanceToSquared(B), bc = B.distanceToSquared(C), ca = C.distanceToSquared(A), m = Math.max(ab, bc, ca);
+  if (TER && m > 24*24 && depth < 12){
+    if (m === ab){ const M = A.clone().lerp(B, .5); emitTri(pos, A, M, C, y, depth+1); emitTri(pos, M, B, C, y, depth+1); }
+    else if (m === bc){ const M = B.clone().lerp(C, .5); emitTri(pos, A, B, M, y, depth+1); emitTri(pos, A, M, C, y, depth+1); }
+    else { const M = C.clone().lerp(A, .5); emitTri(pos, A, B, M, y, depth+1); emitTri(pos, M, B, C, y, depth+1); }
+    return;
+  }
+  for (const v of [A, B, C]) pos.push(v.x, y + G(v.x, v.y), -v.y);
+}
+function flatGeometry(polys, y){
+  const pos=[];
+  for (const rings of polys){
+    const outer = ringV2(rings[0], true), holes = rings.slice(1).map(r=>ringV2(r,false));
+    const tris = THREE.ShapeUtils.triangulateShape(outer, holes);
+    const all = outer.concat(...holes);
+    for (const t of tris) emitTri(pos, all[t[0]], all[t[1]], all[t[2]], y);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_,i)=>i%3===1?1:0),3));
+  return g;
+}
+
+/* ---------- focus area: detail inside, plain grey massing outside, fog from its edge ---------- */
+let FOC = [];
+function setupFocus(){
+  FOC = (D.meta.focus || [D.meta.corridor]).map(([A,B,C,E]) => {
+    const ux = B[0]-A[0], uy = B[1]-A[1], L = Math.hypot(ux,uy), wx = E[0]-A[0], wy = E[1]-A[1], W = Math.hypot(wx,wy);
+    return { cx:(A[0]+C[0])/2, cy:(A[1]+C[1])/2, ux:ux/L, uy:uy/L, wx:wx/W, wy:wy/W, hl:L/2, hw:W/2 }; });
+}
+function focusDist(x, y){   // signed distance (m) outside the focus area, negative inside
+  let d = 1e9;
+  for (const r of FOC){ const px = x-r.cx, py = y-r.cy;
+    d = Math.min(d, Math.max(Math.abs(px*r.ux+py*r.uy) - r.hl, Math.abs(px*r.wx+py*r.wy) - r.hw)); }
+  return d;
+}
+const inFocus = (x, y, m=0) => focusDist(x, y) <= m;
+const anyIn = (c, m, s=0) => { for (let i=s;i<c.length-1;i+=2) if (inFocus(c[i], c[i+1], m)) return true; return false; };
+const GREYS = ['#c3c1bc','#bdbbb6','#c8c6c1','#b8b6b2'];
+// building bases: each part stands a little above its lowest corner, so the downhill side shows a plinth
+const BASE = [], DROP = [];
+function setupTerrain(){
+  const t = D.meta.terrain; if (!t) return;
+  TER = { ...t, h: Float32Array.from(t.h, v => v/10) };   // stored in decimetres
+  D.b.forEach((r, bi) => { const v = r[0][0]; let lo = 1e9, hi = -1e9;
+    for (let i=0;i<v.length;i+=2){ const g = G(v[i], v[i+1]); lo = Math.min(lo, g); hi = Math.max(hi, g); }
+    // ground floor at street level on the main facade (where the entrance is); elsewhere a plinth or the hillside takes up the slope
+    const mi = r[15], n = v.length/2;
+    let b0 = lo + .3*(hi - lo);
+    if (mi != null && mi >= 0 && n > 2){ const i = mi % n, j = (i+1) % n; b0 = G((v[2*i]+v[2*j])/2, (v[2*i+1]+v[2*j+1])/2); }
+    BASE[bi] = Math.min(Math.max(b0, lo), hi); DROP[bi] = BASE[bi] - lo + .3; });
+}
+// ground: a terrain mesh around the city, flat and fogged far away
+function terrainGround(){
+  const g = new THREE.PlaneGeometry(22000, 22000, 1, 1).rotateX(-Math.PI/2);
+  if (!TER) return g;
+  const cx = TER.x0 + TER.dx*(TER.nx-1)/2, cy = TER.y0 + TER.dy*(TER.ny-1)/2, W = TER.dx*(TER.nx-1) + 3000, H = TER.dy*(TER.ny-1) + 3000;
+  const t = new THREE.PlaneGeometry(W, H, Math.ceil(W/25), Math.ceil(H/25)).rotateX(-Math.PI/2);
+  const p = t.attributes.position;
+  for (let i=0;i<p.count;i++){ const x = p.getX(i) + cx, y = -p.getZ(i) + cy; p.setXYZ(i, x, G(x, y) - .02, -y); }
+  t.computeVertexNormals();
+  return t;
+}
+function applyFocus(){
+  setupFocus(); setupTerrain();
+  const keep = new Set();
+  D.b.forEach(r => { if (!keep.has(r[3]) && anyIn(r[0][0], 4)) keep.add(r[3]); });
+  let grey = 0;
+  D.b.forEach(r => { if (keep.has(r[3])) return; grey++;
+    const g = GREYS[r[3] % GREYS.length];
+    r[5] = g; r[6] = '#a9a7a3'; r[9] = 0; r[10] = 'M'; r[11] = ''; r[12] = []; r[13] = null; r[14] = 0;
+    r[17] = 0; r[18] = 0; r[19] = 0; r[20] = 0; r[21] = 0; r[22] = -1; r[23] = null; r[24] = null; r.out = 1; });
+  const pt = (m) => (o) => inFocus(o[0], o[1], m);
+  D.objects = D.objects.filter(o => o[0] === 'mast' || inFocus(o[1], o[2], 25));
+  // generated park fill is guesswork: thin it inside the focus area, and keep Independence Square's lawns open as they are
+  D.trees = D.trees.filter((t, i) => inFocus(t[0], t[1], 15) && (!t[4] || ((i*2654435761 >>> 0) % 100 < 45 && Math.hypot(t[0]+1505, t[1]+1185) > 80))); D.people = D.people.filter(pt(10));
+  D.planters = (D.planters || []).filter(pt(10)); D.stops = (D.stops || []).filter(pt(10));
+  D.zebras = D.zebras.filter(pt(20)); D.garlands = (D.garlands || []).filter(pt(10));
+  D.kerbs = (D.kerbs || []).filter(c => anyIn(c, 10)); D.marks = D.marks.filter(([s,c]) => anyIn(c, 20));
+  D.twires = (D.twires || []).filter(([o,w,c]) => anyIn(c, 10)); D.hedges = D.hedges.filter(([h,c]) => anyIn(c, 10));
+  D.fences = D.fences.filter(([k,h,c]) => anyIn(c, 10));
+  D.trafficLines = D.roadlines.filter(l => anyIn(l[3], 40));
+  return { kept: D.b.length - grey, grey };
+}
+
+/* ---------- edge fog: beyond the mapped strip the city dissolves into haze ----------
+   Every material's fog also thickens with distance outside the corridor (a rectangle along the avenue). */
+function installEdgeFog(){
+  const C = D.meta.corridor, cx = (C[0][0]+C[2][0])/2, cy = (C[0][1]+C[2][1])/2;
+  const ux = C[1][0]-C[0][0], uy = C[1][1]-C[0][1], L = Math.hypot(ux,uy), wx = C[3][0]-C[0][0], wy = C[3][1]-C[0][1], Wd = Math.hypot(wx,wy);
+  const f = v => v.toFixed(4);
+  // scene coords: x = east, z = -north
+  const SC = THREE.ShaderChunk;
+  SC.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth; varying vec3 vFogWorld;\n#endif';
+  SC.fog_vertex = `#ifdef USE_FOG
+    vFogDepth = - mvPosition.z;
+    vec4 fogW = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      fogW = instanceMatrix * fogW;
+    #endif
+    vFogWorld = (modelMatrix * fogW).xyz;
+  #endif`;
+  SC.fog_pars_fragment = `#ifdef USE_FOG
+    uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogWorld;
+    #ifdef FOG_EXP2
+      uniform float fogDensity;
+    #else
+      uniform float fogNear; uniform float fogFar;
+    #endif
+    float boxD(vec2 w, vec2 c, vec2 u, vec2 v, vec2 h){
+      vec2 p = w - c; float a = abs(dot(p, u)) - h.x, b = abs(dot(p, v)) - h.y;
+      return max(a, b) + .35*min(max(a, b), 0.);
+    }
+    float edgeFog(vec3 w){
+      vec2 q = vec2(w.x, -w.z);
+      float d = 1e9;
+      ${FOC.map(r => `d = min(d, boxD(q, vec2(${f(r.cx)}, ${f(r.cy)}), vec2(${f(r.ux)}, ${f(r.uy)}), vec2(${f(r.wx)}, ${f(r.wy)}), vec2(${f(r.hl)}, ${f(r.hw)})));`).join('\n      ')}
+      float n = sin(w.x*.011 + sin(w.z*.007)*2.) * sin(w.z*.013 - w.x*.004) * 30.;   // ragged, cloud-like edge
+      float e = smoothstep(10., 330., d + n);                  // clear inside the focus area, haze from its edge outwards
+      return e * mix(1., .8, smoothstep(40., 400., w.y));     // slightly thinner up high, so towers fade last
+    }
+  #endif`;
+  SC.fog_fragment = `#ifdef USE_FOG
+    #ifdef FOG_EXP2
+      float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+    #else
+      float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+    #endif
+    fogFactor = max(fogFactor, edgeFog(vFogWorld));
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+  #endif`;
+}
+
+/* ---------- streets: raised sidewalks with curbs, lane markings, zebra crossings, rails ---------- */
+let swTop, swCurb, markMesh;
+function ribbon(pos, x0,y0,x1,y1, w, y){
+  const L = Math.hypot(x1-x0,y1-y0) || 1, ox = -(y1-y0)/L*w/2, oy = (x1-x0)/L*w/2;
+  const a = P(x0+ox,y0+oy,y), b = P(x1+ox,y1+oy,y), c = P(x1-ox,y1-oy,y), d = P(x0-ox,y0-oy,y);
+  for (const v of [a,d,c,a,c,b]) pos.push(v.x,v.y,v.z);
+}
+function upGeo(pos){ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_,i)=>i%3===1?1:0),3)); return g; }
+function buildStreets(){
+  const CURB = .15;
+  // sidewalks: paved top, raised one curb height, with curb faces
+  if (D.flat.sidewalk){
+    const m = groundMat(.2, false, .5, { snow:.6 }); m.depthWrite = true;
+    swTop = new THREE.Mesh(flatGeometry(D.flat.sidewalk, CURB), m); swTop.receiveShadow = true;
+    flatMeshes.sidewalk = swTop; scene.add(swTop);
+    const pos = [], nor = [];
+    for (const rings of D.flat.sidewalk) rings.forEach((r, ri) => {
+      const v = ringV2(r, ri===0);
+      for (let i=0;i<v.length;i++){ const p=v[i], q=v[(i+1)%v.length], dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1, nx=dy/L, nz=dx/L;
+        const A=P(p.x,p.y,0), B=P(q.x,q.y,0), C=P(q.x,q.y,CURB), E=P(p.x,p.y,CURB);
+        for (const w of [A,C,B,A,E,C]) { pos.push(w.x,w.y,w.z); nor.push(nx,0,nz); } }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+    swCurb = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ side:THREE.DoubleSide })); swCurb.receiveShadow = true; scene.add(swCurb);
+  }
+  // markings: dashed 3 m / 6 m, solid where the data says so; zebra stripes across the carriageway
+  const pos = [];
+  for (const [solid, c] of D.marks){
+    let ph = 0;                                       // distance into the 9 m dash cycle, carried across vertices
+    for (let i=0;i<c.length-2;i+=2){
+      const x0=c[i], y0=c[i+1], x1=c[i+2], y1=c[i+3], L = Math.hypot(x1-x0,y1-y0);
+      if (solid){ ribbon(pos,x0,y0,x1,y1,.15,.02); continue; }
+      let t = 0;
+      while (t < L - 1e-6){
+        const cyc = ph % 9, on = cyc < 3, len = Math.min((on ? 3 : 9) - cyc, L - t);
+        if (on) ribbon(pos, x0+(x1-x0)*t/L, y0+(y1-y0)*t/L, x0+(x1-x0)*(t+len)/L, y0+(y1-y0)*(t+len)/L, .15, .02);
+        t += len; ph += len;
+      }
+    }
+  }
+  for (const [x,y,ang,w] of D.zebras){
+    const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
+    for (let s = -w/2 + .5; s <= w/2 - .4; s += 1.0){
+      const cx = x + nx*s, cy = y + ny*s;
+      ribbon(pos, cx - ux*2, cy - uy*2, cx + ux*2, cy + uy*2, .5, .025);
+    }
+  }
+  markMesh = new THREE.Mesh(upGeo(pos), new THREE.MeshLambertMaterial({ depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 }));
+  markMesh.receiveShadow = true; markMesh.renderOrder = 1; scene.add(markMesh);
+  // tram and rail tracks: two steel rails 1.52 m apart
+  const rp = [];
+  for (const [kind, c] of D.rail) for (let i=0;i<c.length-2;i+=2){
+    const x0=c[i], y0=c[i+1], x1=c[i+2], y1=c[i+3], L=Math.hypot(x1-x0,y1-y0)||1, ox=-(y1-y0)/L*.76, oy=(x1-x0)/L*.76;
+    for (const sgn of [1,-1]) ribbon(rp, x0+ox*sgn, y0+oy*sgn, x1+ox*sgn, y1+oy*sgn, .12, .03);
+  }
+  railLines = new THREE.Mesh(upGeo(rp), new THREE.MeshStandardMaterial({ depthWrite:false, roughness:.35, metalness:.8, polygonOffset:true, polygonOffsetFactor:-2 }));
+  railLines.renderOrder = 1; scene.add(railLines);
+}
+
+/* ---------- buildings: walls with a window shader, real roofs ---------- */
+let SURV_PI = new Set();
+function buildBuildings(){
+  const P = P0;   // walls and roofs are built flat, then lifted to their own ground level
+  const sid = new Set(D.b.filter(r => r[21]).map(r => D.bp[r[3]]?.id)); SURV_PI = new Set(D.b.filter(r => sid.has(D.bp[r[3]]?.id)).map(r => r[3]));
+  const pos=[], nor=[], fid=[], fac=[], aux=[], sty=[], ext=[], ext2=[];
+  let curExt = [0,0,0,0], curExt2 = [0,0,0,0];
+  const a=new THREE.Vector3(), b=new THREE.Vector3(), n=new THREE.Vector3();
+  let curCls = 0, curFlags = 0;
+  const push = (v,nx,ny,nz,id,f0,f1,f2,f3,kind,extra=0) => { pos.push(v.x,v.y,v.z); nor.push(nx,ny,nz); fid.push(id); fac.push(f0,f1,f2,f3); aux.push(kind, id%997); sty.push(curCls, curFlags + extra); ext.push(curExt[0],curExt[1],curExt[2],curExt[3]); ext2.push(curExt2[0],curExt2[1],curExt2[2],curExt2[3]); };
+  const tri = (A,B,C,id,kind,eave,fl) => {
+    n.crossVectors(a.subVectors(B,A), b.subVectors(C,A)).normalize();
+    for (const v of [A,B,C]) push(v,n.x,n.y,n.z,id,0,v.y,eave,fl,kind);
+  };
+  D.b.forEach(([rings,eave,mh,pi,est,wc,rc,ri,fl,win,cls,featStr,facing,wc2,focus,me,ml,gh,bayW,shop,tarch,surv,tv,bal,bt], bi) => {
+    const p0 = pos.length, base = BASE[bi] || 0, drop = DROP[bi] || 0;
+    const info = { pi, ranges:[], pitched: ri>=0, wc, rc, eave, cls, wc2, focus, surv: surv || SURV_PI.has(pi) };   // every part of a surveyed building keeps its checked colour
+    const feats = (featStr || '').split(',');
+    curCls = CLS[cls] || 0;
+    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0);
+    // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
+    curExt = [gh ? gh + Math.max(mh,0) : 0, surv ? (shop||0) : ((focus && (cls==='S'||cls==='H')) ? 1 : 0), tarch ? 1 : 0, surv ? 1 : 0];
+    if (wc2 && bt){ const c2 = new THREE.Color(wc2); curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
+    const fkeys = new Set(); const src = rings[0], m0 = src.length/2;
+    for (const i of (facing || [])){ const j = (i+1)%m0; fkeys.add(`${src[2*i].toFixed(1)},${src[2*i+1].toFixed(1)}`+'|'+`${src[2*j].toFixed(1)},${src[2*j+1].toFixed(1)}`); }
+    const faces = (p, q) => { const A = `${p.x.toFixed(1)},${p.y.toFixed(1)}`, Bk = `${q.x.toFixed(1)},${q.y.toFixed(1)}`; return fkeys.has(A+'|'+Bk) || fkeys.has(Bk+'|'+A); };
+    // walls
+    let start = pos.length/3;
+    const outer = ringV2(rings[0], true), holes = rings.slice(1).map(r=>ringV2(r,false));
+    if (eave - mh > 0.2) for (const ring of [outer, ...holes]){
+      for (let i=0;i<ring.length;i++){
+        const p=ring[i], q=ring[(i+1)%ring.length];
+        const dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1;
+        const nx=dy/L, nz=dx/L;
+        const cnt = (win && L >= 2.6) ? (bayW ? Math.max(1, Math.round(L/bayW)) : Math.round(L/3.3)) : 0, kind = cnt>0 ? 1 : 2;   // piers and columns narrower than a window get plain walls
+        const A=P(p.x,p.y,mh), B=P(q.x,q.y,mh), C=P(q.x,q.y,eave), E=P(p.x,p.y,eave);
+        const us = new Map([[A,0],[E,0],[B,cnt],[C,cnt]]);
+        n.crossVectors(a.subVectors(B,A), b.subVectors(C,A));
+        const quad = (n.x*nx + n.z*nz) >= 0 ? [A,B,C,A,C,E] : [A,C,B,A,E,C];
+        const fx = faces(p, q) ? 4 : 0;
+        for (const v of quad) push(v,nx,0,nz,pi,us.get(v),v.y,eave,fl,kind,fx);
+      }
+    }
+    if (drop > .05 && mh < .3){   // on a slope the downhill side shows a plain plinth below the ground floor
+      const ce = curExt, ce2 = curExt2; curExt = [0,0,0,0]; curExt2 = [.46,.44,.42,60];   // plain grey stone
+      const ring = outer;
+      for (let i=0;i<ring.length;i++){ const p=ring[i], q=ring[(i+1)%ring.length], dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1, nx=dy/L, nz=dx/L;
+        const A=P(p.x,p.y,-drop), B=P(q.x,q.y,-drop), C=P(q.x,q.y,0), E=P(p.x,p.y,0);
+        n.crossVectors(a.subVectors(B,A), b.subVectors(C,A));
+        for (const v of ((n.x*nx + n.z*nz) >= 0 ? [A,B,C,A,C,E] : [A,C,B,A,E,C])) push(v,nx,0,nz,pi,0,v.y,eave,fl,2,0); }
+      curExt = ce; curExt2 = ce2;
+    }
+    info.ranges.push([start, pos.length/3-start, 0]);
+    // roof
+    start = pos.length/3;
+    if (ri >= 0){
+      const [V,RT,WT] = D.roofs[ri];
+      const vv = i => P(V[3*i], V[3*i+1], eave + V[3*i+2]);
+      for (let i=0;i<RT.length;i+=3) tri(vv(RT[i]), vv(RT[i+1]), vv(RT[i+2]), pi, 0, eave, fl);
+      info.ranges.push([start, pos.length/3-start, 1]);
+      start = pos.length/3;
+      for (let i=0;i<WT.length;i+=3) tri(vv(WT[i]), vv(WT[i+1]), vv(WT[i+2]), pi, 2, 9999, fl);
+      info.ranges.push([start, pos.length/3-start, 0]);
+    } else {
+      const all = outer.concat(...holes);
+      for (const t of THREE.ShapeUtils.triangulateShape(outer, holes)) {
+        const A=P(all[t[0]].x,all[t[0]].y,eave), B=P(all[t[1]].x,all[t[1]].y,eave), C=P(all[t[2]].x,all[t[2]].y,eave);
+        n.crossVectors(a.subVectors(B,A), b.subVectors(C,A));
+        for (const v of (n.y>=0?[A,B,C]:[A,C,B])) push(v,0,1,0,pi,0,eave,eave,fl,0);
+      }
+      info.ranges.push([start, pos.length/3-start, 1]);
+    }
+    for (let k = p0 + 1; k < pos.length; k += 3) pos[k] += base;
+    info.base = base;
+    bInfo.push(info);
+    (bRanges[pi] ||= []).push(bi);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(1),3));
+  g.setAttribute('fac', new THREE.Float32BufferAttribute(fac,4));
+  g.setAttribute('aux', new THREE.Float32BufferAttribute(aux,2));
+  g.setAttribute('sty', new THREE.Float32BufferAttribute(sty,2));
+  g.setAttribute('ext', new THREE.Float32BufferAttribute(ext,4));
+  g.setAttribute('ext2', new THREE.Float32BufferAttribute(ext2,4));
+  g.userData.fid = new Uint32Array(fid);
+  g.computeBoundingSphere();
+  const mat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.88, metalness:0 });
+  patchFacade(mat);
+  const toon = new THREE.MeshToonMaterial({ vertexColors:true, gradientMap:toonRamp() });
+  patchFacade(toon);
+  const m = new THREE.Mesh(g, mat);
+  m.userData.mats = { std:mat, toon };
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+let RAMP = null;
+function toonRamp(){
+  if (RAMP) return RAMP;
+  const t = new THREE.DataTexture(new Uint8Array(16), 4, 1);
+  t.minFilter = t.magFilter = THREE.NearestFilter; RAMP = t; setRamp([120,190,235,255]); return t;
+}
+// light steps from shade to sun; the naive look keeps them close together, so walls stay nearly flat in colour
+function setRamp(v){ const d = RAMP.image.data; v.forEach((x, i) => { d[i*4] = d[i*4+1] = d[i*4+2] = x; d[i*4+3] = 255; }); RAMP.needsUpdate = true; }
+function patchFacade(mat){
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uNoiseT:U.noiseT, uTwo:U.two, uNight:U.night, uPaint:U.paint, uSnow:U.snow, uToon:U.toon, uTale:U.tale, uSun:U.sun });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fac; attribute vec2 aux; attribute vec2 sty; attribute vec4 ext; attribute vec4 ext2; varying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFac = fac; vAux = aux; vSty = sty; vExt = ext; vExt2 = ext2; vUp = normalize(mat3(modelMatrix)*objectNormal).y; vWxz = (modelMatrix*vec4(transformed, 1.)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz; uniform float uTwo; uniform float uNight; uniform float uPaint; uniform float uSnow; uniform float uToon; uniform float uTale; uniform vec3 uSun; float gWin = 0.;'+NOISE+DRIFT+`
+      // window opening with optional round top; returns 0..1 coverage
+      float opening(vec2 f, vec2 lo, vec2 hi, float arch, vec2 e){
+        float r = smoothstep(lo.x-e.x, lo.x+e.x, f.x) * (1.-smoothstep(hi.x-e.x, hi.x+e.x, f.x))
+                * smoothstep(lo.y-e.y, lo.y+e.y, f.y) * (1.-smoothstep(hi.y-e.y, hi.y+e.y, f.y));
+        if (arch > .5) {
+          float rx = (hi.x-lo.x)*.5, ry = rx*.85, cy = hi.y - ry;
+          if (f.y > cy) { vec2 d = vec2((f.x-.5)/rx, (f.y-cy)/ry); r *= 1. - smoothstep(1.-e.x*4., 1.+e.x*4., length(d)); }
+        }
+        return r;
+      }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      float bid = floor(vAux.y + .5), kind = floor(vAux.x + .5);
+      float cls = floor(vSty.x + .5), flg = floor(vSty.y + .5);
+      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.);
+      if (kind > .5) {
+        float h = vFac.y, top = vFac.z, flr = vFac.w;
+        if (vExt2.w > .1 && h < vExt2.w && uTwo > .5) diffuseColor.rgb = vExt2.rgb * (uNight > .5 ? .45 : 1.);   // stone base storeys
+        if (fCream > .5 && uTwo > .5 && h > top - 2.*flr - .75 && h < top - .75 && mod(floor(vFac.x/3.), 2.) > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93,.89,.78)*(uNight > .5 ? .45 : 1.), .9);   // cream sections on the top two floors (No. 12)
+        vec3 trim = mix(diffuseColor.rgb, vec3(.97,.96,.92), uPaint > .5 ? .85 : .5);
+        // masonry: brick courses or stone blocks (painted style shows blocks everywhere), rusticated ground floors
+        float rowH = fBrick > .5 ? .28 : mix(.55, .8, uToon);
+        float row = floor(h/rowH);
+        float bx = vFac.x*(fBrick > .5 ? 7. : 3.5) + mod(row, 2.)*.5;
+        vec2 mq = vec2(bx, h/rowH), mf = fract(mq), mw = fwidth(mq);
+        float joint = max(1.-smoothstep(0., mw.x*1.2+.03, min(mf.x, 1.-mf.x)), 1.-smoothstep(0., mw.y*1.2+.05, min(mf.y, 1.-mf.y)));
+        float mfade = clamp(1. - max(mw.x, mw.y)*3., 0., 1.);
+        float masonry = fBrick > .5 ? .2 : uPaint*.13*(1. - uToon);
+        float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick);          // naive look: about half the houses show pale block joints
+        float gH = vExt.x > .1 ? vExt.x : flr;
+        if (fRustic > .5 && h < gH && cls < 3.5) masonry = max(masonry, .28);
+        diffuseColor.rgb *= 1. - masonry*joint*mfade;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*.55 + vec3(.47,.45,.4), blocky*joint*mfade*.8);
+        diffuseColor.rgb *= mix(1., .93 + .14*vn(vec2(vFac.x*.6 + bid*7.3, h*.22)), uPaint);   // painted brush tone
+        if (fBrick > .5) diffuseColor.rgb *= .93 + .12*h2(vec2(floor(bx), row) + bid)*mfade;
+        if (fStripes > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.22,.16), step(.62, fract(vFac.x)));
+        if (fBands > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.95,.93), step(.7, fract(h/flr)));
+        if (cls > 3.5 && cls < 4.5) { vec2 pq = vec2(vFac.x*.5, h/flr); vec2 pf = abs(fract(pq)-.5); vec2 pw = fwidth(pq);
+          diffuseColor.rgb *= 1. - .07*max(smoothstep(.5-pw.x*1.5, .5, pf.x), smoothstep(.5-pw.y*1.5, .5, pf.y)); }   // panel joints
+        diffuseColor.rgb *= mix(mix(.6, .86, uToon), 1., smoothstep(0., 5., h));           // contact darkening near the ground
+        diffuseColor.rgb *= mix(.86, 1., max(step(h, top - .55), uToon));               // shadow line under the eaves
+        if (uToon > .5 && top < 9000.) {
+          // white cornice under the eaves with a thin shadow line below it, and a white belt course above the ground floor
+          float corn = step(top - .62, h), cl = step(top - .74, h) - corn;
+          diffuseColor.rgb = mix(diffuseColor.rgb, trim, corn*.95); diffuseColor.rgb *= 1. - .3*cl;
+          if (vExt.x > .1 && top - gH > 5.) diffuseColor.rgb = mix(diffuseColor.rgb, trim, (1. - step(.13, abs(h - gH - .1)))*.9);
+          if (uTale > 0.) {
+            // winter tale: a thick cap of snow hangs over the cornice in soft scallops, with icicles under it
+            float su = vFac.x*2.1 + bid*1.7;
+            float lip = top - (.44 + .2*sin(su*2.3)*sin(su*.83 + 1.3) + .16*vn(vec2(su*1.9, bid)));
+            float capS = step(lip, h);
+            float icx = su*2.6, ici = floor(icx), icf = fract(icx) - .5;
+            float len = (.2 + .75*h2(vec2(ici, bid))) * step(.4, h2(vec2(ici*1.7, bid + 2.)));
+            float dy = lip - h;
+            float ice = step(0., dy) * step(dy, len) * step(abs(icf), .2*(1. - dy/max(len, .01))) * clamp(1. - fwidth(icx)*2.2, 0., 1.);
+            diffuseColor.rgb *= 1. - .2*uTale*(1. - capS)*smoothstep(lip - .34, lip, h);          // the cap's shadow on the wall
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78,.89,1.), ice*uTale*.92);
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.72,.82,1.02), vec3(.98,.99,1.), smoothstep(lip, lip + .24, h)), capS*uTale);
+          }
+        }
+        if (kind < 1.5) {
+          vec2 cell = vec2(vFac.x, vExt.x > .1 ? (h < vExt.x ? h / vExt.x : 1. + (h - vExt.x) / flr) : h / flr);
+          vec2 f = fract(cell), id = floor(cell);
+          vec2 fw = fwidth(cell);
+          float aa = clamp(1. - max(fw.x, fw.y)*2.2, 0., 1.);
+          vec2 lo = vec2(.28,.28), hi = vec2(.72,.80); float arch = 0., frameW = .06 + .018*uToon, cap = 0.;
+          if (cls == 1.) { lo = vec2(.3,.22); hi = vec2(.7,.8); arch = vExt.z*step(top - flr*1.05, h); cap = step(gH, h)*step(h, gH + flr); }
+          else if (cls == 2.) { lo = vec2(.08,.3); hi = vec2(.92,.76); frameW = .02; }
+          else if (cls == 3.) { lo = vec2(.32,.26); hi = vec2(.68,.78); cap = 1.; arch = vExt.z*step(top - flr*1.05, h); }
+          else if (cls == 4.) { lo = vec2(.17,.3); hi = vec2(.83,.74); frameW = .025; }
+          else if (cls == 5.) { lo = vec2(.04,.05); hi = vec2(.96,.95); frameW = .012; }
+          else if (cls == 6.) { lo = vec2(.3,.3); hi = vec2(.7,.76); }
+          else if (cls == 7.) { lo = vec2(.37,.12); hi = vec2(.63,.9); arch = 1.; }
+          float shop = step(h, gH) * fFace * step(.5, vExt.y);
+          if (shop > .5) { lo = vec2(.1,.1); hi = vec2(.9,.88); arch = step(1.5, vExt.y); cap = 0.; frameW = .04; }
+          if (shop > .5 && fSplit > .5) { lo = vec2(.24,.12); hi = vec2(.76,.84); }   // separate shop windows with wall between them
+          vec2 e = fw*.8 + .001;
+          float inW = opening(f, lo, hi, arch, e);
+          float frame = opening(f, lo - frameW, hi + frameW, arch, e) - inW;
+          float sill = step(lo.y - .07, f.y) * step(f.y, lo.y - .015) * step(lo.x - .07, f.x) * step(f.x, hi.x + .07);
+          float hood = cap * step(hi.y + frameW + .02, f.y) * step(f.y, hi.y + frameW + .09) * step(lo.x - .1, f.x) * step(f.x, hi.x + .1);
+          float valid = step(.7, h) * step(h, top - .9);
+          gWin = inW * valid * aa;
+          vec3 glass = vec3(.11,.13,.16) + .07*h2(id + bid);
+          if (cls == 5.) glass = vec3(.28,.36,.42) + .1*h2(id + bid);
+          float bar = 0., cosy = 0.;
+          if (uPaint > .5) glass = mix(vec3(.17,.23,.34), vec3(.28,.36,.48), h2(id + bid)*.6);
+          if (uToon > .5 && cls != 5.) {
+            // painted panes: mostly blues from deep to pale, now and then a lamp-lit, curtained or rosy window
+            float gr = h2(id*1.9 + bid*.37);
+            glass = mix(vec3(.05,.12,.36), vec3(.22,.4,.68), h2(id*1.3 + bid));
+            if (gr > .94) glass = vec3(.7,.48,.16); else if (gr > .9) glass = vec3(.1,.27,.24); else if (gr > .87) glass = vec3(.42,.22,.26);
+            cosy = uTale * step(.8, h2(id*2.3 + bid*.71));                  // winter tale: one window in five has its lamp on
+            if (cosy > .5) glass = mix(vec3(1.,.6,.16), vec3(1.,.78,.32), h2(id + bid*1.9));
+          }
+          if (cls < 3.5 || cls == 6.) bar = (step(abs(f.x - .5), .03) + step(abs(f.y - (lo.y + (hi.y-lo.y)*.62)), .03)) * inW * (1. - step(4.5, cls));
+          vec3 frameC = uPaint > .5 ? vec3(.97,.96,.92) : mix(trim, vec3(.92,.91,.88), .5);
+          if (fOchre > .5) { frameC = vec3(.86,.68,.36); frame = opening(f, lo - .09, hi + .09, arch, e) - inW; }   // ochre window surrounds (BSU main building)
+          vec3 hoodC = (uPaint > .5 && cls == 3.) ? vec3(.47,.31,.23) : trim;
+          float fm = valid * aa;
+          diffuseColor.rgb = mix(diffuseColor.rgb, frameC, clamp(frame, 0., 1.) * fm * (cls == 5. ? .4 : 1.));
+          diffuseColor.rgb = mix(diffuseColor.rgb, frameC, sill * fm * (1. - step(4.5, cls)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, hoodC, hood * fm);
+          glass = mix(glass, frameC, clamp(bar, 0., 1.) * (uPaint > .5 ? 1. : .6));
+          if (shop > .5) { glass = mix(vec3(.2,.21,.24) + .05*h2(id + bid), vec3(.78,.62,.36), max(uNight, uTale*uToon)); cosy = uTale*uToon; }
+          diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
+          diffuseColor.rgb *= mix(.84, 1., aa*valid + (1.-valid));
+          float lit = max(step(.5, h2(id*1.37 + bid*.11)), shop);
+          totalEmissiveRadiance += uNight * vec3(1., .72, .4) * (lit*gWin*1.5 + (1.-aa)*valid*.14);
+          totalEmissiveRadiance += cosy * (1. - uNight) * gWin * (1. - clamp(bar, 0., 1.)) * vec3(1., .58, .2) * .5;      // lamp-lit panes glow against the blue shade
+          if (uTale > 0. && cls < 4.5 && shop < .5) {
+            // snow lying on the window sill, a little mound against the bottom of the pane
+            float sx = step(lo.x - .09, f.x) * step(f.x, hi.x + .09);
+            float sTop = lo.y + .03 + .028*sin(f.x*29. + bid*3.) + .02*sin(f.x*71. + id.y);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.97,1.02), sx * step(lo.y - .075, f.y) * step(f.y, sTop) * fm * uTale);
+          }
+        }
+      } else {
+        if (vUp < .97) diffuseColor.rgb *= 1. - uPaint*.2*smoothstep(.72, .92, fract(vFac.y*2.4));
+        if (vUp < .97) diffuseColor.rgb *= 1. - (1.-uPaint)*.08*smoothstep(.8, .95, fract(vFac.y*3.3));
+        float s = uSnow * smoothstep(.3, .75, vUp) * (.85 + .15*h2(vec2(bid, floor(vFac.y*3.))));
+        vec3 rsn = ${SNOWC};
+        if (uTale > 0. && s > 0.) { vec2 dp = vWxz*1.6 + bid*7.; rsn = mix(rsn, rsn * driftTone(dp, uSun, max(fwidth(dp.x), fwidth(dp.y))), uTale); s = mix(s, uSnow * smoothstep(.3, .75, vUp), uTale); }   // winter tale: drifted snow, the whole roof under it
+        diffuseColor.rgb = mix(diffuseColor.rgb, rsn, s*.95);
+      }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .12, gWin);');
+  };
+}
+
+/* snow settles on the upward-facing parts of conifers, hedges and bare branches */
+function snowy(mat, amount=.9, patchy=false){
+  mat.customProgramCacheKey = () => 'snowy|' + amount + patchy;
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uSnow = U.snow; sh.uniforms.uNoiseT = U.noiseT;
+    if (patchy) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSnow;' + (patchy ? '\nvarying vec3 vSP;' + NOISE : ''))
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec3 wn = inverseTransformDirection(normal, viewMatrix);
+        float sn = ${patchy ? 'smoothstep(.6, .95, wn.y) * smoothstep(.35, .65, vn(vSP.xz*11.0 + vSP.y*7.0))' : 'smoothstep(.25, .75, wn.y)'};
+        diffuseColor.rgb = mix(diffuseColor.rgb, ${SNOWC}, uSnow * sn * ${amount.toFixed(2)});`);
+  };
+  return mat;
+}
+/* leafy crowns as dabs of paint: holes let the branches show through, more so in autumn */
+const LEAF = { value:.12 }, TREE = { flat:{ value:0 }, light:{ value:1.02 }, brc:{ value:new THREE.Color(0x2a221e) }, tex:{ value:null }, frost:{ value:0 } };
+/* naive look: every crown carries a small drawing of its own trunk and branches, facing the viewer, with dabs of
+   lighter paint for leaves or blossom. Four drawings share one texture: red = branches, green = dabs. */
+function branchTexture(){
+  const T = 256, c = document.createElement('canvas'); c.width = c.height = T*2; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, T*2, T*2); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round'; x.lineJoin = 'round';
+  for (let v=0; v<4; v++){
+    let sd = 911 + v*7919; const rnd = () => (sd = (sd*16807) % 2147483647)/2147483647;
+    const ox = (v % 2)*T, oy = Math.floor(v/2)*T, X = u => ox + (u*.5 + .5)*T, Y = w => oy + (1 - (w*.5 + .5))*T, W = k => k*T*.5;
+    x.save(); x.beginPath(); x.rect(ox + 6, oy + 6, T - 12, T - 12); x.clip();
+    // dabs first, so the branches are drawn over them
+    x.fillStyle = '#00ff00';
+    for (let i=0;i<150;i++){ const a = rnd()*6.283, r = Math.sqrt(rnd())*.86, u = Math.cos(a)*r, w = Math.sin(a)*r*.95 + .05;
+      x.save(); x.translate(X(u), Y(w)); x.rotate(rnd()*3.14); x.beginPath(); x.ellipse(0, 0, W(.018 + rnd()*.014), W(.036 + rnd()*.02), 0, 0, 6.283); x.fill(); x.restore(); }
+    x.strokeStyle = '#ff0000';
+    const stroke = (pts, w0, w1) => { // a tapering curve through three points
+      const n = 10; for (let i=0;i<n;i++){ const t0 = i/n, t1 = (i+1)/n;
+        const q = t => { const a = 1-t; return [a*a*pts[0][0] + 2*a*t*pts[1][0] + t*t*pts[2][0], a*a*pts[0][1] + 2*a*t*pts[1][1] + t*t*pts[2][1]]; };
+        const A = q(t0), B = q(t1); x.lineWidth = Math.max(1.4, W(w0 + (w1 - w0)*t0)); x.beginPath(); x.moveTo(X(A[0]), Y(A[1])); x.lineTo(X(B[0]), Y(B[1])); x.stroke(); } };
+    const lean = (rnd() - .5)*.18, topY = .5 + rnd()*.12;
+    stroke([[0, -1.05], [lean*.3, -.3], [lean, topY]], .075, .03);
+    const limbs = 5 + (v % 2);
+    for (let i=0;i<limbs;i++) for (const sdn of [-1, 1]){
+      const t = (i + (sdn > 0 ? .0 : .45) + rnd()*.25)/limbs, y0 = -.72 + t*1.12, x0 = lean*Math.max(0, (y0 + .3)/(topY + .3));
+      const len = (.82 - t*.42)*(.85 + rnd()*.3), rise = len*(.62 + rnd()*.3);
+      const tip = [x0 + sdn*len*.78, y0 + rise], mid = [x0 + sdn*len*.5, y0 + rise*.22];
+      stroke([[x0, y0], mid, tip], .034, .012);
+      const tw = 2 + Math.floor(rnd()*2);
+      for (let k=0;k<tw;k++){ const f = .35 + (k + rnd()*.6)/tw*.55, a = 1 - f;
+        const bx = a*a*x0 + 2*a*f*mid[0] + f*f*tip[0], by = a*a*y0 + 2*a*f*mid[1] + f*f*tip[1], tl = len*(.22 + rnd()*.2), dir = (k % 2 ? -1 : 1)*sdn;
+        stroke([[bx, by], [bx + dir*tl*.25, by + tl*.55], [bx + dir*tl*.5, by + tl]], .016, .008); }
+    }
+    for (const sdn of [-1, 1]) stroke([[lean*.8, topY - .18], [lean + sdn*.1, topY + .12], [lean + sdn*.22, topY + .3]], .02, .008);   // the crown's top twigs
+    x.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+}
+function dappled(mat){
+  mat.customProgramCacheKey = () => 'dappled';
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uNoiseT = U.noiseT; sh.uniforms.uLeaf = LEAF; sh.uniforms.uFlat = TREE.flat; sh.uniforms.uTreeLight = TREE.light; sh.uniforms.uBrC = TREE.brc; sh.uniforms.uFrost = TREE.frost; sh.uniforms.uSunD = U.sun;
+    if (!TREE.tex.value) TREE.tex.value = branchTexture(); sh.uniforms.uBrTex = TREE.tex;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vBr; varying vec3 vBall;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vLP = position;
+      #ifdef USE_INSTANCING
+        // where this point of the crown sits in a drawing that always faces the viewer: across, up, and which drawing
+        vec3 bc = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, bo = mat3(modelMatrix) * (mat3(instanceMatrix) * position);
+        vec3 tcam = cameraPosition - bc; vec3 rgt = normalize(vec3(tcam.z, 0., -tcam.x) + vec3(1e-4, 0., 0.));
+        vBr = vec3(dot(bo, rgt) / length(instanceMatrix[0].xyz), position.y, fract(bc.x*.137 + bc.z*.291));
+        vBall = bo;               // from the crown's middle outwards: the crown shaded as one round ball
+      #else
+        vBr = vec3(position.x, position.y, 0.); vBall = position;
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vBr; varying vec3 vBall; uniform float uLeaf; uniform float uFlat; uniform float uTreeLight; uniform vec3 uBrC; uniform sampler2D uBrTex; uniform float uFrost; uniform vec3 uSunD;' + NOISE)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        float dab = vn(vLP.xy*14.3 + vLP.z*9.1) * .55 + vn(vLP.zy*23.7 + vLP.x*7.) * .45;
+        if (dab < uLeaf) discard;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // leaf clumps: light and shade broken up across each facet so the crown reads as foliage, not polygons
+        float clump = vn(vLP.xz*9.5 + vLP.y*6.3) * .6 + vn(vLP.xy*21.0 - vLP.z*11.0) * .4;
+        diffuseColor.rgb *= mix(.72 + .5*clump, .95 + .1*clump, uFlat);`)
+      .replace('#include <opaque_fragment>', `
+        // illustrated foliage: one soft gradient from a shaded underside to a sunlit top, instead of a light per facet
+        if (uFlat > 0.) { float tg = smoothstep(-.25, 1.25, vLP.y); outgoingLight = mix(outgoingLight, diffuseColor.rgb * mix(.8, 1.06, tg) * uTreeLight, uFlat);
+          if (uFrost > 0.) {
+            // winter tale: every crown is a ball of hoarfrost, warm white toward the low sun, blue on its shaded side and underneath
+            vec3 bn = normalize(vBall);
+            float fl = dot(bn, uSunD)*.5 + .5 + (vn(vLP.xy*5.3 + vLP.z*3.1) - .5)*.2;
+            float ft = smoothstep(.36, .6, fl);
+            vec3 fr = diffuseColor.rgb * mix(vec3(.6,.71,1.), vec3(1.07,1.03,.96), ft);
+            fr *= mix(vec3(.84,.88,1.), vec3(1.), smoothstep(-.75, -.05, bn.y));
+            outgoingLight = mix(outgoingLight, fr * uTreeLight, uFrost);
+          }
+          vec2 tv = clamp(vBr.xy*.5 + .5, .03, .97); float t4 = floor(vBr.z*4.); if (fract(vBr.z*8.) > .5) tv.x = 1. - tv.x;
+          vec4 bt = texture2D(uBrTex, (vec2(mod(t4, 2.), floor(t4*.5)) + tv)*.5);
+          outgoingLight = mix(outgoingLight, outgoingLight*1.3 + .05, bt.g*.6*uFlat);
+          outgoingLight = mix(outgoingLight, uBrC, bt.r*.93*uFlat); }
+        #include <opaque_fragment>`);
+  };
+  return mat;
+}
+/* bare winter tree, in the crown's unit space: a trunk splitting into upward-curving scaffold limbs that fork
+   twice into thinner branches (lindens and maples of the Minsk avenues); the fine twig mass is a separate
+   sparse crown drawn with it */
+function bareGeometry(seed){
+  let s = seed; const rnd = () => (s = (s*16807)%2147483647)/2147483647;
+  const parts = [], up = new THREE.Vector3(0,1,0);
+  const limb = (a, b, r0, r1, seg) => {
+    const d = b.clone().sub(a), L = d.length(); if (L < 1e-3) return;
+    const c = new THREE.CylinderGeometry(r1, r0, L, seg, 1, true);
+    c.translate(0, L/2, 0); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.normalize())); c.translate(a.x, a.y, a.z);
+    parts.push(c.toNonIndexed());
+  };
+  const grow = (a, dir, len, r, depth) => {
+    // two straight pieces with a slight upward bend read as a curved limb
+    const mid = a.clone().addScaledVector(dir, len*.5);
+    const dir2 = dir.clone().lerp(up, .25 + rnd()*.15).normalize();
+    const end = mid.clone().addScaledVector(dir2, len*.5);
+    if (depth >= 2){ limb(a, end, r, r*.5, 3); return; }
+    limb(a, mid, r, r*.8, depth ? 3 : 4); limb(mid, end, r*.8, r*.55, 3);
+    const kids = depth === 0 ? 3 : 2;
+    for (let k=0;k<kids;k++){
+      const base = k === kids-1 ? end : mid.clone().lerp(end, .3 + rnd()*.5);
+      const ang = rnd()*Math.PI*2, out = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
+      const d2 = dir2.clone().multiplyScalar(.7).addScaledVector(out, .55 + rnd()*.3).addScaledVector(up, .15).normalize();
+      grow(base, d2, len*(.55 + rnd()*.15), r*.55, depth + 1);
+    }
+  };
+  const base = new THREE.Vector3(0,-1.25,0), fork = new THREE.Vector3((rnd()-.5)*.06, -.25 - rnd()*.2, (rnd()-.5)*.06);
+  limb(base, fork, .075, .062, 6);
+  const n = 4;
+  for (let i=0;i<n;i++){
+    const ang = i/n*Math.PI*2 + rnd()*.6, el = .55 + rnd()*.35;
+    const d = new THREE.Vector3(Math.cos(ang)*Math.cos(el), Math.sin(el), Math.sin(ang)*Math.cos(el)).normalize();
+    grow(fork, d, .75 + rnd()*.25, .045, 0);
+  }
+  const g = mergeGeometries(parts);
+  g.scale(.9, .86, .9);       // keep the branch tips inside the crown outline
+  g.computeVertexNormals();
+  return g;
+}
+// fine twig mass: the leafy crown shape drawn very sparse and dark, so a bare crown keeps its soft outline
+const TWIG = { value:.64 };
+function twiggy(mat){
+  mat.customProgramCacheKey = () => 'twiggy';
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uTwig = TWIG; sh.uniforms.uNoiseT = U.noiseT;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; uniform float uTwig;' + NOISE)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        float tw = vn(vLP.xy*41. + vLP.z*29.) * .6 + vn(vLP.zy*57. - vLP.x*23.) * .4;
+        if (tw < uTwig) discard;`);
+  };
+  return mat;
+}
+
+/* ---------- trees: three crown shapes, instanced ---------- */
+function crownGeometry(kind, seed, coarse){
+  let s = seed; const rnd = () => (s = (s*16807)%2147483647)/2147483647;
+  const parts = [];
+  if (kind === 'conifer' || kind === 'spruce'){
+    // spruce: many drooping tiers with ragged, star-shaped edges, narrowing to a sharp leader
+    // overlapping, slightly drooping whorls; uneven edges, each whorl turned so the notches don't line up
+    const tiers = 7;
+    for (let i=0;i<tiers;i++){
+      const t = i/(tiers-1), r = (1 - t*.85) * (.92 + rnd()*.16), y = -1.05 + t*1.62, h = .62 - t*.22;
+      const c = new THREE.ConeGeometry(r, h, 11, 2, true).toNonIndexed(); const pp = c.attributes.position;
+      const ph = rnd()*6.28;
+      for (let k=0;k<pp.count;k++){ const vy = pp.getY(k); if (vy < -h*.1){ const ang = Math.atan2(pp.getZ(k), pp.getX(k)), j = 1 + .09*Math.sin(ang*5 + ph) + .05*Math.sin(ang*13 + ph*2);
+        pp.setXYZ(k, pp.getX(k)*j, vy - .05*(1 - Math.cos(ang*5 + ph)), pp.getZ(k)*j); } }
+      c.rotateY(rnd()*6.28); c.translate((rnd()-.5)*.04, y, (rnd()-.5)*.04); parts.push(c);
+    }
+    const tip = new THREE.ConeGeometry(.06, .35, 5, 1, true).toNonIndexed(); tip.translate(0, .82, 0); parts.push(tip);
+  } else if (kind === 'pine'){
+    // Scots pine: a broad, irregular, slightly flat-topped crown on the upper part of a straight trunk.
+    // Needles grow in flat, horizontal sprays at the ends of side branches, so the crown is a shell of
+    // flattened tufts with gaps between them, wider than tall, rather than one solid ball
+    const n = coarse ? 6 : 9 + Math.floor(rnd()*4);
+    const tufts = [];
+    for (let i=0;i<n;i++){
+      const u = -.75 + Math.pow(rnd(), .6)*1.5;                    // height within the crown, more near the top
+      const t = (u + .75)/1.5;
+      const shell = Math.sqrt(Math.max(.05, 1 - Math.pow((u - .15)/1.0, 2)));   // umbrella outline: widest a little above the middle
+      const a = rnd()*Math.PI*2, d = shell*(.2 + rnd()*.5);
+      const r = .3 + rnd()*.16;
+      const ico = new THREE.IcosahedronGeometry(r, 1); ico.scale(1.3, .72 + rnd()*.15, 1.3);
+      ico.rotateY(rnd()*3); ico.rotateZ((rnd()-.5)*.25);
+      ico.translate(Math.cos(a)*d, u, Math.sin(a)*d); parts.push(ico.toNonIndexed()); tufts.push([Math.cos(a)*d, u, Math.sin(a)*d]);
+    }
+    parts.userData = tufts;
+  } else if (kind === 'thuja'){
+    const e = new THREE.SphereGeometry(1, 10, 8).toNonIndexed(); e.scale(.55, 1, .55); parts.push(e);
+  } else {
+    // many small leaf clumps packed into an egg-shaped crown: a lumpy, cloud-like outline instead of a few big facets
+    const lobes = kind === 'birch' ? 5 : 6;
+    for (let i=0;i<lobes;i++){
+      const u = (i/(lobes-1))*1.6 - .8 + (rnd()-.5)*.3, a = i*2.4 + rnd()*.8, rr = Math.sqrt(Math.max(0, 1 - u*u)), shell = .42 + rnd()*.18;
+      const x = Math.cos(a)*rr*shell, z = Math.sin(a)*rr*shell, y = u*shell*(kind === 'birch' ? 1.2 : .9) + .05;
+      const r = (kind === 'birch' ? .4 : .47) + rnd()*.12;
+      const ico = new THREE.IcosahedronGeometry(r, coarse ? 0 : 1); ico.translate(x, y, z); parts.push(ico.toNonIndexed());
+    }
+  }
+  const cf = kind==='conifer' || kind==='spruce' || kind==='thuja';
+  const tufts = parts.userData;
+  const g = mergeGeometries(parts);
+  // organic wobble: displace by a function of position so shared corners stay together
+  const p = g.attributes.position, col = [], uvA = g.attributes.uv;
+  for (let i=0;i<p.count;i++){
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    const w = cf ? .05 : kind==='pine' ? .07 : .13;
+    const k = 1 + w*Math.sin(x*7.1+seed)*Math.sin(y*6.3+seed*.7)*Math.sin(z*5.7);
+    p.setXYZ(i, x*k, y*(cf?1:k), z*k);
+    let sh = THREE.MathUtils.clamp(.5 + (y+1)*.32, .45, 1.08);     // darker underneath, lighter on top
+    if (uvA && (kind === 'spruce' || kind === 'conifer')) sh = (.62 + .2*(y+1)*.5) * (.8 + .75*Math.pow(1 - uvA.getY(i), 3));   // each whorl: dark body, pale lower edge
+    col.push(sh, sh, sh*.95);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  g.computeVertexNormals();
+  // soft foliage lighting: bend normals towards the crown's outward direction so it shades like a leafy volume, not facets
+  const nm = g.attributes.normal, r = new THREE.Vector3(), nn = new THREE.Vector3();
+  for (let i=0;i<nm.count;i++){
+    r.set(p.getX(i), cf ? .35 : p.getY(i)+.15, p.getZ(i)).normalize();
+    nn.set(nm.getX(i), nm.getY(i), nm.getZ(i)).multiplyScalar(.3).addScaledVector(r, .7).normalize();
+    nm.setXYZ(i, nn.x, nn.y, nn.z);
+    const c = .88 + .24*Math.sin(p.getX(i)*23.1+seed)*Math.sin(p.getZ(i)*19.7+p.getY(i)*17.3);   // leaf-clump variation
+    g.attributes.color.setXYZ(i, g.attributes.color.getX(i)*c, g.attributes.color.getY(i)*c, g.attributes.color.getZ(i)*c);
+  }
+  if (tufts && !coarse){
+    // branches from the trunk out to each tuft, and the orange upper trunk running up through the crown
+    const wood = [];
+    const stem = new THREE.CylinderGeometry(.03, .06, 1.75, 5, 1, true); stem.translate(0, -.05, 0); wood.push(stem.toNonIndexed());
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), qq = new THREE.Quaternion();
+    for (const [x, y, z] of tufts){
+      A.set(0, y - .18, 0); B.set(x*.85, y - .03, z*.85); const L = A.distanceTo(B); if (L < .08) continue;
+      const c = new THREE.CylinderGeometry(.012, .022, L, 4, 1, true);
+      qq.setFromUnitVectors(up, B.clone().sub(A).normalize()); c.applyQuaternion(qq); c.translate((A.x+B.x)/2, (A.y+B.y)/2, (A.z+B.z)/2); wood.push(c.toNonIndexed());
+    }
+    const wg = mergeGeometries(wood); const wc = [];
+    for (let i=0;i<wg.attributes.position.count;i++) wc.push(.62, .36, .22);   // reddish-orange pine bark
+    wg.setAttribute('color', new THREE.Float32BufferAttribute(wc, 3)); wg.deleteAttribute('uv');
+    g.deleteAttribute('uv');
+    return mergeGeometries([g, wg]);
+  }
+  return g;
+}
+/* cartoon crown: one smooth, slightly uneven ball — the round "lollipop" trees of naive paintings. It replaces
+   the lumpy leaf-clump crown while the cartoon style is on (fewer triangles, too). */
+function roundCrown(seed){
+  const g = new THREE.SphereGeometry(1.04, 18, 12), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i=0;i<p.count;i++){ v.fromBufferAttribute(p, i); const a = Math.atan2(v.z, v.x), e = Math.asin(THREE.MathUtils.clamp(v.y/1.04, -1, 1));
+    const k = 1 + .075*Math.sin(a*2 + seed)*Math.cos(e*1.6) + .05*Math.sin(a*3 + seed*1.7 + e*2.2)*Math.cos(e);
+    p.setXYZ(i, v.x*k, v.y*(1 + .04*Math.sin(a*2 + seed*.6)) + .04, v.z*k); }
+  g.computeVertexNormals(); g.deleteAttribute('uv');
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(p.count*3).fill(1), 3));
+  return g;
+}
+function setCrowns(round){
+  for (const m of treeMeshes){ const u = m.userData; if (!u.geoLobed) continue;
+    const geo = round ? (u.geoRound ||= roundCrown(u.crownSeed)) : u.geoLobed;
+    if (m.geometry === geo) continue;
+    m.geometry = geo;
+    const rec = TILED.find(r => r.master === m); if (rec) for (const T of rec.tiles) T.t.geometry = geo;
+  }
+}
+function buildTrees(){
+  const kinds = ['broad','spruce','birch','pine','spruce','thuja'], groups = { broad:[[],[],[]], spruce:[[],[]], birch:[[],[]], pine:[[],[],[]], thuja:[[]] };
+  let seed = 4242; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+  D.trees.forEach((t,i) => { const k = kinds[t[3]] || 'broad'; const g = groups[k]; g[i % g.length].push(t); });
+  (D.planters || []).forEach(([x,y,kind],i) => { if (kind === 1) groups.thuja[0].push([x,y,2.2+((i*7)%5)*.25,5,0,.55]); });
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), col = new THREE.Color(), Y = new THREE.Vector3(0,1,0);
+  const trunkGeo = new THREE.CylinderGeometry(.11,.17,1,6); trunkGeo.translate(0,.5,0);
+  const trunks = [];
+  const meshes = [];
+  for (const k of Object.keys(groups)) groups[k].forEach((list, vi) => {
+    if (!list.length) return;
+    const ever = k === 'spruce' || k === 'pine' || k === 'thuja';
+    const mat = new THREE.MeshLambertMaterial({ vertexColors:true, side: ever && k !== 'pine' ? THREE.FrontSide : THREE.DoubleSide });
+    if (ever){ snowy(mat, k === 'pine' ? .8 : .85, false); const ck = mat.customProgramCacheKey; mat.customProgramCacheKey = () => ck() + k; } else dappled(mat);
+    mat.userData.ever = ever;
+    mat.userData.kind = k;
+    const im = new THREE.InstancedMesh(crownGeometry(k, 11 + vi*37 + k.length*101), mat, list.length);
+    im.userData.kind = k;
+    if (!ever){ im.userData.geoLobed = im.geometry; im.userData.crownSeed = 3.1 + vi*2.3 + k.length; }
+    list.forEach(([x,y,h,,gen,lift], i) => {
+      const r1 = rnd(), r2 = rnd(), r3 = rnd();
+      let H = (h>1 && h<40) ? h : (k==='spruce' ? 10 + r1*10 : k==='pine' ? 15 + r1*10 : k==='birch' ? 12 + r1*8 : 8 + r1*9);
+      if (gen && k==='broad') H *= .9 + r2*.35;
+      q.setFromAxisAngle(Y, r3*6.283);
+      let cy, sx, sy, base;
+      if (k==='spruce'){ sx = H*(.17+r2*.05); sy = H*.5; cy = H*.52; base = H*.08; }
+      else if (k==='pine'){ sx = H*(.15+r2*.06); sy = H*(.16+r1*.05); cy = H*(.78+r1*.04); base = cy - sy*.8; }
+      else if (k==='thuja'){ sx = H*.32; sy = H*.5; cy = H*.5 + (lift||0); base = .2; }
+      else if (k==='birch'){ sx = H*.17; sy = H*.33; cy = H*.62; base = H*.3; }
+      else { sx = H*(.3+r2*.08); sy = sx*(.85+r1*.25); cy = H - sy*.9; base = cy - sy*.75; }
+      M.compose(P(x,y,cy), q, s.set(sx, sy, sx)); im.setMatrixAt(i, M);
+      if (k==='spruce' && r3 < .3) im.setColorAt(i, col.setRGB(.78, .98, 1.25));           // blue spruces, as planted by official buildings
+      else if (k==='pine') im.setColorAt(i, col.setRGB(.9+r1*.2, 1.02+r2*.15, .82+r3*.15));
+      else im.setColorAt(i, col.setRGB(.82+r1*.32, .86+r2*.26, .78+r3*.26));
+      if (k==='thuja' && lift) { trunks.push([x,y,.01,H,k]); return; }
+      trunks.push([x,y,Math.max(base,1.5),H, k]);
+    });
+    im.castShadow = true; im.receiveShadow = true;
+    meshes.push(im);
+    if (!ever){
+      const bare = new THREE.InstancedMesh(bareGeometry(77 + vi*13 + k.length), snowy(new THREE.MeshLambertMaterial(), .7), list.length);
+      for (let i=0;i<list.length;i++){ im.getMatrixAt(i, M); bare.setMatrixAt(i, M); }
+      bare.userData.bare = true; bare.castShadow = false; bare.visible = false;
+      im.userData.bareTwin = bare;
+      meshes.push(bare);
+      const tg = crownGeometry(k, 11 + vi*37 + k.length*101, true); tg.scale(.97, .95, .97);
+      const twig = new THREE.InstancedMesh(tg, twiggy(new THREE.MeshLambertMaterial({ color:0x4a3d35 })), list.length);
+      for (let i=0;i<list.length;i++){ im.getMatrixAt(i, M); twig.setMatrixAt(i, M); }
+      twig.userData.bare = true; twig.userData.twigOf = k; twig.castShadow = false; twig.visible = false;
+      bare.userData.twig = twig; meshes.push(twig);
+    }
+  });
+  const tm = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ vertexColors:false }), trunks.length);
+  trunks.forEach(([x,y,b,H,k],i) => { M.compose(P(x,y,0), q.identity(), s.set(H/14+.15, b, H/14+.15)); tm.setMatrixAt(i, M);
+    if (k==='pine') tm.setColorAt(i, col.setRGB(1.45, 1.02, .8)); else tm.setColorAt(i, col.setScalar(k==='birch' ? 2.4 : 1)); });
+  tm.castShadow = true; tm.userData.trunk = true;
+  meshes.push(tm);
+  return meshes;
+}
+function buildHedges(){
+  const pos = [], nor = [], col = [];
+  const quad = (A,B,C,E,n,sh) => { for (const v of [A,B,C,A,C,E]) { pos.push(v.x,v.y,v.z); nor.push(n.x,n.y,n.z); col.push(sh,sh,sh); } };
+  for (const [h, c] of D.hedges) for (let i=0;i<c.length-2;i+=2){
+    const x0=c[i], y0=c[i+1], x1=c[i+2], y1=c[i+3], L=Math.hypot(x1-x0,y1-y0)||1, ox=-(y1-y0)/L*.55, oy=(x1-x0)/L*.55;
+    const p = (x,y,z) => P(x,y,z);
+    const a0=p(x0+ox,y0+oy,0), a1=p(x1+ox,y1+oy,0), b0=p(x0-ox,y0-oy,0), b1=p(x1-ox,y1-oy,0);
+    const A0=p(x0+ox,y0+oy,h), A1=p(x1+ox,y1+oy,h), B0=p(x0-ox,y0-oy,h), B1=p(x1-ox,y1-oy,h);
+    const n1 = new THREE.Vector3(ox,0,-oy).normalize(), n2 = n1.clone().negate(), up = new THREE.Vector3(0,1,0);
+    quad(a1,a0,A0,A1,n1,.8); quad(b0,b1,B1,B0,n2,.8); quad(A0,B0,B1,A1,up,1.05); quad(A1,B1,B0,A0,up,1.05);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  const m = new THREE.Mesh(g, snowy(new THREE.MeshLambertMaterial({ vertexColors:true }), 1));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/* falling snow: flakes wrap around the view centre, so they are always where you look */
+let flakes;
+function buildSnowfall(){
+  const N = 11000, pos = new Float32Array(N*3), seed = new Float32Array(N);
+  for (let i=0;i<N;i++){ pos[3*i] = Math.random(); pos[3*i+1] = Math.random(); pos[3*i+2] = Math.random(); seed[i] = Math.random(); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed,1));
+  // a winter-tale snowfall: large, soft flakes floating down slowly, swaying in little spirals and twinkling
+  const mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
+    uniforms:{ uTime:U.time, uCenter:{ value:new THREE.Vector3() }, uBox:{ value:600 }, uScale:{ value:300 } },
+    vertexShader:`uniform float uTime; uniform vec3 uCenter; uniform float uBox; uniform float uScale; attribute float aSeed; varying float vA; varying float vT;
+      void main(){
+        float H = uBox*.45;
+        vec3 p = position*vec3(uBox, H, uBox);
+        p.y = mod(p.y - uTime*(.55 + aSeed*.6)*max(1., uBox/600.), H);
+        float sw = 1.5 + aSeed*3.;
+        p.x += sin(uTime*(.35 + aSeed*.4) + aSeed*31.)*sw; p.z += cos(uTime*(.3 + aSeed*.35) + aSeed*17.)*sw;
+        vec2 rel = mod(p.xz - uCenter.xz + uBox*.5, uBox) - uBox*.5;
+        vec3 w = vec3(uCenter.x + rel.x, p.y, uCenter.z + rel.y);
+        vec4 mv = modelViewMatrix*vec4(w, 1.);
+        gl_Position = projectionMatrix*mv;
+        gl_PointSize = min(uScale*(.8 + aSeed*1.3) / -mv.z, 12.);
+        vT = .75 + .25*sin(uTime*(2. + aSeed*3.) + aSeed*50.);
+        vA = (1. - smoothstep(uBox*.35, uBox*.7, -mv.z)) * smoothstep(0., 6., -mv.z);
+      }`,
+    fragmentShader:`varying float vA; varying float vT; void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); if (d > .5) discard;
+      float soft = 1. - smoothstep(.12, .5, d), core = 1. - smoothstep(0., .18, d);
+      gl_FragColor = vec4(mix(vec3(.9,.94,1.), vec3(1.), core), vA*(soft*.75 + core*.35)*vT); }` });
+  flakes = new THREE.Points(g, mat); flakes.frustumCulled = false; flakes.renderOrder = 5;
+  scene.add(flakes);
+}
+
+function buildPins(list){
+  if (pinMesh) { scene.remove(pinMesh, pinStems); pinMesh.geometry.dispose(); }
+  pinMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(2.6, 12, 8), new THREE.MeshBasicMaterial(), list.length);
+  const M = new THREE.Matrix4(), c = new THREE.Color(), stems=[];
+  list.forEach((p,i) => {
+    const H = p.kind==='museum' ? 34 : 22;
+    M.makeTranslation(p.x, H + G(p.x, p.y), -p.y); pinMesh.setMatrixAt(i, M);
+    pinMesh.setColorAt(i, c.set(PIN[p.kind]?.[1] ?? 0x333333));
+    stems.push(p.x,0,-p.y, p.x,H,-p.y);
+  });
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(stems,3));
+  pinStems = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color:0x555555, transparent:true, opacity:.55 }));
+  scene.add(pinMesh, pinStems);
+  pinMesh.visible = pinStems.visible = state.layers.pins;
+}
+
+/* ---------- applying a style and colour mode ---------- */
+function applyStyle(){
+  shadowDirty = true;
+  const S = STYLES[state.style];
+  skyU.top.value.set(S.sky[0]); skyU.hor.value.set(S.sky[1]);
+  scene.fog = new THREE.Fog(S.fog[0], S.fog[1], S.fog[2]);
+  renderer.toneMappingExposure = S.exposure;
+  scene.environmentIntensity = S.env;
+  sun.intensity = S.sun[0]; sun.color.set(S.sun[1]);
+  hemi.intensity = S.amb[0]; hemi.color.set(S.amb[1]); hemi.groundColor.set(S.amb[2]);
+  for (const [k,m] of Object.entries(flatMeshes)) { const c = S[k] || S.plaza; m.material.color.set(c[0]); m.material.userData.B.value.set(c[1]); }
+  if (railLines) railLines.material.color.set(S.rail);
+  if (swCurb) swCurb.material.color.set(S.curb);
+  if (markMesh){ markMesh.material.color.set(S.mark); markMesh.visible = !!S.marks; }
+  for (const m of treeMeshes) m.material.color.set(m.userData.trunk ? S.trunk : m.userData.bare ? (S.branch ?? S.trunk) : (S.real || S.paint) && !m.material.userData.ever ? 0xffffff : (S[m.material.userData.kind] ?? S.conifer));
+  if (hedgeMesh) hedgeMesh.material.color.set(S.hedge);
+  U.night.value = S.night ? 1 : 0;
+  if (lmk) lmk.setPlain(!!(S.paper || S.building));
+  U.paint.value = S.paint ? 1 : 0; postMat.uniforms.uToon.value = S.cartoon ? 1 : 0;
+  U.toon.value = S.cartoon ? 1 : 0; skyU.brush.value = S.cartoon ? 1 : 0;
+  setCrowns(!!S.cartoon); if (trf) trf.setToy(!!S.cartoon);
+  setRamp(S.cartoon ? [176,212,240,255] : [120,190,235,255]);
+  bMesh.material = S.paint ? bMesh.userData.mats.toon : bMesh.userData.mats.std;
+  if (det) det.mesh.material = S.paint ? det.mesh.userData.mats.toon : det.mesh.userData.mats.std;
+  applySeason();
+  document.documentElement.style.setProperty('--lc', S.lab[0]);
+  document.documentElement.style.setProperty('--lh', S.lab[1]);
+  colourBuildings();
+}
+/* seasons: snow cover, bare or leafy trees, crown colours, lawn tint, overcast sky, falling snow */
+function applySeason(){
+  shadowDirty = true;
+  if (!bMesh) return;
+  const S = STYLES[state.style], Z = SEASONS[state.season];
+  U.snow.value = Z.snow;
+  if (prk){ prk.setSeason(state.season, S); prk.group.visible = state.layers.trees; }
+  const frost = !Z.leaves && S.cartoon;        // hoarfrost: bare crowns keep a pale, lacy canopy over their branches
+  LEAF.value = frost ? .08 : S.cartoon ? 0 : (Z.holes ?? .12);      // naive look: solid crowns, the branches are drawn on them
+  TREE.flat.value = S.cartoon ? 1 : 0; TREE.light.value = S.night ? .4 : .95;
+  // the winter tale (cartoon style in winter): a low golden sun, blue shade, glowing windows, snow in drifts
+  const tale = !!(Z.fairy && S.cartoon);
+  U.tale.value = tale ? 1 : 0; TREE.frost.value = tale && frost ? 1 : 0;
+  SUN_DIR.set(...(tale ? SUN_LOW : SUN_HIGH)).normalize(); sun.shadow.camera.right = 0;         // the shadow box is refitted to the new sun
+  sun.intensity = tale ? 2.35 : S.sun[0]; sun.color.set(tale ? 0xffd8a6 : S.sun[1]);
+  hemi.intensity = tale ? 1.3 : S.amb[0]; hemi.color.set(tale ? 0xb7caf7 : S.amb[1]); hemi.groundColor.set(tale ? 0xcdd0ec : S.amb[2]);
+  if (S.cartoon) setRamp(tale ? [140, 198, 238, 255] : [176, 212, 240, 255]);
+  TREE.brc.value.set(frost ? 0x4a4038 : 0x2a221e);
+  if (mon && mon.flowers) mon.flowers.visible = state.season === 'summer' || state.season === 'spring';
+  const col = new THREE.Color();
+  for (const m of treeMeshes){
+    const k = m.userData.kind;
+    if (!k || m.material.userData.ever || m.userData.trunk || m.userData.bare) continue;
+    m.visible = state.layers.trees && (Z.leaves || frost);
+    if (m.userData.bareTwin){ const bv = state.layers.trees && !S.cartoon && (!Z.leaves || (Z.holes ?? 0) > .2); m.userData.bareTwin.visible = bv; if (m.userData.bareTwin.userData.twig) m.userData.bareTwin.userData.twig.visible = bv && !Z.leaves && !S.cartoon; }
+    const pal = frost ? [0xf6f9fc, 0xe9f0f7, 0xdfe9f3, 0xf0f4f8] : (S.cartoon && NAIVE_CROWNS[state.season]) || (Z[k] || Z.broad);
+    for (let i=0;i<m.count;i++){
+      const r = hashI(i*7 + k.length), v = .86 + hashI(i*13+3)*.26;
+      col.set(pal[Math.floor(r*pal.length)]).multiplyScalar(v);
+      if (S.paper) col.setScalar(.93*v); else if (S.night) col.multiplyScalar(.35);
+      m.setColorAt(i, col);
+    }
+    m.instanceColor.needsUpdate = true;
+  }
+  if (!S.paper && !S.night) for (const k of ['green','wood']) if (flatMeshes[k]) {
+    const c = S[k]; flatMeshes[k].material.color.set(c[0]).lerp(new THREE.Color(Z.grass), S.cartoon ? .2 : (S.real||S.paint) ? .55 : .3);
+  }
+  const grey = (S.real && !S.paint) && !S.night ? Z.skyGrey : (S.paint ? Z.skyGrey*.15 : 0), overcast = new THREE.Color(0xc4ccd3);
+  skyU.top.value.set(S.sky[0]).lerp(overcast, grey); skyU.hor.value.set(S.sky[1]).lerp(new THREE.Color(0xe6e9ec), grey*.7);
+  skyU.cloud.value = S.paint ? .5 : (S.real ? .38 : 0);   // fair-weather clouds, mostly blue sky
+  skyU.cloudC.value.set(S.night ? 0x2a3350 : 0xffffff);
+  scene.fog.color.set(S.fog[0]).lerp(new THREE.Color(0xe9ecee), grey*.6);
+  if (tale){   // a deep blue sky going lilac and rose toward the horizon, and a lilac haze over the far end of the city
+    skyU.top.value.set(0x2b60c2); skyU.hor.value.set(0xf3c2cf); scene.fog.color.set(0xc6cbf0); skyU.cloudC.value.set(0xfff0f3);
+  } else if (Z.fairy && !S.night && !S.paper){   // frosty winter-tale light: pale blue sky melting into a rosy, peach horizon
+    skyU.top.value.lerp(new THREE.Color(0x8fbbec), .3); skyU.hor.value.lerp(new THREE.Color(0xf4e2d6), .35);
+    scene.fog.color.lerp(new THREE.Color(0xf2ecf1), .5); skyU.cloudC.value.set(0xfff4f2);
+  }
+  U.glitter.value = Z.fairy ? 1 : 0;
+  if (flakes) flakes.visible = Z.snowfall && state.layers.snowfall;
+  if (det?.newyear) det.newyear.visible = state.season === 'winter';
+  if (wnt) wnt.group.visible = state.season === 'winter';
+  if (cafs) cafs.setSeason(state.season);
+  if (mon?.garlands) mon.garlands.visible = state.season === 'winter' || state.season === 'autumn';
+  if (riv?.mat){ styleRiver(riv, S); riv.mat.uniforms.uSky.value.copy(skyU.top.value); riv.mat.uniforms.uHor.value.copy(skyU.hor.value); }
+  if (hedgeMesh) hedgeMesh.material.color.set(S.hedge).lerp(new THREE.Color(0x6b5a45), Z.leaves ? 0 : .5);
+}
+
+// unsurveyed OpenStreetMap colours: orange, salmon and peach walls are almost always tag guesses, so pull them to cream
+function tame(c){ if (!c) return c; const h = {}; c.getHSL(h);
+  if (h.h > .015 && h.h < .13 && h.s > .3) c.setHSL(.11, Math.min(h.s, .3)*.8, Math.max(h.l, .8));
+  return c; }
+function buildingColours(info, S, mode, hgt){
+  const p = D.bp[info.pi];
+  if (mode.color){ const c = new THREE.Color(mode.color(p, hgt, S)); return [c, c.clone().multiplyScalar(.82)]; }
+  if (S.paper) return [new THREE.Color(0xffffff), new THREE.Color(0xf4f4f2)];
+  if (S.cartoon){
+    // naive look: checked colours keep their hue but are pushed to the strength of paint; the rest draw on the painter's palette
+    const r = hashI(info.pi + 1), tw = cssColor(info.wc), tr = cssColor(info.rc);
+    const strong = (c, k, smax, lmin, lmax, roof) => { const h = {}; c.getHSL(h);
+      if (h.s < .09) return roof ? c.setHSL(.58, .2, Math.min(h.l, .46)) : c.setHSL(h.h, h.s, Math.min(Math.max(h.l, .5), .88));   // greys: slate for roofs, left alone for walls
+      return c.setHSL(h.h, Math.min(smax, h.s*k + .1), Math.min(Math.max(h.l*.95, lmin), lmax)); };
+    const wall = tw ? strong(tw, 1.45, .62, .58, .78) : new THREE.Color(p.rel ? 0xf2ead8 : NAIVE_WALLS[Math.floor(r*NAIVE_WALLS.length)]);
+    const roof = tr ? strong(tr, 1.3, .6, .3, .55, true) : new THREE.Color(info.pitched ? NAIVE_ROOFS[Math.floor(hashI(info.pi+7)*NAIVE_ROOFS.length)] : NAIVE_FLAT[Math.floor(hashI(info.pi+5)*NAIVE_FLAT.length)]);
+    return [wall, roof];
+  }
+  if (S.paint){
+    const r = hashI(info.pi + 1), sat = (c, k=1.2, smax=.7, lmax=.85) => { const h = {}; c.getHSL(h); return c.setHSL(h.h, Math.min(smax, h.s*k + .05), Math.min(lmax, h.l)); };
+    const tw = cssColor(info.wc), tr = cssColor(info.rc);
+    const wall = tw ? (info.surv ? tw : tame(sat(tw, 1.05, .5))) : new THREE.Color(p.rel ? 0xf4efe2 : PAINT_WALLS[Math.floor(r*PAINT_WALLS.length)]);
+    const roof = tr ? sat(tr, 1, .55, .5) : new THREE.Color(info.pitched ? PAINT_ROOFS[Math.floor(hashI(info.pi+7)*PAINT_ROOFS.length)] : 0xbdb2a0);
+    return [wall, roof];
+  }
+  if (!S.real){ const c = new THREE.Color(p.rel ? S.worship : p.her ? S.heritage : S.building); return [c, c.clone().multiplyScalar(info.pitched ? .8 : .93)]; }
+  const r = hashI(info.pi + 1), old = (p.y && p.y < 1961) || p.her || /^(apartments|residential)$/.test(p.t) && r < .55;
+  let wall = (info.wc && !info.surv ? tame(cssColor(info.wc)) : cssColor(info.wc)) || new THREE.Color(p.rel ? 0xf4f1ea : (old ? WALLS_OLD : WALLS_NEW)[Math.floor(r*7)]);
+  let roof = (cssColor(info.rc)?.lerp(new THREE.Color(.45,.45,.45), .18).multiplyScalar(.88)) || new THREE.Color(info.pitched ? ROOFS_PITCHED[Math.floor(hashI(info.pi+7)*ROOFS_PITCHED.length)] : ROOF_FLAT[Math.floor(r*3)]);
+  if (S.night){ wall.multiplyScalar(.42); roof.multiplyScalar(.38); }
+  return [wall, roof];
+}
+function colourBuildings(){
+  shadowDirty = true;
+  U.two.value = state.mode === 'style' ? 1 : 0;
+  const S = STYLES[state.style], mode = MODES[state.mode];
+  const col = bMesh.geometry.attributes.color, hl = new THREE.Color(0xc8102e);
+  const hOf = []; D.b.forEach(r => { hOf[r[3]] = Math.max(hOf[r[3]]||0, r[1]); });
+  for (const info of bInfo){
+    let [w, r] = buildingColours(info, S, mode, hOf[info.pi]);
+    if (state.sel?.type==='b' && state.sel.i===info.pi) { w = hl; r = hl; }
+    for (const [s,n,role] of info.ranges){ const c = role ? r : w; for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b); }
+  }
+  col.needsUpdate = true;
+  if (det) colourDetails(det, bInfo, info => { let [w, r] = buildingColours(info, S, mode, info.eave); return [w, r]; }, S);
+  $('#legend').innerHTML = mode.legend(S).map(([c,l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${esc(l)}</div>`).join('');
+}
+
+/* ---------- UI ---------- */
+function seg(el, obj, key, on){
+  el.innerHTML = Object.entries(obj).map(([k,v]) => `<button type="button" data-k="${k}" aria-pressed="${state[key]===k}">${esc(tr(key + '.' + k))}</button>`).join('');
+  if (el.dataset.wired) return; el.dataset.wired = 1;
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    state[key] = b.dataset.k; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); on(); });
+}
+const LAYERS = { trees:'Trees & hedges', traffic:'Cars & people', snowfall:'Falling snow', pins:'Memorials & art', residents:'Famous residents', figures:'Writers on benches', cafes:'Cafés', streets:'Street names', shadows:'Shadows' };
+function layersUI(){
+  $('#layers').innerHTML = Object.entries(LAYERS).filter(([k]) => !['trees', 'pins', 'cafes', 'streets', 'shadows'].includes(k)).map(([k,l]) => `<label><input type="checkbox" data-k="${k}" ${state.layers[k]?'checked':''}>${esc(tr('layer.' + k))}</label>`).join('');
+  if ($('#layers').dataset.wired) return; $('#layers').dataset.wired = 1;
+  $('#layers').addEventListener('change', e => { const k = e.target.dataset.k; state.layers[k] = e.target.checked; applyLayers(); });
+}
+function applyLayers(){
+  shadowDirty = true; labelsDirty = true;
+  treeMeshes.forEach(m => m.visible = state.layers.trees && !m.userData.bare);
+  applySeason();
+  if (hedgeMesh) hedgeMesh.visible = state.layers.trees;
+  if (prk) prk.group.visible = state.layers.trees;
+  if (fam) fam.group.visible = state.layers.residents;
+  if (figs) figs.group.visible = state.layers.figures;
+  if (cafs) cafs.group.visible = state.layers.cafes;
+  if (trf) trf.group.visible = state.layers.traffic;
+  if (pinMesh) pinMesh.visible = pinStems.visible = state.layers.pins;
+  labelBox.style.display = state.layers.streets ? '' : 'none';
+  sun.castShadow = state.layers.shadows;
+  scene.traverse(o => { if (o.material && o.material.needsUpdate !== undefined) o.material.needsUpdate = true; });
+}
+$('#tog').addEventListener('click', () => { const c = $('#top').classList.toggle('closed'); $('#tog').textContent = c ? '☰' : '–'; $('#tog').setAttribute('aria-expanded', !c); });
+
+const labelBox = $('#labels'); let labels = [];
+function buildLabels(){
+  labels = D.streets.slice(0,60).map(s => { const d = document.createElement('div'); d.textContent = s.n; labelBox.appendChild(d); return { s, d, p:P(s.x,s.y,1) }; });
+}
+const v = new THREE.Vector3();
+function placeLabels(){
+  if (!state.layers.streets) return;
+  const taken = [], dist = camera.position.distanceTo(controls.target);
+  for (const L of labels){
+    v.copy(L.p).project(camera);
+    const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight;
+    const d = camera.position.distanceTo(L.p);
+    let show = v.z<1 && x>-50 && x<innerWidth+50 && y>-20 && y<innerHeight+20 && d < Math.max(1400, dist*1.6) && (L.s.L>700 || d<1100);
+    if (show){ const w = L.s.n.length*6.5; for (const t of taken) if (Math.abs(t[0]-x)<(t[2]+w)/2+6 && Math.abs(t[1]-y)<18){ show=false; break; } if (show) taken.push([x,y,w]); }
+    if (show !== L.on){ L.on = show; L.d.style.display = show ? '' : 'none'; }
+    if (show){ const tr = `translate(${x|0}px,${y|0}px) translate(-50%,-50%)`; if (tr !== L.tr){ L.tr = tr; L.d.style.transform = tr; } }
+  }
+}
+
+/* famous residents: a figure on a balcony above each memorial plaque to a person who lived in the house */
+function buildResidents(){
+  const group = new THREE.Group(), list = [], pick = [];
+  const plaques = D.pois.filter(p => p.k === 'memorial' && inFocus(p.x, p.y, 25));
+  const near = (x, y) => { let best = null; D.b.forEach((r, bi) => { const v = r[0][0]; if (Math.abs(v[0]-x) > 150 || Math.abs(v[1]-y) > 150 || r.out) return;
+      for (let i=0, j=v.length-2; i<v.length; j=i, i+=2){ const ax = v[j], ay = v[j+1], dx = v[i]-ax, dy = v[i+1]-ay, L2 = dx*dx + dy*dy; if (L2 < 4) continue;
+        const t = Math.max(0, Math.min(1, ((x-ax)*dx + (y-ay)*dy)/L2)), qx = ax + dx*t, qy = ay + dy*t, d = Math.hypot(x-qx, y-qy);
+        if (!best || d < best.d) best = { d, bi, qx, qy, ux:dx/Math.sqrt(L2), uy:dy/Math.sqrt(L2), L:Math.sqrt(L2), t, ax, ay }; } }); return best; };
+  const per = new Map();
+  for (const R of RESIDENTS){ const pl = plaques.find(p => (p.n || '').includes(R.m) || (p.i || '').includes(R.m)); if (!pl) continue;
+    const e = near(pl.x, pl.y); if (!e || e.d > 12) continue;
+    // outward normal: the side of the edge the plaque (street) is on, or away from the building's centre
+    const v = D.b[e.bi][0][0]; let cx = 0, cy = 0; for (let i=0;i<v.length;i+=2){ cx += v[i]; cy += v[i+1]; } cx /= v.length/2; cy /= v.length/2;
+    let nx = -e.uy, ny = e.ux; if ((e.qx - cx)*nx + (e.qy - cy)*ny < 0){ nx = -nx; ny = -ny; }
+    const key = e.bi + ':' + Math.round(e.qx/6) + ',' + Math.round(e.qy/6), k = per.get(key) || 0; per.set(key, k + 1);
+    const along = ((k % 2) ? -1 : 1)*Math.ceil(k/2)*3.6;
+    list.push({ R, pl, bi:e.bi, x:e.qx + e.ux*along, y:e.qy + e.uy*along, nx, ny, ux:e.ux, uy:e.uy }); }
+  const H = (bi) => { const r = D.b[bi], eave = r[1], gh = r[17] || 4.2, fh = Math.max(3, Math.min(4.2, r[8] || 3.4)); return Math.min(eave - 3.4, gh + fh + .15); };
+  const slabM = new THREE.MeshStandardMaterial({ color:0xd9d2c3, roughness:.9 }), ironM = new THREE.MeshStandardMaterial({ color:0x2a2724, roughness:.6, metalness:.4 });
+  const fig = new THREE.InstancedMesh(personGeometry(), tintWhiteOnly(new THREE.MeshLambertMaterial({ vertexColors:true })), Math.max(1, list.length));
+  const coats = [0x7a2430, 0x2f4f7a, 0x3c5a3a, 0x5a3f2e, 0x6b4a86, 0x8a6a2a];
+  const tex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.strokeStyle = '#b8862d'; x.lineWidth = 8; x.stroke();
+    x.fillStyle = '#c9952e'; x.beginPath(); for (let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 17 : 40; x.lineTo(64 + Math.cos(a)*r, 66 + Math.sin(a)*r); } x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1,1,1), c = new THREE.Color(), Y = new THREE.Vector3(0,1,0);
+  list.forEach((o, i) => { const z = (BASE[o.bi] || 0) + H(o.bi), rot = Math.atan2(o.nx, -o.ny);
+    const at = (d, s = 0, h = 0) => P0(o.x + o.nx*d + o.ux*s, o.y + o.ny*d + o.uy*s, z + h);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(2.6, .16, 1.25), slabM); slab.position.copy(at(.62)); slab.rotation.y = rot; slab.castShadow = true; group.add(slab);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.6, .06, .06), ironM); rail.position.copy(at(1.2, 0, 1.0)); rail.rotation.y = rot; group.add(rail);
+    for (let k=-6;k<=6;k++){ const b = new THREE.Mesh(new THREE.BoxGeometry(.035, .92, .035), ironM); b.position.copy(at(1.2, k*.21, .54)); b.rotation.y = rot; group.add(b); }
+    o.tgt = at(.55, 0, 1.15); o.bear = (Math.atan2(-o.nx, -o.ny)*180/Math.PI + 360) % 360;
+    q.setFromAxisAngle(Y, rot); M.compose(at(.55, 0, .08), q, sc.set(1.05, 1.05, 1.05)); fig.setMatrixAt(i, M); fig.setColorAt(i, c.set(coats[i % coats.length]));
+    const star = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true, fog:false })); star.renderOrder = 5;
+    star.position.copy(at(.55, 0, 2.75)); star.scale.set(1.3, 1.3, 1); star.userData.resident = i; group.add(star); pick.push(star);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 1.2), new THREE.MeshBasicMaterial({ visible:false })); hit.position.copy(at(.55, 0, 1.1)); hit.rotation.y = rot; hit.userData.resident = i; group.add(hit); pick.push(hit); });
+  fig.castShadow = true; group.add(fig);
+  // stars stay a readable size on screen: grow with distance, hidden far away
+  group.onBeforeRender = () => {};
+  const tick = () => { for (const s2 of pick) if (s2.isSprite){ const d = camera.position.distanceTo(s2.position); const k = THREE.MathUtils.clamp(d*.022, 1.1, 9); s2.scale.set(k, k, 1); s2.visible = d < 900; } };
+  return { group, list, pick, tick };
+}
+function showResident(i, noFly){
+  const o = fam.list[i], R = o.R, insc = o.pl.i || '';
+  if (!noFly) flyAt(o.tgt, 15, o.bear, 6);
+  const where = D.bp[D.b[o.bi][3]]?.a, L = RES_I18N[LANG]?.[R.m] || {}, name = LANG === 'be' ? R.o : LANG === 'ru' ? (L.n || R.o) : R.n;
+  const role = LANG === 'en' ? R.role : L.role ?? R.role, bio = LANG === 'en' ? R.bio : L.bio ?? R.bio;
+  showCard(`<h2>${esc(name)}</h2><p class="sub">${LANG === 'be' ? '' : esc(R.o) + (R.y || role ? ' · ' : '')}${R.y ? esc(R.y) : ''}${role ? (R.y ? ' · ' : '') + esc(role) : ''}</p>
+    ${bio ? `<p>${esc(bio)}</p>` : ''}
+    ${insc ? `<p class="sub" style="margin-top:10px">${esc(tr('res.plaque', { w: tr(R.worked ? 'res.worked' : 'res.lived') }))}</p><blockquote lang="be">${esc(insc)}</blockquote>` : `<p class="sub" style="margin-top:10px">${esc(tr('res.only', { o: R.o }))}</p>`}
+    ${where ? `<dl><dt>${esc(tr('res.addr'))}</dt><dd>${esc(where)}</dd></dl>` : ''}`);
+  cardAgain = () => showResident(i, true);
+}
+/* markers over people and music: one pin design in three colours, with a pulsing ring and a gentle bob,
+   so they read as things to tap. Gold star = famous resident, red quote = writer, blue note = music. */
+let markers = null;
+function pinTex(color, glyph, gy){ const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+  x.beginPath(); x.moveTo(64, 152); x.lineTo(38, 98); x.arc(64, 60, 50, Math.PI*.78, Math.PI*.22); x.closePath();
+  x.fillStyle = color; x.fill(); x.shadowColor = 'transparent'; x.lineWidth = 7; x.strokeStyle = '#ffffff'; x.stroke();
+  x.fillStyle = '#ffffff'; x.font = 'bold 72px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, 64, gy);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function ringTex(color){ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.strokeStyle = color; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+/* story buildings: a small blue-grey "i" pin above each, and where to fly to when one is opened */
+let storyPins = null; const storyAt = {};
+function buildStoryPins(){
+  storyPins = []; const g = new THREE.Group(); scene.add(g); const parts = {};
+  D.b.forEach((r, bi) => { const p = D.bp[r[3]]; if (!p || !STORIES[p.id]) return; (parts[p.id] ||= []).push([r, bi]); });
+  for (const id in STORIES){ const L = parts[id]; let x = 0, y = 0, n = 0, top = lmk?.heights?.[D.landmarkPi?.[id]] || 0, pi = null, minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9, base = 0;
+    if (L) for (const [r, bi] of L){ const v = r[0][0]; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; n++; minx = Math.min(minx, v[i]); maxx = Math.max(maxx, v[i]); miny = Math.min(miny, v[i+1]); maxy = Math.max(maxy, v[i+1]); }
+      top = Math.max(top, r[1]); pi = r[3]; base = Math.max(base, BASE[bi] || 0); }
+    if (!n){ const lpi = D.landmarkPi?.[id]; const m = lmk?.meshes.find(m => m.userData.pi === lpi); if (!m) continue; const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+      x = c.x; y = -c.z; n = 1; top = b.max.y - P(c.x, -c.z, 0).y; pi = lpi; minx = b.min.x; maxx = b.max.x; miny = -b.max.z; maxy = -b.min.z; }
+    x /= n; y /= n; storyAt[id] = { x, y, r: Math.max(maxx - minx, maxy - miny)/2 };
+    storyAt[id].pi = pi; }
+}
+function setupMarkers(){
+  markers = []; setTimeout(pinHint, 2500);
+  buildStoryPins(); storyPins = [];
+  for (const [list, color, glyph, gy] of [[fam.pick, '#c08a1e', '\u2605', 64], [figs.pick, '#9b2335', '\u201C', 82], [wnt.pick, '#1f4e9c', '\u266B', 62]]){
+    const pin = pinTex(color, glyph, gy), ring = ringTex(color);
+    for (const sp of list){ if (!sp.isSprite) continue;
+      sp.material.map = pin; sp.material.needsUpdate = true; sp.center.set(.5, 0);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:ring, depthTest:false, transparent:true, fog:false })); halo.renderOrder = 4; sp.parent.add(halo);
+      markers.push({ sp, halo, ph:Math.random()*6.28, y0:sp.position.y - .5 }); } }
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* pins never show through a house: a sight line from the eye to the person is checked against the building footprints
+   and their heights, a few pins per frame, and a hidden pin fades out */
+let OCC = null, occI = 0; const occCam = new THREE.Vector3(1e9, 0, 0);
+function buildOcc(){
+  OCC = D.b.map((r, bi) => { const v = r[0][0], n = v.length/2; if (n < 3) return null; let cx = 0, cy = 0, rad = 0;
+    for (let i=0;i<v.length;i+=2){ cx += v[i]; cy += v[i+1]; } cx /= n; cy /= n;
+    for (let i=0;i<v.length;i+=2) rad = Math.max(rad, Math.hypot(v[i]-cx, v[i+1]-cy));
+    const base = BASE[bi] || 0; return { v, cx, cy, r2:rad*rad, top:base + r[1] + (r[7] >= 0 ? 1.5 : 0), bot:base + (r[2] || 0) - .5 }; }).filter(Boolean);
+}
+function hiddenByHouse(ax, ah, ay){
+  const cx = camera.position.x, cy = -camera.position.z, ch = camera.position.y, dx = ax - cx, dy = ay - cy, L2 = dx*dx + dy*dy; if (L2 < 4) return false;
+  const tEnd = 1 - Math.min(.5, 2.2/Math.sqrt(L2));       // stop short of the person: their own wall and balcony do not count
+  for (const o of OCC){
+    const t = Math.max(0, Math.min(1, ((o.cx-cx)*dx + (o.cy-cy)*dy)/L2)), ex = cx + dx*t - o.cx, ey = cy + dy*t - o.cy; if (ex*ex + ey*ey > o.r2) continue;
+    const v = o.v;
+    for (let i=0, j=v.length-2; i<v.length; j=i, i+=2){
+      const px = v[j], py = v[j+1], qx = v[i]-px, qy = v[i+1]-py, den = dx*qy - dy*qx; if (Math.abs(den) < 1e-9) continue;
+      const s = ((px-cx)*qy - (py-cy)*qx)/den; if (s <= .0005 || s >= tEnd) continue;
+      const u = ((px-cx)*dy - (py-cy)*dx)/den; if (u < 0 || u > 1) continue;
+      const h = ch + (ah - ch)*s; if (h < o.top && h > o.bot) return true; } }
+  return false;
+}
+function animMarkers(sec){
+  if (!OCC && D) buildOcc();
+  const moved = occCam.distanceToSquared(camera.position) > .04; if (moved){ occCam.copy(camera.position); occI = 0; }
+  if (OCC) for (let n = 0; n < 24 && occI < markers.length; n++, occI++){ const m = markers[occI]; m.hid = hiddenByHouse(m.sp.position.x, m.y0, -m.sp.position.z); }
+  for (const m of markers){ const { sp, halo } = m, d = camera.position.distanceTo(sp.position), k = THREE.MathUtils.clamp(d*.036, 1.3, 12);
+    const beat = calm ? 1 : 1 + .05*Math.sin(sec*4.4 + m.ph);
+    m.a = m.a === undefined ? (m.hid ? 0 : 1) : THREE.MathUtils.clamp(m.a + (m.hid ? -.14 : .14), 0, 1);
+    sp.material.opacity = m.a; sp.visible = m.a > .02;
+    sp.position.y = m.y0 + (calm ? 0 : Math.sin(sec*2.2 + m.ph)*.05*k);
+    const ks = sp.userData.story !== undefined ? .8 : 1; sp.scale.set(k*.8*beat*ks, k*beat*ks, 1);
+    const u = (sec*.7 + m.ph) % 1;
+    halo.visible = sp.visible && !calm; halo.position.set(sp.position.x, sp.position.y + k*.625, sp.position.z);
+    halo.scale.setScalar(k*.78*(.95 + u*.9)); halo.material.opacity = (1 - u)*.75*m.a; }
+}
+function showSong(){
+  showCard(`<h2>${esc(tr('song.h'))}</h2><p class="sub">${esc(tr('song.sub'))}</p>
+    <p>${esc(tr('song.p'))}</p>
+    <div class="links"><a href="https://youtu.be/k8z5VuvYeNA" target="_blank" rel="noopener">${esc(tr('song.a'))}</a></div>`);
+  cardAgain = showSong;
+}
+function showAttendant(noFly){
+  if (!noFly) flyAt(att.tgt, 8, att.dir, 8);
+  showCard(`<h2>${esc(tr('att.h'))}</h2><p class="sub">${esc(tr('att.sub'))}</p>
+    <p>${esc(tr('att.p'))}</p>
+    <dl>${tr('att.dl')}</dl>
+    <p class="sub" style="margin-top:10px">${esc(tr('att.note'))}</p>`);
+  cardAgain = () => showAttendant(true);
+}
+function showFigure(i, noFly){
+  const f = figs.list[i], F = f.F, L = FIG_I18N[LANG]?.[F.id] || {};
+  if (!noFly) flyAt(f.tgt, 9, f.dir, 9);
+  const name2 = LANG === 'be' ? '' : (LANG === 'ru' ? L.n || F.n : F.n) + ' · ', role = LANG === 'en' ? F.role : L.role || F.role, who = LANG === 'en' ? F.who : L.who || F.who;
+  const trans = LANG === 'en' ? F.en : LANG === 'ru' ? L.tr : '';
+  showCard(`<h2>${esc(F.o)}</h2><p class="sub">${esc(name2)}${esc(F.y)} · ${esc(role)}</p>
+    <blockquote class="quote" lang="be">${esc(F.q).replace(/\n/g, '<br>')}</blockquote>
+    ${trans ? `<p style="margin-top:10px"><em>${esc(trans)}</em></p>` : ''}<p class="sub" style="margin-top:10px">${esc(who)}</p>`);
+  cardAgain = () => showFigure(i, true);
+}
+function showCard(html){ const c = $('#card'); c.innerHTML = `<button class="x" aria-label="${esc(tr('close'))}">×</button>` + html; c.classList.add('on'); c.querySelector('.x').onclick = () => select(null); }
+const wpLink = w => { const m = /^([a-z\-]+):(.+)$/.exec(w); return m ? `<a href="https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2].replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>` : ''; };
+function select(sel){
+  state.sel = sel; colourBuildings();
+  if (!sel){ $('#card').classList.remove('on'); setHi(null); cardAgain = null; return; }
+  if (sel.type==='b' && STORIES[D.bp[sel.i]?.id]){
+    const S0 = STORIES[D.bp[sel.i].id], S = LANG === 'en' ? S0 : { ...S0, ...(STORIES_I18N[LANG]?.[D.bp[sel.i].id] || {}) }; setHi(D.bp[sel.i].id);
+    cardAgain = () => select({ ...sel, noFly:true });
+    showCard(`<h2>${esc(S.n)}</h2><p class="sub">${LANG === 'be' ? '' : esc(S0.be) + ' · '}${esc(S.y)}${S.ar ? ' · ' + esc(S.ar) : ''}</p>${S.p.map(t => `<p>${esc(t)}</p>`).join('')}
+      <ol class="tl">${S.t.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+`);
+    if (!sel.noFly){ const c = storyAt[D.bp[sel.i].id]; if (c) flyView(c.x, c.y, Math.max(70, c.r*2.4), viewNow().b, 16, 1100); }
+    return;
+  }
+  if (sel.type==='b' && !sel.search){ state.sel = null; colourBuildings(); $('#card').classList.remove('on'); return; }
+  if (sel.type==='b'){
+    const p = D.bp[sel.i], mine = bInfo.filter(b=>b.pi===sel.i);
+    const top = Math.max(...mine.map(b => { const r = D.b.find(e=>e[3]===sel.i && e[1]===b.eave); const ri = r?.[7]; let h = b.eave; if (ri>=0){ const V = D.roofs[ri][0]; for (let i=2;i<V.length;i+=3) h = Math.max(h, b.eave+V[i]); } return h; }));
+    const est = D.b.some(r=>r[3]===sel.i && r[4]);
+    const rows = [[tr('b.address'),p.a],[tr('b.built'),p.y],[tr('b.architect'),p.ar],[tr('b.floors'),p.l],[tr('b.height'), !isFinite(top) ? (lmk?.heights[sel.i] ? tr('b.m', { h:lmk.heights[sel.i] }) : null) : est ? tr('b.about', { h:Math.round(top) }) : tr('b.m', { h:Math.round(top) })],[tr('b.type'),p.t!=='yes' && LANG === 'en' ? p.t.replace(/_/g,' ') : null]].filter(r=>r[1]);
+    cardAgain = () => select({ ...sel, noFly:true });
+    const id = p.id, osm = `https://www.openstreetmap.org/${id[0]==='w'?'way':'relation'}/${id.slice(1)}`;
+    const nm = (LANG === 'en' && p.ne) || p.n || p.a || tr('b.building'), nm2 = LANG === 'en' && p.ne ? p.n : (LANG !== 'en' ? '' : p.ne);
+    showCard(`<h2>${esc(nm)}</h2>${nm2?`<p class="sub">${esc(nm2)}</p>`:'<p class="sub"></p>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`);
+  } else {
+    const p = pins[sel.i];
+    const rows = [[tr('b.kind'), PIN[p.kind] ? tr('pin.' + p.kind) : p.k],[tr('b.year'),p.yr]].filter(r=>r[1]);
+    cardAgain = () => select(sel);
+    showCard(`<h2>${esc(p.n)}</h2>${p.ne?`<p class="sub">${esc(p.ne)}</p>`:'<p class="sub"></p>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${p.i?`<blockquote>${esc(p.i)}</blockquote>`:''}${p.d?`<p>${esc(p.d)}</p>`:''}`);
+  }
+}
+
+const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5 || !D) return;
+  ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ndc, camera);
+  const objs = [bMesh, det.mesh]; if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
+  const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
+  if (!hit) return select(null);
+  if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
+  if (hit.object.userData.attendant !== undefined) return showAttendant();
+  if (hit.object.userData.song !== undefined) return showSong();
+  if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
+  if (hit.object.userData.figure !== undefined) return showFigure(hit.object.userData.figure);
+  if (hit.object.userData.resident !== undefined) return showResident(hit.object.userData.resident);
+  if (hit.object.userData.pi !== undefined) return select({ type:'b', i:hit.object.userData.pi });
+  select({ type:'b', i: hit.object.geometry.userData.fid[hit.face.a] });
+});
+
+// a hand cursor over anything that opens a card, and a one-time hint about the pins
+{ let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
+    ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
+    const objs = []; if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
+    const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
+    const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
+    let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id]) sid = id; }
+    if (!state.sel || !STORIES[D.bp[state.sel.i]?.id]) setHi(sid);
+    renderer.domElement.style.cursor = (h0 && h0.object !== bMesh) || sid ? 'pointer' : ''; }); }
+function pinHint(){ let seen = false; try { seen = localStorage.getItem('pinHint') === '1'; localStorage.setItem('pinHint', '1'); } catch (_){ }
+  if (!seen) toast(tr('pinhint'), 9000); }
+let fly = null;
+function flyTo(x, y, dist=320){
+  const t = P(x,y,0), dir = camera.position.clone().sub(controls.target);
+  dir.y = Math.max(dir.y, dir.length()*0.5); dir.setLength(dist);
+  fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, t.clone().add(dir)] };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
+}
+
+let index = [];
+function buildIndex(){
+  index = [];
+  const seen = new Set(), cOf = {};
+  D.b.forEach(r => { if (!(r[3] in cOf)) { const v=r[0][0]; let sx=0,sy=0; for(let i=0;i<v.length;i+=2){sx+=v[i];sy+=v[i+1];} cOf[r[3]]=[sx/(v.length/2), sy/(v.length/2)]; } });
+  D.bp.forEach((p,i) => { if (p.n && cOf[i] && !seen.has(p.n+p.a)) { seen.add(p.n+p.a); index.push({ n:p.n, e:p.ne, sub:p.a||tr('sub.building'), x:cOf[i][0], y:cOf[i][1], sel:{type:'b',i,search:true} }); }
+    else if (p.a && cOf[i]) index.push({ n:p.a, sub:tr('sub.address'), x:cOf[i][0], y:cOf[i][1], sel:{type:'b',i,search:true} }); });
+  pins.forEach((p,i) => index.push({ n:p.n, e:p.ne, sub:PIN[p.kind]?.[0], x:p.x, y:p.y, sel:{type:'p',i} }));
+  D.streets.forEach(s => index.push({ n:s.n, sub:tr('sub.street'), x:s.x, y:s.y }));
+}
+const norm = s => (s||'').toLowerCase().replace(/ё/g,'е');
+$('#q').addEventListener('input', e => {
+  if (goCode(e.target.value)){ e.target.blur(); return; }
+  const q = norm(e.target.value.trim());
+  if (q.length < 2) { $('#res').innerHTML=''; return; }
+  const hits = index.filter(r => norm(r.n).includes(q) || norm(r.e).includes(q)).slice(0,8);
+  $('#res').innerHTML = hits.length ? hits.map(r=>`<li><button data-i="${index.indexOf(r)}">${esc(r.n)}<br><small>${esc(r.e?r.e+' · ':'')}${esc(r.sub||'')}</small></button></li>`).join('') : `<li><small>${esc(tr('nomatch'))}</small></li>`;
+});
+$('#res').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = index[+b.dataset.i];
+  if (r.sel?.type==='p' && !state.layers.pins){ state.layers.pins = true; { const ip = $('#layers input[data-k=pins]'); if (ip) ip.checked = true; } applyLayers(); }
+  flyTo(r.x, r.y); if (r.sel) select(r.sel); });
+
+/* ---------- load ---------- */
+/* the bar under the line on the loading screen: it moves with the download and with each stage of building the city.
+   It is scaled, not resized, so the browser keeps sliding it (and its glint) even while a long building step is running */
+const loadP = p => { const b = $('#loadbar i'); if (!b) return; p = Math.max(.04, Math.min(1, p)); b.style.transform = `scaleX(${p.toFixed(3)})`; b.parentNode.setAttribute('aria-valuenow', Math.round(p*100)); };
+const breathe = () => new Promise(r => { let done = false; const go = () => { if (!done){ done = true; r(); } };      // let the screen catch up (also in a background tab, where frames are not drawn)
+  requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 70); });
+async function load(){
+  const T0 = performance.now(), marks = window.__marks = {}, mark = (k) => marks[k] = Math.round(performance.now() - T0);
+  loadP(.08);
+  const res = await fetch('minsk.json');
+  const total = +res.headers.get('content-length') || 0, rd = res.body.getReader(), chunks=[]; let got=0;
+  for(;;){ const {done,value} = await rd.read(); if (done) break; chunks.push(value); got += value.length;
+    loadP(.08 + .47*Math.min(1, got/Math.max(total, 4.0e6)));
+    status(total ? tr('load.mbof', { a:(got/1048576).toFixed(1), b:(total/1048576).toFixed(1) }) : tr('load.mb', { a:(got/1048576).toFixed(1) })); }
+  status(tr('load.city'));
+  loadP(.57); await breathe();
+  D = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  prepLandmarks(D); prepFigures(D);
+  mark('parse'); loadP(.63); await breathe();
+  const FC = applyFocus();
+
+  installEdgeFog();
+  const ground = new THREE.Mesh(terrainGround(), groundMat(.045));
+  ground.receiveShadow = true; ground.renderOrder = -10;
+  scene.add(ground); flatMeshes.ground = ground;
+  const SNOWK = { water:.35, road_major:.12, road_minor:.2, road_service:.3, road_path:.14, road_cycle:.2, plaza:.3, sidewalk:.26 };
+  const order = [['green',.06],['wood',.05],['flower',.25],['plaza',.12,.5],['road_path',.3],['road_cycle',.3],['road_service',.2],['road_minor',.15],['road_major',.1]];
+  order.forEach(([k,sc,tl],i) => { if (!D.flat[k]) return;
+    const m = new THREE.Mesh(flatGeometry(D.flat[k], 0), groundMat(sc, k==='flower', tl||0, { water:k==='water', snow:SNOWK[k] ?? 1 }));
+    m.receiveShadow = true; m.renderOrder = -9+i; scene.add(m); flatMeshes[k] = m; });
+
+  buildStreets();
+  mark('flat'); loadP(.68); await breathe();
+  bMesh = buildBuildings(); scene.add(bMesh);
+  { // depth first: the buildings' shape goes into the depth buffer before anything is coloured, so the sky, the ground and the
+    // far walls that end up hidden behind nearer walls are skipped instead of being shaded and then painted over.
+    // The copy sits a hair further back than the real walls, so it can only ever hide what they would hide anyway.
+    const pre = new THREE.Mesh(bMesh.geometry, new THREE.MeshBasicMaterial({ colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:2, fog:false, toneMapped:false }));
+    pre.renderOrder = -1000; pre.raycast = () => {}; pre.userData.depthFirst = true; scene.add(pre); }
+  mark('buildings'); loadP(.74);
+  status(tr('load.detail')); await breathe();
+  det = buildDetails({ D, P:P0, baseOf: bi => BASE[bi] || 0, ringV2, bInfo, toonRamp, snowy, victory: D.objects.find(o => o[0] === 'victory') });
+  scene.add(det.group); window.__det = det;
+  mark('details'); loadP(.8); await breathe();
+  treeMeshes = buildTrees(); scene.add(...treeMeshes);
+  hedgeMesh = buildHedges(); scene.add(hedgeMesh);
+  mark('trees'); loadP(.84); await breathe();
+  buildSnowfall();
+  mon = buildMonuments({ D, P, snowy, U }); scene.add(mon.group);
+  lmk = buildLandmarks({ D, P, snowy }); scene.add(lmk.group);
+  prk = buildParks({ D, P, snowy, inFocus }); scene.add(prk.group);
+  wnt = buildWinter({ P, personGeometry, camera, tint:tintWhiteOnly }); scene.add(wnt.group); window.__wnt = wnt;
+  fam = buildResidents(); scene.add(fam.group); window.__res = fam; window.__prk = prk;
+  figs = buildFigures({ D, P, camera }); scene.add(figs.group); window.__figs = figs;
+  att = buildAttendant({ P, camera }); scene.add(att.group); window.__att = att;
+  cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
+  riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
+  trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
+  { // a few people out on their balconies, looking at the street
+    const hb = i => ((i*2654435761)>>>0)/4294967296, list = (det.balconies || []).filter((b, i) => hb(i*5 + 2) < .11);
+    if (list.length){ const coats = [0xb8322a, 0xe0b23a, 0x2f5fa8, 0x6b4a36, 0x2f6b4a, 0x8a5aa0, 0xd8d0c0, 0xc46a3a, 0x5a7fa8, 0x9a3550];
+      const im = new THREE.InstancedMesh(personGeometry(), new THREE.MeshLambertMaterial({ vertexColors:true }), list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), c = new THREE.Color(), Y = new THREE.Vector3(0,1,0);
+      list.forEach(([x, y, z, u, n, w], i) => { const k = .86 + hb(i*7)*.12, side = (hb(i*11) - .5)*Math.max(0, w - 1);
+        q.setFromAxisAngle(Y, Math.atan2(n.x, n.z) + (hb(i*3) - .5)*.9);
+        M.compose(P0(x, y, z + .12).addScaledVector(n, .5).addScaledVector(u, side), q, sc.set(k, k, k)); im.setMatrixAt(i, M); im.setColorAt(i, c.set(coats[Math.floor(hb(i*13 + 1)*coats.length)])); });
+      im.userData.balcony = true; trf.group.add(im); } }
+  tileScene();
+  mark('mon_river_traffic'); loadP(.9); await breathe();
+  pins = D.pois.map(p => ({ ...p, kind:pinKind(p.k) }));
+  buildPins(pins);
+  buildLabels(); buildIndex();
+
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', applyStyle);
+  seg($('#modes'), MODES, 'mode', colourBuildings);
+  seg($('#seasons'), SEASONS, 'season', applySeason);
+  layersUI();
+  if (matchMedia('(pointer:coarse)').matches || innerWidth < 700) { state.layers.shadows = false; { const ip = $('#layers input[data-k=shadows]'); if (ip) ip.checked = false; } $('#top').classList.add('closed'); $('#tog').textContent='☰'; }
+  applyStyle(); applyLayers();
+  mark('ui'); loadP(.94); await breathe();
+  // compile every shader before the first frame so the first pan or zoom doesn't stutter
+  status(tr('load.view'));
+  try { await renderer.compileAsync(scene, camera); } catch (_){ }
+  mark('compiled'); loadP(1);
+
+  // start at Independence Square, looking north-east up the avenue
+  const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
+  controls.target.copy(P(tx,ty,0));
+  camera.position.copy(P(tx - ux*620 + uy*160, ty - uy*620 - ux*160, 330));
+  controls.update();
+  status(''); $('#status').style.display = 'none';
+  // describe the current view on the canvas itself, so a comment pinned to the map can carry where it was looking
+  { const cs = []; D.b.forEach(r => { const p = D.bp[r[3]]; if (!p || !(p.n || p.a)) return; const v = r[0][0]; let x = 0, y = 0; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; } cs.push([x/(v.length/2), y/(v.length/2), p.n || p.a]); });
+    let viewT = 0; const describe = () => { const t = controls.target, c = camera.position, tx = t.x, ty = -t.z;
+      const near = cs.map(e => [Math.hypot(e[0]-tx, e[1]-ty), e[2]]).sort((a, b) => a[0]-b[0]).filter((e, i, A) => i === 0 || e[1] !== A[i-1][1]).slice(0, 3).map(e => `${e[1]} (${Math.round(e[0])} m)`);
+      const az = (Math.atan2(tx - c.x, c.z - t.z)*180/Math.PI + 360) % 360;
+      renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
+    controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
+  window.MinskMap = { goCode, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+    addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
+    setStyle(k){ state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
+    setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
+    SEASONS, setSeason(k){ state.season=k; document.querySelectorAll('#seasons button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applySeason(); },
+    setLayer(k,on){ state.layers[k]=on; const i = $(`#layers input[data-k=${k}]`); if (i) i.checked = on; applyLayers(); } };
+}
+
+/* fly to a full view: centre (x, y), distance, compass bearing the camera looks along, and tilt above the horizon */
+function flyView(x, y, dist, bearing, elev, ms=900){
+  const t = P(x, y, 0), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
+  const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
+  fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, c], ms };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
+}
+// fly so that a point is seen from the given bearing (direction looked along, degrees) at a distance and tilt
+function flyAt(t, dist, bearing, elev, ms=1100){
+  const b = bearing*Math.PI/180, e = elev*Math.PI/180;
+  const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
+  fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t.clone(), c], ms };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
+}
+function viewNow(){ const t = controls.target, c = camera.position, d = c.distanceTo(t);
+  return { x:t.x, y:-t.z, d, b:(Math.atan2(t.x - c.x, c.z - t.z)*180/Math.PI + 360) % 360, e:Math.asin(THREE.MathUtils.clamp((c.y - t.y)/d, -1, 1))*180/Math.PI }; }
+const viewCode = () => { const v = viewNow(); return `v:${Math.round(v.x)},${Math.round(v.y)},${Math.round(v.d)},${Math.round(v.b)},${Math.round(v.e)}`; };
+function goCode(s){ const m = /^\s*v:\s*(-?[\d.]+),\s*(-?[\d.]+),\s*([\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\s*$/i.exec(s); if (!m) return false; flyView(+m[1], +m[2], Math.max(8, +m[3]), +m[4], +m[5]); return true; }
+/* ---------- the opening flyover: one continuous glide along the avenue, slowing at a few highlights with a caption ---------- */
+let tour = null;
+const TOUR_SEEN = 'tourSeen1';
+function tourStops(){
+  const winter = state.season === 'winter', up = touchOnly ? 18 : 0;
+  return [
+    { c:[-2150, -1650, 520], t:[-1300, -950, 0], d:0, cap:tr('tour.0'), sub:tr('tour.0s') },
+    { c:[-1770, -1330, 150 + up], t:[-1600, -1110, 30], d:4.6, cap:tr('tour.1'), sub:tr('tour.1s'), hi:'w100041810' },
+    { c:[-1565, -1175, 85 + up], t:[-1460, -1058, 28], d:3.2, cap:tr('tour.2'), sub:tr('tour.2s'), hi:'w100418249' },
+    { c:[-1330, -1150, 60 + up], t:[-1130, -960, 22], d:3.4, cap:tr('tour.3'), sub:tr('tour.3s') },
+    { c:[-770, -565, 80 + up], t:[-560, -372, 14], d:4.4, cap:tr('tour.4'), sub: winter ? tr('tour.4w') : tr('tour.4s') },
+    { c:[-335, -335, 95 + up], t:[-126, -222, 16], d:3.6, cap:tr('tour.5'), sub:tr('tour.5s') },
+    { c:[-30, 60, 150], t:[142, 387, 105], d:3.8, cap:tr('tour.6'), sub:tr('tour.6s') },
+    { c:[235, 115, 170], t:[430, 250, 22], d:3.2, cap:tr('tour.7'), sub:tr('tour.7s') },
+    { c:[660, 600, 360], t:[230, 170, 0], d:3.6 }
+  ];
+}
+function startTour(){
+  if (!D || REDUCED) return;
+  select(null); fly = null;
+  const S = tourStops(), knots = [0];
+  for (let i=1;i<S.length;i++) knots.push(knots[i-1] + S[i].d);
+  const pt = ([x, y, h]) => P(x, y, h);
+  tour = { S, knots, T:knots[knots.length-1], t0:performance.now(), cam:new THREE.CatmullRomCurve3(S.map(s => pt(s.c)), false, 'centripetal'), tgt:new THREE.CatmullRomCurve3(S.map(s => pt(s.t)), false, 'centripetal'), cap:-1 };
+  document.body.classList.add('touring');
+}
+function endTour(){
+  if (!tour) return; tour = null; document.body.classList.remove('touring'); $('#tourCap').classList.remove('on'); setHi(null);
+  try { localStorage.setItem(TOUR_SEEN, '1'); } catch (_){ }
+}
+function tourStep(now){
+  const tt = tour.hold ?? Math.max(0, (now - tour.t0)/1000); if (tt >= tour.T){ endTour(); return; }
+  const k = tour.knots; let i = 0; while (i < k.length - 2 && tt > k[i+1]) i++;
+  const f = (tt - k[i])/(k[i+1] - k[i]), e = f - Math.sin(2*Math.PI*f)/(2*Math.PI)*.55;      // slower near each highlight, never stopping
+  const u = THREE.MathUtils.clamp((i + e)/(k.length - 1), 0, 1);
+  camera.position.copy(tour.cam.getPoint(u)); controls.target.copy(tour.tgt.getPoint(u));
+  const gnd = G(camera.position.x, -camera.position.z) + 8; if (camera.position.y < gnd) camera.position.y = gnd;
+  const near = f < .45 ? i : f > .55 ? i + 1 : -1, s = near >= 0 ? tour.S[near] : null, show = s && s.cap ? near : -1;
+  if (show !== tour.cap){ tour.cap = show; const el = $('#tourCap');
+    if (show < 0){ el.classList.remove('on'); setHi(null); }
+    else { el.querySelector('b').textContent = s.cap; el.querySelector('span').textContent = s.sub || ''; el.classList.add('on'); setHi(s.hi || null); } }
+}
+$('#tourBtn').addEventListener('click', () => tour ? endTour() : startTour());
+window.__tourHold = (sec) => { if (!tour) startTour(); if (tour) tour.hold = sec; };   // for checking frames
+$('#tourSkip').addEventListener('click', endTour);
+for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, () => { if (tour) endTour(); }, { passive:true });
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === 't' || e.key === 'T') tour ? endTour() : startTour(); else if (tour) endTour(); });
+let toastT = 0;
+function toast(html, ms=5000){ const el = $('#toast'); el.innerHTML = html; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); return el; }
+// one-tap views of the main sights: [label, x, y, distance, bearing looked along, tilt]
+const PLACES = [['Independence Sq', -1500, -1150, 520, 40, 32], ['Red Church', -1452, -1058, 150, 300, 22], ['No. 17', -965, -785, 190, 320, 20], ['GUM', -767, -628, 170, 320, 22],
+  ['Palace of the Republic', -611, -330, 300, 323, 24], ['Trade Unions Palace', -425, -310, 170, 20, 20], ['Kupala Theatre', -460, -585, 130, 10, 20], ['Circus', -126, -222, 160, 140, 18], ['Victory Sq', 430, 250, 330, 50, 26]];
+/* every fixed text on the page, in the current language */
+function staticUI(){
+  document.documentElement.lang = LANG; document.title = tr('doctitle');
+  $('#map').setAttribute('aria-label', tr('maplabel')); $('#hTitle').textContent = tr('title'); $('#tog').setAttribute('aria-label', tr('togpanel'));
+  $('#lFind').textContent = tr('find'); $('#q').placeholder = tr('findph');
+  $('#lStyle').textContent = tr('style'); $('#lSeason').textContent = tr('season'); $('#lShow').textContent = tr('show');
+  for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
+  document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
+  $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
+  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr');
+  $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
+}
+function setLang(l){
+  if (l === LANG) return; LANG = l; try { localStorage.setItem('lang', l); } catch (_){ }
+  staticUI(); placesUI(); layersUI();
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', applyStyle);
+  seg($('#seasons'), SEASONS, 'season', applySeason);
+  if (D) buildIndex?.();
+  if (cardAgain && $('#card').classList.contains('on')) cardAgain();
+}
+$('#langs').addEventListener('click', e => { const b = e.target.closest('button'), L = $('#langs'); if (!b) return;
+  if (!L.classList.contains('open')) { L.classList.add('open'); return; }
+  L.classList.remove('open'); if (b.dataset.k !== LANG) setLang(b.dataset.k); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#langs')) $('#langs').classList.remove('open'); });
+staticUI();
+function placesUI(){ $('#places').innerHTML = ''; for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
+placesUI();
+$('#street').addEventListener('click', streetLevel); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
+function streetLevel(){ const v = viewNow(); flyView(v.x, v.y, 55, v.b, 6, 700); }
+function overview(){ const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
+function shareView(){ const code = viewCode(); let ok = false;
+  try { navigator.clipboard.writeText(code).then(() => {}, () => {}); ok = true; } catch (_){ }
+  const el = toast(`${ok ? tr('copied') : tr('viewcode')} ${tr('pastecode')}<br><input readonly value="${code}" aria-label="${tr('viewcode')}">`, 9000);
+  const i = el.querySelector('input'); i.focus(); i.select(); }
+// double-click or double-tap: fly to that spot and halve the distance
+{ const cv = renderer.domElement, gp = new THREE.Plane(new THREE.Vector3(0,1,0), 0), hitP = new THREE.Vector3(); let lastTap = 0, lastXY = [0, 0];
+  const flyIn = (cx, cy) => { if (!D) return; ndc.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
+    const objs = [bMesh]; if (lmk) objs.push(...lmk.meshes); const h = ray.intersectObjects(objs, false)[0];
+    if (h) hitP.copy(h.point); else { gp.constant = -controls.target.y; if (!ray.ray.intersectPlane(gp, hitP)) return; }
+    const v = viewNow(); flyView(hitP.x, -hitP.z, Math.max(controls.minDistance*4, v.d*.45), v.b, Math.max(v.e*.8, 12), 650); };
+  cv.addEventListener('dblclick', e => { e.preventDefault(); flyIn(e.clientX, e.clientY); });
+  cv.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') return; const now = performance.now();
+    if (now - lastTap < 320 && Math.hypot(e.clientX - lastXY[0], e.clientY - lastXY[1]) < 30){ flyIn(e.clientX, e.clientY); lastTap = 0; } else { lastTap = now; lastXY = [e.clientX, e.clientY]; } }); }
+// arrows / WASD glide the view over the ground, relative to where the camera looks; Shift goes faster
+const MOVE = { arrowup:[0,1], w:[0,1], arrowdown:[0,-1], s:[0,-1], arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0] }, moveDown = new Set(); let moveFast = false;
+function glide(dt){ if (!moveDown.size) return; let mx = 0, my = 0; for (const k of moveDown){ mx += MOVE[k][0]; my += MOVE[k][1]; } if (!mx && !my) return;
+  const v = viewNow(), b = v.b*Math.PI/180, sp = Math.max(35, v.d*1.5)*(moveFast ? 3 : 1)*Math.min(dt, .05);
+  const dx = (Math.sin(b)*my + Math.cos(b)*mx)*sp, dz = (-Math.cos(b)*my + Math.sin(b)*mx)*sp;
+  controls.target.x += dx; controls.target.z += dz; camera.position.x += dx; camera.position.z += dz; fly = null; }
+
+/* rotate / tilt / zoom from buttons and keys; compass shows and resets the heading */
+const sph = new THREE.Spherical(), off = new THREE.Vector3();
+function orbit(dAz=0, dPol=0, zoom=1){
+  off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+  sph.theta += dAz; sph.phi = THREE.MathUtils.clamp(sph.phi + dPol, .08, controls.maxPolarAngle);
+  sph.radius = THREE.MathUtils.clamp(sph.radius*zoom, controls.minDistance, controls.maxDistance);
+  off.setFromSpherical(sph); camera.position.copy(controls.target).add(off); fly = null;
+}
+const ACT = { rl:[ .028,0,1], rr:[-.028,0,1], tu:[0,.02,1], td:[0,-.02,1], zi:[0,0,.97], zo:[0,0,1.03] };
+let held = null;
+function holdLoop(){ if (!held) return; orbit(...ACT[held]); requestAnimationFrame(holdLoop); }
+document.querySelectorAll('#nav button[data-a]').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch(_){} held = b.dataset.a; holdLoop(); });
+  const stop = () => { held = null; };
+  b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('lostpointercapture', stop);
+  b.addEventListener('keydown', e => { if (e.key==='Enter' || e.key===' ') { e.preventDefault(); const [a,p,z] = ACT[b.dataset.a]; orbit(a*8,p*6,z**8); } });
+});
+let spin = null;
+function resetNorth(){
+  off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+  let d = -sph.theta; d = Math.atan2(Math.sin(d), Math.cos(d));
+  spin = { t0:performance.now(), from:sph.theta, d };
+}
+$('#north').addEventListener('click', resetNorth);
+const KEYS = { q:'rl', e:'rr', r:'tu', f:'td', '+':'zi', '=':'zi', '-':'zo' };
+const keysDown = new Set();
+addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey) return;
+  const k = e.key.toLowerCase(); moveFast = e.shiftKey; if (k==='n') return resetNorth(); if (k==='v') return streetLevel(); if (k==='o') return overview(); if (k==='c') return shareView();
+  if (MOVE[k]){ moveDown.add(k); e.preventDefault(); return; }
+  if (KEYS[k]) { keysDown.add(KEYS[k]); e.preventDefault(); } });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); moveFast = e.shiftKey; keysDown.delete(KEYS[k]); moveDown.delete(k); });
+addEventListener('blur', () => { keysDown.clear(); moveDown.clear(); });
+const needle = $('#needle');
+let navT = 0;
+function navFrame(t){
+  glide((t - navT)/1000); navT = t;
+  for (const a of keysDown) orbit(...ACT[a]);
+  if (spin){ const k = Math.min(1,(t-spin.t0)/600), e = 1-(1-k)**3;
+    off.copy(camera.position).sub(controls.target); sph.setFromVector3(off); sph.theta = spin.from + spin.d*e;
+    off.setFromSpherical(sph); camera.position.copy(controls.target).add(off); if (k>=1) spin = null; }
+  off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
+  const nt = `rotate(${sph.theta.toFixed(3)}rad)`; if (nt !== needle._t){ needle._t = nt; needle.style.transform = nt; }
+}
+
+/* Painted style: render to a texture, then draw ink outlines (depth + colour edges, slightly wobbly) and paper grain */
+const rt = new THREE.WebGLRenderTarget(2, 2, { samples: devicePixelRatio < 1.5 ? 4 : 0, type:THREE.HalfFloatType });
+rt.depthTexture = new THREE.DepthTexture(2, 2); rt.depthTexture.type = THREE.FloatType;
+const postCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1), postScene = new THREE.Scene();
+const postMat = new THREE.ShaderMaterial({
+  uniforms:{ uNoiseT:U.noiseT, tCol:{ value:rt.texture }, tDep:{ value:rt.depthTexture }, uRes:{ value:new THREE.Vector2(2,2) }, uNear:{ value:3 }, uFar:{ value:14000 }, uInk:{ value:new THREE.Color(0x35291f) }, uPx:{ value:1 }, uToon:{ value:0 }, tMask:{ value:null }, uHi:{ value:0 }, uPlain:{ value:0 } },
+  vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader:`uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform vec3 uInk; uniform float uPx; uniform float uToon; uniform sampler2D tMask; uniform float uHi; uniform float uPlain; varying vec2 vUv;
+    ${NOISE}
+    float lin(vec2 uv){ float z = texture2D(tDep, uv).x*2. - 1.; return 2.*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }
+    float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
+    void main(){
+      vec2 px = uPx/uRes * (1. + uToon*.55);
+      vec2 wob = (vec2(vn(vUv*uRes/22.), vn(vUv*uRes/22. + 9.)) - .5) * 1.6 * px * (1. - uToon*.55);
+      vec2 uv = vUv + wob;
+      float dc = lin(uv), e = 0., ce = 0.;
+      vec3 c0 = texture2D(tCol, uv).rgb; float l0 = lum(c0);
+      vec2 o[4]; o[0]=vec2(px.x,0.); o[1]=vec2(-px.x,0.); o[2]=vec2(0.,px.y); o[3]=vec2(0.,-px.y);
+      for (int i=0;i<4;i++){ e += abs(lin(uv+o[i]) - dc); ce += abs(lum(texture2D(tCol, uv+o[i]).rgb) - l0); }
+      float edge = max(smoothstep(.035 - uToon*.01, .09 - uToon*.03, e/dc), smoothstep(.2 + uToon*.12, .45 + uToon*.15, ce/(l0 + .06))*(.6 - uToon*.25));
+      edge *= mix(1., .35, smoothstep(250., 900., dc)) ;
+      edge *= 1. - smoothstep(900., 3200., dc);
+      vec3 col = texture2D(tCol, vUv).rgb;
+      float l = lum(col); if (uPlain < .5) col = mix(vec3(l), col, 1.24 + uToon*.16);
+      if (uPlain > .5){ /* other styles: the picture as it is, only the outline is added */ }
+      else if (uToon > .5){
+        // naive painting: a thin dark line round things, the weave of the canvas and the drag of the brush
+        col = mix(col, uInk, edge*.86);
+        vec2 fc = gl_FragCoord.xy / uPx;
+        col *= 1. + .022*sin(fc.x*2.1)*sin(fc.y*2.1);
+        col *= .965 + .07*vn(vec2(fc.x/11., fc.y/3.4)) ;
+      } else {
+        col = mix(col, uInk, edge*.8);
+        col *= .95 + .07*vn(gl_FragCoord.xy/2.2) + .03*vn(gl_FragCoord.xy/40.);
+      }
+      if (uHi > 0.){
+        // a gold ring round the visible part of the highlighted building, and a faint warm wash over it
+        float d0 = lin(vUv);
+        #define MK(q) (texture2D(tMask, q).g > .5 && texture2D(tMask, q).r <= lin(q)*1.004 + .6 ? 1. : 0.)
+        float m0 = MK(vUv), mo = 0.; vec2 r = 2.2/uRes;
+        for (int i=0;i<8;i++){ float a = float(i)*.785398; mo += MK(vUv + vec2(cos(a), sin(a))*r); }
+        float ring = m0 > .5 ? (mo < 7.5 ? 1. : 0.) : (mo > .5 ? 1. : 0.);
+        col = mix(col, col*vec3(1.08,1.02,.88) + vec3(.05,.035,0.), m0*.5*uHi);
+        col = mix(col, vec3(1.,.66,.08), ring*uHi);
+      }
+      gl_FragColor = vec4(col, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2), postMat));
+function sizePost(){
+  const pr = renderer.getPixelRatio(), w = Math.floor(innerWidth*pr), h = Math.floor(innerHeight*pr);
+  rt.setSize(w, h); maskRT.setSize(w, h); postMat.uniforms.uRes.value.set(w, h); postMat.uniforms.uPx.value = Math.max(1.25, pr*.95);
+}
+
+/* ---------- gold outline round story buildings: the hovered (or opened) building is drawn alone into a mask holding its
+   depth; the post pass keeps only the parts of it that are in view and rings them in gold ---------- */
+const maskRT = new THREE.WebGLRenderTarget(2, 2, { type:THREE.HalfFloatType });
+const maskScene = new THREE.Scene(); maskScene.matrixWorldAutoUpdate = false;
+const maskMat = new THREE.ShaderMaterial({ side:THREE.DoubleSide, vertexShader:'varying float vD; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_Position = projectionMatrix*mv; }',
+  fragmentShader:'varying float vD; void main(){ gl_FragColor = vec4(vD, 1., 0., 1.); }' });
+const HI = { id:null, a:0, want:0, pulse:0, meshes:{} };
+function hiMeshes(id){
+  if (HI.meshes[id]) return HI.meshes[id];
+  const out = [], pos = bMesh.geometry.attributes.position.array, buf = [];
+  for (const info of bInfo){ if (D.bp[info.pi]?.id !== id) continue; for (const [st, n] of info.ranges) for (let k=st*3; k<(st+n)*3; k++) buf.push(pos[k]); }
+  if (buf.length){ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(buf, 3)); const m = new THREE.Mesh(g, maskMat); m.matrixAutoUpdate = false; m.matrix.copy(bMesh.matrixWorld); m.matrixWorld.copy(bMesh.matrixWorld); out.push(m); }
+  const pis = new Set(); D.bp.forEach((p, i) => { if (p?.id === id) pis.add(i); });
+  if (lmk) lmk.group.traverse(o => { if (o.isMesh && pis.has(o.userData.pi) && o.geometry && !(o.material?.map && !o.material.vertexColors && o.geometry.type === 'PlaneGeometry')){ o.updateMatrixWorld(); const m = new THREE.Mesh(o.geometry, maskMat); m.matrixAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); out.push(m); } });
+  return HI.meshes[id] = out;
+}
+function setHi(id){ if (id === HI.id) { HI.want = id ? 1 : 0; return; }
+  maskScene.clear(); HI.id = id; HI.want = id ? 1 : 0; HI.a = 0; if (id) for (const m of hiMeshes(id)) maskScene.add(m); }
+const touchOnly = matchMedia('(hover: none)').matches;
+sizePost();
+
+
+/* ---------- performance: spatial tiles, distance culling, on-demand shadows, adaptive resolution ----------
+   Large instanced sets (details, trees, lamps…) are split into square tiles so the GPU only draws what is in view,
+   and small things are dropped beyond a distance where they would be a pixel or two. The original ("master")
+   InstancedMesh stays the place where code sets colours, matrices and visibility; tiles copy from it when it changes. */
+const TILED = [];
+const LOD_DIST = { small:480, mid:1100, bare:380, twig:900, trunk:900, tree:Infinity };
+const TREE_FAR = 650;           // beyond this, crowns switch to a 20-triangle stand-in
+const lowCrowns = {};
+function lowCrown(kind){
+  if (lowCrowns[kind]) return lowCrowns[kind];
+  let g;
+  if (kind === 'spruce' || kind === 'thuja'){ g = new THREE.ConeGeometry(kind === 'thuja' ? .55 : .9, 2, 7, 1); g.translate(0, -.05, 0); }
+  else { g = new THREE.IcosahedronGeometry(.95, 0); if (kind === 'pine') g.scale(1.25, .6, 1.25); }
+  g = g.toNonIndexed(); const n = g.attributes.position.count, c = new Float32Array(n*3);
+  for (let i=0;i<n;i++){ const y = g.attributes.position.getY(i), sh = THREE.MathUtils.clamp(.62 + (y+1)*.25, .5, 1.05); c[i*3] = c[i*3+1] = sh; c[i*3+2] = sh*.95; }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return lowCrowns[kind] = g;
+}
+function tileize(master, cat, size){
+  const parent = master.parent; if (!parent || master.count < 60) return;
+  const buckets = new Map(), e = master.instanceMatrix.array;
+  for (let i=0;i<master.count;i++){ const x = e[i*16+12], z = e[i*16+14], key = Math.floor(x/size) + ',' + Math.floor(z/size);
+    let b = buckets.get(key); if (!b) buckets.set(key, b = []); b.push(i); }
+  if (buckets.size < 2 && cat === 'tree') return;
+  const tiles = [];
+  for (const idx of buckets.values()){
+    const t = new THREE.InstancedMesh(master.geometry, master.material, idx.length);
+    t.castShadow = master.castShadow; t.receiveShadow = master.receiveShadow; t.renderOrder = master.renderOrder;
+    t.userData = master.userData; t.matrixAutoUpdate = false;
+    const ix = Int32Array.from(idx), T = { t, ix, c:new THREE.Vector3(), r:0, on:true };
+    if (cat === 'tree' && master.userData.kind && !master.userData.bare){
+      // far stand-in sharing the same instances (matrices and colours are copied alongside)
+      T.far = new THREE.InstancedMesh(lowCrown(master.userData.kind), master.material, idx.length);
+      T.far.castShadow = master.castShadow; T.far.userData = master.userData; T.far.matrixAutoUpdate = false; T.far.visible = false; T.near = true;
+      parent.add(T.far);
+    }
+    tiles.push(T); parent.add(t);
+  }
+  parent.remove(master);
+  const rec = { master, cat, tiles, mv:-1, cv:-1, vis:null };
+  syncTile(rec, true); TILED.push(rec);
+}
+function syncTile(rec, force){
+  const m = rec.master, me = m.instanceMatrix, mc = m.instanceColor;
+  if (force || me.version !== rec.mv){
+    for (const T of rec.tiles){ const a = T.t.instanceMatrix.array;
+      for (let k=0;k<T.ix.length;k++) a.set(me.array.subarray(T.ix[k]*16, T.ix[k]*16+16), k*16);
+      T.t.instanceMatrix.needsUpdate = true; T.t.computeBoundingSphere(); T.c.copy(T.t.boundingSphere.center); T.r = T.t.boundingSphere.radius;
+      if (T.far){ T.far.instanceMatrix.array.set(a); T.far.instanceMatrix.needsUpdate = true; T.far.computeBoundingSphere(); } }
+    rec.mv = me.version;
+  }
+  if (mc && (force || mc.version !== rec.cv)){
+    for (const T of rec.tiles){
+      if (!T.t.instanceColor) T.t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(T.ix.length*3), 3);
+      const a = T.t.instanceColor.array; for (let k=0;k<T.ix.length;k++) a.set(mc.array.subarray(T.ix[k]*3, T.ix[k]*3+3), k*3);
+      T.t.instanceColor.needsUpdate = true;
+      if (T.far){ if (!T.far.instanceColor) T.far.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(T.ix.length*3), 3); T.far.instanceColor.array.set(a); T.far.instanceColor.needsUpdate = true; } }
+    rec.cv = mc.version;
+  }
+}
+let shadowDirty = true, shadowSoft = false, labelsDirty = true;      // shadowSoft: only far-off tiles changed, the shadow map can wait a moment
+function updateTiles(){
+  const cp = camera.position;
+  for (const rec of TILED){
+    syncTile(rec, false);
+    const lim = LOD_DIST[rec.cat], show = rec.master.visible;
+    for (const T of rec.tiles){
+      const d = cp.distanceTo(T.c) - T.r;
+      if (T.far){
+        const near = d < TREE_FAR;
+        if (near !== T.near || T.t.visible !== (show && near) || T.far.visible !== (show && !near)){
+          T.near = near; T.t.visible = show && near; T.far.visible = show && !near; shadowSoft = true; }
+        continue;
+      }
+      const on = show && (lim === Infinity || d < lim);
+      if (on !== T.on){ T.on = on; T.t.visible = on; if (rec.master.castShadow) shadowSoft = true; }
+    }
+  }
+}
+function tileScene(){
+  const cats = [];
+  // details: balconies, rails, dormers, chimneys, awnings, columns, statues on roofs…
+  if (det && det.inst) for (const [k, im] of Object.entries(det.inst)) cats.push([im, k === 'column' || k === 'statue' ? 'mid' : 'small', 250]);
+  for (const m of treeMeshes) if (m.isInstancedMesh) cats.push(m.userData.twigOf ? [m, 'twig', 300] : m.userData.bare ? [m, 'bare', 200] : [m, m.userData.trunk ? 'trunk' : 'tree', m.userData.trunk ? 300 : 600]);
+  if (mon) mon.group.children.forEach(m => { if (m.isInstancedMesh && m.count > 60) cats.push([m, m.userData.kind === 'statue' || m.userData.kind === 'obelisk' ? 'mid' : 'small', 250]); });
+  if (riv) riv.group.children.forEach(m => { if (m.isInstancedMesh && m.count > 60) cats.push([m, 'mid', 400]); });
+  const seen = new Set(cats.map(c => c[0]));
+  scene.traverse(o => { if (!o.isInstancedMesh || o.count <= 60 || seen.has(o) || o === pinMesh) return;
+    if (o.userData.anim) return;
+    cats.push([o, 'small', 250]); });
+  for (const [m, c, sz] of cats) tileize(m, c, sz);
+}
+
+/* keep the view centre inside the mapped strip along the avenue */
+const _q = new THREE.Vector2();
+function clampToCorridor(t){   // the view centre stays within a short walk of the focus area
+  const x = t.x, y = -t.z; let best = null, bd = 1e18;
+  for (const r of FOC){ const px = x-r.cx, py = y-r.cy;
+    const a = THREE.MathUtils.clamp(px*r.ux+py*r.uy, -r.hl-220, r.hl+220), b = THREE.MathUtils.clamp(px*r.wx+py*r.wy, -r.hw-220, r.hw+220);
+    const qx = r.cx + a*r.ux + b*r.wx, qy = r.cy + a*r.uy + b*r.wy, d = (qx-x)**2 + (qy-y)**2;
+    if (d < bd){ bd = d; best = [qx, qy]; } }
+  if (!best || bd < 1e-6) return;
+  const dx = best[0] - x, dz = -best[1] - t.z + 0; const ddz = -(best[1] - y);
+  t.x += dx; t.z += ddz; camera.position.x += dx; camera.position.z += ddz;
+}
+
+/* shadows follow the view: a tight shadow box when close, a wide one when far.
+   Redrawing the shadow map is the dearest single thing a frame can do, so each new box is placed a little ahead of where the
+   view is travelling (and a little wide or tight when zooming out or in): it then stays good for almost twice the distance,
+   within the same limits as before - the box centre never more than 15 % of its half-width from the view centre, its size
+   never more than 10 % off */
+const shV = new THREE.Vector3(), shT = new THREE.Vector3();
+function fitShadow(){
+  const t = controls.target, d = camera.position.distanceTo(t);
+  const half = THREE.MathUtils.clamp(d*1.05, 160, 2800);
+  const sc = sun.shadow.camera;
+  shV.lerp(shT.copy(t).sub(tgtPrev).setY(0), .25);                      // which way the view is travelling, smoothed
+  if (Math.abs(sc.right - half) > half*.1 || sun.target.position.distanceTo(t) > half*.15){
+    const zoom = half - sc.right, box = THREE.MathUtils.clamp(Math.abs(zoom) > half*.1 ? half*(zoom > 0 ? 1.08 : .93) : half, 160, 2800);
+    shT.copy(t); if (shV.length() > half*.002) shT.addScaledVector(shV, .12*half/shV.length());
+    sc.left = -box; sc.right = box; sc.top = box; sc.bottom = -box; sc.near = 10; sc.far = 6000; sc.updateProjectionMatrix();
+    sun.target.position.copy(shT); sun.position.copy(shT).addScaledVector(SUN_DIR, 3000);
+    sun.shadow.normalBias = box/600;
+    shadowDirty = true;
+  }
+}
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IDLE_GAP = matchMedia('(pointer:coarse)').matches ? 31 : 15;
+let ftAvg = 16, slow = 0, fast = 0, lastFrameT = 0, lastMoveT = 0, lastShadowT = 0;
+const camPrev = new THREE.Vector3(), tgtPrev = new THREE.Vector3();
+const PR_MAX = Math.min(devicePixelRatio, 2), PR_MIN = Math.max(.75, Math.min(1, PR_MAX*.6));
+function adaptResolution(dt){
+  // dynamic resolution: drop the pixel ratio while frames are slow, restore it when there is headroom
+  ftAvg = ftAvg*.92 + dt*.08;
+  const pr = renderer.getPixelRatio();
+  if (ftAvg > 24 && pr > PR_MIN){ if (++slow > 20){ renderer.setPixelRatio(Math.max(PR_MIN, pr - .15)); sizePost(); slow = 0; } } else slow = 0;
+  if (ftAvg < 13 && pr < PR_MAX){ if (++fast > 180){ renderer.setPixelRatio(Math.min(PR_MAX, pr + .1)); sizePost(); fast = 0; } } else fast = 0;
+}
+/* a steady pace on fast displays (90 Hz and up): when a frame takes a little longer than one refresh, some frames stay on
+   screen for one refresh and some for two, and movement looks jerky although the average rate is high. Then it is better
+   to draw on every second (or third) refresh: an even 60 (or 40) pictures a second. Every so often the full rate is tried again. */
+const PACE = { n:1, last:0, lastDraw:0, win:[], hist:[], tryAt:0, wait:6000, probe:0 };
+function paceSkip(t, moving){
+  const d = t - PACE.last; PACE.last = t;
+  if (d > 3 && d < 250){ PACE.win.push(d); if (PACE.win.length > 90) PACE.win.shift(); }
+  const base = PACE.win.length ? Math.min(...PACE.win) : 16.7;               // the display's own interval: the shortest gap seen lately
+  if (PACE.n > 1 && t - PACE.lastDraw < (PACE.n - .5)*base) return true;     // not this refresh
+  if (!moving || PACE.win.length < 30){ PACE.hist.length = 0; PACE.lastDraw = t; return false; }
+  const dd = t - (PACE.lastDraw || t); PACE.lastDraw = t;
+  if (base > 11.5){ PACE.n = 1; PACE.hist.length = 0; return false; }          // 60 Hz displays: every refresh, as before
+  PACE.hist.push(dd > (PACE.n + .5)*base ? 1 : 0); if (PACE.hist.length > 36) PACE.hist.shift();
+  const late = PACE.hist.reduce((a, b) => a + b, 0);
+  if (PACE.hist.length >= 24 && late >= PACE.hist.length*.25 && PACE.n < 3){      // too many late frames: step down to an even pace
+    if (PACE.probe){ PACE.wait = Math.min(60000, PACE.wait*2); PACE.probe = 0; }
+    PACE.n++; PACE.hist.length = 0; PACE.tryAt = t + PACE.wait; }
+  else if (PACE.n > 1 && t > PACE.tryAt && late === 0 && PACE.hist.length >= 24){  // all on time for a while: try the next faster pace
+    PACE.n--; PACE.hist.length = 0; PACE.probe = 1; PACE.tryAt = t + PACE.wait; }
+  else if (PACE.probe && PACE.hist.length >= 36 && late < 4){ PACE.probe = 0; PACE.wait = 6000; }
+  return false;
+}
+function frame(t){
+  requestAnimationFrame(frame);
+  const moving = tour || fly || held || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
+  if (moving) lastMoveT = t;
+  if (paceSkip(t, moving)) return;
+  // when the view rests, cars, snow and water keep moving at an even 60 pictures a second (30 on phones and tablets, to spare the battery)
+  if (!moving && t - lastMoveT > 1500 && t - lastFrameT < IDLE_GAP) return;
+  const fdt = t - lastFrameT; lastFrameT = t;
+  if (fdt < 200 && moving) adaptResolution(fdt);
+  if (tour) tourStep(t);
+  if (fly){
+    const k = Math.min(1,(t-fly.t0)/(fly.ms||1400)), e = k<.5 ? 4*k**3 : 1-(-2*k+2)**3/2;
+    controls.target.lerpVectors(fly.from[0], fly.to[0], e); camera.position.lerpVectors(fly.from[1], fly.to[1], e);
+    if (k>=1) fly = null;
+  }
+  navFrame(t);
+  controls.update();
+  if (D) clampToCorridor(controls.target);
+  if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; }   // never below the hillside
+  sky.position.copy(camera.position);
+  fitShadow();
+  if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }
+  U.time.value = t/1000;
+  if (mon) animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
+  const dt = Math.min(.1, (t - lastT)/1000); lastT = t;
+  const camD = camera.position.distanceTo(controls.target);
+  if (trf){ trf.group.visible = state.layers.traffic && camD < 2600; if (trf.group.visible) animateTraffic(trf, dt, P, !REDUCED, camera.position); }
+  updateTiles();
+  if (fam && fam.group.visible) fam.tick();
+  if (figs && figs.group.visible) figs.tick();
+  if (cafs && cafs.group.visible) cafs.tick();
+  if (!markers && fam && figs && wnt) setupMarkers();
+  if (markers) animMarkers(performance.now()/1000);
+  if (wnt) wnt.tick(performance.now()/1000);
+  // while moving, redraw the shadow map at most four times a second (once a second if only far-off tiles changed); once still, straight away
+  if (renderer.shadowMap.enabled && ((shadowDirty && (!moving || t - lastShadowT > 250)) || (shadowSoft && (!moving || t - lastShadowT > 1000)))){ renderer.shadowMap.needsUpdate = true; shadowDirty = shadowSoft = false; lastShadowT = t; }
+  camPrev.copy(camera.position); tgtPrev.copy(controls.target);
+  if (flakes?.visible){ const d = camera.position.distanceTo(controls.target);
+    flakes.material.uniforms.uCenter.value.copy(controls.target); flakes.material.uniforms.uBox.value = THREE.MathUtils.clamp(d*1.3, 250, 2400);
+    flakes.material.uniforms.uScale.value = 260*renderer.getPixelRatio(); }
+  // outline fade; on touch screens the story buildings glow briefly each time the view comes to rest
+  HI.a += (HI.want - HI.a)*Math.min(1, dt*8);
+  if (touchOnly && !state.sel){ if (moving) HI.rest = 0; else { HI.rest = (HI.rest || 0) + dt;
+      if (HI.rest > .7 && HI.rest < 3.2 && !HI.id){ const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return camera.position.distanceTo(P(c.x, c.y, 0)) < 700; });
+        if (ids.length){ maskScene.clear(); for (const id of ids) for (const m of hiMeshes(id)) maskScene.add(m); HI.id = '*'; HI.want = 1; } }
+      if (HI.rest > 3.2 && HI.id === '*') HI.want = 0;
+      if (HI.id === '*' && HI.want === 0 && HI.a < .02){ maskScene.clear(); HI.id = null; } } }
+  const plainPost = !STYLES[state.style].paint && HI.id && HI.a > .01;     // other styles go through the post pass only while an outline shows
+  postMat.uniforms.uPlain.value = plainPost ? 1 : 0;
+  if (STYLES[state.style].paint || plainPost){
+    if (HI.id && HI.a > .01){ const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+      renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(maskScene, camera); renderer.setClearColor(cc, ca); }
+    postMat.uniforms.tMask.value = maskRT.texture; postMat.uniforms.uHi.value = HI.id ? HI.a : 0;
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  } else renderer.render(scene, camera);
+}
+addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizePost(); labelsDirty = true; });
+load().then(() => { requestAnimationFrame(frame);
+  // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
+  requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
+  let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
+}
+</script>
+</body>
+</html>
