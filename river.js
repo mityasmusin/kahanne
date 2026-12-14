@@ -43,7 +43,7 @@ export function buildRiver(ctx){
   const uni = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
     uTime:{ value:0 }, uDeep:{ value:new THREE.Color(0x1d3f52) }, uSky:{ value:new THREE.Color(0x6f9fd6) }, uHor:{ value:new THREE.Color(0xdce6ec) },
     uSun:{ value:new THREE.Vector3(-.55,.62,.56) }, uSunC:{ value:new THREE.Color(0xfff1dc) }, uPaint:{ value:0 }, uSnow:{ value:0 }, uNight:{ value:0 } }]);
-  uni.uPaint = U.paint; uni.uSnow = U.snow; uni.uNight = U.night; uni.uTime = U.time; uni.uNoiseT = U.noiseT;
+  uni.uPaint = U.paint; uni.uSnow = U.snow; uni.uNight = U.dark || U.night; uni.uTime = U.time; uni.uNoiseT = U.noiseT;
   const mat = new THREE.ShaderMaterial({ uniforms:uni, fog:true, transparent:false,
     vertexShader:`varying vec3 vW;
       #include <fog_pars_vertex>

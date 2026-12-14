@@ -243,6 +243,11 @@ export function buildMonuments(ctx){
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
     const gm = new THREE.PointsMaterial({ color:0xffc677, size:9, sizeAttenuation:true, transparent:true, opacity:.55, depthWrite:false, blending:THREE.AdditiveBlending, map:glowTex(), toneMapped:false });
     const pts = new THREE.Points(gg, gm); pts.visible = false; group.add(pts); out.glowPts = pts;
+    // a pool of warm light on the ground under every lantern, for the hours when the lamps are lit
+    const pq = new THREE.PlaneGeometry(1, 1); pq.rotateX(-Math.PI/2);
+    const pools = new THREE.InstancedMesh(pq, new THREE.MeshBasicMaterial({ color:0xffbb74, map:glowTex(), transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending, fog:false }), gpos.length/3);
+    for (let i=0;i<gpos.length/3;i++){ const x = gpos[i*3], z = gpos[i*3+2], sz = 21 + hash(i*3 + 1)*5; M.compose(P(x, -z, .32), q.identity(), s.set(sz, 1, sz)); pools.setMatrixAt(i, M); }
+    pools.userData.kind = 'pool'; pools.visible = false; pools.renderOrder = 2; group.add(pools); out.pools = pools;
   }
   // granite kerbstones along carriageway edges where they meet sidewalks and squares
   if (D.kerbs && D.kerbs.length){
@@ -493,10 +498,20 @@ function glowTex(){ const c = document.createElement('canvas'); c.width = c.heig
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.3, 'rgba(255,220,160,.6)'); g.addColorStop(1, 'rgba(255,200,120,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 
-export function animateMonuments(out, t, night, tale=0){
+/* night: the night style (lamps full on); tale: the winter tale's afternoon glow; lamps (0-1, "right now" mode): how far the
+   lamps have come on - given, it alone decides, and the lamps stay dark by day */
+const WARM = new THREE.Color(0xffd27a);
+export function animateMonuments(out, t, night, tale=0, lamps){
   if (out.flame){ const k = 1 + Math.sin(t*9)*.08 + Math.sin(t*23)*.05; out.flame.scale.set(1/k, k, 1/k); }
   for (const j of out.jets || []){ j.scale.y = 1 + Math.sin(t*3 + j.position.x)*.06; }
   // lanterns glow at night, and softly through the afternoon of the winter tale
+  if (lamps !== undefined){
+    if (out.glowPts){ out.glowPts.visible = lamps > .02; out.glowPts.material.opacity = .62*lamps; out.glowPts.material.size = 6.5 + 3.5*lamps; }
+    if (out.bulbMat){ out.bulbMat.size = .35 + .55*lamps; out.bulbMat.color.set(0xfff0b8).lerp(WARM, lamps); }
+    for (const m of out.lampMeshes || []) m.material.emissive.set(0x5a3c12).multiplyScalar(lamps);
+    if (out.pools){ out.pools.visible = lamps > .02; out.pools.material.opacity = .27*lamps; }
+    return; }
+  if (out.pools) out.pools.visible = false;
   if (out.glowPts){ out.glowPts.visible = !!night || tale > 0; out.glowPts.material.opacity = night ? .55 : .42; out.glowPts.material.size = night ? 9 : 6.5; }
   if (out.bulbMat){ out.bulbMat.size = night ? .9 : .35; out.bulbMat.color.set(night ? 0xffd27a : 0xfff0b8); }
   for (const m of out.lampMeshes || []) m.material.emissive.set(night ? 0x2a2418 : tale > 0 ? 0x4a3410 : 0x000000);

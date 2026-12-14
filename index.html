@@ -1,10 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="be">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Independence Avenue, Minsk, in 3D</title>
 <meta name="claude:search" content="An interactive 3D map of central Minsk along Independence Avenue and Lenina, Karla Marksa, Kiselyova and Zakharova streets, built from OpenStreetMap with facade details: cornices, balconies, dormers, porticos, towers, monuments, lamps, fountains, a river with embankments and bridges, cars and people. A naive-painting style is the default, with realistic, map, night and paper-model looks and four seasons including snowy winter.">
+<meta name="description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Мінск 🤍">
+<meta property="og:locale" content="be_BY">
+<meta property="og:url" content="https://kahanne.curlylabs.workers.dev/">
+<meta property="og:title" content="Мінск 🤍">
+<meta property="og:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
+<meta property="og:image" content="https://kahanne.curlylabs.workers.dev/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Вечаровы Мінск у 3D: праспект Незалежнасці пад снегам, запаленыя вокны і ліхтары">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Мінск 🤍">
+<meta name="twitter:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — як у Мінску ў гэтую хвіліну.">
+<meta name="twitter:image" content="https://kahanne.curlylabs.workers.dev/og.jpg">
+<meta name="theme-color" content="#0e1219">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="https://kahanne.curlylabs.workers.dev/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +58,14 @@ body.touring #tourSkip{display:block}
 #map{position:fixed;inset:0;touch-action:none}
 #map canvas{display:block}
 #top{z-index:2;position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
-#head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px}
+#head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:14px 14px 10px 16px}
+#now{flex:0 0 100%;display:flex;align-items:center;gap:8px;min-height:30px;margin:0;padding:2px 0;border:0;background:none;cursor:pointer;font-size:12.5px;color:var(--mute);text-align:left}
+#now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+#now i{flex:none;width:8px;height:8px;border-radius:50%;background:#35b56a;animation:nowPulse 2.6s ease-out infinite}
+#now.off i{background:none;box-shadow:inset 0 0 0 1.5px currentColor;animation:none}
+#now:empty{display:none}
+@keyframes nowPulse{0%{box-shadow:0 0 0 0 rgba(53,181,106,.55)}70%,100%{box-shadow:0 0 0 7px rgba(53,181,106,0)}}
 h1{font:600 21px/1.1 Unbounded,sans-serif;margin:0;flex:1;letter-spacing:-.01em}
 h1 span{color:var(--acc)}
 #tog{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
@@ -66,7 +92,7 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 <div id="map" aria-label="3D map of Independence Avenue, Minsk"></div>
 <div id="loadq" lang="be"><p>ці то горад, ці то каханне</p><div id="loadbar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div></div>
 <section id="top" class="closed">
-  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="false">☰</button></div>
+  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="false">☰</button><button id="now" type="button" aria-pressed="true"></button></div>
   <div id="body">
     <p class="lead" id="status"></p>
     <label class="h" for="q" id="lFind">Find a place</label>
@@ -138,7 +164,7 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
   <button id="street" title="Street level (V)" aria-label="Drop to street level"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.5" r="2.6" fill="currentColor"/><path d="M6.5 20v-7.5a4.5 4.5 0 0 1 9 0V20z" fill="currentColor"/></svg></button>
   <button id="over" title="Overview (O)" aria-label="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="tourBtn" title="Play the tour (T)" aria-label="Play the flyover tour"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 4.5v13l11-6.5z" fill="currentColor"/></svg></button>
-  <button id="share" title="Copy this view as a short code (C)" aria-label="Copy this view as a short code"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2.5c-3.3 0-6 2.6-6 5.9 0 4.3 6 11.1 6 11.1s6-6.800 6-11.100c0-3.300-2.700-5.900-6-5.900z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="8.500" r="2" fill="currentColor"/></svg></button>
+  <button id="share" title="Share this view (C)" aria-label="Share this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 14V3.500M7 7.300l4-4 4 4M5.500 11v6.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <nav id="places" aria-label="Jump to a place"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -155,6 +181,7 @@ import { T, LANGS, FIG_I18N } from './i18n.js';
 import { STORIES_I18N } from './stories.i18n.js';
 import { RES_I18N } from './residents.i18n.js';
 import { STORIES } from './stories.js';
+import { heavens, minskClock, seasonOf, weatherNow } from './now.js';
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -255,7 +282,8 @@ const SEASONS = {
     broad:[0xd8792c,0xe5b23a,0x8a9a3c,0xb5482a,0x6f8a3a,0xc9962e,0xe08a2e], birch:[0xe5c048,0xd9a83a,0xeccb5a] },
 };
 const U = { two:{ value:1 }, paint:{ value:0 }, toon:{ value:0 }, snow:{ value:0 }, night:{ value:0 }, time:{ value:0 }, glitter:{ value:0 },
-  tale:{ value:0 }, sun:{ value:new THREE.Vector3(0, 1, 0) } };   // shared shader controls (tale: the winter-tale look; sun: direction to the sun)
+  tale:{ value:0 }, sun:{ value:new THREE.Vector3(0, 1, 0) },     // shared shader controls (tale: the winter-tale look; sun: direction the light comes from)
+  glowW:{ value:0 }, litF:{ value:.5 }, dark:{ value:0 } };      // glowW: how brightly windows are lit from inside; litF: what share of them; dark: how far the unlit water is dimmed
 const SNOWC = 'vec3(.93,.95,.99)';
 /* smooth value noise for every shader. The random lattice lives in a small texture; each texel carries the four corners
    of its cell, so one fetch replaces four sine hashes and the blend between corners stays exact */
@@ -320,23 +348,49 @@ controls.enableDamping = true; controls.dampingFactor = .11; controls.panSpeed =
 controls.maxPolarAngle = Math.PI*0.48; controls.minDistance = 8; controls.maxDistance = 5200;
 controls.screenSpacePanning = false;
 
-const skyU = { top:{ value:new THREE.Color() }, hor:{ value:new THREE.Color() }, cloud:{ value:0 }, cloudC:{ value:new THREE.Color(0xffffff) }, brush:{ value:0 }, tale:U.tale, sunD:U.sun, uNoiseT:U.noiseT };
+/* sunD: where the sun stands in the sky (in "right now" mode its true place, which can be below the horizon); disc: how clearly
+   its disc and halo show; dayK: the pale gold band of a winter day; glowC/glowK: the glow of sunset and sunrise on the sun's side;
+   stars, and the moon (moonD: where it is, moonK: how clearly it shows, moonT: 1 = new ... -1 = full); cover: how clouded over */
+const skyU = { top:{ value:new THREE.Color() }, hor:{ value:new THREE.Color() }, cloud:{ value:0 }, cloudC:{ value:new THREE.Color(0xffffff) }, brush:{ value:0 }, tale:U.tale, sunD:{ value:new THREE.Vector3(0, 1, 0) }, uNoiseT:U.noiseT,
+  disc:{ value:0 }, dayK:{ value:1 }, glowC:{ value:new THREE.Color(0xff8a5a) }, glowK:{ value:0 }, stars:{ value:0 }, moonD:{ value:new THREE.Vector3(0, 1, 0) }, moonK:{ value:0 }, moonT:{ value:0 }, cover:{ value:0 }, time:U.time };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(11000, 32, 16), new THREE.ShaderMaterial({
   side:THREE.BackSide, depthWrite:false, fog:false, uniforms:skyU,
   vertexShader:'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader:`uniform vec3 top; uniform vec3 hor; uniform float cloud; uniform vec3 cloudC; uniform float brush; uniform float tale; uniform vec3 sunD; varying vec3 vP;
+uniform float disc; uniform float dayK; uniform vec3 glowC; uniform float glowK; uniform float stars; uniform vec3 moonD; uniform float moonK; uniform float moonT; uniform float cover; uniform float time;
 ${NOISE_VN}
 float fbm(vec2 p){ return .5*vn(p)+.3*vn(p*2.3)+.2*vn(p*5.1); }
 void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0., 1.);
   vec3 c = mix(hor, top, pow(h, .55));
   float sdot = max(dot(d, sunD), 0.);
-  if (tale > 0.){   // winter tale: a band of pale gold along the horizon and a warm glow round the low sun
-    c = mix(c, vec3(1.,.9,.7), tale*exp(-h*13.)*.42);
-    c = mix(c, vec3(1.,.82,.62), tale*pow(sdot, 5.)*.5);
+  if (tale*dayK > 0.){   // winter tale: a band of pale gold along the horizon and a warm glow round the low sun
+    c = mix(c, vec3(1.,.9,.7), tale*dayK*exp(-h*13.)*.42);
+    c = mix(c, vec3(1.,.82,.62), tale*dayK*pow(sdot, 5.)*.5);
+  }
+  if (glowK > 0.){       // sunset and sunrise: the horizon burns on the sun's side and keeps a little of it all the way round
+    float toward = max(dot(normalize(d.xz + vec2(1e-5, 0.)), normalize(sunD.xz + vec2(1e-5, 0.))), 0.);
+    c = mix(c, glowC, glowK*exp(-max(d.y, 0.)*5.5)*(.22 + .78*toward*toward));
+  }
+  if (stars > 0. && d.y > .01){      // stars: one to a cell of a fine grid laid over the sky, each twinkling at its own pace
+    vec3 sg = d*190., si = floor(sg); float sh = fract(sin(dot(si, vec3(127.1, 311.7, 74.7)))*43758.5453);
+    if (sh > .9955){ float big = fract(sh*917.); vec3 sf = fract(sg) - .5;
+      c += stars*smoothstep(.1 + .14*big, 0., length(sf))*(.55 + .45*sin(time*(.8 + big*2.6) + sh*900.))*mix(vec3(.75,.85,1.), vec3(1.,.93,.8), fract(sh*331.))*smoothstep(.01, .2, d.y)*(.45 + .75*big); }
+  }
+  if (moonK > 0.){       // the moon, lit from the side the sun is on, with a faint halo
+    float md = dot(d, moonD);
+    c += moonK*vec3(.3,.36,.55)*(pow(max(md, 0.), 900.)*.5 + pow(max(md, 0.), 60.)*.1)*(1. - .5*moonT);
+    if (md > .99955){
+      vec3 mr = normalize(cross(moonD, vec3(0., 1., 0.))), mu = cross(mr, moonD);
+      vec2 mp = vec2(dot(d, mr), dot(d, mu))/.0262, ms = normalize(vec2(dot(sunD, mr), dot(sunD, mu)) + vec2(1e-5, 0.));
+      float mx = dot(mp, ms), my = mp.x*ms.y - mp.y*ms.x, rr = length(mp);
+      float lit = smoothstep(-.07, .07, mx - moonT*sqrt(max(0., 1. - my*my)));
+      vec3 face = vec3(1.,.96,.84)*(.9 + .1*vn(mp*2.3 + 5.));
+      c = mix(c, mix(c + vec3(.035,.045,.08), face, lit), (1. - smoothstep(.9, 1., rr))*moonK);
+    }
   }
   vec2 q = d.xz/(d.y+.12)*1.6;
   if (d.y > .02 && cloud > 0.){      // clouds only exist above the horizon
-    float cl = smoothstep(.46, .7, fbm(q + vec2(3.1, 7.7))) * smoothstep(.02, .14, d.y);
+    float cl = smoothstep(.46 - cover*.22, .7 - cover*.22, fbm(q + vec2(3.1, 7.7))) * smoothstep(.02, .14, d.y);
     c = mix(c, cloudC, cl*cloud*(1. - brush*.75)); }
   if (brush > 0.){
     // painted sky: long horizontal brush strokes, darker blue dabs high up and pale streaks of cloud lower down
@@ -348,11 +402,11 @@ void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0., 1.);
     c = mix(c, c*1.14 + vec3(.03,.07,.07), brush*smoothstep(.5, .26, st)*.75);
     if (d.y > .02 && d.y < .8){       // the pale streaks of cloud lie in a band above the horizon
       float wc = mix(vn(vec2(az*1.7 + 11., d.y*22. + 3.)), vn(vec2(az2*1.7 + 11., d.y*22. + 3.)), wr)*.7 + sB*.3;
-      c = mix(c, cloudC, brush*smoothstep(.6, .78, wc)*.62*smoothstep(.02, .2, d.y)*(1. - smoothstep(.45, .8, d.y))); }
+      c = mix(c, cloudC, brush*smoothstep(.6 - cover*.3, .78 - cover*.3, wc)*(.62 + .3*cover)*smoothstep(.02, .2, d.y)*(1. - smoothstep(.45 + cover*.4, .8 + cover*.3, d.y))); }
   }
-  if (tale > 0.){   // the sun itself: a pale disc with a soft halo
-    c = mix(c, vec3(1.,.93,.74), tale*pow(sdot, 220.)*.6);
-    c = mix(c, vec3(1.,.97,.86), tale*smoothstep(.99885, .99915, sdot));
+  if (disc > 0.){   // the sun itself: a pale disc with a soft halo
+    c = mix(c, vec3(1.,.93,.74), disc*pow(sdot, 220.)*.6);
+    c = mix(c, vec3(1.,.97,.86), disc*smoothstep(.99885, .99915, sdot));
   }
   gl_FragColor = vec4(c, 1.);
 #include <tonemapping_fragment>
@@ -757,10 +811,10 @@ function toonRamp(){
 function setRamp(v){ const d = RAMP.image.data; v.forEach((x, i) => { d[i*4] = d[i*4+1] = d[i*4+2] = x; d[i*4+3] = 255; }); RAMP.needsUpdate = true; }
 function patchFacade(mat){
   mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uNoiseT:U.noiseT, uTwo:U.two, uNight:U.night, uPaint:U.paint, uSnow:U.snow, uToon:U.toon, uTale:U.tale, uSun:U.sun });
+    Object.assign(sh.uniforms, { uNoiseT:U.noiseT, uTwo:U.two, uNight:U.night, uPaint:U.paint, uSnow:U.snow, uToon:U.toon, uTale:U.tale, uSun:U.sun, uGlowW:U.glowW, uLitF:U.litF });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fac; attribute vec2 aux; attribute vec2 sty; attribute vec4 ext; attribute vec4 ext2; varying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFac = fac; vAux = aux; vSty = sty; vExt = ext; vExt2 = ext2; vUp = normalize(mat3(modelMatrix)*objectNormal).y; vWxz = (modelMatrix*vec4(transformed, 1.)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz; uniform float uTwo; uniform float uNight; uniform float uPaint; uniform float uSnow; uniform float uToon; uniform float uTale; uniform vec3 uSun; float gWin = 0.;'+NOISE+DRIFT+`
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFac; varying vec2 vAux; varying vec2 vSty; varying vec4 vExt; varying vec4 vExt2; varying float vUp; varying vec2 vWxz; uniform float uTwo; uniform float uNight; uniform float uPaint; uniform float uSnow; uniform float uToon; uniform float uTale; uniform vec3 uSun; uniform float uGlowW; uniform float uLitF; float gWin = 0.;'+NOISE+DRIFT+`
       // window opening with optional round top; returns 0..1 coverage
       float opening(vec2 f, vec2 lo, vec2 hi, float arch, vec2 e){
         float r = smoothstep(lo.x-e.x, lo.x+e.x, f.x) * (1.-smoothstep(hi.x-e.x, hi.x+e.x, f.x))
@@ -864,12 +918,19 @@ function patchFacade(mat){
           diffuseColor.rgb = mix(diffuseColor.rgb, frameC, sill * fm * (1. - step(4.5, cls)));
           diffuseColor.rgb = mix(diffuseColor.rgb, hoodC, hood * fm);
           glass = mix(glass, frameC, clamp(bar, 0., 1.) * (uPaint > .5 ? 1. : .6));
-          if (shop > .5) { glass = mix(vec3(.2,.21,.24) + .05*h2(id + bid), vec3(.78,.62,.36), max(uNight, uTale*uToon)); cosy = uTale*uToon; }
+          if (shop > .5) { glass = mix(vec3(.2,.21,.24) + .05*h2(id + bid), vec3(.78,.62,.36), max(uGlowW, uTale*uToon)); cosy = uTale*uToon; }
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
           diffuseColor.rgb *= mix(.84, 1., aa*valid + (1.-valid));
-          float lit = max(step(.5, h2(id*1.37 + bid*.11)), shop);
-          totalEmissiveRadiance += uNight * vec3(1., .72, .4) * (lit*gWin*1.5 + (1.-aa)*valid*.14);
-          totalEmissiveRadiance += cosy * (1. - uNight) * gWin * (1. - clamp(bar, 0., 1.)) * vec3(1., .58, .2) * .5;      // lamp-lit panes glow against the blue shade
+          float lit = max(step(1. - uLitF, h2(id*1.37 + bid*.11)), shop);      // which windows have their light on (half of them in the evening, few in the small hours)
+          vec3 lamp = vec3(1., .72, .4) * 1.5;
+          if (uToon > .5){      // painted look: every lit room has its own lamp - amber, honey, now and then the cold light of a screen
+            float lr = h2(id*.73 + bid*.31);
+            lamp = mix(vec3(1., .56, .2), vec3(1., .8, .46), lr) * (.85 + .5*h2(id*3.1 + bid*.17));
+            if (lr > .93) lamp = vec3(.62, .78, 1.) * .9;
+            if (shop > .5) lamp = vec3(1., .74, .38) * 1.25;
+          }
+          totalEmissiveRadiance += uGlowW * (lamp*lit*gWin*(1. - uToon*.5*clamp(bar, 0., 1.)) + vec3(1., .72, .4)*(1.-aa)*valid*.28*uLitF);
+          totalEmissiveRadiance += cosy * (1. - uGlowW) * gWin * (1. - clamp(bar, 0., 1.)) * vec3(1., .58, .2) * .5;      // lamp-lit panes glow against the blue shade
           if (uTale > 0. && cls < 4.5 && shop < .5) {
             // snow lying on the window sill, a little mound against the bottom of the pane
             float sx = step(lo.x - .09, f.x) * step(f.x, hi.x + .09);
@@ -904,7 +965,7 @@ function snowy(mat, amount=.9, patchy=false){
   return mat;
 }
 /* leafy crowns as dabs of paint: holes let the branches show through, more so in autumn */
-const LEAF = { value:.12 }, TREE = { flat:{ value:0 }, light:{ value:1.02 }, brc:{ value:new THREE.Color(0x2a221e) }, tex:{ value:null }, frost:{ value:0 } };
+const LEAF = { value:.12 }, TREE = { tint:{ value:new THREE.Color(1, 1, 1) }, flat:{ value:0 }, light:{ value:1.02 }, brc:{ value:new THREE.Color(0x2a221e) }, tex:{ value:null }, frost:{ value:0 } };
 /* naive look: every crown carries a small drawing of its own trunk and branches, facing the viewer, with dabs of
    lighter paint for leaves or blossom. Four drawings share one texture: red = branches, green = dabs. */
 function branchTexture(){
@@ -944,7 +1005,7 @@ function branchTexture(){
 function dappled(mat){
   mat.customProgramCacheKey = () => 'dappled';
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uNoiseT = U.noiseT; sh.uniforms.uLeaf = LEAF; sh.uniforms.uFlat = TREE.flat; sh.uniforms.uTreeLight = TREE.light; sh.uniforms.uBrC = TREE.brc; sh.uniforms.uFrost = TREE.frost; sh.uniforms.uSunD = U.sun;
+    sh.uniforms.uNoiseT = U.noiseT; sh.uniforms.uLeaf = LEAF; sh.uniforms.uFlat = TREE.flat; sh.uniforms.uTreeLight = TREE.light; sh.uniforms.uTreeTint = TREE.tint; sh.uniforms.uBrC = TREE.brc; sh.uniforms.uFrost = TREE.frost; sh.uniforms.uSunD = U.sun;
     if (!TREE.tex.value) TREE.tex.value = branchTexture(); sh.uniforms.uBrTex = TREE.tex;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vBr; varying vec3 vBall;').replace('#include <begin_vertex>', `#include <begin_vertex>
       vLP = position;
@@ -957,7 +1018,7 @@ function dappled(mat){
       #else
         vBr = vec3(position.x, position.y, 0.); vBall = position;
       #endif`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vBr; varying vec3 vBall; uniform float uLeaf; uniform float uFlat; uniform float uTreeLight; uniform vec3 uBrC; uniform sampler2D uBrTex; uniform float uFrost; uniform vec3 uSunD;' + NOISE)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vBr; varying vec3 vBall; uniform float uLeaf; uniform float uFlat; uniform float uTreeLight; uniform vec3 uTreeTint; uniform vec3 uBrC; uniform sampler2D uBrTex; uniform float uFrost; uniform vec3 uSunD;' + NOISE)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         float dab = vn(vLP.xy*14.3 + vLP.z*9.1) * .55 + vn(vLP.zy*23.7 + vLP.x*7.) * .45;
         if (dab < uLeaf) discard;`)
@@ -967,7 +1028,7 @@ function dappled(mat){
         diffuseColor.rgb *= mix(.72 + .5*clump, .95 + .1*clump, uFlat);`)
       .replace('#include <opaque_fragment>', `
         // illustrated foliage: one soft gradient from a shaded underside to a sunlit top, instead of a light per facet
-        if (uFlat > 0.) { float tg = smoothstep(-.25, 1.25, vLP.y); outgoingLight = mix(outgoingLight, diffuseColor.rgb * mix(.8, 1.06, tg) * uTreeLight, uFlat);
+        if (uFlat > 0.) { float tg = smoothstep(-.25, 1.25, vLP.y); outgoingLight = mix(outgoingLight, diffuseColor.rgb * mix(.8, 1.06, tg) * uTreeLight * uTreeTint, uFlat);
           if (uFrost > 0.) {
             // winter tale: every crown is a ball of hoarfrost, warm white toward the low sun, blue on its shaded side and underneath
             vec3 bn = normalize(vBall);
@@ -975,7 +1036,7 @@ function dappled(mat){
             float ft = smoothstep(.36, .6, fl);
             vec3 fr = diffuseColor.rgb * mix(vec3(.6,.71,1.), vec3(1.07,1.03,.96), ft);
             fr *= mix(vec3(.84,.88,1.), vec3(1.), smoothstep(-.75, -.05, bn.y));
-            outgoingLight = mix(outgoingLight, fr * uTreeLight, uFrost);
+            outgoingLight = mix(outgoingLight, fr * uTreeLight * uTreeTint, uFrost);
           }
           vec2 tv = clamp(vBr.xy*.5 + .5, .03, .97); float t4 = floor(vBr.z*4.); if (fract(vBr.z*8.) > .5) tv.x = 1. - tv.x;
           vec4 bt = texture2D(uBrTex, (vec2(mod(t4, 2.), floor(t4*.5)) + tv)*.5);
@@ -1236,7 +1297,7 @@ function buildSnowfall(){
   g.setAttribute('position', new THREE.BufferAttribute(pos,3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed,1));
   // a winter-tale snowfall: large, soft flakes floating down slowly, swaying in little spirals and twinkling
   const mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
-    uniforms:{ uTime:U.time, uCenter:{ value:new THREE.Vector3() }, uBox:{ value:600 }, uScale:{ value:300 } },
+    uniforms:{ uTime:U.time, uCenter:{ value:new THREE.Vector3() }, uBox:{ value:600 }, uScale:{ value:300 }, uTint:{ value:new THREE.Color(1, 1, 1) } },
     vertexShader:`uniform float uTime; uniform vec3 uCenter; uniform float uBox; uniform float uScale; attribute float aSeed; varying float vA; varying float vT;
       void main(){
         float H = uBox*.45;
@@ -1252,9 +1313,9 @@ function buildSnowfall(){
         vT = .75 + .25*sin(uTime*(2. + aSeed*3.) + aSeed*50.);
         vA = (1. - smoothstep(uBox*.35, uBox*.7, -mv.z)) * smoothstep(0., 6., -mv.z);
       }`,
-    fragmentShader:`varying float vA; varying float vT; void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); if (d > .5) discard;
+    fragmentShader:`uniform vec3 uTint; varying float vA; varying float vT; void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); if (d > .5) discard;
       float soft = 1. - smoothstep(.12, .5, d), core = 1. - smoothstep(0., .18, d);
-      gl_FragColor = vec4(mix(vec3(.9,.94,1.), vec3(1.), core), vA*(soft*.75 + core*.35)*vT); }` });
+      gl_FragColor = vec4(mix(vec3(.9,.94,1.), vec3(1.), core)*uTint, vA*(soft*.75 + core*.35)*vT); }` });
   flakes = new THREE.Points(g, mat); flakes.frustumCulled = false; flakes.renderOrder = 5;
   scene.add(flakes);
 }
@@ -1299,9 +1360,9 @@ function applyStyle(){
   setRamp(S.cartoon ? [176,212,240,255] : [120,190,235,255]);
   bMesh.material = S.paint ? bMesh.userData.mats.toon : bMesh.userData.mats.std;
   if (det) det.mesh.material = S.paint ? det.mesh.userData.mats.toon : det.mesh.userData.mats.std;
-  applySeason();
   document.documentElement.style.setProperty('--lc', S.lab[0]);
-  document.documentElement.style.setProperty('--lh', S.lab[1]);
+  document.documentElement.style.setProperty('--lh', S.lab[1]); LIVE.lab = null;
+  applySeason();
   colourBuildings();
 }
 /* seasons: snow cover, bare or leafy trees, crown colours, lawn tint, overcast sky, falling snow */
@@ -1353,14 +1414,122 @@ function applySeason(){
     scene.fog.color.lerp(new THREE.Color(0xf2ecf1), .5); skyU.cloudC.value.set(0xfff4f2);
   }
   U.glitter.value = Z.fairy ? 1 : 0;
-  if (flakes) flakes.visible = Z.snowfall && state.layers.snowfall;
   if (det?.newyear) det.newyear.visible = state.season === 'winter';
   if (wnt) wnt.group.visible = state.season === 'winter';
   if (cafs) cafs.setSeason(state.season);
   if (mon?.garlands) mon.garlands.visible = state.season === 'winter' || state.season === 'autumn';
   if (riv?.mat){ styleRiver(riv, S); riv.mat.uniforms.uSky.value.copy(skyU.top.value); riv.mat.uniforms.uHor.value.copy(skyU.hor.value); }
   if (hedgeMesh) hedgeMesh.material.color.set(S.hedge).lerp(new THREE.Color(0x6b5a45), Z.leaves ? 0 : .5);
+  liveBase(); liveLook();
 }
+
+/* ---------- Minsk right now ----------
+   With this on, the map is lit as the city is at this very minute: the season by the calendar, the sun on its true bearing
+   (its height is flattered a little, or a December noon would leave the whole avenue in shade), sunset, the blue hour and the
+   night with windows and street lamps coming on, the moon in its real phase, and the weather - snow falls on the map only
+   while it is snowing in Minsk. It always uses the fairy-tale style; choosing a style or a season by hand switches it off. */
+const LIVE = { on:true, at:null, wx:null, wxFake:false, wxAt:0, base:null, lampK:null, lampT:0, nightK:0, lab:null, v:new THREE.Vector3() };
+try { if (localStorage.getItem('live') === '0') LIVE.on = false; } catch (_){ }
+const liveNow = () => LIVE.at ? new Date(LIVE.at) : new Date();
+const hexC = h => new THREE.Color(h), sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t); };   // like the shader's smoothstep; the edges may run either way
+const DUSK_LOOK = { top:hexC(0x1f3f8f), hor:hexC(0x9a8fd0), fog:hexC(0x7f86c4), hemiC:hexC(0x9aa8f0), hemiG:hexC(0x8088c0), hemiI:1.15, exp:1, cloudC:hexC(0xc9a9cf),
+  topOC:hexC(0x4c5884), horOC:hexC(0x8a8cb0), fogOC:hexC(0x7078a8) };
+const NIGHT_LOOK = { top:hexC(0x060b22), hor:hexC(0x1d2a58), fog:hexC(0x161d38), hemiC:hexC(0x7f8ec4), hemiG:hexC(0x474e6c), hemiI:.6, exp:1, cloudC:hexC(0x27304e),
+  topOC:hexC(0x1d2238), horOC:hexC(0x3a3852), fogOC:hexC(0x232842) };
+const DAY_OC = { topOC:hexC(0x93a4c2), horOC:hexC(0xdcdde6), fogOC:hexC(0xcdd2e0) };
+// what share of the windows are lit, by the hour in Minsk
+const LIT_HOURS = [[0,.2],[1,.12],[5,.1],[6,.22],[7.5,.45],[9,.4],[12,.3],[16,.45],[18,.58],[22,.55],[23,.4],[24,.2]];
+const litShare = h => { for (let i=1;i<LIT_HOURS.length;i++) if (h <= LIT_HOURS[i][0]){ const [a, x] = LIT_HOURS[i-1], [b, y] = LIT_HOURS[i]; return x + (y - x)*(h - a)/(b - a); } return .2; };
+function skyDir(az, el, out){ const a = az*Math.PI/180, e = el*Math.PI/180; return out.set(Math.sin(a)*Math.cos(e), Math.sin(e), -Math.cos(a)*Math.cos(e)); }   // a compass bearing and a height, as a direction in the scene
+// the day as the style and the season have just set it: the look that the hours and the weather are then worked into
+function liveBase(){
+  LIVE.base = { top:skyU.top.value.clone(), hor:skyU.hor.value.clone(), fog:scene.fog.color.clone(), sunI:sun.intensity, sunC:sun.color.clone(),
+    hemiI:hemi.intensity, hemiC:hemi.color.clone(), hemiG:hemi.groundColor.clone(), cloud:skyU.cloud.value, cloudC:skyU.cloudC.value.clone() };
+}
+function snowfallNow(){
+  if (!flakes) return;
+  const wx = LIVE.on ? LIVE.wx : null;      // without word of the weather, snow falls in winter as it always did
+  const amt = wx ? (/^snow/.test(wx.kind) || wx.snow > 0 ? (wx.kind === 'snow3' ? 1 : wx.kind === 'snow' ? .7 : .42) : 0) : (SEASONS[state.season].snowfall ? 1 : 0);
+  flakes.visible = state.layers.snowfall && amt > 0; flakes.geometry.setDrawRange(0, Math.round(11000*amt));
+}
+function liveLook(){
+  const B = LIVE.base; if (!B || !bMesh) return;
+  const S = STYLES[state.style], setLab = lab => { if (LIVE.lab === lab) return; LIVE.lab = lab; document.documentElement.style.setProperty('--lc', lab[0]); document.documentElement.style.setProperty('--lh', lab[1]); };
+  if (!LIVE.on){      // the look exactly as the style and the season set it
+    skyU.sunD.value.copy(SUN_DIR); skyU.disc.value = U.tale.value; skyU.dayK.value = 1; skyU.glowK.value = skyU.stars.value = skyU.moonK.value = skyU.cover.value = 0;
+    U.glowW.value = U.dark.value = S.night ? 1 : 0; U.litF.value = .5; LIVE.nightK = 0; LIVE.lampK = null; TREE.tint.value.setRGB(1, 1, 1);
+    scene.fog.near = S.fog[1]; scene.fog.far = S.fog[2]; renderer.toneMappingExposure = S.exposure; scene.environmentIntensity = S.env; LIVE.lab = null;
+    if (flakes) flakes.material.uniforms.uTint.value.setScalar(1);
+    if (riv?.mat) riv.mat.uniforms.uSun.value.set(-.55, .62, .56);
+    snowfallNow(); return; }
+  const H = heavens(liveNow()), ck = minskClock(liveNow()), el = H.sun.el, wx = LIVE.wx, kind = wx?.kind || '';
+  const day = sst(-1, 9, el), night = sst(-2, -10, el), dusk = Math.max(0, 1 - day - night), oc = wx ? sst(45, 95, wx.cloud) : 0;
+  const mix3 = (a, b, c) => new THREE.Color(a.r*day + b.r*dusk + c.r*night, a.g*day + b.g*dusk + c.g*night, a.b*day + b.b*dusk + c.b*night);
+  const of = k => mix3(B[k], DUSK_LOOK[k], NIGHT_LOOK[k]), ocC = k => mix3(DAY_OC[k], DUSK_LOOK[k], NIGHT_LOOK[k]), tmp = new THREE.Color();
+  // the sky: clear by the hour, then greyed over by as much cloud as there is (by night the cloud is dimly lit by the city below)
+  const top = of('top').lerp(ocC('topOC'), oc*.78), hor = of('hor').lerp(ocC('horOC'), oc*.78), fog = of('fog').lerp(ocC('fogOC'), oc*.6);
+  skyU.top.value.copy(top); skyU.hor.value.copy(hor); scene.fog.color.copy(fog);
+  skyDir(H.sun.az, el, skyU.sunD.value);
+  skyU.disc.value = sst(-1.6, .4, el)*(1 - oc)*(kind === 'fog' ? .3 : 1); skyU.dayK.value = day*(1 - oc);
+  skyU.glowK.value = sst(11, 3, el)*sst(-9, -3, el)*(.78 - .5*oc); skyU.glowC.value.set(0xffc78e).lerp(tmp.set(0xff6f4d), sst(4, -4, el));
+  skyU.stars.value = sst(-5, -11, el)*(1 - oc)*(kind === 'fog' ? 0 : 1);
+  skyDir(H.moon.az, H.moon.el, skyU.moonD.value); skyU.moonT.value = 1 - 2*H.moon.frac;
+  skyU.moonK.value = H.moon.frac > .02 ? sst(-1, 3, H.moon.el)*(.3 + .7*(1 - day))*(1 - oc)*(kind === 'fog' ? 0 : 1) : 0;
+  skyU.cover.value = wx ? sst(20, 90, wx.cloud) : 0; skyU.cloud.value = B.cloud*(1 + .7*skyU.cover.value);
+  skyU.cloudC.value.copy(of('cloudC')).lerp(tmp.set(0xdfe3ea), oc*.6*day);
+  // the light: the sun on its true bearing until just after it has set, then the moon (or, with no moon, the glow of the night sky)
+  const dir = LIVE.v, moonUp = H.moon.el > 4 && H.moon.frac > .06;
+  if (el > -3){
+    skyDir(H.sun.az, 10 + 17*(1 - Math.exp(-Math.max(el, 0)/9)) + Math.max(0, el - 20)*.75, dir);
+    sun.intensity = B.sunI*sst(-2.5, 6, el)*(1 - .62*oc); sun.color.set(0xff9458).lerp(B.sunC, sst(0, 11, el)).lerp(tmp.set(0xfff1e4), oc*.5);
+  } else {
+    if (moonUp) skyDir(H.moon.az, Math.max(H.moon.el, 24), dir); else skyDir(300, 46, dir);
+    sun.intensity = (moonUp ? .24 + .42*H.moon.frac*(1 - .7*oc) : .2)*sst(-3.5, -9, el); sun.color.set(0x9db4ff);
+  }
+  if (dir.angleTo(SUN_DIR) > .009){ SUN_DIR.copy(dir); sun.shadow.camera.right = 0; }      // half a degree on: the shadows are redrawn for the new light
+  hemi.color.copy(of('hemiC')); hemi.groundColor.copy(of('hemiG'));
+  hemi.intensity = (B.hemiI*day + DUSK_LOOK.hemiI*dusk + NIGHT_LOOK.hemiI*night)*(1 + .22*oc*day + .1*oc*night);
+  renderer.toneMappingExposure = S.exposure*day + DUSK_LOOK.exp*dusk + NIGHT_LOOK.exp*night; scene.environmentIntensity = S.env*(.25 + .75*day);
+  // snow, rain and fog shorten the view
+  const thick = kind === 'fog' ? .3 : kind === 'snow3' ? .5 : kind === 'snow' ? .68 : kind === 'snow1' ? .86 : /rain|drizzle|storm/.test(kind) ? .8 : 1;
+  scene.fog.near = S.fog[1]*thick*(kind === 'fog' ? .2 : 1); scene.fog.far = S.fog[2]*thick;
+  // windows and lamps
+  U.glowW.value = sst(1.5, -4.5, el); U.litF.value = litShare(ck.hours); U.dark.value = night*.8 + dusk*.3;
+  LIVE.lampT = el < -.4 ? 1 : 0; if (LIVE.lampK === null) LIVE.lampK = LIVE.lampT;
+  LIVE.nightK = night; setLab(night > .5 ? STYLES.night.lab : S.lab);
+  TREE.tint.value.setRGB(day + .72*dusk + .3*night, day + .75*dusk + .36*night, day + .95*dusk + .6*night);      // the flat-painted crowns take the hour's light too
+  if (flakes) flakes.material.uniforms.uTint.value.setScalar(1 - .3*night);
+  if (riv?.mat){ const u = riv.mat.uniforms; u.uSky.value.copy(top); u.uHor.value.copy(hor); u.uSunC.value.copy(sun.color); u.uSun.value.copy(SUN_DIR); }
+  snowfallNow();
+}
+/* the line under the title: the hour in Minsk and its weather while this is on; tap it to go back to the sunny day (or to turn it on again) */
+function nowChip(){
+  const el = $('#now'); if (!el) return;
+  el.classList.toggle('off', !LIVE.on); el.setAttribute('aria-pressed', LIVE.on);
+  if (!LIVE.on){ el.innerHTML = `<i></i><span>${esc(tr('now.off'))}</span>`; el.title = tr('now.tip.off'); return; }
+  const ck = minskClock(liveNow()), wx = LIVE.wx, deg = wx ? Math.round(wx.t) : 0;
+  const w = wx ? ` · ${deg > 0 ? '+' : deg < 0 ? '−' : ''}${Math.abs(deg)}° · ${esc(tr('wx.' + wx.kind))}` : '';
+  el.innerHTML = `<i></i><span>${esc(tr('now.live'))} <b>${ck.text}</b>${w}</span>`; el.title = tr('now.tip.on');
+}
+const pressSegs = () => { for (const [id, k] of [['#styles', 'style'], ['#seasons', 'season']]) document.querySelectorAll(id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state[k])); };
+const liveSeason = () => seasonOf(minskClock(liveNow()).month, LIVE.wx?.depth || 0);
+function liveTick(){
+  if (LIVE.on && bMesh){
+    const z = liveSeason();
+    if (z !== state.season || state.style !== 'cartoon'){ state.season = z; state.style = 'cartoon'; pressSegs(); applyStyle(); } else liveLook();
+    if (!LIVE.at && !LIVE.wxFake && Date.now() - LIVE.wxAt > 9e5) liveWeather();
+  }
+  nowChip();
+}
+async function liveWeather(){ LIVE.wxAt = Date.now(); const w = await weatherNow(); if (w && !LIVE.wxFake){ LIVE.wx = w; liveTick(); } }
+function setLive(on, keep){
+  LIVE.on = !!on; if (keep) try { localStorage.setItem('live', on ? '1' : '0'); } catch (_){ }
+  if (on){ state.style = 'cartoon'; state.season = liveSeason(); LIVE.lampK = null; if (!LIVE.wxFake && Date.now() - LIVE.wxAt > 9e5) liveWeather(); }
+  pressSegs(); if (bMesh) applyStyle(); nowChip();
+}
+// choosing a look by hand: the map stops following the hour
+const pickStyle = () => { if (LIVE.on){ LIVE.on = false; nowChip(); } applyStyle(); }, pickSeason = () => { if (LIVE.on) pickStyle(); else applySeason(); };
+setInterval(liveTick, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) liveTick(); });
 
 // unsurveyed OpenStreetMap colours: orange, salmon and peach walls are almost always tag guesses, so pull them to cream
 function tame(c){ if (!c) return c; const h = {}; c.getHSL(h);
@@ -1511,7 +1680,7 @@ function showResident(i, noFly){
     ${bio ? `<p>${esc(bio)}</p>` : ''}
     ${insc ? `<p class="sub" style="margin-top:10px">${esc(tr('res.plaque', { w: tr(R.worked ? 'res.worked' : 'res.lived') }))}</p><blockquote lang="be">${esc(insc)}</blockquote>` : `<p class="sub" style="margin-top:10px">${esc(tr('res.only', { o: R.o }))}</p>`}
     ${where ? `<dl><dt>${esc(tr('res.addr'))}</dt><dd>${esc(where)}</dd></dl>` : ''}`);
-  cardAgain = () => showResident(i, true);
+  cardAgain = () => showResident(i, true); OPEN = 'r.' + R.m;
 }
 /* markers over people and music: one pin design in three colours, with a pulsing ring and a gentle bob,
    so they read as things to tap. Gold star = famous resident, red quote = writer, blue note = music. */
@@ -1607,19 +1776,19 @@ function showFigure(i, noFly){
   showCard(`<h2>${esc(F.o)}</h2><p class="sub">${esc(name2)}${esc(F.y)} · ${esc(role)}</p>
     <blockquote class="quote" lang="be">${esc(F.q).replace(/\n/g, '<br>')}</blockquote>
     ${trans ? `<p style="margin-top:10px"><em>${esc(trans)}</em></p>` : ''}<p class="sub" style="margin-top:10px">${esc(who)}</p>`);
-  cardAgain = () => showFigure(i, true);
+  cardAgain = () => showFigure(i, true); OPEN = 'f.' + F.id;
 }
-function showCard(html){ const c = $('#card'); c.innerHTML = `<button class="x" aria-label="${esc(tr('close'))}">×</button>` + html; c.classList.add('on'); c.querySelector('.x').onclick = () => select(null); }
+function showCard(html){ OPEN = ''; const c = $('#card'); c.innerHTML = `<button class="x" aria-label="${esc(tr('close'))}">×</button>` + html; c.classList.add('on'); c.querySelector('.x').onclick = () => select(null); }
 const wpLink = w => { const m = /^([a-z\-]+):(.+)$/.exec(w); return m ? `<a href="https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2].replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>` : ''; };
 function select(sel){
   state.sel = sel; colourBuildings();
-  if (!sel){ $('#card').classList.remove('on'); setHi(null); cardAgain = null; return; }
+  if (!sel){ $('#card').classList.remove('on'); setHi(null); cardAgain = null; OPEN = ''; return; }
   if (sel.type==='b' && STORIES[D.bp[sel.i]?.id]){
     const S0 = STORIES[D.bp[sel.i].id], S = LANG === 'en' ? S0 : { ...S0, ...(STORIES_I18N[LANG]?.[D.bp[sel.i].id] || {}) }; setHi(D.bp[sel.i].id);
     cardAgain = () => select({ ...sel, noFly:true });
     showCard(`<h2>${esc(S.n)}</h2><p class="sub">${LANG === 'be' ? '' : esc(S0.be) + ' · '}${esc(S.y)}${S.ar ? ' · ' + esc(S.ar) : ''}</p>${S.p.map(t => `<p>${esc(t)}</p>`).join('')}
       <ol class="tl">${S.t.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
-`);
+`); OPEN = 'b.' + D.bp[sel.i].id;
     if (!sel.noFly){ const c = storyAt[D.bp[sel.i].id]; if (c) flyView(c.x, c.y, Math.max(70, c.r*2.4), viewNow().b, 16, 1100); }
     return;
   }
@@ -1632,7 +1801,7 @@ function select(sel){
     cardAgain = () => select({ ...sel, noFly:true });
     const id = p.id, osm = `https://www.openstreetmap.org/${id[0]==='w'?'way':'relation'}/${id.slice(1)}`;
     const nm = (LANG === 'en' && p.ne) || p.n || p.a || tr('b.building'), nm2 = LANG === 'en' && p.ne ? p.n : (LANG !== 'en' ? '' : p.ne);
-    showCard(`<h2>${esc(nm)}</h2>${nm2?`<p class="sub">${esc(nm2)}</p>`:'<p class="sub"></p>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`);
+    showCard(`<h2>${esc(nm)}</h2>${nm2?`<p class="sub">${esc(nm2)}</p>`:'<p class="sub"></p>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`); OPEN = 'b.' + id;
   } else {
     const p = pins[sel.i];
     const rows = [[tr('b.kind'), PIN[p.kind] ? tr('pin.' + p.kind) : p.k],[tr('b.year'),p.yr]].filter(r=>r[1]);
@@ -1709,6 +1878,7 @@ const breathe = () => new Promise(r => { let done = false; const go = () => { if
 async function load(){
   const T0 = performance.now(), marks = window.__marks = {}, mark = (k) => marks[k] = Math.round(performance.now() - T0);
   loadP(.08);
+  if (LIVE.on && !LIVE.wxFake) liveWeather();      // asked for now, so the weather is known by the time the city is built
   const res = await fetch('minsk.json');
   const total = +res.headers.get('content-length') || 0, rd = res.body.getReader(), chunks=[]; let got=0;
   for(;;){ const {done,value} = await rd.read(); if (done) break; chunks.push(value); got += value.length;
@@ -1772,12 +1942,15 @@ async function load(){
   buildPins(pins);
   buildLabels(); buildIndex();
 
-  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', applyStyle);
+  const L0 = hashLink();
+  if (L0?.look){ LIVE.on = false; state.style = L0.look[0]; state.season = L0.look[1]; }
+  if (LIVE.on){ state.style = 'cartoon'; state.season = liveSeason(); }
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', pickStyle);
   seg($('#modes'), MODES, 'mode', colourBuildings);
-  seg($('#seasons'), SEASONS, 'season', applySeason);
+  seg($('#seasons'), SEASONS, 'season', pickSeason);
   layersUI();
   if (matchMedia('(pointer:coarse)').matches || innerWidth < 700) { state.layers.shadows = false; { const ip = $('#layers input[data-k=shadows]'); if (ip) ip.checked = false; } $('#top').classList.add('closed'); $('#tog').textContent='☰'; }
-  applyStyle(); applyLayers();
+  applyStyle(); applyLayers(); nowChip();
   mark('ui'); loadP(.94); await breathe();
   // compile every shader before the first frame so the first pan or zoom doesn't stutter
   status(tr('load.view'));
@@ -1788,6 +1961,7 @@ async function load(){
   const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
   controls.target.copy(P(tx,ty,0));
   camera.position.copy(P(tx - ux*620 + uy*160, ty - uy*620 - ux*160, 330));
+  if (L0){ flyView(L0.x, L0.y, L0.d, L0.b, L0.e, 1, L0.h); controls.target.copy(fly.to[0]); camera.position.copy(fly.to[1]); fly = null; LINKED = L0; HASHED = location.hash.slice(1); }      // opened from a link: straight to its view
   controls.update();
   status(''); $('#status').style.display = 'none';
   // describe the current view on the canvas itself, so a comment pinned to the map can carry where it was looking
@@ -1797,17 +1971,22 @@ async function load(){
       const az = (Math.atan2(tx - c.x, c.z - t.z)*180/Math.PI + 360) % 360;
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
-  window.MinskMap = { goCode, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  if (ownSite) controls.addEventListener('change', () => { clearTimeout(hashT); hashT = setTimeout(() => { if (tour || fly || !HASHED && !moved1) return;
+    HASHED = viewLink(); try { history.replaceState(null, '', '#' + HASHED); } catch (_){ } }, 700); });
+  window.MinskMap = { goCode, viewLink, readLink, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
-    setStyle(k){ state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
+    setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
-    SEASONS, setSeason(k){ state.season=k; document.querySelectorAll('#seasons button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applySeason(); },
+    SEASONS, setSeason(k){ const was = LIVE.on; LIVE.on = false; nowChip(); state.season=k; document.querySelectorAll('#seasons button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); was ? applyStyle() : applySeason(); },
+    // "right now" mode from the outside: { on, at (a moment to pretend it is), wx (weather to pretend: { t, kind, cloud, snow, depth }) }
+    live(o = {}){ if ('at' in o) LIVE.at = o.at; if ('wx' in o){ LIVE.wx = o.wx; LIVE.wxFake = !!o.wx; } if ('on' in o) setLive(o.on); else liveTick();
+      const H = heavens(liveNow()); return { on:LIVE.on, minsk:minskClock(liveNow()).text, season:state.season, sun:H.sun, moon:H.moon, wx:LIVE.wx }; },
     setLayer(k,on){ state.layers[k]=on; const i = $(`#layers input[data-k=${k}]`); if (i) i.checked = on; applyLayers(); } };
 }
 
 /* fly to a full view: centre (x, y), distance, compass bearing the camera looks along, and tilt above the horizon */
-function flyView(x, y, dist, bearing, elev, ms=900){
-  const t = P(x, y, 0), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
+function flyView(x, y, dist, bearing, elev, ms=900, h=0){
+  const t = P(x, y, h), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, c], ms };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
@@ -1822,7 +2001,40 @@ function flyAt(t, dist, bearing, elev, ms=1100){
 function viewNow(){ const t = controls.target, c = camera.position, d = c.distanceTo(t);
   return { x:t.x, y:-t.z, d, b:(Math.atan2(t.x - c.x, c.z - t.z)*180/Math.PI + 360) % 360, e:Math.asin(THREE.MathUtils.clamp((c.y - t.y)/d, -1, 1))*180/Math.PI }; }
 const viewCode = () => { const v = viewNow(); return `v:${Math.round(v.x)},${Math.round(v.y)},${Math.round(v.d)},${Math.round(v.b)},${Math.round(v.e)}`; };
-function goCode(s){ const m = /^\s*v:\s*(-?[\d.]+),\s*(-?[\d.]+),\s*([\d.]+),\s*(-?[\d.]+),\s*(-?[\d.]+)\s*$/i.exec(s); if (!m) return false; flyView(+m[1], +m[2], Math.max(8, +m[3]), +m[4], +m[5]); return true; }
+/* ---------- a link to exactly this view ----------
+   The part after # holds the view code (centre, distance, bearing, tilt and, when the centre is not on the ground, its height),
+   then, if a card is open, which one (;o=), and, if the look was chosen by hand, which (;look=style.season). The same text
+   typed into the search box works too. */
+const SITE = 'https://kahanne.curlylabs.workers.dev/';
+const ownSite = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname);      // inside a Claude page the map has no address of its own to hand out
+let OPEN = '';      // the open card, for the link: b.<building>, f.<writer>, r.<resident>
+function readLink(str){
+  const m = /v:\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*([\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)(?:\s*[,_]\s*(-?[\d.]+))?/i.exec(str || ''); if (!m) return null;
+  const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
+  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null };
+}
+const hashLink = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (_){ } return readLink(h); };
+function viewLink(){
+  const v = viewNow(), h = Math.round(controls.target.y - G(v.x, v.y));
+  let s = viewCode() + (Math.abs(h) > 2 ? ',' + h : '');
+  if (OPEN && $('#card').classList.contains('on')) s += ';o=' + encodeURIComponent(OPEN);
+  if (!LIVE.on) s += ';look=' + state.style + '.' + state.season;
+  return s;
+}
+function openCard(code){
+  const k = code[0], id = code.slice(2); if (!D || code[1] !== '.') return;
+  if (k === 'b'){ const pi = D.bp.findIndex(p => p?.id === id); if (pi >= 0) select({ type:'b', i:pi, noFly:true, search:true }); }
+  else if (k === 'f'){ const i = figs ? figs.list.findIndex(f => f.F.id === id) : -1; if (i >= 0) showFigure(i, true); }
+  else if (k === 'r'){ const i = fam ? fam.list.findIndex(o => o.R.m === id) : -1; if (i >= 0) showResident(i, true); }
+}
+function goLink(L, ms=900){
+  if (!L) return false; if (tour) endTour();
+  if (L.look && (LIVE.on || L.look[0] !== state.style || L.look[1] !== state.season)){ LIVE.on = false; state.style = L.look[0]; state.season = L.look[1]; pressSegs(); nowChip(); applyStyle(); }
+  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open); return true;
+}
+function goCode(s){ return goLink(readLink(s)); }
+addEventListener('hashchange', () => { if (D && location.hash.slice(1) !== HASHED) goLink(hashLink()); });
+let HASHED = '', hashT = 0, LINKED = null, moved1 = false;      // on the map's own site the address follows the view, so the browser's own "share" hands out the same link
 /* ---------- the opening flyover: one continuous glide along the avenue, slowing at a few highlights with a caption ---------- */
 let tour = null;
 const TOUR_SEEN = 'tourSeen1';
@@ -1881,6 +2093,7 @@ $('#tourBtn').addEventListener('click', () => tour ? endTour() : startTour());
 window.__tourHold = (sec) => { if (!tour) startTour(); if (tour) tour.hold = sec; };   // for checking frames
 $('#tourSkip').addEventListener('click', endTour);
 for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, () => { if (tour) endTour(); }, { passive:true });
+for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => { moved1 = true; }, { passive:true, capture:true });
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === 't' || e.key === 'T') tour ? endTour() : startTour(); else if (tour) endTour(); });
 let toastT = 0;
 function toast(html, ms=5000){ const el = $('#toast'); el.innerHTML = html; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); return el; }
@@ -1897,13 +2110,14 @@ function staticUI(){
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
   const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr');
+  nowChip();
   $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
 }
 function setLang(l){
   if (l === LANG) return; LANG = l; try { localStorage.setItem('lang', l); } catch (_){ }
   staticUI(); placesUI(); layersUI();
-  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', applyStyle);
-  seg($('#seasons'), SEASONS, 'season', applySeason);
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', pickStyle);
+  seg($('#seasons'), SEASONS, 'season', pickSeason);
   if (D) buildIndex?.();
   if (cardAgain && $('#card').classList.contains('on')) cardAgain();
 }
@@ -1915,11 +2129,15 @@ staticUI();
 function placesUI(){ $('#places').innerHTML = ''; for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
 $('#street').addEventListener('click', streetLevel); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
+$('#now').addEventListener('click', () => setLive(!LIVE.on, true));
 function streetLevel(){ const v = viewNow(); flyView(v.x, v.y, 55, v.b, 6, 700); }
 function overview(){ const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
-function shareView(){ const code = viewCode(); let ok = false;
-  try { navigator.clipboard.writeText(code).then(() => {}, () => {}); ok = true; } catch (_){ }
-  const el = toast(`${ok ? tr('copied') : tr('viewcode')} ${tr('pastecode')}<br><input readonly value="${code}" aria-label="${tr('viewcode')}">`, 9000);
+async function shareView(){
+  const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
+  // on a phone: the system's own sheet (Telegram, WhatsApp, Messages...); elsewhere the link is copied and shown
+  if (navigator.share && matchMedia('(pointer:coarse)').matches){ try { await navigator.share({ title:tr('title'), text:tr('sharetext'), url }); return; } catch (e){ if (e?.name === 'AbortError') return; } }
+  let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_){ }
+  const el = toast(`${esc(tr(ok ? 'copied' : 'copyit'))}<br><input readonly value="${esc(url)}" aria-label="${esc(tr('viewlink'))}">`, 9000);
   const i = el.querySelector('input'); i.focus(); i.select(); }
 // double-click or double-tap: fly to that spot and halve the distance
 { const cv = renderer.domElement, gp = new THREE.Plane(new THREE.Vector3(0,1,0), 0), hitP = new THREE.Vector3(); let lastTap = 0, lastXY = [0, 0];
@@ -2074,7 +2292,7 @@ sizePost();
    and small things are dropped beyond a distance where they would be a pixel or two. The original ("master")
    InstancedMesh stays the place where code sets colours, matrices and visibility; tiles copy from it when it changes. */
 const TILED = [];
-const LOD_DIST = { small:480, mid:1100, bare:380, twig:900, trunk:900, tree:Infinity };
+const LOD_DIST = { small:480, mid:1100, bare:380, twig:900, trunk:900, tree:Infinity, pool:1700 };
 const TREE_FAR = 650;           // beyond this, crowns switch to a 20-triangle stand-in
 const lowCrowns = {};
 function lowCrown(kind){
@@ -2153,7 +2371,7 @@ function tileScene(){
   // details: balconies, rails, dormers, chimneys, awnings, columns, statues on roofs…
   if (det && det.inst) for (const [k, im] of Object.entries(det.inst)) cats.push([im, k === 'column' || k === 'statue' ? 'mid' : 'small', 250]);
   for (const m of treeMeshes) if (m.isInstancedMesh) cats.push(m.userData.twigOf ? [m, 'twig', 300] : m.userData.bare ? [m, 'bare', 200] : [m, m.userData.trunk ? 'trunk' : 'tree', m.userData.trunk ? 300 : 600]);
-  if (mon) mon.group.children.forEach(m => { if (m.isInstancedMesh && m.count > 60) cats.push([m, m.userData.kind === 'statue' || m.userData.kind === 'obelisk' ? 'mid' : 'small', 250]); });
+  if (mon) mon.group.children.forEach(m => { if (m.isInstancedMesh && m.count > 60) cats.push([m, m.userData.kind === 'pool' ? 'pool' : m.userData.kind === 'statue' || m.userData.kind === 'obelisk' ? 'mid' : 'small', m.userData.kind === 'pool' ? 500 : 250]); });
   if (riv) riv.group.children.forEach(m => { if (m.isInstancedMesh && m.count > 60) cats.push([m, 'mid', 400]); });
   const seen = new Set(cats.map(c => c[0]));
   scene.traverse(o => { if (!o.isInstancedMesh || o.count <= 60 || seen.has(o) || o === pinMesh) return;
@@ -2283,8 +2501,9 @@ function frame(t){
   fitShadow();
   if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }
   U.time.value = t/1000;
-  if (mon) animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
   const dt = Math.min(.1, (t - lastT)/1000); lastT = t;
+  if (LIVE.on && LIVE.lampK !== null) LIVE.lampK += (LIVE.lampT - LIVE.lampK)*Math.min(1, dt*1.2);      // the street lamps come on (and go out) over a second or two
+  if (mon) LIVE.on ? animateMonuments(mon, t/1000, false, 0, LIVE.lampK || 0) : animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
   const camD = camera.position.distanceTo(controls.target);
   if (trf){ trf.group.visible = state.layers.traffic && camD < 2600; if (trf.group.visible) animateTraffic(trf, dt, P, !REDUCED, camera.position); }
   updateTiles();
@@ -2323,6 +2542,7 @@ addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspe
 load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
   requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
+  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); return; }      // a link shows its own view; the flyover waits for another visit
   let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>
