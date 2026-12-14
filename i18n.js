@@ -57,9 +57,9 @@ export const T = {
   'load.view':  { be:'Рыхтуем выгляд…', ru:'Готовим вид…', en:'Preparing the view…' },
   'load.fail':  { be:'Не ўдалося загрузіць карту: ', ru:'Не удалось загрузить карту: ', en:'The map could not load: ' },
   // toasts
-  pinhint:      { be:'Націсніце на значок: <b style="color:#c08a1e">★</b> вядомыя жыхары · <b style="color:#9b2335">“</b> пісьменнікі і іх словы · <b style="color:#1f4e9c">♫</b> музыка',
-                  ru:'Нажмите на значок: <b style="color:#c08a1e">★</b> известные жители · <b style="color:#9b2335">“</b> писатели и их слова · <b style="color:#1f4e9c">♫</b> музыка',
-                  en:'Tap a pin to open it: <b style="color:#c08a1e">★</b> famous residents · <b style="color:#9b2335">“</b> writers and their words · <b style="color:#1f4e9c">♫</b> music' },
+  pinhint:      { be:'Націсніце на значок: <b style="color:#c08a1e">★</b> вядомыя жыхары · <b style="color:#9b2335">“</b> пісьменнікі і іх словы · <b style="color:#1f4e9c">♫</b> музыка · <b style="color:#1d6b4a">М</b> метро',
+                  ru:'Нажмите на значок: <b style="color:#c08a1e">★</b> известные жители · <b style="color:#9b2335">“</b> писатели и их слова · <b style="color:#1f4e9c">♫</b> музыка · <b style="color:#1d6b4a">М</b> метро',
+                  en:'Tap a pin to open it: <b style="color:#c08a1e">★</b> famous residents · <b style="color:#9b2335">“</b> writers and their words · <b style="color:#1f4e9c">♫</b> music · <b style="color:#1d6b4a">М</b> the metro' },
   // "right now": the line under the title, and the words for the weather
   'now.live':    { be:'цяпер у Мінску', ru:'сейчас в Минске', en:'Minsk right now' },
   'now.day1':    { be:'сонечны', ru:'солнечный', en:'sunny' },

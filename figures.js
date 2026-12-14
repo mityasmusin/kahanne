@@ -244,6 +244,10 @@ export function buildAttendant({ P, camera }){
   g.scale.setScalar(S); g.position.copy(P(X0, Y0, 0)); g.rotation.y = -THREE.MathUtils.degToRad(DIR); group.add(g);
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 1), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(0, 1.1, 0); hit.userData.attendant = 1; g.add(hit); pick.push(hit);
   const tgt = g.position.clone(); tgt.y += 1.2*S;
+  // his pointer, like the writers' and the residents': tap it for the story of the metro (the page paints the pin on it)
+  const mark = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest:false, transparent:true, fog:false })); mark.renderOrder = 5;
+  mark.position.copy(g.position); mark.position.y += 2.15*S + .7; mark.userData.attendant = 1; group.add(mark); pick.push(mark);
   fuse(group);
-  return { group, pick, tgt, dir:DIR };
+  const tick = () => { const d = camera.position.distanceTo(mark.position), k = THREE.MathUtils.clamp(d*.024, 1.2, 10); mark.scale.set(k, k, 1); mark.visible = d < 1100; };
+  return { group, pick, tgt, dir:DIR, tick };
 }

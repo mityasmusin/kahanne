@@ -332,7 +332,8 @@ const SEASONS = {
 const U = { two:{ value:1 }, paint:{ value:0 }, toon:{ value:0 }, snow:{ value:0 }, night:{ value:0 }, time:{ value:0 }, glitter:{ value:0 },
   tale:{ value:0 }, sun:{ value:new THREE.Vector3(0, 1, 0) },     // shared shader controls (tale: the winter-tale look; sun: direction the light comes from)
   glowW:{ value:0 }, litF:{ value:.5 }, dark:{ value:0 },
-  year:{ value:9999 }, paleK:{ value:0 } };      // time machine: the year shown (buildings of later years are not there yet); paleK: mark the buildings whose year is a guess      // glowW: how brightly windows are lit from inside; litF: what share of them; dark: how far the unlit water is dimmed
+  year:{ value:9999 }, paleK:{ value:0 },
+  lift:{ value:0 } };      // lift: extra light on the people (and their benches) when the camera comes close at night      // time machine: the year shown (buildings of later years are not there yet); paleK: mark the buildings whose year is a guess      // glowW: how brightly windows are lit from inside; litF: what share of them; dark: how far the unlit water is dimmed
 const SNOWC = 'vec3(.93,.95,.99)';
 /* smooth value noise for every shader. The random lattice lives in a small texture; each texel carries the four corners
    of its cell, so one fetch replaces four sine hashes and the blend between corners stays exact */
@@ -882,6 +883,18 @@ function tmHide(mat){
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float born; uniform float uYear;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nif (floor(born*.5) > uYear) gl_Position = vec4(0., 0., -2., 1.);'); };
   mat.customProgramCacheKey = () => key + '|tmHide'; return mat;
+}
+/* People at night: the writers on their benches, the residents on their balconies and the metro attendant are painted in
+   dark coats, and under the night's light they go almost black. When the camera comes close they are given some light of
+   their own, warm like a lamp nearby, in proportion to their own colours. By day uLift is 0 and nothing changes. */
+function liftPeople(root){
+  root.traverse(o => { if (!o.isMesh) return;
+    for (const mat of [].concat(o.material)){ if (!mat?.isMeshLambertMaterial || mat.userData.lift) continue; mat.userData.lift = true;
+      const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+      mat.onBeforeCompile = (sh, r) => { prev.call(mat, sh, r); sh.uniforms.uLift = U.lift;
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLift;')
+          .replace('#include <opaque_fragment>', 'outgoingLight += (diffuseColor.rgb + .07)*uLift*vec3(1., .93, .8);\n#include <opaque_fragment>'); };
+      mat.customProgramCacheKey = () => key + '|lift'; } });
 }
 function patchFacade(mat){
   mat.onBeforeCompile = sh => {
@@ -1801,7 +1814,7 @@ function buildStoryPins(){
 function setupMarkers(){
   markers = []; setTimeout(pinHint, 2500);
   buildStoryPins(); storyPins = [];
-  for (const [list, color, glyph, gy] of [[fam.pick, '#c08a1e', '\u2605', 64], [figs.pick, '#9b2335', '\u201C', 82], [wnt.pick, '#1f4e9c', '\u266B', 62]]){
+  for (const [list, color, glyph, gy] of [[fam.pick, '#c08a1e', '\u2605', 64], [figs.pick, '#9b2335', '\u201C', 82], [wnt.pick, '#1f4e9c', '\u266B', 62], [att.pick, '#1d6b4a', '\u041C', 64]]){
     const pin = pinTex(color, glyph, gy), ring = ringTex(color);
     for (const sp of list){ if (!sp.isSprite) continue;
       sp.material.map = pin; sp.material.needsUpdate = true; sp.center.set(.5, 0);
@@ -2023,6 +2036,7 @@ async function load(){
   fam = buildResidents(); scene.add(fam.group); window.__res = fam; window.__prk = prk;
   figs = buildFigures({ D, P, camera }); scene.add(figs.group); window.__figs = figs;
   att = buildAttendant({ P, camera }); scene.add(att.group); window.__att = att;
+  for (const g of [fam.group, figs.group, att.group]) liftPeople(g);
   cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
@@ -2704,6 +2718,8 @@ function frame(t){
   if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }
   U.time.value = t/1000;
   const dt = Math.min(.1, (t - lastT)/1000); lastT = t;
+  { const want = .44*LIVE.nightK*sst(190, 50, camera.position.distanceTo(controls.target));      // close to someone at night: they get some light
+    U.lift.value = Math.abs(want - U.lift.value) < .003 ? want : U.lift.value + (want - U.lift.value)*Math.min(1, dt*4); }
   const hourly = LIVE.on || STYLES[state.style].hour;      // lit by the hour (the real one, or the night chosen by hand)
   if (hourly && LIVE.lampK !== null) LIVE.lampK += (LIVE.lampT - LIVE.lampK)*Math.min(1, dt*1.2);      // the street lamps come on (and go out) over a second or two
   if (mon) hourly ? animateMonuments(mon, t/1000, false, 0, LIVE.lampK || 0) : animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
@@ -2712,6 +2728,7 @@ function frame(t){
   updateTiles();
   if (fam && fam.group.visible) fam.tick();
   if (figs && figs.group.visible) figs.tick();
+  if (att) att.tick();
   if (cafs && cafs.group.visible) cafs.tick();
   if (!markers && fam && figs && wnt) setupMarkers();
   if (markers) animMarkers(performance.now()/1000);
