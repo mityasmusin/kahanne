@@ -12,15 +12,15 @@
 <meta property="og:url" content="https://kahanne.curlylabs.workers.dev/">
 <meta property="og:title" content="Мінск 🤍">
 <meta property="og:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
-<meta property="og:image" content="https://kahanne.curlylabs.workers.dev/og.jpg">
+<meta property="og:image" content="https://kahanne.curlylabs.workers.dev/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Вечаровы Мінск у 3D: праспект Незалежнасці пад снегам, запаленыя вокны і ліхтары">
+<meta property="og:image:alt" content="ці то горад, ці то каханне">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Мінск 🤍">
 <meta name="twitter:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — як у Мінску ў гэтую хвіліну.">
-<meta name="twitter:image" content="https://kahanne.curlylabs.workers.dev/og.jpg">
+<meta name="twitter:image" content="https://kahanne.curlylabs.workers.dev/og.jpg?v=2">
 <meta name="theme-color" content="#0e1219">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="https://kahanne.curlylabs.workers.dev/icon.png">
@@ -58,14 +58,26 @@ body.touring #tourSkip{display:block}
 #map{position:fixed;inset:0;touch-action:none}
 #map canvas{display:block}
 #top{z-index:2;position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
-#head{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:14px 14px 10px 16px}
-#now{flex:0 0 100%;display:flex;align-items:center;gap:8px;min-height:30px;margin:0;padding:2px 0;border:0;background:none;cursor:pointer;font-size:12.5px;color:var(--mute);text-align:left}
-#now span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#now b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-#now i{flex:none;width:8px;height:8px;border-radius:50%;background:#35b56a;animation:nowPulse 2.6s ease-out infinite}
-#now.off i{background:none;box-shadow:inset 0 0 0 1.5px currentColor;animation:none}
-#now:empty{display:none}
-@keyframes nowPulse{0%{box-shadow:0 0 0 0 rgba(53,181,106,.55)}70%,100%{box-shadow:0 0 0 7px rgba(53,181,106,0)}}
+#head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px}
+/* the switch between the city as it is this minute and the sunny day: a pill of two buttons, top right (under the title on narrow screens) */
+#now{position:fixed;z-index:1;right:16px;top:25px;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);max-width:calc(100vw - 32px)}
+#now button{display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 16px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s}
+#now button[aria-pressed=false]:hover{background:light-dark(#efe9df,#262a33)}
+#now button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none;cursor:default}
+#now .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#now b{font-weight:700;font-variant-numeric:tabular-nums}
+#now i{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55}
+#nowLive[aria-pressed=true] i{background:#3fcf7a;box-shadow:none;opacity:1;animation:nowPulse 2.6s ease-out infinite}
+#nowDay svg{flex:none;color:#e9a31c}#nowNight svg{flex:none;color:#8296e6}
+@keyframes nowPulse{0%{box-shadow:0 0 0 0 rgba(63,207,122,.6)}70%,100%{box-shadow:0 0 0 7px rgba(63,207,122,0)}}
+@media(max-width:980px){
+  #now{left:16px;right:auto;top:94px;border-radius:24px;max-width:calc(100vw - 74px)}
+  #now button{border-radius:20px;padding:5px 12px;min-height:46px}
+  #nowLive .tx{display:flex;flex-direction:column;line-height:1.22;text-align:left}
+  #nowLive .t1{font-size:11px;opacity:.74}#nowLive .t2{overflow:hidden;text-overflow:ellipsis}
+  #nowDay,#nowNight{flex:none;flex-direction:column;justify-content:center;gap:1px;padding:4px 9px;min-width:50px}
+  #nowDay .t1{display:none}#nowDay .tx,#nowNight .tx{font-size:10.5px;line-height:1.1}
+}
 h1{font:600 21px/1.1 Unbounded,sans-serif;margin:0;flex:1;letter-spacing:-.01em}
 h1 span{color:var(--acc)}
 #tog{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px}
@@ -92,7 +104,7 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 <div id="map" aria-label="3D map of Independence Avenue, Minsk"></div>
 <div id="loadq" lang="be"><p>ці то горад, ці то каханне</p><div id="loadbar" role="progressbar" aria-label="Загрузка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div></div>
 <section id="top" class="closed">
-  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="false">☰</button><button id="now" type="button" aria-pressed="true"></button></div>
+  <div id="head"><h1><b id="hTitle">Мінск 🤍</b></h1><div class="seg" id="langs"></div><button id="tog" aria-label="Hide or show panel" aria-expanded="false">☰</button></div>
   <div id="body">
     <p class="lead" id="status"></p>
     <label class="h" for="q" id="lFind">Find a place</label>
@@ -110,6 +122,11 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
     <p id="attr"></p>
   </div>
 </section>
+<div id="now" role="group">
+  <button id="nowLive" type="button" aria-pressed="true"><i></i><span class="tx"></span></button>
+  <button id="nowDay" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.400" fill="currentColor"/><path d="M9 1.200v2.200M9 14.600v2.200M1.200 9h2.200M14.600 9h2.200M3.500 3.500l1.550 1.550M12.950 12.950l1.550 1.550M3.500 14.500l1.550-1.550M12.950 5.050l1.550-1.550" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg><span class="tx"></span></button>
+  <button id="nowNight" type="button" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 11.300A6.800 6.800 0 0 1 6.700 3a6.800 6.800 0 1 0 8.300 8.300z" fill="currentColor"/></svg><span class="tx"></span></button>
+</div>
 
 <style>
 #card{z-index:3;position:fixed;right:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:16px 18px;display:none;backdrop-filter:blur(8px);max-height:calc(100vh - 80px);overflow:auto}
@@ -124,6 +141,7 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #card blockquote.quote{font-size:18px;line-height:1.4;font-family:Georgia,'Times New Roman',serif}
 #card blockquote{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--acc);font-size:14px}
 @media(max-width:700px){#card{top:auto;bottom:40px;right:16px}}
+@media(min-width:981px){#card{top:86px;max-height:calc(100vh - 150px)}}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 #labels div{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:700;color:var(--lc,#2a2c31);text-shadow:0 0 3px var(--lh,#fff),0 0 3px var(--lh,#fff),0 0 6px var(--lh,#fff);will-change:transform}
 #attr{margin:14px 0 0;font-size:11px;color:var(--mute)}
@@ -227,7 +245,8 @@ const STYLES = {
     water:[0x8fc1dc,0x86b9d4], road_major:[0xffffff,0xffffff], road_minor:[0xfbfaf7,0xfbfaf7], road_service:[0xf2efe9,0xf2efe9], road_path:[0xe0d6c4,0xe0d6c4], road_cycle:[0xeab3a0,0xeab3a0], rail:0x8a8378, sidewalk:[0xefebe3,0xefebe3], curb:0xd8d2c6, mark:0xffffff,
     building:0xf3efe8, heritage:0xf0e0cc, worship:0xf0dfb0, broad:0x5f9150, conifer:0x3f7046, birch:0x79a05a, trunk:0x7a5a3c, hedge:0x5f9150,
     sun:[2.1,0xfff3e0], amb:[1.2,0xdfe8ff,0xb8a890], lab:['#2a2c31','#ffffff'] },
-  night: { label:'Night', sky:[0x070b18,0x26324f], fog:[0x1a2440,1600,6200], exposure:1.35, env:0.2, night:true, real:true,
+  night: null,
+  nightOld: { label:'Night (old)', sky:[0x070b18,0x26324f], fog:[0x1a2440,1600,6200], exposure:1.35, env:0.2, night:true, real:true,
     ground:[0x2d323d,0x282d36], green:[0x22352a,0x1d2e24], wood:[0x1b2c21,0x17261c], flower:[0x26382a,0x3a2a2e], plaza:[0x3d3f47,0x37393f],
     water:[0x1a3550,0x152d45], road_major:[0x6d5c40,0x625238], road_minor:[0x4c4740,0x45403a], road_service:[0x3b3b3e,0x353538], road_path:[0x3c3e45,0x36383f], road_cycle:[0x4a3433,0x42302f], rail:0x5d6577, sidewalk:[0x45464c,0x404147], curb:0x55565c, mark:0x9a978e, marks:true,
     broad:0x2e4a36, conifer:0x1f3626, birch:0x3a553f, trunk:0x352c26, hedge:0x263d2b,
@@ -247,6 +266,9 @@ STYLES.cartoon = { ...STYLES.paint, label:'Cartoon', cartoon:true, sky:[0x1f6fae
   road_path:[0xd8cfbd,0xcdc3b0], road_cycle:[0xc06a50,0xb3604a], sidewalk:[0xcccacd,0xc1bfc3], curb:0xa5a2a6, mark:0xfaf8f2,
   conifer:0x2f7a68, trunk:0x3a2c26, branch:0x2e2622, hedge:0x4f8a3f,
   sun:[1.15,0xfff4e0], amb:[2.0,0xf4f6ff,0xe4d8c2], lab:['#2a2018','#fffaf0'] };
+/* night: the same city and the same paint, lit as on a clear night - lamps, lit windows, the moon and stars (see liveLook).
+   The earlier night, a style with a dark palette of its own, stays here as nightOld but is not on the menu. */
+STYLES.night = { ...STYLES.cartoon, label:'Night', hour:'night' };
 // walls and roofs for the naive look, used where a building has no checked colour of its own
 const NAIVE_WALLS = [0xe9c877,0xe6bf6a,0xf0d48a,0xe8b98a,0xdf9f6a,0xe6c9a8,0xc9cf9e,0xd6d2c4,0xcfc6cf,0xf0e2b8,0xe3b0a0,0xd9c28a,0xe9c877,0xf0d48a];
 const NAIVE_ROOFS = [0x8a4a35,0x9a5540,0x7a4030,0x6f7f8c,0x5f6d78,0x8f6048,0x70564a,0x8a4a35];
@@ -1429,7 +1451,7 @@ function applySeason(){
    night with windows and street lamps coming on, the moon in its real phase, and the weather - snow falls on the map only
    while it is snowing in Minsk. It always uses the fairy-tale style; choosing a style or a season by hand switches it off. */
 const LIVE = { on:true, at:null, wx:null, wxFake:false, wxAt:0, base:null, lampK:null, lampT:0, nightK:0, lab:null, v:new THREE.Vector3() };
-try { if (localStorage.getItem('live') === '0') LIVE.on = false; } catch (_){ }
+try { const lv = localStorage.getItem('live'); if (lv === '0' || lv === 'n') LIVE.on = false; if (lv === 'n') state.style = 'night'; } catch (_){ }
 const liveNow = () => LIVE.at ? new Date(LIVE.at) : new Date();
 const hexC = h => new THREE.Color(h), sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t); };   // like the shader's smoothstep; the edges may run either way
 const DUSK_LOOK = { top:hexC(0x1f3f8f), hor:hexC(0x9a8fd0), fog:hexC(0x7f86c4), hemiC:hexC(0x9aa8f0), hemiG:hexC(0x8088c0), hemiI:1.15, exp:1, cloudC:hexC(0xc9a9cf),
@@ -1455,14 +1477,16 @@ function snowfallNow(){
 function liveLook(){
   const B = LIVE.base; if (!B || !bMesh) return;
   const S = STYLES[state.style], setLab = lab => { if (LIVE.lab === lab) return; LIVE.lab = lab; document.documentElement.style.setProperty('--lc', lab[0]); document.documentElement.style.setProperty('--lh', lab[1]); };
-  if (!LIVE.on){      // the look exactly as the style and the season set it
+  const fixed = !LIVE.on && S.hour === 'night';      // the night chosen by hand: a clear evening with a young moon, whatever the real hour
+  if (!LIVE.on && !fixed){      // the look exactly as the style and the season set it
     skyU.sunD.value.copy(SUN_DIR); skyU.disc.value = U.tale.value; skyU.dayK.value = 1; skyU.glowK.value = skyU.stars.value = skyU.moonK.value = skyU.cover.value = 0;
     U.glowW.value = U.dark.value = S.night ? 1 : 0; U.litF.value = .5; LIVE.nightK = 0; LIVE.lampK = null; TREE.tint.value.setRGB(1, 1, 1);
     scene.fog.near = S.fog[1]; scene.fog.far = S.fog[2]; renderer.toneMappingExposure = S.exposure; scene.environmentIntensity = S.env; LIVE.lab = null;
     if (flakes) flakes.material.uniforms.uTint.value.setScalar(1);
     if (riv?.mat) riv.mat.uniforms.uSun.value.set(-.55, .62, .56);
     snowfallNow(); return; }
-  const H = heavens(liveNow()), ck = minskClock(liveNow()), el = H.sun.el, wx = LIVE.wx, kind = wx?.kind || '';
+  const H = fixed ? { sun:{ el:-32, az:285 }, moon:{ el:22, az:215, frac:.3 } } : heavens(liveNow()), hours = fixed ? 21 : minskClock(liveNow()).hours;
+  const el = H.sun.el, wx = fixed ? null : LIVE.wx, kind = wx?.kind || '';
   const day = sst(-1, 9, el), night = sst(-2, -10, el), dusk = Math.max(0, 1 - day - night), oc = wx ? sst(45, 95, wx.cloud) : 0;
   const mix3 = (a, b, c) => new THREE.Color(a.r*day + b.r*dusk + c.r*night, a.g*day + b.g*dusk + c.g*night, a.b*day + b.b*dusk + c.b*night);
   const of = k => mix3(B[k], DUSK_LOOK[k], NIGHT_LOOK[k]), ocC = k => mix3(DAY_OC[k], DUSK_LOOK[k], NIGHT_LOOK[k]), tmp = new THREE.Color();
@@ -1494,22 +1518,33 @@ function liveLook(){
   const thick = kind === 'fog' ? .3 : kind === 'snow3' ? .5 : kind === 'snow' ? .68 : kind === 'snow1' ? .86 : /rain|drizzle|storm/.test(kind) ? .8 : 1;
   scene.fog.near = S.fog[1]*thick*(kind === 'fog' ? .2 : 1); scene.fog.far = S.fog[2]*thick;
   // windows and lamps
-  U.glowW.value = sst(1.5, -4.5, el); U.litF.value = litShare(ck.hours); U.dark.value = night*.8 + dusk*.3;
+  U.glowW.value = sst(1.5, -4.5, el); U.litF.value = litShare(hours); U.dark.value = night*.8 + dusk*.3;
   LIVE.lampT = el < -.4 ? 1 : 0; if (LIVE.lampK === null) LIVE.lampK = LIVE.lampT;
-  LIVE.nightK = night; setLab(night > .5 ? STYLES.night.lab : S.lab);
+  LIVE.nightK = night; setLab(night > .5 ? ['#f0e6cf', '#0b1020'] : S.lab);
   TREE.tint.value.setRGB(day + .72*dusk + .3*night, day + .75*dusk + .36*night, day + .95*dusk + .6*night);      // the flat-painted crowns take the hour's light too
   if (flakes) flakes.material.uniforms.uTint.value.setScalar(1 - .3*night);
   if (riv?.mat){ const u = riv.mat.uniforms; u.uSky.value.copy(top); u.uHor.value.copy(hor); u.uSunC.value.copy(sun.color); u.uSun.value.copy(SUN_DIR); }
   snowfallNow();
 }
-/* the line under the title: the hour in Minsk and its weather while this is on; tap it to go back to the sunny day (or to turn it on again) */
+/* the switch, top right: the city as it is this minute (with the hour in Minsk and its weather), the sunny day, or the night.
+   Whichever is on is filled in; the others are buttons. */
 function nowChip(){
-  const el = $('#now'); if (!el) return;
-  el.classList.toggle('off', !LIVE.on); el.setAttribute('aria-pressed', LIVE.on);
-  if (!LIVE.on){ el.innerHTML = `<i></i><span>${esc(tr('now.off'))}</span>`; el.title = tr('now.tip.off'); return; }
-  const ck = minskClock(liveNow()), wx = LIVE.wx, deg = wx ? Math.round(wx.t) : 0;
+  const box = $('#now'), L = $('#nowLive'), Dy = $('#nowDay'), Nt = $('#nowNight'); if (!box || !L || !Dy || !Nt) return;
+  const ck = minskClock(liveNow()), wx = LIVE.wx, deg = wx ? Math.round(wx.t) : 0, hour = STYLES[state.style].hour;
   const w = wx ? ` · ${deg > 0 ? '+' : deg < 0 ? '−' : ''}${Math.abs(deg)}° · ${esc(tr('wx.' + wx.kind))}` : '';
-  el.innerHTML = `<i></i><span>${esc(tr('now.live'))} <b>${ck.text}</b>${w}</span>`; el.title = tr('now.tip.on');
+  const put = (el, h) => { if (el._h !== h){ el._h = h; el.querySelector('.tx').innerHTML = h; } };
+  put(L, `<span class="t1">${esc(tr('now.live'))}</span> <span class="t2"><b>${ck.text}</b>${w}</span>`);
+  put(Dy, `<span class="t1">${esc(tr('now.day1'))}</span> <span class="t2">${esc(tr('now.day2'))}</span>`); put(Nt, `<span class="t2">${esc(tr('now.night'))}</span>`);
+  L.setAttribute('aria-pressed', LIVE.on); Dy.setAttribute('aria-pressed', !LIVE.on && !hour); Nt.setAttribute('aria-pressed', !LIVE.on && hour === 'night');
+  L.title = tr('now.tip.on'); Dy.title = tr('now.tip.day'); Nt.title = tr('now.tip.night'); box.setAttribute('aria-label', tr('now.group'));
+}
+// the switch is pressed: 'now', 'day' or 'night'. The choice is kept for the next visit.
+function setHour(mode){
+  try { localStorage.setItem('live', mode === 'now' ? '1' : mode === 'night' ? 'n' : '0'); } catch (_){ }
+  if (mode === 'now'){ if (!LIVE.on) setLive(true); return; }
+  const want = mode === 'night' ? 'night' : STYLES[state.style].hour ? 'cartoon' : state.style;
+  if (!LIVE.on && want === state.style) return;
+  LIVE.on = false; LIVE.lampK = null; state.style = want; pressSegs(); if (bMesh) applyStyle(); nowChip();
 }
 const pressSegs = () => { for (const [id, k] of [['#styles', 'style'], ['#seasons', 'season']]) document.querySelectorAll(id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === state[k])); };
 const liveSeason = () => seasonOf(minskClock(liveNow()).month, LIVE.wx?.depth || 0);
@@ -1517,8 +1552,8 @@ function liveTick(){
   if (LIVE.on && bMesh){
     const z = liveSeason();
     if (z !== state.season || state.style !== 'cartoon'){ state.season = z; state.style = 'cartoon'; pressSegs(); applyStyle(); } else liveLook();
-    if (!LIVE.at && !LIVE.wxFake && Date.now() - LIVE.wxAt > 9e5) liveWeather();
   }
+  if (!LIVE.at && !LIVE.wxFake && Date.now() - LIVE.wxAt > 9e5) liveWeather();
   nowChip();
 }
 async function liveWeather(){ LIVE.wxAt = Date.now(); const w = await weatherNow(); if (w && !LIVE.wxFake){ LIVE.wx = w; liveTick(); } }
@@ -1528,7 +1563,7 @@ function setLive(on, keep){
   pressSegs(); if (bMesh) applyStyle(); nowChip();
 }
 // choosing a look by hand: the map stops following the hour
-const pickStyle = () => { if (LIVE.on){ LIVE.on = false; nowChip(); } applyStyle(); }, pickSeason = () => { if (LIVE.on) pickStyle(); else applySeason(); };
+const pickStyle = () => { LIVE.on = false; LIVE.lampK = null; applyStyle(); nowChip(); }, pickSeason = () => { if (LIVE.on) pickStyle(); else applySeason(); };
 setInterval(liveTick, 20000); document.addEventListener('visibilitychange', () => { if (!document.hidden) liveTick(); });
 
 // unsurveyed OpenStreetMap colours: orange, salmon and peach walls are almost always tag guesses, so pull them to cream
@@ -1878,7 +1913,7 @@ const breathe = () => new Promise(r => { let done = false; const go = () => { if
 async function load(){
   const T0 = performance.now(), marks = window.__marks = {}, mark = (k) => marks[k] = Math.round(performance.now() - T0);
   loadP(.08);
-  if (LIVE.on && !LIVE.wxFake) liveWeather();      // asked for now, so the weather is known by the time the city is built
+  if (!LIVE.wxFake) liveWeather();      // asked for now, so the weather is known by the time the city is built
   const res = await fetch('minsk.json');
   const total = +res.headers.get('content-length') || 0, rd = res.body.getReader(), chunks=[]; let got=0;
   for(;;){ const {done,value} = await rd.read(); if (done) break; chunks.push(value); got += value.length;
@@ -1944,8 +1979,9 @@ async function load(){
 
   const L0 = hashLink();
   if (L0?.look){ LIVE.on = false; state.style = L0.look[0]; state.season = L0.look[1]; }
-  if (LIVE.on){ state.style = 'cartoon'; state.season = liveSeason(); }
-  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', pickStyle);
+  else state.season = liveSeason();      // the season by the calendar, whichever hour is shown
+  if (LIVE.on) state.style = 'cartoon';
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper' && k !== 'nightOld')), 'style', pickStyle);
   seg($('#modes'), MODES, 'mode', colourBuildings);
   seg($('#seasons'), SEASONS, 'season', pickSeason);
   layersUI();
@@ -2116,7 +2152,7 @@ function staticUI(){
 function setLang(l){
   if (l === LANG) return; LANG = l; try { localStorage.setItem('lang', l); } catch (_){ }
   staticUI(); placesUI(); layersUI();
-  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper')), 'style', pickStyle);
+  seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper' && k !== 'nightOld')), 'style', pickStyle);
   seg($('#seasons'), SEASONS, 'season', pickSeason);
   if (D) buildIndex?.();
   if (cardAgain && $('#card').classList.contains('on')) cardAgain();
@@ -2129,7 +2165,7 @@ staticUI();
 function placesUI(){ $('#places').innerHTML = ''; for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
 $('#street').addEventListener('click', streetLevel); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
-$('#now').addEventListener('click', () => setLive(!LIVE.on, true));
+$('#nowLive').addEventListener('click', () => setHour('now')); $('#nowDay').addEventListener('click', () => setHour('day')); $('#nowNight').addEventListener('click', () => setHour('night'));
 function streetLevel(){ const v = viewNow(); flyView(v.x, v.y, 55, v.b, 6, 700); }
 function overview(){ const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
 async function shareView(){
@@ -2502,8 +2538,9 @@ function frame(t){
   if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }
   U.time.value = t/1000;
   const dt = Math.min(.1, (t - lastT)/1000); lastT = t;
-  if (LIVE.on && LIVE.lampK !== null) LIVE.lampK += (LIVE.lampT - LIVE.lampK)*Math.min(1, dt*1.2);      // the street lamps come on (and go out) over a second or two
-  if (mon) LIVE.on ? animateMonuments(mon, t/1000, false, 0, LIVE.lampK || 0) : animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
+  const hourly = LIVE.on || STYLES[state.style].hour;      // lit by the hour (the real one, or the night chosen by hand)
+  if (hourly && LIVE.lampK !== null) LIVE.lampK += (LIVE.lampT - LIVE.lampK)*Math.min(1, dt*1.2);      // the street lamps come on (and go out) over a second or two
+  if (mon) hourly ? animateMonuments(mon, t/1000, false, 0, LIVE.lampK || 0) : animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
   const camD = camera.position.distanceTo(controls.target);
   if (trf){ trf.group.visible = state.layers.traffic && camD < 2600; if (trf.group.visible) animateTraffic(trf, dt, P, !REDUCED, camera.position); }
   updateTiles();
