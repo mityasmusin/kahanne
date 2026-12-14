@@ -2109,7 +2109,7 @@ let OPEN = '';      // the open card, for the link: b.<building>, f.<writer>, r.
 function readLink(str){
   const m = /v:\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*([\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)(?:\s*[,_]\s*(-?[\d.]+))?/i.exec(str || ''); if (!m) return null;
   const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str), ym = /[;&]y=(\d{4})\b/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
-  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null, y:ym ? +ym[1] : 0 };
+  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null, yr:ym ? +ym[1] : 0 };
 }
 const hashLink = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (_){ } return readLink(h); };
 function viewLink(){
@@ -2129,8 +2129,8 @@ function openCard(code){
 function goLink(L, ms=900){
   if (!L) return false; if (tour) endTour();
   if (L.look && (LIVE.on || L.look[0] !== state.style || L.look[1] !== state.season)){ LIVE.on = false; state.style = L.look[0]; state.season = L.look[1]; pressSegs(); nowChip(); applyStyle(); }
-  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open);
-  if (L.y) tmOpen(L.y, false); else if (TM.on) tmClose();
+  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open); else if ($('#card').classList.contains('on')) select(null);
+  if (L.yr && TM_OFFERED) tmOpen(L.yr, false); else if (TM.on) tmClose();
   return true;
 }
 function goCode(s){ return goLink(readLink(s)); }
@@ -2143,6 +2143,7 @@ function syncHash(){ if (!ownSite) return; clearTimeout(hashT); hashT = setTimeo
    name it had then. Only buildings that still stand today can be shown (what the war and later rebuilding took away is not
    on today's map). Years come from OpenStreetMap and from the stories; a house with no year there gets the year of the dated
    houses around it and is drawn pale, to say that its year is a guess. */
+const TM_OFFERED = false;      // switched off for now: the years after 1944 show too little and too much of it is guessed. Nothing on the page opens it; the code stays.
 const NOW_YEAR = new Date(Date.now() + 3*3600e3).getUTCFullYear();
 const TM = { on:false, min:1944, year:NOW_YEAR, shown:NOW_YEAR, playing:false, playAt:0, born:null, years:[], past:false, lastInt:-1, lastT:0, drag:false };
 const TM_HAND = { w25327560:2001 };       // years known better than the map knows them: the Palace of the Republic opened on the last day of 2001
@@ -2320,7 +2321,7 @@ $('#langs').addEventListener('click', e => { const b = e.target.closest('button'
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#langs')) $('#langs').classList.remove('open'); });
 staticUI();
 function placesUI(){ $('#places').innerHTML = '';
-  { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'tmOpen';
+  if (TM_OFFERED){ const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'tmOpen';
     bt.innerHTML = '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.200 5.400A7 7 0 1 1 2 9.300M3.200 2v3.600h3.600M9 5.200V9l2.700 1.800" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(tr('tm.open'));
     bt.addEventListener('click', () => tmOpen()); $('#places').append(bt); }
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
@@ -2744,7 +2745,7 @@ addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspe
 load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
   requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
-  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.y) setTimeout(() => tmOpen(LINKED.y, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
+  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.yr && TM_OFFERED) setTimeout(() => tmOpen(LINKED.yr, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
   let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>
