@@ -88,4 +88,7 @@ export const RESIDENTS = [
   { m:'Кожару', n:'I. P. Kozhar', o:'І. П. Кожар', y:'', role:'', bio:'' },
   { m:'Яунзем', n:'Irma Yaunzem', o:'Ірма Яўнзем', y:'1897–1975', role:'Singer', src:EN('Irma_Jaunzem'),
     bio:'A mezzo-soprano born in Minsk to Latvian parents. She travelled through Belarusian villages collecting folk songs, then sang folk songs of the whole world in more than fifty languages, as a soloist of the Moscow Philharmonic from the late 1920s to 1967. In her early years she performed with the young Vladimir Horowitz and Nathan Milstein.' },
+  // no plaque in the data: stood by hand on a balcony of the big house opposite the circus (`at` is a point on its wall)
+  { m:'Калачынскі', at:[-202.1, -258.0], n:'Mikhas Kalachynski', o:'Міхась Калачынскі', y:'1917–1990', role:'Poet',
+    bio:'A poet born in Krupki, east of Minsk, who studied journalism in the city and edited the magazine "Belarus" from 1960 to 1978. His collections include "Sun in the Blue" (1949), "Harvest Time" (1956), "A Cluster of Rowan" (1964) and "The Book of Friendship" (1975); for children he wrote the verse tale "The Adventures of Patapka". He also translated Lithuanian poets. In one of his poems about Minsk he wishes the city fame across the whole world.' },
 ];

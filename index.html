@@ -245,6 +245,7 @@ import { buildWinter } from './winter.js';
 import { buildLife } from './life.js';
 import { buildPlaces } from './places.js';
 import { buildWalk } from './walk.js';
+import { buildCritters } from './critters.js';
 var walk = null;      // the walker (walk.js): the map on foot, once the data is loaded
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
@@ -554,7 +555,7 @@ function G(x, y){
 }
 const P0 = (x,y,h=0) => new THREE.Vector3(x, h, -y);           // data: x east, y north (metres), h above sea... above the model's zero
 const P = (x,y,h=0) => new THREE.Vector3(x, h + G(x,y), -y);   // h above the local ground
-let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, plc, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
+let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, plc, crit, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
 const toLL = (x,y) => [D.meta.origin[0] + x/D.meta.kx, D.meta.origin[1] + y/D.meta.ky];
 const fromLL = (lon,lat) => [(lon-D.meta.origin[0])*D.meta.kx, (lat-D.meta.origin[1])*D.meta.ky];
 function signedArea(r){ let a=0; for(let i=0,n=r.length/2;i<n;i++){const j=(i+1)%n; a+=r[2*i]*r[2*j+1]-r[2*j]*r[2*i+1];} return a/2; }
@@ -1755,7 +1756,7 @@ function buildResidents(){
         const t = Math.max(0, Math.min(1, ((x-ax)*dx + (y-ay)*dy)/L2)), qx = ax + dx*t, qy = ay + dy*t, d = Math.hypot(x-qx, y-qy);
         if (!best || d < best.d) best = { d, bi, qx, qy, ux:dx/Math.sqrt(L2), uy:dy/Math.sqrt(L2), L:Math.sqrt(L2), t, ax, ay }; } }); return best; };
   const per = new Map();
-  for (const R of RESIDENTS){ const pl = plaques.find(p => (p.n || '').includes(R.m) || (p.i || '').includes(R.m)); if (!pl) continue;
+  for (const R of RESIDENTS){ const pl = R.at ? { x:R.at[0], y:R.at[1] } : plaques.find(p => (p.n || '').includes(R.m) || (p.i || '').includes(R.m)); if (!pl) continue;      // `at`: a balcony chosen by hand, for someone with no plaque in the data
     const e = near(pl.x, pl.y); if (!e || e.d > 12) continue;
     // outward normal: the side of the edge the plaque (street) is on, or away from the building's centre
     const v = D.b[e.bi][0][0]; let cx = 0, cy = 0; for (let i=0;i<v.length;i+=2){ cx += v[i]; cy += v[i+1]; } cx /= v.length/2; cy /= v.length/2;
@@ -1796,7 +1797,7 @@ function showResident(i, noFly){
   const role = LANG === 'en' ? R.role : L.role ?? R.role, bio = LANG === 'en' ? R.bio : L.bio ?? R.bio;
   showCard(`<h2>${esc(name)}</h2><p class="sub">${LANG === 'be' ? '' : esc(R.o) + (R.y || role ? ' · ' : '')}${R.y ? esc(R.y) : ''}${role ? (R.y ? ' · ' : '') + esc(role) : ''}</p>
     ${bio ? `<p>${esc(bio)}</p>` : ''}
-    ${insc ? `<p class="sub" style="margin-top:10px">${esc(tr('res.plaque', { w: tr(R.worked ? 'res.worked' : 'res.lived') }))}</p><blockquote lang="be">${esc(insc)}</blockquote>` : `<p class="sub" style="margin-top:10px">${esc(tr('res.only', { o: R.o }))}</p>`}
+    ${insc ? `<p class="sub" style="margin-top:10px">${esc(tr('res.plaque', { w: tr(R.worked ? 'res.worked' : 'res.lived') }))}</p><blockquote lang="be">${esc(insc)}</blockquote>` : R.at ? '' : `<p class="sub" style="margin-top:10px">${esc(tr('res.only', { o: R.o }))}</p>`}
     ${where ? `<dl><dt>${esc(tr('res.addr'))}</dt><dd>${esc(where)}</dd></dl>` : ''}`);
   cardAgain = () => showResident(i, true); OPEN = 'r.' + R.m;
 }
@@ -2104,6 +2105,8 @@ async function load(){
     setNear:n => { camera.near = n; camera.updateProjectionMatrix(); postMat.uniforms.uNear.value = n; },
     flyBack:(x, y, b) => { controls.target.copy(P(x, y, 0)); flyView(x, y, 170, b, 34, 950); },
     onMode:on => { if (on) walkBack = null; walkUi(on, true); }, onMoved:() => syncHash(), blocks:plc?.blocks });
+  // cats on window sills, pigeons, birds on the eaves and in the sky, dogs out for a walk (critters.js); built after the walker, whose map of solid things keeps them out of walls and water
+  crit = buildCritters({ P, P0, G, D, BASE, CLS, personGeometry, tint:tintWhiteOnly, camera, blocked:(x, y) => walk.blocked(x, y) }); scene.add(crit.group); liftPeople(crit.group); window.__crit = crit;
   // start at Independence Square, looking north-east up the avenue
   const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
   controls.target.copy(P(tx,ty,0));
@@ -2790,6 +2793,7 @@ function frame(t){
   if (markers) animMarkers(performance.now()/1000);
   if (wnt) wnt.tick(performance.now()/1000);
   if (life){ life.group.visible = camD < 2600; if (life.group.visible) life.tick(REDUCED ? 0 : performance.now()/1000, state.season); }
+  if (crit){ crit.group.visible = camD < 3200; if (crit.group.visible) crit.tick(REDUCED ? 0 : performance.now()/1000, state.season, camD); }
   // while moving, redraw the shadow map at most four times a second (once a second if only far-off tiles changed); once still, straight away
   if (renderer.shadowMap.enabled && ((shadowDirty && (!moving || t - lastShadowT > 250)) || (shadowSoft && (!moving || t - lastShadowT > 1000)))){ renderer.shadowMap.needsUpdate = true; shadowDirty = shadowSoft = false; lastShadowT = t; }
   camPrev.copy(camera.position); tgtPrev.copy(controls.target);

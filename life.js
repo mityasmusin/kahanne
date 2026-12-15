@@ -15,13 +15,13 @@ export const CYCLE = [[[-369.3,16.7],[-355.5,29.5],[-343.5,38.0],[-336.5,45.5],[
 export const RINKS = [[17.6, 206.6, 25], [-120.5, 302.7, 19], [115, -9, 13]];
 const ELEPHANT = [-143, -183, 4.4];      // the middle of the elephant's round in front of the circus portico, and its radius
 
-const W = [1, 1, 1];      // white parts take each instance's own colour (see tintWhiteOnly)
-function paint(parts){
+export const W = [1, 1, 1];      // white parts take each instance's own colour (see tintWhiteOnly)
+export function paint(parts){
   return mergeGeometries(parts.map(([g, c]) => { if (g.index) g = g.toNonIndexed(); const n = g.attributes.position.count, a = new Float32Array(n*3);
     for (let i=0;i<n;i++){ a[i*3] = c[0]; a[i*3+1] = c[1]; a[i*3+2] = c[2]; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; }));
 }
 // a rod from a to b
-function rod(a, b, r, r2 = r){ const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), g = new THREE.CylinderGeometry(r2, r, d.length(), 7);
+export function rod(a, b, r, r2 = r){ const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), d = vb.clone().sub(va), g = new THREE.CylinderGeometry(r2, r, d.length(), 7);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); g.translate((a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2); return g; }
 /* a closed circuit made from a line: out along its right-hand side, round the end, and back along the other side */
 function circuit(line, off){
@@ -32,13 +32,13 @@ function circuit(line, off){
   const cum = [0]; for (let i=0;i<pts.length;i++){ const a = pts[i], b = pts[(i+1) % pts.length]; cum.push(cum[i] + Math.hypot(b[0]-a[0], b[1]-a[1])); }
   return { pts, cum, len:cum[cum.length-1] };
 }
-function along(C, d, out){
+export function along(C, d, out){
   d = ((d % C.len) + C.len) % C.len; let lo = 0, hi = C.pts.length;
   while (hi - lo > 1){ const m = (lo + hi) >> 1; if (C.cum[m] <= d) lo = m; else hi = m; }
   const a = C.pts[lo], b = C.pts[(lo+1) % C.pts.length], f = (d - C.cum[lo])/Math.max(1e-6, C.cum[lo+1] - C.cum[lo]);
   out[0] = a[0] + (b[0]-a[0])*f; out[1] = a[1] + (b[1]-a[1])*f; return out;
 }
-const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
+export const hash = i => { const s = Math.sin(i*127.1 + 311.7)*43758.5453; return s - Math.floor(s); };
 /* The river's surface is not level: each bank point lies the same drop below its own embankment, and the water is stretched
    between them. This reads the height of the water under a point from the water's own triangles (sorted into a coarse grid). */
 function surface(mesh){
