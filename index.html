@@ -67,7 +67,7 @@ html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-
 #now button{display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 16px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s}
 #now button[aria-pressed=false]:hover{background:light-dark(#efe9df,#262a33)}
 #now button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none;cursor:default}
-#street[aria-pressed=true],#run[aria-pressed=true]{background:var(--ink);color:var(--bg)}#nav #run{display:none}body.walking #nav #run{display:grid}body.walking canvas{cursor:grab}body.walking canvas:active{cursor:grabbing}
+#street[aria-pressed=true],#run[aria-pressed=true],#music[aria-pressed=true]{background:var(--ink);color:var(--bg)}#nav #music[hidden]{display:none}#nav #run{display:none}body.walking #nav #run{display:grid}body.walking canvas{cursor:grab}body.walking canvas:active{cursor:grabbing}
 #now .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #now b{font-weight:700;font-variant-numeric:tabular-nums}
 #now i{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55}
@@ -204,6 +204,7 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
   <button id="run" title="Run (Shift)" aria-label="Run" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="14.4" cy="3.9" r="2.2" fill="currentColor"/><path d="M12.9 7.9 10 13.2l3.9 2.3-.9 4.7M10 13.2l-2.6 3.3-4 .2M12.9 7.9l3.4 2.3 2.6-1.300M12.9 7.9 8.800 8.300 7 11.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="over" title="Overview (O)" aria-label="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="tourBtn" title="Play the tour (T)" aria-label="Play the flyover tour"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 4.5v13l11-6.5z" fill="currentColor"/></svg></button>
+  <button id="music" title="Music" aria-label="Music" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 16.500V5.300l9-2v11.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.700" cy="16.500" r="2.400" fill="currentColor"/><circle cx="14.700" cy="14.500" r="2.400" fill="currentColor"/></svg></button>
   <button id="share" title="Share this view (C)" aria-label="Share this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 14V3.500M7 7.300l4-4 4 4M5.500 11v6.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <nav id="places" aria-label="Jump to a place"></nav>
@@ -2361,7 +2362,7 @@ function staticUI(){
   for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
-  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi();
+  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi(); musicUi();
   nowChip(); if (TM.on) tmUI();
   $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
 }
@@ -2384,6 +2385,23 @@ function placesUI(){ $('#places').innerHTML = '';
     bt.addEventListener('click', () => tmOpen()); $('#places').append(bt); }
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
+/* --- background music: one track, kahanne.mp3 next to the page, looping quietly. Where the file is missing the button never shows.
+   Browsers only let sound start after a touch or a key press, so the music begins with the visitor's first one, unless they
+   switched it off on an earlier visit. It fades in, stops while the tab is hidden, and the button remembers the choice. --- */
+var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45, resume:false };      // var: the texts are applied (and musicUi called) before this line is reached
+try { if (localStorage.getItem('music') === '0') MUSIC.want = false; } catch (_){ }
+function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && !MUSIC.el.paused; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
+function musicPlay(){ const a = MUSIC.el; if (!a) return; a.volume = 0; const p = a.play();
+  if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); a.volume = MUSIC.vol*k; if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }).catch(() => musicUi()); }
+function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = a.paused; try { localStorage.setItem('music', MUSIC.want ? '1' : '0'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); }
+fetch(MUSIC.src, { method:'HEAD' }).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
+  const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'none'; a.addEventListener('play', musicUi); a.addEventListener('pause', musicUi);
+  $('#music').hidden = false; musicUi();
+  const first = e => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); if (e.target?.closest?.('#music')) return; if (MUSIC.want && a.paused) musicPlay(); };
+  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!a.paused){ MUSIC.resume = true; a.pause(); } } else if (MUSIC.resume){ MUSIC.resume = false; if (MUSIC.want) musicPlay(); } });
+}).catch(() => {});
+$('#music').addEventListener('click', musicToggle);
 $('#street').addEventListener('click', streetLevel); $('#run').addEventListener('click', () => { if (!walk) return; walk.setRun(!walk.run); walkUi(); }); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
 $('#tmPlay').addEventListener('click', () => tmPlay(!TM.playing)); $('#tmClose').addEventListener('click', tmClose);
 { const r = $('#tmRange'); r.addEventListener('input', () => { TM.playing = false; TM.playAt = 0; TM.year = +r.value; tmUI(); syncHash(); });

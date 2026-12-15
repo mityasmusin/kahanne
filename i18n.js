@@ -46,6 +46,8 @@ export const T = {
                        en:'Drag to look around · W A S D or arrows to walk, Shift to run · click the pavement to walk there · wheel to step forward or back · Esc for the map' },
   'nav.over':   { be:'Агульны выгляд (O)', ru:'Общий вид (O)', en:'Back to the overview (O)' },
   'nav.tour':   { be:'Прагуляцца ў палёце (T)', ru:'Облёт с экскурсией (T)', en:'Play the flyover tour (T)' },
+  'nav.music':  { be:'Уключыць музыку', ru:'Включить музыку', en:'Turn the music on' },
+  'nav.musicoff': { be:'Выключыць музыку', ru:'Выключить музыку', en:'Turn the music off' },
   'nav.share':  { be:'Падзяліцца гэтым выглядам (C)', ru:'Поделиться этим видом (C)', en:'Share this view (C)' },
   places:       { be:'Перайсці да месца', ru:'Перейти к месту', en:'Jump to a place' },
   help:         { be:'Цягніце, каб рухацца · правай кнопкай або з Shift: паварот і нахіл · кола набліжае да курсора · двайны клік: падляцець · стрэлкі або WASD: рух · націсніце на будынак',
