@@ -1896,7 +1896,7 @@ function showCard(html){ OPEN = ''; const c = $('#card'); c.innerHTML = `<button
 const wpLink = w => { const m = /^([a-z\-]+):(.+)$/.exec(w); return m ? `<a href="https://${m[1]}.wikipedia.org/wiki/${encodeURIComponent(m[2].replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikipedia</a>` : ''; };
 function select(sel){
   state.sel = sel; colourBuildings();
-  if (!sel){ $('#card').classList.remove('on'); setHi(null); cardAgain = null; OPEN = ''; return; }
+  if (!sel){ $('#card').classList.remove('on'); setHi(null); cardAgain = null; OPEN = ''; backToWalk(); return; }
   if (sel.type==='b' && STORIES[D.bp[sel.i]?.id]){
     const S0 = STORIES[D.bp[sel.i].id], S = LANG === 'en' ? S0 : { ...S0, ...(STORIES_I18N[LANG]?.[D.bp[sel.i].id] || {}) }; setHi(D.bp[sel.i].id);
     cardAgain = () => select({ ...sel, noFly:true });
@@ -1906,7 +1906,7 @@ function select(sel){
     if (!sel.noFly){ const c = storyAt[D.bp[sel.i].id]; if (c) flyView(c.x, c.y, Math.max(70, c.r*2.4), viewNow().b, 16, 1100); }
     return;
   }
-  if (sel.type==='b' && !sel.search){ state.sel = null; colourBuildings(); $('#card').classList.remove('on'); return; }
+  if (sel.type==='b' && !sel.search){ state.sel = null; colourBuildings(); $('#card').classList.remove('on'); backToWalk(); return; }
   if (sel.type==='b'){
     const p = D.bp[sel.i], mine = bInfo.filter(b=>b.pi===sel.i);
     const top = Math.max(...mine.map(b => { const r = D.b.find(e=>e[3]===sel.i && e[1]===b.eave); const ri = r?.[7]; let h = b.eave; if (ri>=0){ const V = D.roofs[ri][0]; for (let i=2;i<V.length;i+=3) h = Math.max(h, b.eave+V[i]); } return h; }));
@@ -1928,18 +1928,18 @@ const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = n
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5 || !D) return;
-  if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a card opens where you stand, without flying to it
+  if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
   const objs = [bMesh, det.mesh]; if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
-  if (hit.object.userData.attendant !== undefined) return showAttendant();
+  if (hit.object.userData.attendant !== undefined){ zoomFromWalk(); return showAttendant(); }
   if (hit.object.userData.song !== undefined) return showSong();
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
-  if (hit.object.userData.figure !== undefined) return showFigure(hit.object.userData.figure);
-  if (hit.object.userData.resident !== undefined) return showResident(hit.object.userData.resident);
+  if (hit.object.userData.figure !== undefined){ zoomFromWalk(); return showFigure(hit.object.userData.figure); }
+  if (hit.object.userData.resident !== undefined){ zoomFromWalk(); return showResident(hit.object.userData.resident); }
   const hpi = hit.object.userData.pi !== undefined ? hit.object.userData.pi : hit.object.geometry.userData.fid?.[hit.face.a];
   if (walk?.on && !(hpi !== undefined && built(hpi) && STORIES[D.bp[hpi]?.id])){ walk.tap(e.clientX, e.clientY, hit.point); return select(null); }      // on foot: a tap on an ordinary wall walks up to it
   if (hpi === undefined || !built(hpi)) return select(null);      // in the time machine: a house that is not there yet
@@ -1958,8 +1958,17 @@ renderer.domElement.addEventListener('pointerup', e => {
 function pinHint(){ let seen = false; try { seen = localStorage.getItem('pinHint') === '1'; localStorage.setItem('pinHint', '1'); } catch (_){ }
   if (!seen) toast(tr('pinhint'), 9000); }
 let fly = null;
+/* On foot, a tap on a person still flies in close to them, as it does from above, which means leaving the pavement for a moment.
+   walkBack remembers where the walker stood and which way they looked; closing the card puts them back there, unless the view
+   has been moved by hand since, or something else has flown it elsewhere. */
+let walkBack = null;
+function zoomFromWalk(){ if (!walk?.on) return; const s = walk.state(); walk.hush = false; walk.quit(); walkBack = { x:s.x, y:s.y, b:s.b*Math.PI/180, pitch:s.p*Math.PI/180, cam:null }; }
+function backToWalk(){ const w = walkBack; walkBack = null; if (!w || !walk || walk.on || tour) return;
+  if (!fly && !(w.cam && camera.position.distanceTo(w.cam) < 3)) return;
+  fly = null; walk.enter(w); }
 function flyTo(x, y, dist=320){
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
+  walkBack = null;
   const t = P(x,y,0), dir = camera.position.clone().sub(controls.target);
   dir.y = Math.max(dir.y, dir.length()*0.5); dir.setLength(dist);
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, t.clone().add(dir)] };
@@ -2088,7 +2097,7 @@ async function load(){
   walk = buildWalk({ camera, controls, dom:renderer.domElement, scene, P, G, D, focusDist, keepIn:walkKeep, canAuto:() => !tour && !fly,
     setNear:n => { camera.near = n; camera.updateProjectionMatrix(); postMat.uniforms.uNear.value = n; },
     flyBack:(x, y, b) => { controls.target.copy(P(x, y, 0)); flyView(x, y, 170, b, 34, 950); },
-    onMode:on => walkUi(on, true), onMoved:() => syncHash(), blocks:plc?.blocks });
+    onMode:on => { if (on) walkBack = null; walkUi(on, true); }, onMoved:() => syncHash(), blocks:plc?.blocks });
   // start at Independence Square, looking north-east up the avenue
   const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
   controls.target.copy(P(tx,ty,0));
@@ -2119,6 +2128,7 @@ async function load(){
 /* fly to a full view: centre (x, y), distance, compass bearing the camera looks along, and tilt above the horizon */
 function flyView(x, y, dist, bearing, elev, ms=900, h=0){
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
+  walkBack = null;
   const t = P(x, y, h), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, c], ms };
@@ -2129,7 +2139,7 @@ function flyAt(t, dist, bearing, elev, ms=1100){
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
   const b = bearing*Math.PI/180, e = elev*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
-  fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t.clone(), c], ms };
+  fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t.clone(), c], ms }; if (walkBack) walkBack.cam = c.clone();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
 }
 function viewNow(){ const t = controls.target, c = camera.position, d = c.distanceTo(t);
@@ -2165,6 +2175,7 @@ function openCard(code){
 function goLink(L, ms=900){
   if (!L) return false; if (tour) endTour();
   if (L.look && (LIVE.on || L.look[0] !== state.style || L.look[1] !== state.season)){ LIVE.on = false; state.style = L.look[0]; state.season = L.look[1]; pressSegs(); nowChip(); applyStyle(); }
+  walkBack = null;
   if (L.walk != null && walk){ walk.quit(); fly = null; walk.enter({ x:L.x, y:L.y, b:L.b*Math.PI/180, pitch:L.walk*Math.PI/180 }); walk.hush = true; }
   else flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h);
   if (L.open) openCard(L.open); else if ($('#card').classList.contains('on')) select(null); if (walk) walk.hush = false;
@@ -2289,7 +2300,7 @@ function tourStops(){
    jumps: each flight leaves at the drift speed of the stop behind it and arrives at the drift speed of the next. */
 function startTour(){
   if (!D || REDUCED) return; if (TM.on) tmClose();
-  select(null); fly = null;
+  walkBack = null; select(null); fly = null;
   const S = tourStops(), n = S.length, pt = ([x, y, h]) => P(x, y, h), cams = S.map(s => pt(s.c));
   const stay = S.map((s, i) => s.cap ? THREE.MathUtils.clamp(2 + ((s.cap || '').length + (s.sub || '').length)*.028, 3.2, 5) : 0);       // seconds at each sight
   const dU = S.map((s, i) => stay[i] ? .045/(n - 1) : 0), uAt = i => i/(n - 1);                                                        // how far it drifts meanwhile
@@ -2430,7 +2441,8 @@ $('#north').addEventListener('click', resetNorth);
 const KEYS = { q:'rl', e:'rr', r:'tu', f:'td', '+':'zi', '=':'zi', '-':'zo' };
 const keysDown = new Set();
 addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey) return;
-  if (e.key === 'Escape' && walk?.on && !$('#card').classList.contains('on')) return walk.exit();
+  if (e.key === 'Escape' && $('#card').classList.contains('on')) return select(null);      // Esc closes the card first (and, after a close-up from the pavement, puts you back on it)
+  if (e.key === 'Escape' && walk?.on) return walk.exit();
   const k = e.key.toLowerCase(); moveFast = e.shiftKey; if (k==='n') return resetNorth(); if (k==='v') return streetLevel(); if (k==='o') return overview(); if (k==='c') return shareView();
   if (MOVE[k]){ moveDown.add(k); e.preventDefault(); return; }
   if (KEYS[k]) { keysDown.add(KEYS[k]); e.preventDefault(); } });
