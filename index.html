@@ -2312,13 +2312,13 @@ function startTour(){
   if (!D || REDUCED) return; if (TM.on) tmClose();
   walkBack = null; select(null); fly = null;
   const S = tourStops(), n = S.length, pt = ([x, y, h]) => P(x, y, h), cams = S.map(s => pt(s.c));
-  const stay = S.map((s, i) => s.cap ? THREE.MathUtils.clamp(2 + ((s.cap || '').length + (s.sub || '').length)*.028, 3.2, 5) : 0);       // seconds at each sight
+  const stay = S.map((s, i) => s.cap && i ? THREE.MathUtils.clamp(1.8 + ((s.cap || '').length + (s.sub || '').length)*.025, 2.8, 4.4) : 0);       // seconds at each sight; none at the start: it moves the moment Play is pressed
   const dU = S.map((s, i) => stay[i] ? .045/(n - 1) : 0), uAt = i => i/(n - 1);                                                        // how far it drifts meanwhile
   const ph = []; let t = 0;
   for (let i=0;i<n;i++){
-    if (i){ const d = THREE.MathUtils.clamp(1.75 + cams[i].distanceTo(cams[i-1])/245, 2.6, 5), a = uAt(i-1) + dU[i-1], b = uAt(i) - dU[i];
-      const v0 = stay[i-1] ? (i-1 ? 2 : 1)*dU[i-1]/stay[i-1] : 0, v1 = stay[i] ? 2*dU[i]/stay[i] : 0;
-      ph.push({ t0:t, t1:t + d, a, b, m0:v0*d, m1:v1*d, stop:-1 }); t += d; }
+    if (i){ const d = THREE.MathUtils.clamp(1.6 + cams[i].distanceTo(cams[i-1])/260, 2.4, 4.6), a = uAt(i-1) + dU[i-1], b = uAt(i) - dU[i];
+      const v0 = i === 1 ? (b - a)/d : stay[i-1] ? 2*dU[i-1]/stay[i-1] : 0, v1 = stay[i] ? 2*dU[i]/stay[i] : 0;      // the first flight leaves at full speed
+      ph.push({ t0:t, t1:t + d, a, b, m0:v0*d, m1:v1*d, stop:-1, first:i === 1 }); t += d; }
     if (stay[i]){ const a = i ? uAt(i) - dU[i] : 0, b = uAt(i) + dU[i]; ph.push({ t0:t, t1:t + stay[i], a, b, stop:i }); t += stay[i]; }
   }
   tour = { S, ph, T:t, t0:performance.now(), cam:new THREE.CatmullRomCurve3(cams, false, 'centripetal'), tgt:new THREE.CatmullRomCurve3(S.map(s => pt(s.t)), false, 'centripetal'), cap:-1 };
@@ -2337,6 +2337,7 @@ function tourStep(now){
   const gnd = G(camera.position.x, -camera.position.z) + 8; if (camera.position.y < gnd) camera.position.y = gnd;
   // the caption (and the gold outline) comes up just before the camera settles and leaves as it pulls away
   let show = -1; for (const r of ph) if (r.stop >= 0 && tt > r.t0 - .7 && tt < r.t1 + .25) show = r.stop;
+  if (show < 0 && ph[0].first && tt < ph[0].t1 - 1) show = 0;      // the opening title rides along on the first flight
   const s2 = show >= 0 ? tour.S[show] : null;
   if (show !== tour.cap){ tour.cap = show; const el = $('#tourCap');
     if (show < 0){ el.classList.remove('on'); setHi(null); }
