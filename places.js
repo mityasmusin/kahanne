@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export function buildPlaces({ P, camera }){
-  const group = new THREE.Group(), solid = [], summer = [], glass = [], signs = [], signsOut = [], list = [];
+  const group = new THREE.Group(), solid = [], summer = [], glass = [], signs = [], signsOut = [], list = [], blocks = [];
 
   /* --- one texture for all the lettering --- */
   const AW = 2048, AH = 2048, cv = document.createElement('canvas'); cv.width = AW; cv.height = AH; const cx = cv.getContext('2d');
@@ -38,6 +38,8 @@ export function buildPlaces({ P, camera }){
   const frame = (x, y, nx, ny) => { const l = Math.hypot(nx, ny); nx /= l; ny /= l; const ux = -ny, uy = nx, o = P(x, y, 0); o.y = P(x + nx*1.5, y + ny*1.5, 0).y;
     const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, -uy), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, -ny)).setPosition(o);
     const F = { m, x, y, nx, ny };
+    // a patch of ground that somebody on foot has to walk round (walk.js): from s0 to s1 along the wall, out to d1
+    F.block = (s0, s1, d1, d0 = 0) => blocks.push([[s0, d0], [s1, d0], [s1, d1], [s0, d1]].flatMap(([s, d]) => [x + ux*s + nx*d, y + uy*s + ny*d]));
     const add = (bin, g, col) => { if (g.index) g = g.toNonIndexed(); g.applyMatrix4(m); g.deleteAttribute('uv'); const n = g.attributes.position.count, a = new Float32Array(n*3), c = lin(col);
       for (let i=0;i<n;i++){ a[i*3] = c[0]; a[i*3+1] = c[1]; a[i*3+2] = c[2]; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); bin.push(g); };
     // solid pieces (bin: solid, or summer for what is taken indoors for the winter)
@@ -60,7 +62,7 @@ export function buildPlaces({ P, camera }){
     F.parasol = (col, s, d, size = 3, o = {}) => { const bin = o.bin || summer; F.cyl(0x8c8c8c, .04, 2.75, s, 0, d, { bin, seg:6 }); F.cyl(0x55565a, .28, .1, s, 0, d, { bin, seg:8 });
       const g = new THREE.ConeGeometry(size*.72, .62, 4, 1); g.rotateY(Math.PI/4); g.translate(s, 2.72, d); add(bin, g, col); F.box(col, size, .2, size, s, 2.24, d, { bin }); };
     /* a glazed terrace in front of the wall: posts, a flat roof, glass all round, planters with flowers along the front, tables inside */
-    F.pergola = (col, s0, s1, depth, o = {}) => { const hh = o.h || 2.85, w = s1 - s0, sm = (s0 + s1)/2, roof = o.roof || col;
+    F.pergola = (col, s0, s1, depth, o = {}) => { const hh = o.h || 2.85, w = s1 - s0, sm = (s0 + s1)/2, roof = o.roof || col; F.block(s0 - .1, s1 + .1, depth + .5);
       F.box(roof, w + .3, .16, depth + .3, sm, hh, depth/2); F.box(col, w + .3, .56, .12, sm, hh - .56, depth + .06);
       const n = Math.max(2, Math.round(w/3.4)); for (let i=0;i<=n;i++){ const s = s0 + i*w/n; F.box(col, .12, hh, .12, s, 0, depth); if (i < n) F.pane(w/n - .14, hh - .62, s + w/n/2, .05, depth); }
       for (const s of [s0, s1]){ F.box(col, .12, hh, .12, s, 0, depth*.5); F.pane(depth - .1, hh - .45, s, .05, depth/2, Math.PI/2); }
@@ -157,7 +159,7 @@ export function buildPlaces({ P, camera }){
   { // «Хинкальня», Karla Marksa 21: the name in white script on the yellow wall, the raised terrace behind iron railings thick with greenery, steps down to the right
     const F = frame(-953.7, -1008.2, .622, -.783);
     F.sign(label('Хинкальня', { font:'script', col:'#ffffff', stroke:'#3b3d42', sw:.07, px:96 }), -1, 4.5, .42, 1.6);
-    F.box(0x8f8a82, 6.6, 1.15, 2.3, -1.2, 0, 1.15); for (let i=0;i<5;i++) F.box(0x8f8a82, .42, 1.15 - i*.23, 1.1, 2.3 + i*.42, 0, 1.75);
+    F.block(-4.6, 4.5, 2.4); F.box(0x8f8a82, 6.6, 1.15, 2.3, -1.2, 0, 1.15); for (let i=0;i<5;i++) F.box(0x8f8a82, .42, 1.15 - i*.23, 1.1, 2.3 + i*.42, 0, 1.75);
     F.box(0x161618, 6.6, .05, .05, -1.2, 2.1, 2.28); for (let i=0;i<=11;i++) F.box(0x161618, .04, .95, .04, -4.5 + i*.6, 1.15, 2.28);
     for (let i=0;i<8;i++) F.ball(0x3c7a3a, .34, -4.2 + i*.85, 1.5, 2.2, { sy:.9 });
     F.table(-2.6, 1.2, { bin:solid, top:0x2a2a2c, chair:0x1f1f21 }); F.door(0x2a2422, -1, 1.4, 2.6, .06);
@@ -213,5 +215,5 @@ export function buildPlaces({ P, camera }){
   const ink = new THREE.MeshBasicMaterial({ map:tex, alphaTest:.45, side:THREE.DoubleSide, toneMapped:false });
   const text = mk(signs, ink, false), textOut = mk(signsOut, ink, false); for (const t of [text, textOut]) if (t) t.renderOrder = 2;
   const setSeason = season => { for (const m of [out, textOut]) if (m) m.visible = season !== 'winter'; };
-  return { group, list, setSeason, atlas:cv, used:() => [ax, ay + rowH] };
+  return { group, list, blocks, setSeason, atlas:cv, used:() => [ax, ay + rowH] };
 }

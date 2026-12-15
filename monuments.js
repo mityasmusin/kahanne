@@ -174,7 +174,7 @@ export const fenceTex = () => { const c = document.createElement('canvas'); c.wi
 const SIGNS = [
   { text:'УНІВЕРМАГ', p:[-767.5, -631.5], n:[.637, -.771], z:6.75, h:.85, ink:0xc9a24a, font:'600 {S}px Georgia, serif', track:.18, off:.9 },   // GUM, over the triple-arched entrance
   { text:'КАРАВАЙ', p:[396.6, 208.9], n:[.773, .634], z:4.95, h:.6, ink:0xc9a24a, font:'600 {S}px Georgia, serif', track:.12, door:[2.6, 4.1] },        // Karavai bakery, Victory Square corner of Zakharova St
-  { text:'ЦЕНТРАЛЬНЫЙ', p:[-649.2, -534.2], n:[.628, -.778], z:4.7, h:.9, ink:0xb3262e, font:'700 {S}px Arial, sans-serif', track:2.3, off:.35 },   // Universam Tsentralny: red letters spread one per pier over the arched shop windows
+  { text:'ЦЕНТРАЛЬНЫЙ', p:[-649.2, -534.2], n:[.628, -.778], z:6.45, h:.8, ink:0xb3262e, font:'700 {S}px Arial, sans-serif', track:2.3, off:.35 },   // Universam Tsentralny: red letters spread one per pier over the arched shop windows
 ];
 function textTexture(text, font, track){
   const S = 120, cv = document.createElement('canvas'), g = cv.getContext('2d'), f = font.replace('{S}', S);

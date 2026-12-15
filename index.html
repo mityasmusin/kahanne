@@ -64,6 +64,7 @@ body.touring #tourSkip{display:block}
 #now button{display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 16px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s}
 #now button[aria-pressed=false]:hover{background:light-dark(#efe9df,#262a33)}
 #now button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none;cursor:default}
+#street[aria-pressed=true]{background:var(--ink);color:var(--bg)}body.walking canvas{cursor:grab}body.walking canvas:active{cursor:grabbing}
 #now .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #now b{font-weight:700;font-variant-numeric:tabular-nums}
 #now i{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55}
@@ -239,6 +240,8 @@ import { buildParks } from './parks.js';
 import { buildWinter } from './winter.js';
 import { buildLife } from './life.js';
 import { buildPlaces } from './places.js';
+import { buildWalk } from './walk.js';
+var walk = null;      // the walker (walk.js): the map on foot, once the data is loaded
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
@@ -613,7 +616,9 @@ function setupTerrain(){
     const mi = r[15], n = v.length/2;
     let b0 = lo + .3*(hi - lo);
     if (mi != null && mi >= 0 && n > 2){ const i = mi % n, j = (i+1) % n; b0 = G((v[2*i]+v[2*j])/2, (v[2*i+1]+v[2*j+1])/2); }
-    BASE[bi] = Math.min(Math.max(b0, lo), hi); DROP[bi] = BASE[bi] - lo + .3; });
+    BASE[bi] = Math.min(Math.max(b0, lo), hi);
+    const lf = /(?:^|,)lift:([\d.]+)/.exec(r[11] || ''); if (lf) BASE[bi] += +lf[1];   // 'lift:H': the house stands on a raised bank (details.js draws the retaining wall)
+    DROP[bi] = BASE[bi] - lo + .3; });
 }
 // ground: a terrain mesh around the city, flat and fogged far away
 function terrainGround(){
@@ -775,7 +780,7 @@ function buildBuildings(){
     const info = { pi, ranges:[], pitched: ri>=0, wc, rc, eave, cls, wc2, focus, surv: surv || SURV_PI.has(pi) };   // every part of a surveyed building keeps its checked colour
     const feats = (featStr || '').split(',');
     curCls = CLS[cls] || 0;
-    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0);
+    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0);
     // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
     curExt = [gh ? gh + Math.max(mh,0) : 0, surv ? (shop||0) : ((focus && (cls==='S'||cls==='H')) ? 1 : 0), tarch ? 1 : 0, surv ? 1 : 0];
     if (wc2 && bt){ const c2 = new THREE.Color(wc2); curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
@@ -917,7 +922,7 @@ function patchFacade(mat){
       .replace('#include <color_fragment>', `#include <color_fragment>
       float bid = floor(vAux.y + .5), kind = floor(vAux.x + .5);
       float cls = floor(vSty.x + .5), flg = floor(vSty.y + .5);
-      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.);
+      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.);
       if (kind > .5) {
         float h = vFac.y, top = vFac.z, flr = vFac.w;
         if (vExt2.w > .1 && h < vExt2.w && uTwo > .5) diffuseColor.rgb = vExt2.rgb * (uNight > .5 ? .45 : 1.);   // stone base storeys
@@ -939,6 +944,7 @@ function patchFacade(mat){
         diffuseColor.rgb *= mix(1., .93 + .14*vn(vec2(vFac.x*.6 + bid*7.3, h*.22)), uPaint);   // painted brush tone
         if (fBrick > .5) diffuseColor.rgb *= .93 + .12*h2(vec2(floor(bx), row) + bid)*mfade;
         if (fStripes > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.22,.16), step(.62, fract(vFac.x)));
+        if (fSpan > .5 && h > gH && h < top - .9) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.33,.36,.4)*(uNight > .5 ? .45 : 1.), .82*(1. - step(.3, fract((h - gH)/flr))*step(fract((h - gH)/flr), .76)));   // dark panels between the floors of glazed bays (No. 8)
         if (fBands > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.95,.93), step(.7, fract(h/flr)));
         if (cls > 3.5 && cls < 4.5) { vec2 pq = vec2(vFac.x*.5, h/flr); vec2 pf = abs(fract(pq)-.5); vec2 pw = fwidth(pq);
           diffuseColor.rgb *= 1. - .07*max(smoothstep(.5-pw.x*1.5, .5, pf.x), smoothstep(.5-pw.y*1.5, .5, pf.y)); }   // panel joints
@@ -1922,11 +1928,12 @@ const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = n
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5 || !D) return;
+  if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a card opens where you stand, without flying to it
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
   const objs = [bMesh, det.mesh]; if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
-  if (!hit) return select(null);
+  if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
   if (hit.object.userData.attendant !== undefined) return showAttendant();
   if (hit.object.userData.song !== undefined) return showSong();
@@ -1934,8 +1941,9 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (hit.object.userData.figure !== undefined) return showFigure(hit.object.userData.figure);
   if (hit.object.userData.resident !== undefined) return showResident(hit.object.userData.resident);
   const hpi = hit.object.userData.pi !== undefined ? hit.object.userData.pi : hit.object.geometry.userData.fid?.[hit.face.a];
+  if (walk?.on && !(hpi !== undefined && built(hpi) && STORIES[D.bp[hpi]?.id])){ walk.tap(e.clientX, e.clientY, hit.point); return select(null); }      // on foot: a tap on an ordinary wall walks up to it
   if (hpi === undefined || !built(hpi)) return select(null);      // in the time machine: a house that is not there yet
-  select({ type:'b', i:hpi });
+  select({ type:'b', i:hpi, noFly:!!walk?.on });
 });
 
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
@@ -1951,6 +1959,7 @@ function pinHint(){ let seen = false; try { seen = localStorage.getItem('pinHint
   if (!seen) toast(tr('pinhint'), 9000); }
 let fly = null;
 function flyTo(x, y, dist=320){
+  if (walk?.on){ if (walk.hush) return; walk.quit(); }
   const t = P(x,y,0), dir = camera.position.clone().sub(controls.target);
   dir.y = Math.max(dir.y, dir.length()*0.5); dir.setLength(dist);
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, t.clone().add(dir)] };
@@ -2076,11 +2085,16 @@ async function load(){
   try { await renderer.compileAsync(scene, camera); } catch (_){ }
   mark('compiled'); loadP(1);
 
+  walk = buildWalk({ camera, controls, dom:renderer.domElement, scene, P, G, D, focusDist, keepIn:walkKeep, canAuto:() => !tour && !fly,
+    setNear:n => { camera.near = n; camera.updateProjectionMatrix(); postMat.uniforms.uNear.value = n; },
+    flyBack:(x, y, b) => { controls.target.copy(P(x, y, 0)); flyView(x, y, 170, b, 34, 950); },
+    onMode:on => walkUi(on, true), onMoved:() => syncHash(), blocks:plc?.blocks });
   // start at Independence Square, looking north-east up the avenue
   const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
   controls.target.copy(P(tx,ty,0));
   camera.position.copy(P(tx - ux*620 + uy*160, ty - uy*620 - ux*160, 330));
-  if (L0){ flyView(L0.x, L0.y, L0.d, L0.b, L0.e, 1, L0.h); controls.target.copy(fly.to[0]); camera.position.copy(fly.to[1]); fly = null; LINKED = L0; HASHED = location.hash.slice(1); }      // opened from a link: straight to its view
+  if (L0){ flyView(L0.x, L0.y, L0.d, L0.b, L0.e, 1, L0.h); controls.target.copy(fly.to[0]); camera.position.copy(fly.to[1]); fly = null; LINKED = L0; HASHED = location.hash.slice(1);
+    if (L0.walk != null) walk.enter({ x:L0.x, y:L0.y, b:L0.b*Math.PI/180, pitch:L0.walk*Math.PI/180, ms:0 }); }      // opened from a link: straight to its view
   controls.update();
   status(''); $('#status').style.display = 'none';
   // describe the current view on the canvas itself, so a comment pinned to the map can carry where it was looking
@@ -2091,7 +2105,7 @@ async function load(){
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
   controls.addEventListener('change', syncHash);
-  window.MinskMap = { goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  window.MinskMap = { get walk(){ return walk; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
     setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
@@ -2104,6 +2118,7 @@ async function load(){
 
 /* fly to a full view: centre (x, y), distance, compass bearing the camera looks along, and tilt above the horizon */
 function flyView(x, y, dist, bearing, elev, ms=900, h=0){
+  if (walk?.on){ if (walk.hush) return; walk.quit(); }
   const t = P(x, y, h), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t, c], ms };
@@ -2111,6 +2126,7 @@ function flyView(x, y, dist, bearing, elev, ms=900, h=0){
 }
 // fly so that a point is seen from the given bearing (direction looked along, degrees) at a distance and tilt
 function flyAt(t, dist, bearing, elev, ms=1100){
+  if (walk?.on){ if (walk.hush) return; walk.quit(); }
   const b = bearing*Math.PI/180, e = elev*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t.clone(), c], ms };
@@ -2128,13 +2144,13 @@ const ownSite = /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test
 let OPEN = '';      // the open card, for the link: b.<building>, f.<writer>, r.<resident>
 function readLink(str){
   const m = /v:\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*([\d.]+)\s*[,_]\s*(-?[\d.]+)\s*[,_]\s*(-?[\d.]+)(?:\s*[,_]\s*(-?[\d.]+))?/i.exec(str || ''); if (!m) return null;
-  const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str), ym = /[;&]y=(\d{4})\b/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
-  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null, yr:ym ? +ym[1] : 0 };
+  const o = /[;&]o=([^;&\s]+)/.exec(str), lk = /[;&]look=([a-z]+)\.([a-z]+)/.exec(str), ym = /[;&]y=(\d{4})\b/.exec(str), wm = /[;&]w=(-?\d+)/.exec(str); let open = ''; try { open = o ? decodeURIComponent(o[1]) : ''; } catch (_){ }
+  return { x:+m[1], y:+m[2], d:THREE.MathUtils.clamp(+m[3], 8, 5200), b:+m[4], e:+m[5], h:THREE.MathUtils.clamp(+(m[6] || 0), -50, 400), open, look:lk && STYLES[lk[1]] && SEASONS[lk[2]] ? [lk[1], lk[2]] : null, yr:ym ? +ym[1] : 0, walk:wm ? THREE.MathUtils.clamp(+wm[1], -43, 71) : null };      // walk: on foot at (x, y) looking along b, the head tilted that many degrees up
 }
 const hashLink = () => { let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (_){ } return readLink(h); };
 function viewLink(){
-  const v = viewNow(), h = Math.round(controls.target.y - G(v.x, v.y));
-  let s = viewCode() + (Math.abs(h) > 2 ? ',' + h : '');
+  const v = viewNow(), h = Math.round(controls.target.y - G(v.x, v.y)), wk = walk?.on ? walk.state() : null;
+  let s = wk ? `v:${Math.round(wk.x)},${Math.round(wk.y)},30,${Math.round(wk.b)},10;w=${Math.round(wk.p)}` : viewCode() + (Math.abs(h) > 2 ? ',' + h : '');
   if (OPEN && $('#card').classList.contains('on')) s += ';o=' + encodeURIComponent(OPEN);
   if (!LIVE.on) s += ';look=' + state.style + '.' + state.season;
   if (TM.on && TM.year <= NOW_YEAR) s += ';y=' + Math.floor(TM.year + 1e-6);
@@ -2149,7 +2165,9 @@ function openCard(code){
 function goLink(L, ms=900){
   if (!L) return false; if (tour) endTour();
   if (L.look && (LIVE.on || L.look[0] !== state.style || L.look[1] !== state.season)){ LIVE.on = false; state.style = L.look[0]; state.season = L.look[1]; pressSegs(); nowChip(); applyStyle(); }
-  flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h); if (L.open) openCard(L.open); else if ($('#card').classList.contains('on')) select(null);
+  if (L.walk != null && walk){ walk.quit(); fly = null; walk.enter({ x:L.x, y:L.y, b:L.b*Math.PI/180, pitch:L.walk*Math.PI/180 }); walk.hush = true; }
+  else flyView(L.x, L.y, L.d, L.b, L.e, ms, L.h);
+  if (L.open) openCard(L.open); else if ($('#card').classList.contains('on')) select(null); if (walk) walk.hush = false;
   if (L.yr && TM_OFFERED) tmOpen(L.yr, false); else if (TM.on) tmClose();
   return true;
 }
@@ -2323,7 +2341,7 @@ function staticUI(){
   for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
-  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr');
+  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi();
   nowChip(); if (TM.on) tmUI();
   $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
 }
@@ -2351,8 +2369,15 @@ $('#tmPlay').addEventListener('click', () => tmPlay(!TM.playing)); $('#tmClose')
 { const r = $('#tmRange'); r.addEventListener('input', () => { TM.playing = false; TM.playAt = 0; TM.year = +r.value; tmUI(); syncHash(); });
   r.addEventListener('pointerdown', () => { TM.drag = true; }); for (const ev of ['pointerup', 'pointercancel', 'change', 'blur']) r.addEventListener(ev, () => { TM.drag = false; }); }
 $('#nowLive').addEventListener('click', () => setHour('now')); $('#nowDay').addEventListener('click', () => setHour('day')); $('#nowNight').addEventListener('click', () => setHour('night'));
-function streetLevel(){ const v = viewNow(); flyView(v.x, v.y, 55, v.b, 6, 700); }
-function overview(){ const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
+function streetLevel(){ if (!walk){ const v = viewNow(); return flyView(v.x, v.y, 55, v.b, 6, 700); } walk.on ? walk.exit() : walk.enter(); }      // down to walk the street, or back up to the map
+function overview(){ if (walk?.on) walk.quit(); const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
+// on foot the view may wander a short way past the focus area, like the map's centre
+function walkKeep(x, y){ let best = null, bd = 1e18; const cl = THREE.MathUtils.clamp;
+  for (const r of FOC){ const px = x-r.cx, py = y-r.cy, a = cl(px*r.ux+py*r.uy, -r.hl-150, r.hl+150), b = cl(px*r.wx+py*r.wy, -r.hw-150, r.hw+150), qx = r.cx + a*r.ux + b*r.wx, qy = r.cy + a*r.uy + b*r.wy, d = (qx-x)**2 + (qy-y)**2; if (d < bd){ bd = d; best = [qx, qy]; } }
+  return best || [x, y]; }
+function walkUi(on = !!walk?.on, hint = false){ document.body.classList.toggle('walking', on); const b = $('#street'); if (b){ b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.walkoff' : 'nav.street'); b.setAttribute('aria-label', b.title); }
+  const hp = $('#help'); if (hp) hp.textContent = tr(on ? 'walk.hint.mouse' : 'help');
+  if (on && hint){ let n = 0; try { n = +localStorage.getItem('walkHint') || 0; localStorage.setItem('walkHint', n + 1); } catch (_){ } if (n < 3) toast(esc(tr(touchOnly ? 'walk.hint.touch' : 'walk.hint.mouse')), 8000); } }
 async function shareView(){
   const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
   // on a phone: the system's own sheet (Telegram, WhatsApp, Messages...); elsewhere the link is copied and shown
@@ -2362,7 +2387,7 @@ async function shareView(){
   const i = el.querySelector('input'); i.focus(); i.select(); }
 // double-click or double-tap: fly to that spot and halve the distance
 { const cv = renderer.domElement, gp = new THREE.Plane(new THREE.Vector3(0,1,0), 0), hitP = new THREE.Vector3(); let lastTap = 0, lastXY = [0, 0];
-  const flyIn = (cx, cy) => { if (!D) return; ndc.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
+  const flyIn = (cx, cy) => { if (!D || walk?.on) return; ndc.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
     const objs = [bMesh]; if (lmk) objs.push(...lmk.meshes); const h = ray.intersectObjects(objs, false)[0];
     if (h) hitP.copy(h.point); else { gp.constant = -controls.target.y; if (!ray.ray.intersectPlane(gp, hitP)) return; }
     const v = viewNow(); flyView(hitP.x, -hitP.z, Math.max(controls.minDistance*4, v.d*.45), v.b, Math.max(v.e*.8, 12), 650); };
@@ -2379,6 +2404,7 @@ function glide(dt){ if (!moveDown.size) return; let mx = 0, my = 0; for (const k
 /* rotate / tilt / zoom from buttons and keys; compass shows and resets the heading */
 const sph = new THREE.Spherical(), off = new THREE.Vector3();
 function orbit(dAz=0, dPol=0, zoom=1){
+  if (walk?.on) return walk.nudge(dAz, dPol, zoom);      // on foot the same buttons and keys turn the head and step forward or back
   off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
   sph.theta += dAz; sph.phi = THREE.MathUtils.clamp(sph.phi + dPol, .08, controls.maxPolarAngle);
   sph.radius = THREE.MathUtils.clamp(sph.radius*zoom, controls.minDistance, controls.maxDistance);
@@ -2395,6 +2421,7 @@ document.querySelectorAll('#nav button[data-a]').forEach(b => {
 });
 let spin = null;
 function resetNorth(){
+  if (walk?.on) return walk.north();
   off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
   let d = -sph.theta; d = Math.atan2(Math.sin(d), Math.cos(d));
   spin = { t0:performance.now(), from:sph.theta, d };
@@ -2403,6 +2430,7 @@ $('#north').addEventListener('click', resetNorth);
 const KEYS = { q:'rl', e:'rr', r:'tu', f:'td', '+':'zi', '=':'zi', '-':'zo' };
 const keysDown = new Set();
 addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'Escape' && walk?.on && !$('#card').classList.contains('on')) return walk.exit();
   const k = e.key.toLowerCase(); moveFast = e.shiftKey; if (k==='n') return resetNorth(); if (k==='v') return streetLevel(); if (k==='o') return overview(); if (k==='c') return shareView();
   if (MOVE[k]){ moveDown.add(k); e.preventDefault(); return; }
   if (KEYS[k]) { keysDown.add(KEYS[k]); e.preventDefault(); } });
@@ -2411,9 +2439,11 @@ addEventListener('blur', () => { keysDown.clear(); moveDown.clear(); });
 const needle = $('#needle');
 let navT = 0;
 function navFrame(t){
-  glide((t - navT)/1000); navT = t;
+  const ndt = Math.min(.1, (t - navT)/1000); navT = t;
+  if (walk?.on){ let mx = 0, my = 0; for (const k of moveDown){ mx += MOVE[k][0]; my += MOVE[k][1]; } walk.input(mx, my, moveFast); } else glide(ndt);
   for (const a of keysDown) orbit(...ACT[a]);
-  if (spin){ const k = Math.min(1,(t-spin.t0)/600), e = 1-(1-k)**3;
+  if (walk) walk.frame(ndt, t);
+  if (spin && !walk?.on){ const k = Math.min(1,(t-spin.t0)/600), e = 1-(1-k)**3;
     off.copy(camera.position).sub(controls.target); sph.setFromVector3(off); sph.theta = spin.from + spin.d*e;
     off.setFromSpherical(sph); camera.position.copy(controls.target).add(off); if (k>=1) spin = null; }
   off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
@@ -2715,10 +2745,11 @@ function frame(t){
     controls.target.lerpVectors(fly.from[0], fly.to[0], e); camera.position.lerpVectors(fly.from[1], fly.to[1], e);
     if (k>=1) fly = null;
   }
+  if (walk?.on && tour) walk.quit();
   navFrame(t);
-  controls.update();
-  if (D) clampToCorridor(controls.target);
-  if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; }   // never below the hillside
+  if (!walk?.on){ controls.update();
+    if (D) clampToCorridor(controls.target);
+    if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; } }   // never below the hillside
   sky.position.copy(camera.position);
   fitShadow();
   if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }

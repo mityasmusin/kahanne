@@ -270,7 +270,7 @@ function church(){
    belvedere with arched openings, a balustrade and a small dome with a spire. */
 const KGB = { id:'w35995634', portico:{ o:[-975.85, -794.7], f:[.643, -.766] }, tower:{ o:[-936.5, -766.1], f:[.495, -.869] }, eave:21.6, wingEave:19.6 };
 function kgbPortico(){
-  const B = new Builder(), WH = 0xf1ecdf, YEL = 0xdcbd68, STEP = 0xb9b2a6, DOOR = 0x4a2d22, top = KGB.eave;
+  const B = new Builder(), WH = 0xf1ecdf, YEL = 0xd2b673, STEP = 0xb9b2a6, DOOR = 0x4a2d22, top = KGB.eave;
   const pod = 2.6, ch = top - pod - 2.6;                                   // columns reach the entablature at the eaves
   // steps fanning out in front
   for (let i=0;i<7;i++) B.blk(-11.5 - i*.5, 11.5 + i*.5, -8, 1.5 + i*.55, -3, pod - .37*(i + 1) + .37, STEP);
@@ -287,12 +287,12 @@ function kgbPortico(){
   // entablature, pediment with raking cornice and emblem
   B.blk(-8, 8, -8.2, .5, pod + ch, pod + ch + 2.2, WH); B.blk(-8.6, 8.6, -8.2, 1.1, pod + ch + 2.2, pod + ch + 2.7, WH);
   const py = pod + ch + 2.7;
-  B.gable(17.2, 4, 9.3, 0, py, -3.55, WH); B.gable(15.4, 3.4, .2, 0, py + .15, 1.12, YEL);
+  B.gable(17.2, 4, 9.3, 0, py, -3.55, WH); B.gable(15.4, 3.4, .2, 0, py + .15, 1.12, 0xe6dfcf);
   B.disc(1.15, .3, 0, py + 1.5, 1.2, 0, WH); B.disc(.85, .36, 0, py + 1.5, 1.2, 0, 0xb08a3c);
   return { g:B.geometry() };
 }
 function kgbTower(){
-  const B = new Builder(), WH = 0xf1ecdf, YEL = 0xdcbd68, GL = 0x3b4654, DOME = 0xb9b5a6, y0 = KGB.wingEave;
+  const B = new Builder(), WH = 0xf1ecdf, YEL = 0xd2b673, GL = 0x3b4654, DOME = 0xb9b5a6, y0 = KGB.wingEave;
   // lower stage with corner piers, balustrade around the gallery
   B.box(10.4, 4.6, 10.4, 0, y0 - .2, 0, YEL); B.box(11.2, .5, 11.2, 0, y0 + 4.4, 0, WH);
   for (const [sx, sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]) B.box(1.3, 4.6, 1.3, sx*4.7, y0 - .2, sz*4.7, WH);
@@ -561,7 +561,9 @@ function bspuTower(){
 export function prepLandmarks(D){
   const idOf = r => D.bp[r[3]]?.id, cen = r => { const v = r[0][0]; let x = 0, y = 0; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; } return [x/(v.length/2), y/(v.length/2)]; };
   const cb = CIRCUS.bearing*D2R, cf = [Math.sin(cb), Math.cos(cb)], pis = {};
-  D.b = D.b.filter(r => { const id = idOf(r);
+  // the houses that are drawn by hand leave the general list, but their ground plans are kept: on foot they are still walls (walk.js)
+  const solid = D.walkAround = [], sift = keep => { D.b = D.b.filter(r => { const k = keep(r); if (!k && (r[2] || 0) < 2.4 && idOf(r) !== 'w155145676') solid.push(r[0][0]); return k; }); };
+  sift(r => { const id = idOf(r);
     if (id === KUPALA.id || id === CHURCH.id || id === PALACE.id || id === GATE.id){ pis[id] = r[3]; return false; }
     if (id === CIRCUS.id){ pis[id] = r[3]; const [x, y] = cen(r), dx = x - CIRCUS.o[0], dy = y - CIRCUS.o[1], d = Math.hypot(dx, dy), along = dx*cf[0] + dy*cf[1];
       return !(d < 31.5 && along > -14) && !(d < 41 && along > 8); }
@@ -572,7 +574,7 @@ export function prepLandmarks(D){
   D.fountains = D.fountains.filter(f => { const [cx, cy] = ringCen(f[0]); return !wat.some(w => inRing(w[0], cx, cy) && !w.slice(1).some(h => inRing(h, cx, cy))); });
   fixComplex32A(D); groundFloating(D); clearMetros(D); alignBenches(D);
   // the university tower is drawn by hand; its lower wings stay with the map
-  D.b = D.b.filter(r => { if (idOf(r) === BSPU.id && r[1] > 40){ pis[BSPU.id] = r[3]; return false; } return true; });
+  sift(r => { if (idOf(r) === BSPU.id && r[1] > 40){ pis[BSPU.id] = r[3]; return false; } return true; });
   // the Post Office keeps its walls from the map; its middle bay, arch, attic and statues are drawn by hand in front of them
   for (const r of D.b) if (idOf(r) === POST.id){ pis[POST.id] = r[3];
     r[11] = (r[11] || '').split(',').filter(f => f && !/^(portal|attic|statues)/.test(f)).join(',');
