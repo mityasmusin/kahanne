@@ -6,3 +6,5 @@ wrangler.jsonc
 wrangler.toml
 .assetsignore
 .wrangler
+tools
+.gitignore
