@@ -2392,17 +2392,18 @@ placesUI();
 var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45 };      // var: the texts are applied (and musicUi called) before this line is reached
 try { if (localStorage.getItem('musicOff') === '1') MUSIC.want = false; } catch (_){ }
 function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && MUSIC.want; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
-function musicPlay(){ const a = MUSIC.el; if (!a || !a.paused) return; try { a.volume = 0; } catch (_){ }
+// `on` is set by the element's own playing/pause events: a play() the browser has not allowed can leave it neither paused nor playing
+function musicPlay(){ const a = MUSIC.el; if (!a || MUSIC.on) return; try { a.volume = 0; } catch (_){ }
   let p; try { p = a.play(); } catch (_){ return; }
   if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); try { a.volume = MUSIC.vol*k; } catch (_){ } if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }, () => {}); }
 function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = !MUSIC.want; try { localStorage.setItem('musicOff', MUSIC.want ? '0' : '1'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); musicUi(); }
 fetch(MUSIC.src, { method:'HEAD' }).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
-  const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'none'; $('#music').hidden = false; musicUi();
+  const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'auto'; a.addEventListener('playing', () => { MUSIC.on = true; }); a.addEventListener('pause', () => { MUSIC.on = false; }); $('#music').hidden = false; musicUi();
   // every touch, click and key press is a chance to start (or to start again after the tab was away); a touch only counts once the finger lifts
-  const kick = e => { if (e.target?.closest?.('#music')) return; if (MUSIC.want && a.paused && !document.hidden) musicPlay(); };
+  const kick = e => { if (e.target?.closest?.('#music')) return; if (MUSIC.want && !document.hidden) musicPlay(); };
   for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'mousedown', 'keydown']){ addEventListener(t, kick, true); document.addEventListener(t, kick, true); }      // a drag on the map starts with pointerdown, and the map's controls cancel the mousedown that would follow
   document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (MUSIC.want) musicPlay(); });
-  if (MUSIC.want) musicPlay();
+  if (MUSIC.want && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) musicPlay();      // never try before the first touch where the browser can tell us it would refuse
 }).catch(() => {});
 $('#music').addEventListener('click', musicToggle);
 $('#street').addEventListener('click', streetLevel); $('#run').addEventListener('click', () => { if (!walk) return; walk.setRun(!walk.run); walkUi(); }); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
