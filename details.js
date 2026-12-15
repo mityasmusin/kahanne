@@ -38,7 +38,7 @@ function makeBuilder(){
       B.quad(c011, c111, c110, c010, up);                          // top
       B.quad(c000, c100, c101, c001, up.clone().negate());         // bottom
     },
-    // prism along u: triangle profile in (n, y) — used for pediments
+    // prism along u: triangle profile in (n, y), used for pediments
     pediment(c, u, n, len, h, d){
       const up = new THREE.Vector3(0,1,0), hl = len/2;
       const P = (s, y, t) => c.clone().addScaledVector(u, s).addScaledVector(up, y).addScaledVector(n, t);

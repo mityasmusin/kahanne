@@ -103,7 +103,7 @@ export function buildPlaces({ P, camera }){
     F.posterBox(pArt[1], 8.2, 1.3); F.posterBox(pArt[4], 17.6, 1.3);
     list.push({ id:'kino-pioner', F }); }
 
-  { // «Мир», Kozlova 4A: КИНОТЕАТР — big red МИР — КІНАТЭАТР along the top, poster cases either side of the door
+  { // «Мир», Kozlova 4A: КИНОТЕАТР, big red МИР, КІНАТЭАТР along the top, poster cases either side of the door
     const F = frame(744.5, 283.8, .611, .791);
     F.sign(label('МИР', { font:'wide', col:'#d3352e', stroke:'#ffffff', sw:.05, px:150 }), 0, 5.55, .42, 1.9);
     const d = { font:'wide', col:'#2f3237', px:84 }; F.sign(label('КИНОТЕАТР', d), -7.4, 5.25, .42, .78); F.sign(label('КІНАТЭАТР', d), 7.4, 5.25, .42, .78);

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 export const CAFES = [
   { id:'centralny', n:'«Центральный» coffee bar', sign:'ЦЕНТРАЛЬНЫЙ', o:'Кафетэрый «Цэнтральны»', addr:'Independence Avenue 23',
     x:-623.5, y:-513.6, nx:.628, ny:-.778, bi:2460, col:'#7a1f2b', awn:['#7a1f2b','#f3e9d6'],
-    what:'The coffee bar in the «Центральный» food hall next to October Square — a Minsk institution. The shop has carried its name since 1977, and people still come for the "Oskar": coffee with raw egg whipped to a foam and a drop of cognac, drunk at the counter with a view of the avenue.' },
+    what:'The coffee bar in the «Центральный» food hall next to October Square, a Minsk institution. The shop has carried its name since 1977, and people still come for the "Oskar": coffee with raw egg whipped to a foam and a drop of cognac, drunk at the counter with a view of the avenue.' },
   { id:'lakomka', n:'«Лакомка»', sign:'ЛАКОМКА', o:'«Ласунка»', addr:'Independence Avenue 19',
     x:-835.6, y:-688.5, nx:.625, ny:-.781, bi:2492, col:'#b24a72', awn:['#d0668e','#fff3f7'],
     what:'A confectioner\'s shop with a coffee bar, one of about fifteen branches of the «Лакомка» chain: cakes and pastries by the counter, coffee to stay or take away.' },
@@ -18,7 +18,7 @@ export const CAFES = [
     what:'Old Belarusian cooking in rooms dressed like a 19th-century gentry manor, with house-made fruit and herb liqueurs. Rated 4.9 from more than three thousand reviews on Yandex Maps; in summer there is a terrace on the street.' },
   { id:'yanki', n:'«У Янки»', sign:'У ЯНКІ', o:'«У Янкі»', addr:'Karla Marksa Street 21',
     x:-921.8, y:-982.9, nx:.622, ny:-.783, bi:2497, col:'#2f5d3a', awn:['#2f5d3a','#f1ead8'],
-    what:'Belarusian home cooking — dumplings, draniki, sausages from the grill — and a summer terrace. Named among the best cafés of 2026 in the 2GIS awards.' },
+    what:'Belarusian home cooking (dumplings, draniki, sausages from the grill) and a summer terrace. Named among the best cafés of 2026 in the 2GIS awards.' },
 ];
 
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);

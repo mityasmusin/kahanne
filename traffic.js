@@ -1,10 +1,10 @@
 /* Street life: cars driving along the streets (yellow taxis, red, black, white, blue), yellow-blue trolleybuses
-   on the main roads, and people in coloured coats on sidewalks and squares — as in the paintings. */
+   on the main roads, and people in coloured coats on sidewalks and squares, as in the paintings. */
 import * as THREE from 'three';
 
 function boxG(w, h, d, x, y, z){ const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h/2, z); return g.toNonIndexed(); }
 function cylG(r, h, x, y, z, axleX){ const g = new THREE.CylinderGeometry(r, r, h, 7, 1, true); if (axleX) g.rotateZ(Math.PI/2); g.translate(x, y, z); return g.toNonIndexed(); }
-function paint(parts){            // parts: [geometry, [r,g,b]] — white parts take the instance colour
+function paint(parts){            // parts: [geometry, [r,g,b]]; white parts take the instance colour
   const pos = [], nor = [], col = [];
   for (const [g, c] of parts){ pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i=0;i<g.attributes.position.count;i++) col.push(...c); }
   const g = new THREE.BufferGeometry();

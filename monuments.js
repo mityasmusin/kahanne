@@ -334,7 +334,7 @@ export function buildMonuments(ctx){
     const shrink = inner.map(v => new THREE.Vector2(cx + (v.x-cx)*.9, cy + (v.y-cy)*.9));
     shp.holes.push(new THREE.Path(shrink.slice().reverse()));
     const rg = new THREE.ExtrudeGeometry(shp, { depth:.55, bevelEnabled:false }); rg.rotateX(-Math.PI/2);
-    // ExtrudeGeometry is built in data (x, y) — mapped to scene (x, z=-y) by the rotation and flip above
+    // ExtrudeGeometry is built in data (x, y), mapped to scene (x, z=-y) by the rotation and flip above
     // the basin sits on the ground at its lowest edge (it was built at height 0, so in the river valley it floated)
     const g0 = Math.min(...outer.map(v => P(v.x, v.y, 0).y));
     const rim = new THREE.Mesh(rg, rimMat); rim.position.y = g0; rim.receiveShadow = rim.castShadow = true; group.add(rim);

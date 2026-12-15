@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Independence Avenue, Minsk, in 3D</title>
 <meta name="claude:search" content="An interactive 3D map of central Minsk along Independence Avenue and Lenina, Karla Marksa, Kiselyova and Zakharova streets, built from OpenStreetMap with facade details: cornices, balconies, dormers, porticos, towers, monuments, lamps, fountains, a river with embankments and bridges, cars and people. A naive-painting style is the default, with realistic, map, night and paper-model looks and four seasons including snowy winter.">
-<meta name="description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
+<meta name="description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D: з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Мінск 🤍">
 <meta property="og:locale" content="be_BY">
 <meta property="og:url" content="https://kahanne.curlylabs.workers.dev/">
 <meta property="og:title" content="Мінск 🤍">
-<meta property="og:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
+<meta property="og:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D: з гісторыямі дамоў, снегам і агнямі, як у Мінску ў гэтую хвіліну.">
 <meta property="og:image" content="https://kahanne.curlylabs.workers.dev/og.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="ці то горад, ці то каханне">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Мінск 🤍">
-<meta name="twitter:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D — як у Мінску ў гэтую хвіліну.">
+<meta name="twitter:description" content="ці то горад, ці то каханне. Праспект Незалежнасці ў 3D, як у Мінску ў гэтую хвіліну.">
 <meta name="twitter:image" content="https://kahanne.curlylabs.workers.dev/og.jpg?v=2">
 <meta name="theme-color" content="#0e1219">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
@@ -1287,7 +1287,7 @@ function crownGeometry(kind, seed, coarse){
   }
   return g;
 }
-/* cartoon crown: one smooth, slightly uneven ball — the round "lollipop" trees of naive paintings. It replaces
+/* cartoon crown: one smooth, slightly uneven ball: the round "lollipop" trees of naive paintings. It replaces
    the lumpy leaf-clump crown while the cartoon style is on (fewer triangles, too). */
 function roundCrown(seed){
   const g = new THREE.SphereGeometry(1.04, 18, 12), p = g.attributes.position, v = new THREE.Vector3();
