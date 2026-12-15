@@ -2386,20 +2386,23 @@ function placesUI(){ $('#places').innerHTML = '';
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
 /* --- background music: one track, kahanne.mp3 next to the page, looping quietly. Where the file is missing the button never shows.
-   Browsers only let sound start after a touch or a key press, so the music begins with the visitor's first one, unless they
-   switched it off on an earlier visit. It fades in, stops while the tab is hidden, and the button remembers the choice. --- */
-var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45, resume:false };      // var: the texts are applied (and musicUi called) before this line is reached
-try { if (localStorage.getItem('music') === '0') MUSIC.want = false; } catch (_){ }
-function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && !MUSIC.el.paused; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
-function musicPlay(){ const a = MUSIC.el; if (!a) return; a.volume = 0; const p = a.play();
-  if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); a.volume = MUSIC.vol*k; if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }).catch(() => musicUi()); }
-function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = a.paused; try { localStorage.setItem('music', MUSIC.want ? '1' : '0'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); }
+   The music is on unless the visitor has switched it off (the button remembers). It starts by itself where the browser allows
+   that; most browsers only let sound begin after a touch, a click or a key press, and then it begins with the visitor's first
+   one. It fades in, and stops while the tab is hidden. --- */
+var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45 };      // var: the texts are applied (and musicUi called) before this line is reached
+try { if (localStorage.getItem('musicOff') === '1') MUSIC.want = false; } catch (_){ }
+function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && MUSIC.want; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
+function musicPlay(){ const a = MUSIC.el; if (!a || !a.paused) return; try { a.volume = 0; } catch (_){ }
+  let p; try { p = a.play(); } catch (_){ return; }
+  if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); try { a.volume = MUSIC.vol*k; } catch (_){ } if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }, () => {}); }
+function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = !MUSIC.want; try { localStorage.setItem('musicOff', MUSIC.want ? '0' : '1'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); musicUi(); }
 fetch(MUSIC.src, { method:'HEAD' }).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
-  const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'none'; a.addEventListener('play', musicUi); a.addEventListener('pause', musicUi);
-  $('#music').hidden = false; musicUi();
-  const first = e => { removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true); if (e.target?.closest?.('#music')) return; if (MUSIC.want && a.paused) musicPlay(); };
-  addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
-  document.addEventListener('visibilitychange', () => { if (document.hidden){ if (!a.paused){ MUSIC.resume = true; a.pause(); } } else if (MUSIC.resume){ MUSIC.resume = false; if (MUSIC.want) musicPlay(); } });
+  const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'none'; $('#music').hidden = false; musicUi();
+  // every touch, click and key press is a chance to start (or to start again after the tab was away); a touch only counts once the finger lifts
+  const kick = e => { if (e.target?.closest?.('#music')) return; if (MUSIC.want && a.paused && !document.hidden) musicPlay(); };
+  for (const t of ['pointerup', 'touchend', 'click', 'mousedown', 'keydown']) addEventListener(t, kick, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) a.pause(); else if (MUSIC.want) musicPlay(); });
+  if (MUSIC.want) musicPlay();
 }).catch(() => {});
 $('#music').addEventListener('click', musicToggle);
 $('#street').addEventListener('click', streetLevel); $('#run').addEventListener('click', () => { if (!walk) return; walk.setRun(!walk.run); walkUi(); }); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
