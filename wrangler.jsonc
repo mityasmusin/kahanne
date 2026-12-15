@@ -4,5 +4,12 @@
   "compatibility_date": "2026-12-08",
   "assets": {
     "directory": "."
-  }
+  },
+  // The site's own address. Setting routes would switch the workers.dev address off, so it is kept on explicitly:
+  // links to kahanne.curlylabs.workers.dev that are already out there keep working.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "kahanne.one", "custom_domain": true },
+    { "pattern": "www.kahanne.one", "custom_domain": true }
+  ]
 }
