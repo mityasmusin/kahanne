@@ -13,7 +13,7 @@ import * as THREE from 'three';
 
 export function buildWalk({ camera, controls, dom, scene, P, G, D, focusDist, keepIn, setNear, flyBack, canAuto, onMode, onMoved, blocks = [] }){
   const R = .8, EYE = 2.0, FOV = 62, NEAR = .6, CELL = 16, PC = 48, AHEAD = 12;
-  const W = { on:false, x:0, y:0, yaw:0, pitch:0, h:0, dest:null, hold:null, push:0, mx:0, my:0, fast:false, anim:null, noTap:false, still:0 };
+  const W = { on:false, x:0, y:0, yaw:0, pitch:0, h:0, dest:null, hold:null, push:0, mx:0, my:0, fast:false, run:false, anim:null, noTap:false, still:0 };      // run: the on-screen switch that does on a phone what Shift does on a keyboard
   const fov0 = camera.fov, near0 = camera.near, clamp = THREE.MathUtils.clamp, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let fovT = null;
 
@@ -92,11 +92,11 @@ export function buildWalk({ camera, controls, dom, scene, P, G, D, focusDist, ke
     if (mark.visible && !W.dest){ mark.material.opacity -= dt*3; if (mark.material.opacity <= 0) mark.visible = false; }
     if (!W.on) return;
     const fx = Math.sin(W.yaw), fy = Math.cos(W.yaw); let dx = 0, dy = 0;
-    if (W.mx || W.my){ const v = (W.fast ? 14 : 5)*dt/Math.hypot(W.mx, W.my); dx = (fx*W.my + fy*W.mx)*v; dy = (fy*W.my - fx*W.mx)*v; W.dest = null; }
+    if (W.mx || W.my){ const v = (W.fast || W.run ? 14 : 5)*dt/Math.hypot(W.mx, W.my); dx = (fx*W.my + fy*W.mx)*v; dy = (fy*W.my - fx*W.mx)*v; W.dest = null; }
     else if (W.hold){ const d = aim(W.hold.x, W.hold.y).direction, l = Math.hypot(d.x, d.z) || 1, off = (W.hold.x/innerWidth - .5)*2;      // held: walk towards the finger, and turn that way when it is off to one side
-      if (Math.abs(off) > .14) W.yaw += Math.sign(off)*(Math.abs(off) - .14)*1.7*dt; dx = d.x/l*6*dt; dy = -d.z/l*6*dt; W.dest = null; }
+      if (Math.abs(off) > .14) W.yaw += Math.sign(off)*(Math.abs(off) - .14)*1.7*dt; const v = (W.run ? 14 : 6)*dt; dx = d.x/l*v; dy = -d.z/l*v; W.dest = null; }
     else if (W.dest){ const ex = W.dest.x - W.x, ey = W.dest.y - W.y, l = Math.hypot(ex, ey);
-      if (l < .7) W.dest = null; else { const v = Math.min(9, 2.5 + l*1.3)*dt; dx = ex/l*Math.min(v, l); dy = ey/l*Math.min(v, l);
+      if (l < .7) W.dest = null; else { const v = Math.min(W.run ? 14 : 9, (W.run ? 4 : 2.5) + l*1.3)*dt; dx = ex/l*Math.min(v, l); dy = ey/l*Math.min(v, l);
         if (W.dest.turn && l > 3){ let d = Math.atan2(ex, ey) - W.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); W.yaw += clamp(d, -1.5*dt, 1.5*dt); } } }
     if (W.push){ const s = Math.sign(W.push)*Math.min(Math.abs(W.push), Math.max(7, Math.abs(W.push)*5)*dt); dx += fx*s; dy += fy*s; W.push -= s; if (Math.abs(W.push) < .02) W.push = 0; }
     if (dx || dy){ const x0 = W.x, y0 = W.y; move(dx, dy);
@@ -139,7 +139,7 @@ export function buildWalk({ camera, controls, dom, scene, P, G, D, focusDist, ke
     if (e.ctrlKey){ if (dy > 0){ outAcc += dy; if (outAcc > 45){ outAcc = 0; exit(); } } else { outAcc = 0; W.push = clamp(W.push - dy*.3, -40, 40); } return; }      // a pinch on a trackpad
     W.push = clamp(W.push - dy*.045, -40, 40); W.dest = null; }, { passive:false });
 
-  return { get on(){ return W.on; }, get noTap(){ return W.noTap; }, enter, exit, quit, frame, tap, free, blocked:(x, y) => !!inside(x, y), dbg:{ polys, segs, grid, pgrid },
+  return { get on(){ return W.on; }, get noTap(){ return W.noTap; }, get run(){ return W.run; }, setRun(v){ W.run = !!v; }, enter, exit, quit, frame, tap, free, blocked:(x, y) => !!inside(x, y), dbg:{ polys, segs, grid, pgrid },
     input(mx, my, fast){ W.mx = mx; W.my = my; W.fast = fast; },
     nudge(dAz, dPol, zoom){ W.yaw -= dAz*1.2; W.pitch = clamp(W.pitch + dPol*1.2, -.75, 1.25); if (zoom !== 1){ W.push += (1 - zoom)*6; W.dest = null; } onMoved(); },      // the on-screen arrows and Q E R F + −
     north(){ W.dest = null; W.yaw = Math.atan2(Math.sin(W.yaw), Math.cos(W.yaw)); const from = W.yaw, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0)/500); W.yaw = from*(1 - (1 - (1 - k)**3)); if (k < 1 && W.on) requestAnimationFrame(step); }; step(); },

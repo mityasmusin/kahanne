@@ -58,6 +58,8 @@ body.touring #tourSkip{display:block}
 <style>
 #map{position:fixed;inset:0;touch-action:none}
 #map canvas{display:block}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#card,#card *,#toast,#toast *,input,textarea{-webkit-user-select:text;user-select:text}#card a{-webkit-touch-callout:default}
 #top{z-index:2;position:fixed;left:16px;top:16px;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(8px);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
 #head{display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px}
 /* the switch between the city as it is this minute and the sunny day: a pill of two buttons, top right (under the title on narrow screens) */
@@ -65,7 +67,7 @@ body.touring #tourSkip{display:block}
 #now button{display:flex;align-items:center;gap:8px;min-width:0;min-height:42px;padding:6px 16px;border:0;border-radius:999px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s}
 #now button[aria-pressed=false]:hover{background:light-dark(#efe9df,#262a33)}
 #now button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none;cursor:default}
-#street[aria-pressed=true]{background:var(--ink);color:var(--bg)}body.walking canvas{cursor:grab}body.walking canvas:active{cursor:grabbing}
+#street[aria-pressed=true],#run[aria-pressed=true]{background:var(--ink);color:var(--bg)}#nav #run{display:none}body.walking #nav #run{display:grid}body.walking canvas{cursor:grab}body.walking canvas:active{cursor:grabbing}
 #now .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #now b{font-weight:700;font-variant-numeric:tabular-nums}
 #now i{flex:none;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55}
@@ -199,6 +201,7 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
   <button data-a="zo" title="Zoom out (−)" aria-label="Zoom out">−</button>
   <div class="gap"></div>
   <button id="street" title="Street level (V)" aria-label="Drop to street level"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="5.5" r="2.6" fill="currentColor"/><path d="M6.5 20v-7.5a4.5 4.5 0 0 1 9 0V20z" fill="currentColor"/></svg></button>
+  <button id="run" title="Run (Shift)" aria-label="Run" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="14.4" cy="3.9" r="2.2" fill="currentColor"/><path d="M12.9 7.9 10 13.2l3.9 2.3-.9 4.7M10 13.2l-2.6 3.3-4 .2M12.9 7.9l3.4 2.3 2.6-1.300M12.9 7.9 8.800 8.300 7 11.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="over" title="Overview (O)" aria-label="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="tourBtn" title="Play the tour (T)" aria-label="Play the flyover tour"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 4.5v13l11-6.5z" fill="currentColor"/></svg></button>
   <button id="share" title="Share this view (C)" aria-label="Share this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 14V3.500M7 7.300l4-4 4 4M5.500 11v6.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1925,6 +1928,8 @@ function select(sel){
   }
 }
 
+// a long press is how you keep walking on a phone, so it must never select the page's text; cards, toasts and fields stay selectable
+document.addEventListener('selectstart', e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!el?.closest('#card, #toast, input, textarea')) e.preventDefault(); });
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = null;
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
@@ -2376,7 +2381,7 @@ function placesUI(){ $('#places').innerHTML = '';
     bt.addEventListener('click', () => tmOpen()); $('#places').append(bt); }
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
-$('#street').addEventListener('click', streetLevel); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
+$('#street').addEventListener('click', streetLevel); $('#run').addEventListener('click', () => { if (!walk) return; walk.setRun(!walk.run); walkUi(); }); $('#over').addEventListener('click', overview); $('#share').addEventListener('click', shareView);
 $('#tmPlay').addEventListener('click', () => tmPlay(!TM.playing)); $('#tmClose').addEventListener('click', tmClose);
 { const r = $('#tmRange'); r.addEventListener('input', () => { TM.playing = false; TM.playAt = 0; TM.year = +r.value; tmUI(); syncHash(); });
   r.addEventListener('pointerdown', () => { TM.drag = true; }); for (const ev of ['pointerup', 'pointercancel', 'change', 'blur']) r.addEventListener(ev, () => { TM.drag = false; }); }
@@ -2388,8 +2393,9 @@ function walkKeep(x, y){ let best = null, bd = 1e18; const cl = THREE.MathUtils.
   for (const r of FOC){ const px = x-r.cx, py = y-r.cy, a = cl(px*r.ux+py*r.uy, -r.hl-150, r.hl+150), b = cl(px*r.wx+py*r.wy, -r.hw-150, r.hw+150), qx = r.cx + a*r.ux + b*r.wx, qy = r.cy + a*r.uy + b*r.wy, d = (qx-x)**2 + (qy-y)**2; if (d < bd){ bd = d; best = [qx, qy]; } }
   return best || [x, y]; }
 function walkUi(on = !!walk?.on, hint = false){ document.body.classList.toggle('walking', on); const b = $('#street'); if (b){ b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.walkoff' : 'nav.street'); b.setAttribute('aria-label', b.title); }
+  const rb = $('#run'); if (rb){ rb.setAttribute('aria-pressed', !!walk?.run); rb.title = tr('nav.run').replace(matchMedia('(hover: none)').matches ? ' (Shift)' : '', ''); rb.setAttribute('aria-label', rb.title); }
   const hp = $('#help'); if (hp) hp.textContent = tr(on ? 'walk.hint.mouse' : 'help');
-  if (on && hint){ let n = 0; try { n = +localStorage.getItem('walkHint') || 0; localStorage.setItem('walkHint', n + 1); } catch (_){ } if (n < 3) toast(esc(tr(touchOnly ? 'walk.hint.touch' : 'walk.hint.mouse')), 8000); } }
+  if (on && hint){ let n = 0; try { n = +localStorage.getItem('walkHint2') || 0; localStorage.setItem('walkHint2', n + 1); } catch (_){ } if (n < 2) toast(esc(tr(touchOnly ? 'walk.hint.touch' : 'walk.hint.mouse')), 8000); } }
 async function shareView(){
   const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
   // on a phone: the system's own sheet (Telegram, WhatsApp, Messages...); elsewhere the link is copied and shown
