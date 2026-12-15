@@ -35,26 +35,26 @@ export function buildCritters({ P, P0, G, D, BASE, CLS, personGeometry, tint, ca
       if (eave > 9 && eave < 34 && L > 14 && hash(bi*3.91 + i*1.37) < .05) perches.push({ ax, ay, dx, dy, L, nx, ny, z:base + eave, key:bi + i*.37 });
       const cnt = bayW ? Math.max(1, Math.round(L/bayW)) : Math.round(L/3.3); if (cnt < 2 || floors < 1 || c === 5 || c === 7) continue;
       const lox = LOX[c], barred = c < 3.5 || c === 6, bay = L/cnt, paneW = barred ? (.47 - lox)*bay : (1 - 2*lox)*bay*.45; if (paneW < .42) continue;
-      for (let k=0;k<cnt;k++) for (let f=1; f<=Math.min(3, floors); f++){ const key = bi*7.13 + i*3.7 + k*1.9 + f*.61; if (hash(key) > .02) continue;
+      for (let k=0;k<cnt;k++) for (let f=1; f<=Math.min(3, floors); f++){ const key = bi*7.13 + i*3.7 + k*1.9 + f*.61; if (hash(key) > .035) continue;
         const rt = hash(key + 1.7) < .5, u = (k + (barred ? (rt ? (1.53 - lox)/2 : (lox + .47)/2) : lox + (1 - 2*lox)*(rt ? .73 : .27)))/cnt;
         spots.push({ x:ax + dx*u, y:ay + dy*u, z:base + gH + (f - 1 + LOY[c])*fl, nx, ny, key, bi, paneW }); } }
   });
   // not too many, and never two in neighbouring windows
-  const kept = []; for (const c of spots.sort((a, b) => hash(a.key + .5) - hash(b.key + .5))){ if (kept.length >= 60) break;
-    if (kept.some(k => Math.hypot(k.x - c.x, k.y - c.y) < 14) || kept.filter(k => k.bi === c.bi).length >= 2) continue; kept.push(c); }
+  const kept = []; for (const c of spots.sort((a, b) => hash(a.key + .5) - hash(b.key + .5))){ if (kept.length >= 110) break;
+    if (kept.some(k => Math.hypot(k.x - c.x, k.y - c.y) < 11) || kept.filter(k => k.bi === c.bi).length >= 2) continue; kept.push(c); }
   const ear = (x, y, z) => new THREE.ConeGeometry(.05, .11, 5).translate(x, y, z);
   // pressed flat against the glass: a quarter as deep as a real cat, with the shading of the round one
   const flat = g => { const K = .22, p = g.attributes.position, n = g.attributes.normal, nv = new THREE.Vector3(); let z0 = 1e9; for (let i=0;i<p.count;i++) z0 = Math.min(z0, p.getZ(i));
     for (let i=0;i<p.count;i++){ p.setZ(i, (p.getZ(i) - z0)*K); nv.set(n.getX(i), n.getY(i), n.getZ(i)/K).normalize(); n.setXYZ(i, nv.x, nv.y, nv.z); } return g; };
   const sitGeo = flat(paint([[ball(1, .16, .2, .17, 0, .2, .12), W], [ball(1, .11, .15, .09, 0, .14, .23), W], [ball(.115, 1, .95, 1, 0, .45, .2), W],
-    [ear(.07, .57, .19), W], [ear(-.07, .57, .19), W], [rod([.1, .04, .08], [.3, .035, .16], .03), W], [rod([.3, .035, .16], [.24, .035, .27], .028, .02), W]]));
+    [ear(.07, .57, .19), W], [ear(-.07, .57, .19), W], [rod([.12, .04, .1], [.2, .07, .1], .032), W], [rod([.2, .07, .1], [.21, .2, .1], .03, .022), W]]));      // the tail curls up beside it, so the whole cat stays narrow enough for one pane
   const loafGeo = flat(paint([[ball(1, .27, .13, .15, 0, .13, .15), W], [ball(.11, 1, .95, 1, .25, .2, .17), W], [ear(.31, .31, .17), W], [ear(.2, .31, .17), W]]));
   const FUR = [0xd9812b, 0x1f1d1c, 0x8a8d91, 0xf1eee6, 0x7a5a3a, 0xe2c79a, 0x5f6670, 0xc96f2a];
   // [geometry, how wide it is, how far its middle is from its own origin]: a loafing cat needs a wider pane than a sitting one
-  const POSE = { sit:[sitGeo, .5, .085], loaf:[loafGeo, .64, .045] };
+  const POSE = { sit:[sitGeo, .4, .035], loaf:[loafGeo, .64, .045] };
   for (const c of kept) c.pose = (hash(c.key + 2.2) > .68 && .82*c.paneW/.64 >= .78) ? 'loaf' : 'sit';
   for (const name of ['sit', 'loaf']){ const [geo, span, mid] = POSE[name], list = kept.filter(c => c.pose === name), im = inst(geo, list.length); im.userData.anim = false;
-    list.forEach((c, i) => { const yaw = yawTo(c.nx, c.ny), k = Math.min(name === 'sit' ? 1.25 : 1.1, .82*c.paneW/span), sx = -mid*k;      // sx: slid along the wall so that cat and tail sit in the middle of the pane
+    list.forEach((c, i) => { const yaw = yawTo(c.nx, c.ny), k = Math.min(name === 'sit' ? 1.4 : 1.15, .84*c.paneW/span), sx = -mid*k;      // sx: slid along the wall so that cat and tail sit in the middle of the pane
       q.setFromAxisAngle(up, yaw); M.compose(P0(c.x + Math.cos(yaw)*sx + c.nx*.012, c.y + Math.sin(yaw)*sx + c.ny*.012, c.z + .01), q, s.setScalar(k)); im.setMatrixAt(i, M);
       im.setColorAt(i, col.set(FUR[Math.floor(hash(c.key + 7)*FUR.length)])); });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; cats.add(im); }

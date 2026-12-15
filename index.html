@@ -2106,7 +2106,7 @@ async function load(){
     flyBack:(x, y, b) => { controls.target.copy(P(x, y, 0)); flyView(x, y, 170, b, 34, 950); },
     onMode:on => { if (on) walkBack = null; walkUi(on, true); }, onMoved:() => syncHash(), blocks:plc?.blocks });
   // cats on window sills, pigeons, birds on the eaves and in the sky, dogs out for a walk (critters.js); built after the walker, whose map of solid things keeps them out of walls and water
-  crit = buildCritters({ P, P0, G, D, BASE, CLS, personGeometry, tint:tintWhiteOnly, camera, blocked:(x, y) => walk.blocked(x, y) }); scene.add(crit.group); crit.group.children.forEach(g => { if (g !== crit.catGroup) liftPeople(g); }); window.__crit = crit;      // the cats are indoors: no night lift for them, so a cat in a lamp-lit window stays a dark shape
+  crit = buildCritters({ P, P0, G, D, BASE, CLS, personGeometry, tint:tintWhiteOnly, camera, blocked:(x, y) => walk.blocked(x, y) }); scene.add(crit.group); liftPeople(crit.group); window.__crit = crit;
   // start at Independence Square, looking north-east up the avenue
   const [tx,ty] = fromLL(27.5530, 53.8985), [ux,uy] = D.meta.axis;
   controls.target.copy(P(tx,ty,0));
