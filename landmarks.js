@@ -350,6 +350,11 @@ function palace(){
   const ry0 = ey + 2.9, ph = 5.4;
   B.gable(2*hw + 1, ph, L + 1.1, 0, ry0, -L/2 - .05, ROOF);
   for (const [z, ry] of [[.3, 0], [-L - .4, Math.PI]]){ B.gable(2*hw + 1.1, ph + .05, .7, 0, ry0, z, LT, ry); B.gable(2*hw - 4.4, ph - 1.1, .3, 0, ry0 + .3, z + (ry ? -.25 : .25), SC, ry); }
+  // long sides (building review of 17 December 2026): an attic row of small square windows in the frieze, one per bay, and three low
+  // pediments with a round window in each rising over the cornice, at the middle and 20 m either side of it (seen from the avenue)
+  for (const s of [-1, 1]){ const ry = s*Math.PI/2;
+    for (let i=1;i<nSide;i++) B.win(s*(hw - .38), ey + 1.2, z0 + dz*(i - .5), 1.0, .85, ry, { frame:LT, glass:GL });
+    for (const z of [-L/2 - 20, -L/2, -L/2 + 20]){ B.gable(13, 3.0, 3.0, s*(hw - 1.0), ry0, z, LT, ry); B.disc(.8, .2, s*(hw + .55), ry0 + 1.1, z, ry, GL); } }
   // relief figures in the front pediment
   for (const [x, h] of [[0, 2.9], [-2.2, 2.4], [2.2, 2.4], [-4.6, 1.9], [4.6, 1.9], [-7.2, 1.4], [7.2, 1.4], [-10, .9], [10, .9]]){ B.box(.9, h, .35, x, ry0 + .4, .8, LT); B.cyl(.3, .3, .5, x, ry0 + .4 + h, .8, LT, 8); }
   // sculpture groups on the roof line, front and back
