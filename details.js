@@ -568,10 +568,12 @@ export function buildDetails(ctx){
       const nCol = portico ? +portico.slice(7) : Math.max(6, Math.round(main.L*.8/3.2));
       const span = Math.min(main.L*.85, (nCol-1)*3.1 + 1.2);
       const puF = [...feats].find(f => f === 'portico_upper' || f.startsWith('portico_upper:'));   // 'portico_upper:N' = the portico stands on the lowest N floors (default 1)
-      const up0 = puF ? flY(Math.max(1, +puF.split(':')[1] || 1)) - Math.max(mh,0) : 0;   // portico standing on the rusticated ground floor
+      // 'portico_on:N' = the columns rise from the top of floor N on a shallow balustraded ledge, with plain wall below (No. 36, review of 17 December 2026)
+      const poF = [...feats].find(f => f.startsWith('portico_on:')), onN = poF ? Math.max(1, +poF.slice(11) || 1) : 0;
+      const up0 = onN ? flY(onN) - Math.max(mh,0) - .9 : puF ? flY(Math.max(1, +puF.split(':')[1] || 1)) - Math.max(mh,0) : 0;   // portico standing on the rusticated ground floor
       const colH = portico ? Math.max(5, Math.min(H - 2.2 - up0, 18)) : Math.min(8, H*.5, 16);
       const mid = new THREE.Vector2().lerpVectors(main.p, main.q, .5);
-      const front = 2.6;
+      const front = onN ? 1.1 : 2.6;
       for (let k=0;k<nCol;k++){
         const s = -span/2 + .6 + k*(span-1.2)/(nCol-1);
         const c2 = mid.clone().addScaledVector(new THREE.Vector2(main.u.x, -main.u.z), s);
@@ -579,10 +581,13 @@ export function buildDetails(ctx){
         inst.column.push([base, colH, .42*Math.max(1, colH/10), bi]);
       }
       // stylobate steps, entablature and pediment
-      B.begin(up0 > 2 ? 2 : 1, bi, id);   // a raised portico stands on a rusticated stone base in the plinth colour
+      B.begin(up0 > 2 && !onN ? 2 : 1, bi, id);   // a raised portico stands on a rusticated stone base in the plinth colour
       const c0 = P(mid.x, mid.y, Math.max(mh,0)).addScaledVector(main.n, front*.6);
-      B.box(c0, main.u, main.n, span + 1.2, .9 + up0, front*1.5);
-      if (up0 > 2){ B.end(); B.begin(6, bi, id);
+      if (onN){ B.box(c0.clone().add(new THREE.Vector3(0, up0 + .45, 0)), main.u, main.n, span + 1.2, .45, front*1.5);
+        const e0 = c0.clone().addScaledVector(main.u, -(span/2 + .5)).addScaledVector(main.n, front*.7), e1 = c0.clone().addScaledVector(main.u, span/2 + .5).addScaledVector(main.n, front*.7);
+        balRuns.push([e0.x, -e0.z, e1.x, -e1.z, Math.max(mh,0) + up0 + .9, 1.0, bi]); }
+      else B.box(c0, main.u, main.n, span + 1.2, .9 + up0, front*1.5);
+      if (up0 > 2 && !onN){ B.end(); B.begin(6, bi, id);
         for (let k=0;k<nCol-1;k++){ const s = -span/2 + .6 + (k+.5)*(span-1.2)/(nCol-1);
           const c3 = P(mid.x, mid.y, Math.max(mh,0) + .9).addScaledVector(main.n, front*.6 + front*.75 + .03).addScaledVector(main.u, s);
           const dw = Math.min(2.2, (span-1.2)/(nCol-1)*.5), dh = up0*.72, rr = dw/2;
@@ -1094,7 +1099,7 @@ export function buildDetails(ctx){
       const [V, RT] = D.roofs[ri];
       const vv = (i) => new THREE.Vector3(V[3*i], V[3*i+1], V[3*i+2]);
       let maxZ = 0; for (let i=2;i<V.length;i+=3) maxZ = Math.max(maxZ, V[i]);
-      const dormerOK = (cls === 'S' || cls === 'H' || cls === 'V') && maxZ > 2.2;
+      const dormerOK = (cls === 'S' || cls === 'H' || cls === 'V') && maxZ > 2.2 && !feats.has('nodormers');   // 'nodormers': chimneys but no dormers (No. 33)
       const ridge = [];
       for (let t=0;t<RT.length;t+=3){
         const A = vv(RT[t]), Bq = vv(RT[t+1]), C = vv(RT[t+2]);
