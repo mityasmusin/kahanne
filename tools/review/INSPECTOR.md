@@ -51,6 +51,10 @@ Then check:
   rhythm (spacing and size, not exact counts), ground floor, roofline, colour family.
 - In the oblique picture: anything floating, cut through, misplaced or broken. If the oblique picture does not show this
   building at all, say so: the picture must be taken again before a verdict.
+- Openings: look closely (crop and enlarge) at every arch, arched window, loggia, recess, passage and doorway on the map.
+  None of them is ever a black hole in reality: a window is glass with a frame, a loggia or recess is a wall in shade
+  with a door and windows in it, a carriage passage shows daylight at its far end, a doorway has a door. An opening
+  drawn as a flat black or near-black patch is wrong, however well placed it is.
 
 ## Step 3. The bar: recognisable
 
@@ -62,6 +66,7 @@ BLOCKING (any one means FAIL):
 - an invented element that the panorama clearly shows is not there
 - floors off by more than one, or the wrong kind of roof (pitched against flat) where the panorama shows the roof
 - broken geometry in the oblique view
+- any arch, window, loggia, recess, passage or doorway drawn as a black or near-black hole (see Step 2, Openings)
 
 NOT BLOCKING (write them as NOTES, they never cause a FAIL):
 - the exact shape of a feature that is present and in the right place (a dome a little too tall, columns drawn as flat
@@ -83,6 +88,7 @@ GRADE
 - feature 2: ...
 - invented elements: none | list (and unverified: none | list)
 - floors / windows / ground floor / roofline / colour: one line each, OK or the problem
+- openings: OK | list the ones drawn as black holes
 - oblique view: OK | problem | does not show the building
 
 VERDICT: PASS | FAIL | RETAKE (only when a picture does not show the building)
