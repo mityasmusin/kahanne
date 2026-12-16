@@ -294,6 +294,9 @@ export function buildDetails(ctx){
         if (cls === 'S' && H > 14 && mh < 1) band(flY(2) - .05, flY(2) + .1, .08, 1);
       }
       if (feats.has('attic')) band(eave, eave + 1.4, .05, 0);
+      // 'belts:A+B' = string courses round the house at the top of floors A, B, … (review of 17 December 2026, No. 28)
+      const blF = [...feats].find(f => f.startsWith('belts:'));
+      if (blF) for (const k of blF.slice(6).split('+').map(Number)) if (k >= 1 && flY(k) < eave - 1) band(flY(k) - .08, flY(k) + .16, .1, 1);
     }
 
     /* --- per facing edge: pilasters, balconies, awnings --- */
@@ -376,10 +379,12 @@ export function buildDetails(ctx){
       if (balList && floors >= 3){
         // surveyed balcony stacks: listed bays of the main facade, every upper floor but the top one
         if (ed === mainEd){
+          const balFl = (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })();
           const nb = Math.max(1, Math.round(ed.L / (bayWs || 3.3))), bw2 = ed.L / nb;
           for (const k of balList){ if (k >= nb) continue;
             const c2 = at((k+.5)*bw2);
             for (let f=1; f<floors-1; f++){ const y = flY(f); if (y > eave - 2) continue;
+              if (balFl && !balFl.includes(f + 1)) continue;   // 'balfloors:3+5' = the stacks have balconies on floors 3 and 5 only
               inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); } }
           if (feats.has('loggiaframes')){
             // deep loggia stacks framed in stone (No. 14): piers up the sides of each run of balcony bays, an arch over each bay at the top
