@@ -905,23 +905,25 @@ export function buildDetails(ctx){
          a drum, a dark onion dome and a cross on top; a few narrow arched windows run round its upper part.
          'gablebay@x/y:W:D' = a white bay W metres wide standing D metres forward of the nearest wall, from the ground to above
          the eaves, ending in a rounded gable, with an arched window on each upper floor and an arched doorway at its foot. */
-      for (const [pt, r0, h0] of all('onion')){ const [x, y] = xy(pt), R = +r0 || 2.6, Ht = eave + (+h0 || 3), c0 = P(x, y, z0);
+      // 'onion@x/y:R:H:d' = the same tower with a plain round dome and a short finial instead of the onion and cross (Savetskaya 19)
+      for (const [pt, r0, h0, k0] of all('onion')){ const [x, y] = xy(pt), R = +r0 || 2.6, Ht = eave + (+h0 || 3), c0 = P(x, y, z0), plain = k0 === 'd';
         B.begin(0, bi, id); B.cylinder(c0, R, Ht - z0, 16); B.end();
         B.begin(1, bi, id); B.cylinder(P(x, y, Ht), R + .3, .45, 16); B.cylinder(P(x, y, z0), R + .2, .9, 16); B.end();
         B.begin(6, bi, id);
         for (let k=0;k<6;k++){ const a = k/6*Math.PI*2, nn = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), uu = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
           for (const yy of [eave - 2.6, Math.max(z0 + 2.5, eave - 6.6)]) B.box(P(x, y, yy).addScaledVector(nn, R + .02), uu, nn, .7, 1.7, .08); }
         B.end();
-        const Rd = R*.62, d0 = Ht + .45;
-        B.begin(0, bi, id); B.cylinder(P(x, y, d0), Rd, 1.4, 14); B.end();
+        const Rd = plain ? R*.9 : R*.62, d0 = Ht + .45;
+        B.begin(0, bi, id); B.cylinder(P(x, y, d0), Rd, plain ? .6 : 1.4, 14); B.end();
         // onion: a lathe of rings bulging out past the drum and drawing to a point
-        const prof = [[.9, 0], [1.18, .28], [1.2, .5], [1.0, .72], [.55, .9], [.18, 1.02], [0, 1.12]], hD = Rd*2.4, base = d0 + 1.4;
-        B.begin(4, bi, id);
+        const prof = plain ? [[1.25, 0], [1.2, .2], [1.05, .4], [.8, .58], [.45, .7], [0, .76]] : [[.9, 0], [1.18, .28], [1.2, .5], [1.0, .72], [.55, .9], [.18, 1.02], [0, 1.12]], hD = Rd*(plain ? 1.6 : 2.4), base = d0 + (plain ? .6 : 1.4);
+        B.begin(plain ? 3 : 4, bi, id);
         for (let j=0;j<prof.length-1;j++) for (let k=0;k<16;k++){ const a0 = k/16*Math.PI*2, a1 = (k+1)/16*Math.PI*2;
           const Q = (p, a) => P(x, y, base + p[1]*hD).add(new THREE.Vector3(Math.cos(a)*p[0]*Rd, 0, Math.sin(a)*p[0]*Rd));
           B.quad(Q(prof[j], a0), Q(prof[j+1], a0), Q(prof[j+1], a1), Q(prof[j], a1)); }
-        const top = base + 1.12*hD, ux = new THREE.Vector3(1, 0, 0), nz = new THREE.Vector3(0, 0, 1);
-        B.box(P(x, y, top), ux, nz, .14, 2.0, .14); B.box(P(x, y, top + 1.25), ux, nz, 1.0, .14, .14); B.box(P(x, y, top + .55), ux, nz, .6, .12, .14);
+        const top = base + prof[prof.length-1][1]*hD, ux = new THREE.Vector3(1, 0, 0), nz = new THREE.Vector3(0, 0, 1);
+        if (plain) B.cylinder(P(x, y, top), .12, 1.4, 6, .03);
+        else { B.box(P(x, y, top), ux, nz, .14, 2.0, .14); B.box(P(x, y, top + 1.25), ux, nz, 1.0, .14, .14); B.box(P(x, y, top + .55), ux, nz, .6, .12, .14); }
         B.end();
       }
       for (const [pt, w0, d0] of all('gablebay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 5, Dp = +d0 || .8, r = W/2;
@@ -970,27 +972,38 @@ export function buildDetails(ctx){
       // 'pedbay@x/y:W:D' = a bay W metres wide standing D metres forward of the nearest wall, rising one storey above the eaves to a
       // triangular pediment, with a two-storey arched passage at its foot and a balcony across it on the floor under the top one
       // (Lenina St 5, review of 17 December 2026)
-      for (const [pt, w0, d0] of all('pedbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 11, Dp = +d0 || .7, Hx = fl + .4;
-        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0, yp = flY(2) - z0;
-        B.begin(0, bi, id); B.box(Pt(0, yp, Dp/2), s.u, s.n, W, Hb + Hx - yp, Dp); B.box(Pt(0, Hb - .2, -1.2), s.u, s.n, W, Hx + .2, 2.4); B.end();
+      // options (4th field): 'n' = no passage, the bay stands from the ground with a doorway at its foot; 'aF' = the middle window of floor F
+      // (default 2) is a tall arched window with a balcony under it; 'l' = low: the bay stops at the eaves under a small gable
+      // (Savetskaya 17 and 19, review of 17 December 2026)
+      for (const [pt, w0, d0, o0] of all('pedbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 11, Dp = +d0 || .7, opt = o0 || '', low = opt.includes('l'), Hx = low ? 0 : fl + .4;
+        const noPass = opt.includes('n'), am = /a(\d)?/.exec(opt), archMid = !!am, archF = am ? Math.max(1, (+am[1] || 2) - 1) : -1;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0, yp = noPass ? 0 : flY(2) - z0;
+        B.begin(0, bi, id); B.box(Pt(0, yp, Dp/2), s.u, s.n, W, Hb + Hx - yp, Dp); if (!low) B.box(Pt(0, Hb - .2, -1.2), s.u, s.n, W, Hx + .2, 2.4); B.end();
         B.begin(1, bi, id);
         for (const sx of [-1, 1]) B.box(Pt(sx*(W/2 - .3), 0, Dp/2 + .08), s.u, s.n, .6, Hb + Hx, Dp + .16);
-        B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); B.pediment(Pt(0, Hb + Hx + .45, -.6), s.u, s.n, W + .6, Math.min(3.2, W*.26), Dp + 1.0);
-        for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1);
+        B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); B.pediment(Pt(0, Hb + Hx + .45, low ? Dp - .5 : -.6), s.u, s.n, W + .6, Math.min(low ? 1.6 : 3.2, W*.26), low ? .5 : Dp + 1.0);
+        if (!low) for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1);
         B.end();
-        const nW = Math.max(2, Math.round(W/3.4));
-        for (let f=2; f<=floors; f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
+        let nW = Math.max(2, Math.round(W/3.4)); if (archMid && nW % 2 === 0) nW = nW === 2 ? 1 : nW + 1;   // an odd count, so the arched window has a middle place
+        for (let f=(noPass ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
           for (let k=0;k<nW;k++){ const sx = (k - (nW-1)/2)*(W/nW);   // framed windows on every floor of the bay, its own storey above the eaves included
+            if (archMid && f === archF && k === (nW-1)/2){ const ww = 1.6, ah = fh*.72, rr = ww/2;   // the tall arched window
+              B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.12 - .18, Dp + .01), s.u, s.n, ww + .36, ah - rr + .18, .03); archBand(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .02), s.u, s.n, rr, rr + .18, 10); B.end();
+              B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.12, Dp + .03), s.u, s.n, ww, ah - rr, .03);
+              for (let q=0;q<10;q++){ const a0 = Math.PI*q/10, a1 = Math.PI*(q+1)/10; B.tri(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .035), Pt(sx + Math.cos(a0)*rr, y0 + fh*.12 + ah - rr + Math.sin(a0)*rr, Dp + .035), Pt(sx + Math.cos(a1)*rr, y0 + fh*.12 + ah - rr + Math.sin(a1)*rr, Dp + .035), s.n.clone()); }
+              B.end(); continue; }
             B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.24 - .18, Dp + .01), s.u, s.n, 1.66, hh + .36, .03); B.end();
             B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
+        if (noPass){ B.begin(1, bi, id); B.box(Pt(0, 0, Dp + .02), s.u, s.n, 2.3, 3.0, .08); B.end(); B.begin(4, bi, id); B.box(Pt(0, .1, Dp + .07), s.u, s.n, 1.6, 2.7, .04); B.end();
+          if (archMid && !low){ const bc1 = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp); inst.balcony.push([bc1.x, bc1.y, flY(archF), s.u, s.n, 2.4, bi]); inst.rail.push([bc1.x, bc1.y, flY(archF) + .12, s.u, s.n, 2.4, bi]); } }
         // passage arch through the two lowest floors
-        const r = Math.min(2.4, W*.22), rise = yp - .4 - r;
+        if (!noPass){ const r = Math.min(2.4, W*.22), rise = yp - .4 - r;
         B.begin(1, bi, id); B.box(Pt(0, 0, .12), s.u, s.n, 2*r + 1.4, yp - .1, .2); B.end();
         B.begin(4, bi, id); B.quad(Pt(-r, 0, .24), Pt(r, 0, .24), Pt(r, rise, .24), Pt(-r, rise, .24), s.n.clone());
         for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(0, rise, .24), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .24), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .24), s.n.clone()); }
-        B.end();
+        B.end(); }
         const bc = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp), yb = flY(floors - 2);
-        inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]);
+        if (!low){ inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]); }
       }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
