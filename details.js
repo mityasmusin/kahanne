@@ -537,6 +537,17 @@ export function buildDetails(ctx){
           B.pediment(P(c2.x, c2.y, y + .37 + hh*.78).addScaledVector(ed.n, .02), ed.u, ed.n, bayW*.86, .6, .24); }
         B.end();
       }
+      /* from the night review of 17 December 2026 (Kamsamolskaya 30):
+         'archhoods:F[+F…]' = a round-headed hood over every window of the listed floors (ground floor = 1) on the facing walls:
+         a tympanum standing a little forward of the wall, springing from the window head, framed by an archivolt */
+      const ahF = tok('archhoods');
+      if (ahF && win && floors >= 2){
+        for (const F of ahF.split('+').map(Number)){ if (!(F >= 1 && F <= floors)) continue;
+          const y0 = flY(F - 1), fh = (F < floors ? flY(F) : eave - .75) - y0, yT = y0 + fh*.8, r = Math.min(bayW*.24 + .2, fh*.36);
+          for (let k=0;k<cnt;k++){ const c2 = at((k+.5)*bayW), cc = P(c2.x, c2.y, yT).addScaledVector(ed.n, .05);
+            B.begin(0, bi, id); archFace(cc, ed.u, ed.n, r, 0, 10); B.end();
+            B.begin(1, bi, id); archBand(cc.clone().addScaledVector(ed.n, .02), ed.u, ed.n, r, r + .2, 10);
+              B.box(cc.clone().addScaledVector(ed.n, -.03), ed.u, ed.n, 2*r + .5, .14, .12); B.end(); } } }
       // 'bigwin:A-B:a' = one tall arched window per bay spanning floors A to B (National Bank);
       // 'bigwin:A-B:r' = one wide three-part window per bay on each of floors A to B (GUM). A wall patch hides the painted windows behind.
       const bigw = tok('bigwin');
