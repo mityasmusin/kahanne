@@ -1017,6 +1017,40 @@ export function buildDetails(ctx){
         for (let f = fa; f < fb; f++){ const c2 = new THREE.Vector2(mid.x, mid.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), .5);
           inst.rail.push([c2.x, c2.y, flY(f) + .15, s.u, s.n, L - 1.4, bi]); }
       }
+      // 'cornerbal@x/y:F[:D[:O[:X]]]' = one wide balcony across the nearest wall (a cut corner, say) on floor F, D metres deep (default 1.05),
+      // standing O metres forward of the wall (on a 'cornerpil' block, say) and wrapping X metres onto each neighbouring wall,
+      // its slab on stone brackets under an iron railing, the painted window of that floor serving as its door (Kamunistychnaya 4, night review of 17 December 2026)
+      for (const [pt, f0, d0, o0, x0] of all('cornerbal')){ const [x, y] = xy(pt), s0 = edgeAt(x, y); if (!s0) continue;
+        const O = +o0 || 0, s = { ...s0, c: s0.c.clone().addScaledVector(new THREE.Vector2(s0.n.x, -s0.n.z), O) };
+        const F = Math.max(2, +f0 || 3), yB = flY(F - 1), D2 = +d0 || 1.05, W = s.L + .6, Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        // X: the balcony wraps round, X metres onto each neighbouring wall
+        const X = +x0 || 0; if (X > 0) for (const ed of edges){ if (ed.L < X + 1) continue; const a = s0.c, near = (v) => Math.min(v.distanceTo(new THREE.Vector2(a.x, a.y).addScaledVector(new THREE.Vector2(s0.u.x, -s0.u.z), s0.L/2)), v.distanceTo(new THREE.Vector2(a.x, a.y).addScaledVector(new THREE.Vector2(s0.u.x, -s0.u.z), -s0.L/2)));
+          const ep = near(ed.p) < .3 ? ed.p : near(ed.q) < .3 ? ed.q : null; if (!ep || Math.abs(ed.u.dot(s0.u)) > .99) continue;
+          const other = ep === ed.p ? ed.q : ed.p, c2 = ep.clone().lerp(other, (X/2 + .1)/ed.L), nn = (() => { const m = new THREE.Vector2(c2.x + ed.n.x, c2.y - ed.n.z); let c = false; for (let i=0, j=n-1; i<n; j=i++){ const a1 = outer[i], b1 = outer[j]; if ((a1.y > m.y) !== (b1.y > m.y) && m.x < (b1.x - a1.x)*(m.y - a1.y)/(b1.y - a1.y) + a1.x) c = !c; } return c ? ed.n.clone().negate() : ed.n.clone(); })();
+          inst.balcony.push([c2.x, c2.y, yB, ed.u, nn, X, bi]); inst.rail.push([c2.x, c2.y, yB + .12, ed.u, nn, X, bi]); }
+        B.begin(1, bi, id); B.box(Pt(0, yB - .22, D2/2), s.u, s.n, W, .22, D2);
+          for (const sx of [-.42, 0, .42]) B.box(Pt(sx*(W - .5), yB - 1.0, .35), s.u, s.n, .32, .78, .7);
+          B.box(Pt(0, yB + .02, D2 - .08), s.u, s.n, W, .14, .16); B.end();
+        inst.rail.push([s.c.x, s.c.y, yB + .12, s.u, s.n, W, bi]); }   // the railing stands .95 m out: front and both ends
+      // 'cornerpil@x/y:A-B[:c]' = a pair of giant pilasters with capitals at the two ends of the nearest wall (a cut corner, say)
+      // from floor A to the top of floor B; with c, a small stepped crest stands on the cornice over that wall; with s, the floors
+      // under A stand forward as a block with a window on each floor and a cornice ledge with a balustrade on top, so A to B read as set back (Kamunistychnaya 4)
+      for (const [pt, rng, k0] of all('cornerpil')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const [fa, fb] = (rng || '4-5').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), L = s.L, Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id);
+        for (const sx of [-1, 1]){ B.box(Pt(sx*(L/2 - .35), y0, .18), s.u, s.n, .7, y1 - y0 - .5, .36); B.box(Pt(sx*(L/2 - .35), y1 - .5, .22), s.u, s.n, 1.0, .5, .44); B.box(Pt(sx*(L/2 - .35), y0 - .2, .2), s.u, s.n, .9, .2, .4); }
+        if ((k0 || '').includes('c')){ B.box(Pt(0, eave, -.6), s.u, s.n, Math.min(L, 4.5), 1.1, 1.2); B.box(Pt(0, eave + 1.1, -.6), s.u, s.n, Math.min(L, 4.5)*.5, .7, .8); }
+        B.end();
+        if ((k0 || '').includes('s')){   // s: the floors below A stand .8 m forward as a block with a window on each floor, a cornice ledge with a balustrade on top
+          const Dk = .8, yL = y0 - .2;
+          B.begin(0, bi, id); B.box(Pt(0, z0, Dk/2), s.u, s.n, L, yL - z0, Dk); B.end();
+          for (let f=0; f<fa-1; f++){ const yf = flY(f), fh = flY(f+1) - yf;
+            if (f === fa - 2) frameWin(Pt(0, yf + .1, Dk + .01), s.u, s.n, Math.min(1.3, L*.3), Math.min(2.5, fh*.7), bi, id);
+            else frameWin(Pt(0, yf + fh*.24, Dk + .01), s.u, s.n, Math.min(1.4, L*.32), Math.min(2.0, fh*.52), bi, id); }
+          B.begin(1, bi, id); B.box(Pt(0, yL, (Dk + .5)/2), s.u, s.n, L + .4, .45, Dk + .5);
+            for (const sx of [-.4, 0, .4]) B.box(Pt(sx*L, yL - .55, Dk + .15), s.u, s.n, .3, .55, .3); B.end();
+          { const e0 = Pt(-(L/2 + .1), 0, Dk + .3), e1 = Pt(L/2 + .1, 0, Dk + .3); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yL + .45, .9, bi]); } }
+      }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
