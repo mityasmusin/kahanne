@@ -388,9 +388,16 @@ export function buildDetails(ctx){
           const nb = Math.max(1, Math.round(ed.L / (bayWs || 3.3))), bw2 = ed.L / nb;
           for (const k of balList){ if (k >= nb) continue;
             const c2 = at((k+.5)*bw2);
-            for (let f=1; f<floors-1; f++){ const y = flY(f); if (y > eave - 2) continue;
+            for (let f=1; f<(balFl ? floors : floors-1); f++){ const y = flY(f); if (y > eave - 2) continue;
               if (balFl && !balFl.includes(f + 1)) continue;   // 'balfloors:3+5' = the stacks have balconies on floors 3 and 5 only
               inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); } }
+          if (feats.has('balcrown')){   // 'balcrown' = a round-headed stone surround over the top-floor window of each balcony stack (Kisialiova 3, review of 17 December 2026)
+            const fT = floors - 1, yT = flY(fT), fh = eave - .75 - yT, r = Math.min(bw2*.32, .95);
+            B.begin(1, bi, id);
+            for (const k of balList){ if (k >= nb) continue; const c2 = at((k+.5)*bw2), cc = P(c2.x, c2.y, yT + fh*.72 - r*.2).addScaledVector(ed.n, .06);
+              archBand(cc, ed.u, ed.n, r, r + .3, 10); for (const sx of [-1, 1]) B.box(cc.clone().addScaledVector(ed.u, sx*(r + .15)).add(new THREE.Vector3(0, -fh*.5, 0)), ed.u, ed.n, .3, fh*.5, .1); }
+            B.end();
+          }
           if (feats.has('loggiaframes')){
             // deep loggia stacks framed in stone (No. 14): piers up the sides of each run of balcony bays, an arch over each bay at the top
             const ks = balList.filter(k => k < nb).sort((a, b2) => a - b2), yA = flY(1), yB = flY(floors - 1);
