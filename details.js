@@ -391,6 +391,14 @@ export function buildDetails(ctx){
             for (let f=1; f<(balFl ? floors : floors-1); f++){ const y = flY(f); if (y > eave - 2) continue;
               if (balFl && !balFl.includes(f + 1)) continue;   // 'balfloors:3+5' = the stacks have balconies on floors 3 and 5 only
               inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); } }
+          // 'widewin:k+k:F' = a wide three-light window with an arched hood on floor F in the listed bays of the main front (Valadarskaha 7, review of 17 December 2026)
+          const wwF = [...feats].find(f => f.startsWith('widewin:'));
+          if (wwF){ const [lst, f0] = wwF.slice(8).split(':'), F = Math.max(1, +f0 || 2) - 1, y0 = flY(F), fh = (F < floors - 1 ? flY(F+1) : eave - .75) - y0, w = bw2*.82, hh = fh*.56, yb = y0 + fh*.2;
+            for (const k of lst.split('+').map(Number)){ if (k < 0 || k >= nb) continue; const c2 = at((k+.5)*bw2), Q = (sx, yy, d) => P(c2.x, c2.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+              B.begin(0, bi, id); B.box(Q(0, y0 + .15, .03), ed.u, ed.n, bw2*.96, fh - .3, .05); B.end();
+              B.begin(7, bi, id); B.box(Q(0, yb, .07), ed.u, ed.n, w, hh, .03); B.end();
+              B.begin(1, bi, id); for (const sx of [-.5, -1/6, 1/6, .5]) B.box(Q(sx*w, yb, .09), ed.u, ed.n, .16, hh, .05);
+                B.box(Q(0, yb - .16, .09), ed.u, ed.n, w + .3, .16, .12); archBand(Q(0, yb + hh + .05, .09), ed.u, ed.n, w/2 - .05, w/2 + .2, 12); B.end(); } }
           if (feats.has('balcrown')){   // 'balcrown' = a round-headed stone surround over the top-floor window of each balcony stack (Kisialiova 3, review of 17 December 2026)
             const fT = floors - 1, yT = flY(fT), fh = eave - .75 - yT, r = Math.min(bw2*.32, .95);
             B.begin(1, bi, id);
