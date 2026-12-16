@@ -959,6 +959,31 @@ export function buildDetails(ctx){
         B.end();
         for (const sg of [-1, 1]){ const e0 = Pt(sg*sw/2, Hp, Dp - .2), e1 = Pt(sg*W/2, Hp, Dp - .2); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, z0 + Hp, .9, bi]); }
       }
+      // 'pedbay@x/y:W:D' = a bay W metres wide standing D metres forward of the nearest wall, rising one storey above the eaves to a
+      // triangular pediment, with a two-storey arched passage at its foot and a balcony across it on the floor under the top one
+      // (Lenina St 5, review of 17 December 2026)
+      for (const [pt, w0, d0] of all('pedbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 11, Dp = +d0 || .7, Hx = fl + .4;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0, yp = flY(2) - z0;
+        B.begin(0, bi, id); B.box(Pt(0, yp, Dp/2), s.u, s.n, W, Hb + Hx - yp, Dp); B.box(Pt(0, Hb - .2, -1.2), s.u, s.n, W, Hx + .2, 2.4); B.end();
+        B.begin(1, bi, id);
+        for (const sx of [-1, 1]) B.box(Pt(sx*(W/2 - .3), 0, Dp/2 + .08), s.u, s.n, .6, Hb + Hx, Dp + .16);
+        B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); B.pediment(Pt(0, Hb + Hx + .45, -.6), s.u, s.n, W + .6, Math.min(3.2, W*.26), Dp + 1.0);
+        for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1);
+        B.end();
+        const nW = Math.max(2, Math.round(W/3.4));
+        for (let f=2; f<=floors; f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
+          for (let k=0;k<nW;k++){ const sx = (k - (nW-1)/2)*(W/nW);   // framed windows on every floor of the bay, its own storey above the eaves included
+            B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.24 - .18, Dp + .01), s.u, s.n, 1.66, hh + .36, .03); B.end();
+            B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
+        // passage arch through the two lowest floors
+        const r = Math.min(2.4, W*.22), rise = yp - .4 - r;
+        B.begin(1, bi, id); B.box(Pt(0, 0, .12), s.u, s.n, 2*r + 1.4, yp - .1, .2); B.end();
+        B.begin(4, bi, id); B.quad(Pt(-r, 0, .24), Pt(r, 0, .24), Pt(r, rise, .24), Pt(-r, rise, .24), s.n.clone());
+        for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(0, rise, .24), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .24), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .24), s.n.clone()); }
+        B.end();
+        const bc = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp), yb = flY(floors - 2);
+        inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]);
+      }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .12);
