@@ -912,6 +912,32 @@ export function buildDetails(ctx){
         for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave) - flY(f); win(flY(f) - z0 + fh*.2, fh*.6, 6); }
         win(Hb + .5, Math.min(1.6, r*.6), 6);
       }
+      // 'colloggia@x/y:A-B[:N]' = the nearest wall is an open loggia on floors A to B: a dark recess behind N free-standing
+      // columns (default 2 between the end piers), a slab and railing at each floor and an entablature on top (No. 27, review of 17 December 2026)
+      for (const [pt, rng, n0] of all('colloggia')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const [fa, fb] = (rng || '2-4').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .8), L = s.L, nC = +n0 || 2;
+        const mid = (() => { const best = edges.filter(e => e.L >= 1).map(e => { const d = new THREE.Vector2().subVectors(e.q, e.p).divideScalar(e.L), t = THREE.MathUtils.clamp(new THREE.Vector2(x, y).sub(e.p).dot(d), 0, e.L);
+          return { e, dist: e.p.clone().addScaledVector(d, t).distanceTo(new THREE.Vector2(x, y)) }; }).sort((a, b2) => a.dist - b2.dist)[0].e; return new THREE.Vector2().lerpVectors(best.p, best.q, .5); })();
+        const Pt = (sx, yy, d) => P(mid.x, mid.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(4, bi, id); B.box(Pt(0, y0, .04), s.u, s.n, L - 1.2, y1 - y0, .04); B.end();
+        B.begin(1, bi, id);
+        for (const sx of [-1, 1]) B.box(Pt(sx*(L/2 - .3), y0, .3), s.u, s.n, .6, y1 - y0, .6);
+        B.box(Pt(0, y1 - .6, .35), s.u, s.n, L, .6, .7);
+        for (let f = fa; f < fb; f++) B.box(Pt(0, flY(f) - .1, .3), s.u, s.n, L - 1.2, .25, .6);
+        B.end();
+        for (let k=0;k<nC;k++){ const sx = ((k + 1)/(nC + 1) - .5)*(L - 1.2); inst.column.push([Pt(sx, y0 + .1, .6), y1 - y0 - .8, .28, bi]); }
+        for (let f = fa; f < fb; f++){ const c2 = new THREE.Vector2(mid.x, mid.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), .5);
+          inst.rail.push([c2.x, c2.y, flY(f) + .15, s.u, s.n, L - 1.4, bi]); }
+      }
+      // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
+      // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
+      for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), sw = Math.min(W*.4, 9), ns = Math.max(3, Math.round(Hp/.3));
+        B.begin(2, bi, id); B.box(Pt(0, 0, Dp/2), s.u, s.n, W, Hp, Dp);
+        for (let k=0;k<ns;k++) B.box(Pt(0, 0, Dp + (ns - k)*.35 - .175), s.u, s.n, sw, Hp*(k + 1)/ns, .35);
+        B.end();
+        for (const sg of [-1, 1]){ const e0 = Pt(sg*sw/2, Hp, Dp - .2), e1 = Pt(sg*W/2, Hp, Dp - .2); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, z0 + Hp, .9, bi]); }
+      }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .12);
