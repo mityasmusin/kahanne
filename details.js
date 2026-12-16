@@ -311,7 +311,12 @@ export function buildDetails(ctx){
       const bayW = ed.L / cnt;
       const at = (s) => new THREE.Vector2().lerpVectors(ed.p, ed.q, s / ed.L);
       // pilasters between bays
-      if (feats.has('pilasters') || (!surv && ((cls === 'S' && focus && ed.L > 18) || (cls === 'H' && ed.L > 14)))){
+      const pierF = [...feats].find(f => f.startsWith('piers:'));   // 'piers:W:D' = heavy stone piers W wide and D deep in the plinth colour instead of pilaster strips (Beltelecom, review of 17 December 2026)
+      if (pierF){ const [pw, pd] = pierF.slice(6).split(':').map(Number);
+        B.begin(2, bi, id);
+        for (let k=1; k<cnt; k++){ const c2 = at(k*bayW); B.box(P(c2.x, c2.y, Math.max(mh, 0)).addScaledVector(ed.n, (pd || .5)/2), ed.u, ed.n, pw || 1.2, (eave - .75) - Math.max(mh, 0), pd || .5); }
+        B.end();
+      } else if (feats.has('pilasters') || (!surv && ((cls === 'S' && focus && ed.L > 18) || (cls === 'H' && ed.L > 14)))){
         const step = feats.has('pilasters') ? 1 : 2;
         B.begin(1, bi, id);
         for (let k=step; k<cnt; k+=step){
