@@ -541,6 +541,15 @@ export function buildDetails(ctx){
           const d2 = at(k*bayW); for (let j=1;j<=4;j++) xmas.bulbs.push([d2.x, d2.y, y - j*.32, ed.n, (j + 2) % 5]);
         }
       }
+      // 'shutters' = a pale shutter leaf on each side of every window of the street fronts (wooden houses; review of 17 December 2026, No. 31A)
+      if (feats.has('shutters') && win){
+        const ww = Math.min(1.25, bayW*.42);
+        B.begin(5, bi, id);
+        for (let k=0;k<cnt;k++){ const c2 = at((k+.5)*bayW);
+          for (let f=0; f<floors; f++){ const fb = flY(f), ft = f < floors - 1 ? flY(f+1) : eave, hh = (ft - fb)*.5, y0 = fb + (ft - fb)*.22;
+            for (const sx of [-1, 1]) B.box(P(c2.x, c2.y, y0).addScaledVector(ed.u, sx*(ww/2 + .3)).addScaledVector(ed.n, .06), ed.u, ed.n, .5, hh, .08); } }
+        B.end();
+      }
       // shop awnings on busy ground floors
       if (feats.has('awnings') && mh < 1 && ed.L > 12){
         for (let k=0;k<cnt;k++){
