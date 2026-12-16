@@ -67,7 +67,7 @@ export const T = {
                   ru:'Данные карты © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a> · погода: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>',
                   en:'Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>' },
   close:        { be:'Закрыць', ru:'Закрыть', en:'Close' },
-  skip:         { be:'Прапусціць ✕', ru:'Пропустить ✕', en:'Skip tour ✕' },
+  skip:         { be:'Прапусціць інтра ✕', ru:'Пропустить интро ✕', en:'Skip intro ✕' },
   // loading
   'load.data':  { be:'Загружаем карту…', ru:'Загружаем карту…', en:'Loading map data…' },
   'load.mb':    { be:'Загружаем карту… {a} МБ', ru:'Загружаем карту… {a} МБ', en:'Loading map data… {a} MB' },
