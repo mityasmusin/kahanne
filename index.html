@@ -2361,6 +2361,7 @@ let toastT = 0;
 let tipsT = 0;
 function showTips(key, ms = 9000){ const el = $('#tips'), L = tr(key); if (!el || !Array.isArray(L)) return; el.firstElementChild.replaceChildren(...L.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
   el.dataset.k = key; el.classList.add('on'); clearTimeout(tipsT); tipsT = setTimeout(hideTips, ms); }
+function tipsLang(){ const el = $('#tips'), L = el?.dataset.k && tr(el.dataset.k); if (el?.classList.contains('on') && Array.isArray(L)) el.firstElementChild.replaceChildren(...L.map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); }      // a card on screen follows a change of language
 function hideTips(){ clearTimeout(tipsT); $('#tips')?.classList.remove('on'); }
 $('#tips').addEventListener('click', hideTips);
 function mapTips(){ if (!touchOnly || walk?.on || tour) return; let n = 0; try { n = +localStorage.getItem('mapTips') || 0; localStorage.setItem('mapTips', n + 1); } catch (_){ } if (n < 3) showTips('tips.map.touch', 10000); }
@@ -2377,7 +2378,7 @@ function staticUI(){
   for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
-  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi(); musicUi();
+  const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi(); musicUi(); tipsLang();
   nowChip(); if (TM.on) tmUI();
   $('#langs').innerHTML = LANGS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === LANG}" lang="${k}">${l}</button>`).join('');
 }
