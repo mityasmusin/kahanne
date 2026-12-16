@@ -75,6 +75,7 @@ export const T = {
   'load.city':  { be:'Будуем горад…', ru:'Строим город…', en:'Building the city…' },
   'load.detail':{ be:'Дадаём карнізы, балконы, дахі і вежы…', ru:'Добавляем карнизы, балконы, крыши и башни…', en:'Adding cornices, balconies, roofs and towers…' },
   'load.view':  { be:'Рыхтуем выгляд…', ru:'Готовим вид…', en:'Preparing the view…' },
+  'load.enter': { be:'Увайсці', ru:'Войти', en:'Enter' },
   'load.fail':  { be:'Не ўдалося загрузіць карту: ', ru:'Не удалось загрузить карту: ', en:'The map could not load: ' },
   // toasts
   pinhint:      { be:'Націсніце на значок: <b style="color:#c08a1e">★</b> вядомыя жыхары · <b style="color:#9b2335">“</b> пісьменнікі і іх словы · <b style="color:#1f4e9c">♫</b> музыка · <b style="color:#1d6b4a">М</b> метро',

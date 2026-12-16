@@ -45,6 +45,8 @@ body.touring #tourSkip{display:block}
 #loadq{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,#1d2433 0%,#0e1219 75%);transition:opacity 1.2s ease}
 #loadq p{margin:0;padding:0 24px;font:italic 400 clamp(26px,5vw,52px)/1.2 Georgia,"Times New Roman",serif;color:#f3e6c8;text-align:center;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.5);animation:lqIn 1.6s ease both}
 #loadq.out{opacity:0}
+#loadq.gate{pointer-events:auto;cursor:pointer;background:radial-gradient(ellipse at center,rgba(29,36,51,.55) 0%,rgba(14,18,25,.78) 75%);transition:background 1.2s ease,opacity 1.2s ease}#loadq.gate #loadbar{display:none}
+#loadgo{margin-top:34px;display:inline-flex;align-items:center;gap:10px;padding:14px 30px 14px 24px;border-radius:999px;border:1px solid rgba(243,230,200,.55);background:rgba(243,230,200,.12);color:#f3e6c8;font:600 18px/1 var(--body,system-ui);letter-spacing:.02em;cursor:pointer;animation:lqIn .9s ease both;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#loadgo svg{flex:none}
 #stat{position:fixed;left:10px;bottom:46px;z-index:9;margin:0;padding:8px 10px;border-radius:8px;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#e9f1e2;background:rgba(10,14,20,.78);pointer-events:none;display:none;max-width:calc(100vw - 20px);overflow:hidden}
 #loadbar{position:relative;width:min(240px,54vw);height:3px;margin-top:30px;border-radius:2px;background:rgba(243,230,200,.16);overflow:hidden;animation:lqIn 1.6s ease both}
 #loadbar i{position:absolute;inset:0;border-radius:2px;background:#f3e6c8;transform-origin:0 50%;transform:scaleX(.04);transition:transform .7s cubic-bezier(.2,.6,.3,1)}
@@ -2407,7 +2409,7 @@ var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45 };      // var: the
 try { if (localStorage.getItem('musicOff') === '1') MUSIC.want = false; } catch (_){ }
 function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && MUSIC.want; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
 // `on` is set by the element's own playing/pause events: a play() the browser has not allowed can leave it neither paused nor playing
-function musicPlay(){ const a = MUSIC.el; if (!a || MUSIC.on) return; try { a.volume = 0; } catch (_){ }
+function musicPlay(){ const a = MUSIC.el; if (!a || (MUSIC.on && !a.paused)) return; try { a.volume = 0; } catch (_){ }
   let p; try { p = a.play(); } catch (_){ return; }
   if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); try { a.volume = MUSIC.vol*k; } catch (_){ } if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }, () => {}); }
 function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = !MUSIC.want; try { localStorage.setItem('musicOff', MUSIC.want ? '0' : '1'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); musicUi(); }
@@ -2858,9 +2860,20 @@ function frame(t){
 addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizePost(); labelsDirty = true; });
 load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
-  requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
-  if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.yr && TM_OFFERED) setTimeout(() => tmOpen(LINKED.yr, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
-  let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); else setTimeout(mapTips, 1800); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
+  /* Sound can only start from a touch, a click or a key. So when the music is on and the visitor has not touched the page yet, the
+     opening quote stays on screen over the city with an Enter button, and that one tap starts the music and the flyover together. */
+  const gated = !!MUSIC?.el && MUSIC.want && !!navigator.userActivation && !navigator.userActivation.hasBeenActive;
+  const reveal = () => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } };
+  const afterReveal = () => { if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.yr && TM_OFFERED) setTimeout(() => tmOpen(LINKED.yr, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
+    let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 500); else setTimeout(mapTips, 1800); };
+  if (gated){ requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (!q){ afterReveal(); return; }
+      const go = document.createElement('button'); go.id = 'loadgo'; go.type = 'button'; go.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>' + esc(tr('load.enter'));
+      q.append(go); q.classList.add('gate');
+      const enter = () => { q.removeEventListener('click', enter); musicPlay(); reveal(); afterReveal(); };
+      q.addEventListener('click', enter); }));
+    return; }
+  requestAnimationFrame(() => requestAnimationFrame(reveal));
+  afterReveal(); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>
 </body>
