@@ -329,7 +329,7 @@ function palace(){
   B.blk(-hw, hw, -L, 0, -2.5, pod, BASE);
   for (let i=0;i<7;i++) B.blk(-hw - .0, hw + .0, 0, .5 + i*.55, -2.5, pod - .34*(i + 1) + .34, BASE);       // front steps
   for (const s of [-1, 1]) B.blk(s*hw, s*(hw + 1.6), -L, 1.5, -2.5, .9, BASE);
-  // inner block with two rows of windows between the columns; full-width closed end at the back
+  // inner block with three rows of windows between the columns (arched at the foot); full-width closed end at the back
   B.blk(-cw, cw, -L + 6, -6.2, pod, pod + ch + .4, ST); B.blk(-hw + .5, hw - .5, -L + .4, -L + 7, pod, pod + ch + .4, ST);
   const nSide = 16, z0 = -1.7, z1 = -L + 7.6, dz = (z1 - z0)/(nSide - 1);
   const col = (x, z) => { B.box(1.9, .5, 1.9, x, pod, z, LT); B.cyl(.78, .66, ch - 1.5, x, pod + .5, z, LT, 14); B.cyl(.7, .98, .7, x, pod + ch - 1, z, LT, 10); B.box(1.95, .3, 1.95, x, pod + ch - .3, z, LT); };
@@ -337,7 +337,7 @@ function palace(){
   for (const s of [-1, 1]) for (let i=1;i<nSide;i++) col(s*17.6, z0 + dz*i);
   for (const s of [-1, 1]) for (let i=1;i<nSide-1;i++){ const z = z0 + dz*(i + .5), x = s*(cw + .02), ry = s*Math.PI/2;
     B.box(.3, ch, .9, s*(cw + .1), pod, z0 + dz*i, LT);
-    B.win(x, pod + 1.4, z, 1.9, 4.6, ry, { frame:LT, glass:GL, arch:true, edge:.22 }); B.win(x, pod + 8.3, z, 1.9, 2.4, ry, { frame:LT, glass:GL }); }
+    B.win(x, pod + 1.2, z, 1.9, 3.1, ry, { frame:LT, glass:GL, arch:true, edge:.22 }); B.win(x, pod + 5.5, z, 1.9, 2.3, ry, { frame:LT, glass:GL }); B.win(x, pod + 8.8, z, 1.9, 2.3, ry, { frame:LT, glass:GL }); }
   // front wall: three tall doors, windows over them
   for (const dx of [-10, -5, 0, 5, 10]){ const door = Math.abs(dx) <= 5;
     B.win(dx, pod + (door ? 0 : 1.4), -6.18, door ? 2.4 : 1.9, door ? 5.2 : 4.4, 0, { frame:LT, glass:door ? DOOR : GL, arch:true, edge:.25 }); B.win(dx, pod + 8.3, -6.18, 1.9, 2.4, 0, { frame:LT, glass:GL }); }

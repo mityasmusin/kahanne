@@ -521,7 +521,8 @@ export function buildDetails(ctx){
     if (once && main && (portico || feats.has('colonnade'))){
       const nCol = portico ? +portico.slice(7) : Math.max(6, Math.round(main.L*.8/3.2));
       const span = Math.min(main.L*.85, (nCol-1)*3.1 + 1.2);
-      const up0 = feats.has('portico_upper') ? flY(1) - Math.max(mh,0) : 0;   // portico standing on the rusticated ground floor
+      const puF = [...feats].find(f => f === 'portico_upper' || f.startsWith('portico_upper:'));   // 'portico_upper:N' = the portico stands on the lowest N floors (default 1)
+      const up0 = puF ? flY(Math.max(1, +puF.split(':')[1] || 1)) - Math.max(mh,0) : 0;   // portico standing on the rusticated ground floor
       const colH = portico ? Math.max(5, Math.min(H - 2.2 - up0, 18)) : Math.min(8, H*.5, 16);
       const mid = new THREE.Vector2().lerpVectors(main.p, main.q, .5);
       const front = 2.6;
@@ -748,6 +749,16 @@ export function buildDetails(ctx){
         for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*2.3).addScaledVector(s.n, .3), s.u, s.n, .6, 5.6, .5);
         B.end();
         B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
+      }
+      // 'gableporch@x/y:W:H' = a small projecting entrance porch, W metres wide and H high, under its own gabled roof (wooden houses)
+      for (const [pt, w0, h0] of all('gableporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hh = +h0 || 2.8, dP = 1.6;
+        const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, dP/2);
+        B.begin(0, bi, id); B.box(c0, s.u, s.n, W, Hh, dP); B.end();
+        B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, Hh, 0)), s.u, s.n, W + .4, .16, dP + .3);
+        for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*(W/2 - .12)).addScaledVector(s.n, dP/2), s.u, s.n, .24, Hh, .12);
+        B.end();
+        B.begin(3, bi, id); B.pediment(P(s.c.x, s.c.y, z0 + Hh + .16), s.u, s.n, W + .6, W*.34, dP + .35); B.end();
+        B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .15, 0)).addScaledVector(s.n, dP/2 + .02), s.u, s.n, 1.1, Math.min(2.1, Hh - .5), .05); B.end();
       }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
