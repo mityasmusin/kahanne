@@ -10,5 +10,6 @@ They are not part of the site (`.assetsignore` keeps the folder out of the deplo
 | `shots.py shots.json [site_dir]` | Renders map views to 960 x 420 JPEGs: the before and after pictures |
 | `check.py [site_dir]` | Loads the page and runs every style, season, mode and layer; must print `CHECK OK` before anything is published |
 | `sheet.py rows.json out.jpg` | Puts panorama, before and after of every building on one picture |
+| `INSPECTOR.md` | Instructions for the inspector agent that must pass every building before it counts as done |
 
 They need Python with Playwright and Pillow, Chrome or Chromium, and npm (three.js is fetched once into `.vendor`).
