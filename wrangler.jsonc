@@ -1,9 +1,13 @@
 {
-  // Static site served by Cloudflare Workers (static assets only, no Worker script).
+  // Static site served by Cloudflare Workers. worker.js runs only for the music file (Safari needs it sent in parts);
+  // everything else is served straight from the files.
   "name": "kahanne",
   "compatibility_date": "2026-12-08",
+  "main": "worker.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/kahanne.mp3"]
   },
   // The site's own address. Setting routes would switch the workers.dev address off, so it is kept on explicitly:
   // links to kahanne.curlylabs.workers.dev that are already out there keep working.

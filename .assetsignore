@@ -8,3 +8,4 @@ wrangler.toml
 .wrangler
 tools
 .gitignore
+worker.js
