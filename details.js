@@ -395,6 +395,47 @@ export function buildDetails(ctx){
             }
             B.end();
           }
+          /* from the building review of 17 December 2026 (Nos. 37 and 40):
+             'loggiastacks' = the listed balcony bays are recessed loggias: a dark recess on every upper floor, wall piers
+             standing forward on each side of each run of bays (so the run reads as set back) and a balcony on the top floor too;
+             'projbays:k+k+…[:D]' = the listed bays of the main facade stand D metres forward (default .6) from the first upper
+             floor to the cornice, framed by pilaster strips, with their own windows and a single balcony on the top floor */
+          const nOut = (() => { const mp = at(ed.L/2), t2 = new THREE.Vector2(mp.x + ed.n.x*1.5, mp.y - ed.n.z*1.5); let c = false;
+            for (let i=0, j=n-1; i<n; j=i++){ const a1 = outer[i], b1 = outer[j]; if ((a1.y > t2.y) !== (b1.y > t2.y) && t2.x < (b1.x - a1.x)*(t2.y - a1.y)/(b1.y - a1.y) + a1.x) c = !c; }
+            return c ? ed.n.clone().negate() : ed.n.clone(); })();
+          const nd2 = new THREE.Vector2(nOut.x, -nOut.z), yTop = flY(floors - 1);
+          if (feats.has('loggiastacks')){
+            const ks = balList.filter(k => k < nb).sort((a, b2) => a - b2), yA = flY(1);
+            for (let i=0;i<ks.length;i++){ const k = ks[i], first = i === 0 || ks[i-1] !== k - 1, last = i === ks.length - 1 || ks[i+1] !== k + 1, cM = at((k+.5)*bw2);
+              B.begin(4, bi, id);
+              for (let f=1; f<floors-1; f++){ const y0 = flY(f) + .15, y1 = flY(f+1) - .35; B.box(P(cM.x, cM.y, y0).addScaledVector(nOut, .04), ed.u, nOut, bw2 - .5, y1 - y0, .04); }
+              B.end();
+              B.begin(0, bi, id);
+              if (first){ const c2 = at(k*bw2 + .2); B.box(P(c2.x, c2.y, yA).addScaledVector(nOut, .35), ed.u, nOut, .5, yTop - yA, .7); }
+              if (last){ const c2 = at((k+1)*bw2 - .2); B.box(P(c2.x, c2.y, yA).addScaledVector(nOut, .35), ed.u, nOut, .5, yTop - yA, .7); }
+              B.end();
+              B.begin(1, bi, id); B.box(P(cM.x, cM.y, yTop - .35).addScaledVector(nOut, .36), ed.u, nOut, bw2 + (first ? .3 : 0) + (last ? .3 : 0), .35, .72); B.end();
+              inst.balcony.push([cM.x, cM.y, yTop, ed.u, nOut, Math.min(bw2*.9, 2.8), bi]); inst.rail.push([cM.x, cM.y, yTop + .12, ed.u, nOut, Math.min(bw2*.9, 2.8), bi]);
+            }
+          }
+          const pbF = tok('projbays');
+          if (pbF){ const [lst, d0] = pbF.split(':'), D2 = +d0 || .6, yA = flY(1), yB = eave - .75;
+            for (const k of lst.split('+').map(Number).filter(k => k >= 0 && k < nb)){ const cM = at((k+.5)*bw2), w = bw2 + .5;
+              B.begin(0, bi, id); B.box(P(cM.x, cM.y, yA).addScaledVector(nOut, D2/2), ed.u, nOut, w, yB - yA, D2); B.end();
+              B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(P(cM.x, cM.y, yA).addScaledVector(ed.u, sx*(w/2 + .1)).addScaledVector(nOut, (D2 + .15)/2), ed.u, nOut, .5, yB - yA, D2 + .15); B.end();
+              B.begin(7, bi, id);   // glazed like the painted windows round them
+              for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave - .75) - flY(f), y0 = flY(f) + fh*.24, hh = Math.min(2.0, fh*.5);
+                B.box(P(cM.x, cM.y, y0).addScaledVector(nOut, D2 + .03), ed.u, nOut, Math.min(1.45, bw2*.42), hh, .03); }
+              B.end();
+              B.begin(5, bi, id);   // white frames round those windows
+              for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave - .75) - flY(f), y0 = flY(f) + fh*.24, hh = Math.min(2.0, fh*.5);
+                B.box(P(cM.x, cM.y, y0 - .18).addScaledVector(nOut, D2 + .01), ed.u, nOut, Math.min(1.45, bw2*.42) + .36, hh + .36, .03);
+                B.box(P(cM.x, cM.y, y0).addScaledVector(nOut, D2 + .05), ed.u, nOut, .12, hh, .03); B.box(P(cM.x, cM.y, y0 + hh*.62).addScaledVector(nOut, D2 + .05), ed.u, nOut, Math.min(1.45, bw2*.42), .12, .03); }
+              B.end();
+              const bc = cM.clone().addScaledVector(nd2, D2);
+              inst.balcony.push([bc.x, bc.y, yTop, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); inst.rail.push([bc.x, bc.y, yTop + .12, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]);
+            }
+          }
         }
       } else if (balc && floors >= 3){
         const pattern = (k) => cls === 'M' ? (k % 2 === 1) : feats.has('loggias') ? (k % 3 === 1) : (k === Math.floor(cnt/2) || (cnt > 6 && (k === 1 || k === cnt-2)) || (cnt > 12 && k % 5 === 2));
