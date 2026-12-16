@@ -305,6 +305,9 @@ export function buildDetails(ctx){
       edges.push({ p, q, L, u, n: nd, facing: isFacing(p, q), i }); }
     const id = pi;
 
+    // 'plinth:H[:r]' = a granite plinth H metres high (default .9) with a small basement window under every window bay; r = dark red granite
+    // (night review of 17 December 2026)
+    const plinthF = [...feats].find(f => f.startsWith('plinth:')), plinthH = plinthF ? +plinthF.split(':')[1] || 0 : 0, plinthRed = !!plinthF && plinthF.split(':')[2] === 'r';
     /* --- cornice, belt course, plinth, attic --- */
     if (detailOK && H >= 5){
       const cd = cls === 'S' ? .55 : cls === 'H' ? .4 : cls === 'R' ? .35 : .25;
@@ -328,7 +331,7 @@ export function buildDetails(ctx){
       if (cls === 'S' || cls === 'H'){
         // belt course above the ground floor and a granite plinth
         if (mh < 1) band(flY(1) - .1, flY(1) + .18, .12, 1);
-        if (mh < 1) band(0, .9, .14, 2);
+        if (mh < 1) band(0, plinthH || .9, .14, plinthRed ? 12 : 2);
         if (cls === 'S' && H > 14 && mh < 1) band(flY(2) - .05, flY(2) + .1, .08, 1);
       }
       if (feats.has('attic')) band(eave, eave + 1.4, .05, 0);
@@ -548,6 +551,8 @@ export function buildDetails(ctx){
             B.begin(0, bi, id); archFace(cc, ed.u, ed.n, r, 0, 10); B.end();
             B.begin(1, bi, id); archBand(cc.clone().addScaledVector(ed.n, .02), ed.u, ed.n, r, r + .2, 10);
               B.box(cc.clone().addScaledVector(ed.n, -.03), ed.u, ed.n, 2*r + .5, .14, .12); B.end(); } } }
+      if (plinthH > 1.2 && win && mh < 1 && (cls === 'S' || cls === 'H')){
+        for (let k=0;k<cnt;k++){ const c2 = at((k+.5)*bayW); frameWin(P(c2.x, c2.y, plinthH*.3).addScaledVector(ed.n, .15), ed.u, ed.n, Math.min(bayW*.3, 1.1), plinthH*.42, bi, id); } }
       // 'bigwin:A-B:a' = one tall arched window per bay spanning floors A to B (National Bank);
       // 'bigwin:A-B:r' = one wide three-part window per bay on each of floors A to B (GUM). A wall patch hides the painted windows behind.
       const bigw = tok('bigwin');
@@ -869,6 +874,21 @@ export function buildDetails(ctx){
         B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
+      // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
+      // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
+      for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
+        const C = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id); B.box(C(0, 0, .12), s.u, s.n, gw + 1.1, gh2 + .55, .24); B.end();
+        B.begin(8, bi, id); B.box(C(0, 0, .25), s.u, s.n, gw, gh2, .04); B.end();
+        B.begin(4, bi, id); for (const sx of [-1, 1]){ B.box(C(sx*gw/4, .05, .28), s.u, s.n, gw/2 - .08, gh2 - .1, .05);
+          for (const fy of [.08, .55]) B.box(C(sx*gw/4, gh2*fy, .32), s.u, s.n, gw/2 - .45, gh2*.34, .04); } B.end();
+        B.begin(11, bi, id);
+        for (const sx of [-1, 1]){ const mc = C(sx*gw/4, gh2*.6, .37), r = Math.min(gw*.13, .42);
+          for (let q=0;q<12;q++){ const a0 = 2*Math.PI*q/12, a1 = 2*Math.PI*(q+1)/12;
+            B.tri(mc, mc.clone().addScaledVector(s.u, Math.cos(a0)*r).add(new THREE.Vector3(0, Math.sin(a0)*r, 0)), mc.clone().addScaledVector(s.u, Math.cos(a1)*r).add(new THREE.Vector3(0, Math.sin(a1)*r, 0)), s.n.clone()); }
+          B.box(C(sx*gw/4, gh2*.36, .36), s.u, s.n, gw/2 - .6, .1, .04); }
+        B.box(C(0, gh2 - .32, .36), s.u, s.n, gw - .2, .12, .05); B.box(C(0, .05, .36), s.u, s.n, .08, gh2 - .4, .04);
+        B.end(); }
       // 'gableporch@x/y:W:H' = a small projecting entrance porch, W metres wide and H high, under its own gabled roof (wooden houses)
       for (const [pt, w0, h0] of all('gableporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hh = +h0 || 2.8, dP = 1.6;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, dP/2);
@@ -1441,6 +1461,8 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 8) c.copy(w).multiplyScalar(.52).lerp(new THREE.Color(.12,.13,.16), .2);   // recess wall in shade
     else if (role === 9) c.copy(w).lerp(new THREE.Color(.8,.8,.74), .55);                         // daylight beyond a passage
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
+    else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
+    else if (role === 12) c.set(0x6a4640);                                                          // dark red granite plinth
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
     if (S.night && role !== 5) c.multiplyScalar(.45);
     for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b);
