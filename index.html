@@ -158,6 +158,8 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #nav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.15);cursor:pointer;font-size:19px;line-height:1;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
 #nav button:active{background:light-dark(#efe9df,#262a33)}
 #nav .gap{height:6px}
+#nav button[data-a^=z],#nav .gap.z{display:none}
+@media (hover:none){#nav button[data-a^=r],#nav button[data-a^=t],#nav .gap{display:none}}
 #nav button svg{pointer-events:none}
 #places{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:1;display:flex;gap:6px;max-width:calc(100vw - 24px);overflow-x:auto;padding:4px;scrollbar-width:none}
 #places::-webkit-scrollbar{display:none}
@@ -182,6 +184,9 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
 @media (pointer:coarse){body.tm #nav button[data-a^=r],body.tm #nav button[data-a^=t]{display:none}}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px;display:none;max-width:calc(100vw - 32px)}
 #toast.on{display:block}
+#tips{position:fixed;left:50%;bottom:96px;width:max-content;transform:translate(-50%,8px);z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px;line-height:1.35;max-width:min(380px,calc(100vw - 84px));opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#tips.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#tips ul{margin:0;padding:0;list-style:none}#tips li{padding:2px 0 2px 16px;position:relative}#tips li::before{content:'';position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--acc,#c9a24a)}
+body.touring #tips{display:none}
 #toast input{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:13px;width:min(300px,70vw);margin-top:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#1c1f26);color:inherit}
 @media (max-height:520px){#nav button{width:36px;height:36px}#nav{gap:4px}}
 /* with a mouse, turning, tilting and zooming are on the mouse: keep only the view buttons */
@@ -196,7 +201,7 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
   <button data-a="rr" title="Rotate right (E)" aria-label="Rotate right">⟳</button>
   <button data-a="tu" title="Tilt up (R)" aria-label="Tilt towards the horizon">⤒</button>
   <button data-a="td" title="Tilt down (F)" aria-label="Tilt towards a top-down view">⤓</button>
-  <div class="gap"></div>
+  <div class="gap z"></div>
   <button data-a="zi" title="Zoom in (+)" aria-label="Zoom in">+</button>
   <button data-a="zo" title="Zoom out (−)" aria-label="Zoom out">−</button>
   <div class="gap"></div>
@@ -218,6 +223,7 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
   <p id="tmNote"></p>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="tips" role="status" aria-live="polite"><ul></ul></div>
 <div id="tourCap" aria-live="polite"><b></b><span></span></div><button id="tourSkip" type="button">Skip tour ✕</button>
 <div id="labels"></div>
 <aside id="card" aria-live="polite"></aside>
@@ -2327,6 +2333,7 @@ function startTour(){
 function endTour(){
   if (!tour) return; tour = null; document.body.classList.remove('touring'); $('#tourCap').classList.remove('on'); setHi(null);
   try { localStorage.setItem(TOUR_SEEN, '1'); } catch (_){ }
+  setTimeout(mapTips, 600);
 }
 function tourStep(now){
   const tt = tour.hold ?? Math.max(0, (now - tour.t0)/1000); if (tt >= tour.T){ endTour(); return; }
@@ -2350,6 +2357,13 @@ for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(
 for (const ev of ['pointerdown', 'wheel', 'keydown']) addEventListener(ev, () => { moved1 = true; }, { passive:true, capture:true });
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return; if (e.key === 't' || e.key === 'T') tour ? endTour() : startTour(); else if (tour) endTour(); });
 let toastT = 0;
+/* the tips card: the same short list every time walking starts, and on a phone for the first visits to the map; a tap closes it */
+let tipsT = 0;
+function showTips(key, ms = 9000){ const el = $('#tips'), L = tr(key); if (!el || !Array.isArray(L)) return; el.firstElementChild.replaceChildren(...L.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  el.dataset.k = key; el.classList.add('on'); clearTimeout(tipsT); tipsT = setTimeout(hideTips, ms); }
+function hideTips(){ clearTimeout(tipsT); $('#tips')?.classList.remove('on'); }
+$('#tips').addEventListener('click', hideTips);
+function mapTips(){ if (!touchOnly || walk?.on || tour) return; let n = 0; try { n = +localStorage.getItem('mapTips') || 0; localStorage.setItem('mapTips', n + 1); } catch (_){ } if (n < 3) showTips('tips.map.touch', 10000); }
 function toast(html, ms=5000){ const el = $('#toast'); el.innerHTML = html; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); return el; }
 // one-tap views of the main sights: [label, x, y, distance, bearing looked along, tilt]
 const PLACES = [['Independence Sq', -1500, -1150, 520, 40, 32], ['Red Church', -1452, -1058, 150, 300, 22], ['No. 17', -965, -785, 190, 320, 20], ['GUM', -767, -628, 170, 320, 22],
@@ -2421,7 +2435,7 @@ function walkKeep(x, y){ let best = null, bd = 1e18; const cl = THREE.MathUtils.
 function walkUi(on = !!walk?.on, hint = false){ document.body.classList.toggle('walking', on); const b = $('#street'); if (b){ b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.walkoff' : 'nav.street'); b.setAttribute('aria-label', b.title); }
   const rb = $('#run'); if (rb){ rb.setAttribute('aria-pressed', !!walk?.run); rb.title = tr('nav.run').replace(matchMedia('(hover: none)').matches ? ' (Shift)' : '', ''); rb.setAttribute('aria-label', rb.title); }
   const hp = $('#help'); if (hp) hp.textContent = tr(on ? 'walk.hint.mouse' : 'help');
-  if (on && hint){ let n = 0; try { n = +localStorage.getItem('walkHint2') || 0; localStorage.setItem('walkHint2', n + 1); } catch (_){ } if (n < 2) toast(esc(tr(touchOnly ? 'walk.hint.touch' : 'walk.hint.mouse')), 8000); } }
+  if (on && hint) showTips(touchOnly ? 'tips.walk.touch' : 'tips.walk.mouse', 9000); else if (!on && $('#tips')?.dataset.k?.startsWith('tips.walk')) hideTips(); }
 async function shareView(){
   const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
   // on a phone: the system's own sheet (Telegram, WhatsApp, Messages...); elsewhere the link is copied and shown
@@ -2847,7 +2861,7 @@ load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
   requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } }));
   if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.yr && TM_OFFERED) setTimeout(() => tmOpen(LINKED.yr, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
-  let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
+  let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 900); else setTimeout(mapTips, 1800); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>
 </body>
