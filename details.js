@@ -827,7 +827,7 @@ export function buildDetails(ctx){
           const t = THREE.MathUtils.clamp(pt.clone().sub(ed.p).dot(d), 0, ed.L), c = ed.p.clone().addScaledVector(d, t), dist = c.distanceTo(pt);
           if (!best || dist < best.dist) best = { ed, t, c, dist }; }
         if (!best) return null; const nn = best.ed.n.clone(); if (insideR(best.c.x + nn.x, best.c.y - nn.z)) nn.negate();
-        return { c: best.c, u: best.ed.u, n: nn, L: best.ed.L }; };
+        return { c: best.c, u: best.ed.u, n: nn, L: best.ed.L, t: best.t }; };
       const all = (name) => [...feats].filter(f => f.startsWith(name + ':') || f.startsWith(name + '@')).map(f => f.slice(name.length + 1).split(':'));
       const xy = (s) => s.split('/').map(Number);
       const z0 = Math.max(mh, 0), topY = eave + (feats.has('attic') ? 1.4 : 0);
@@ -1051,6 +1051,25 @@ export function buildDetails(ctx){
             for (const sx of [-.4, 0, .4]) B.box(Pt(sx*L, yL - .55, Dk + .15), s.u, s.n, .3, .55, .3); B.end();
           { const e0 = Pt(-(L/2 + .1), 0, Dk + .3), e1 = Pt(L/2 + .1, 0, Dk + .3); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yL + .45, .9, bi]); } }
       }
+      // 'colbay@x/y:W:N:A-B[:opts]' = N giant engaged columns spread over a stretch W metres wide of the nearest wall, centred on the point,
+      // from floor A to the top of floor B, under their own entablature; opts: f = flat pilasters instead of round columns, p = a triangular
+      // pediment with a round medallion over the stretch, standing on the cornice; g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
+      for (const [pt, w0, n0, rng, o0] of all('colbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 8, N = Math.max(2, +n0 || 4), [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), op = o0 || '';
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        // g: the columns stand on the lines between the painted window bays, the nearest ones to where they were asked for
+        const bw = s.L / Math.max(1, Math.round(s.L / (bayWs || 3.3))), span = Math.max(1, Math.round(W/(N - 1)/bw)), g0 = Math.round((s.t - span*bw*(N - 1)/2)/bw)*bw - s.t;
+        const colX = (k) => op.includes('g') ? g0 + k*span*bw : (k/(N - 1) - .5)*W, Wd = op.includes('g') ? span*bw*(N - 1) : W, mx = op.includes('g') ? g0 + Wd/2 : 0;
+        B.begin(1, bi, id);
+        for (let k=0; k<N; k++){ const sx = colX(k);
+          B.box(Pt(sx, y0 - .1, .22), s.u, s.n, 1.2, .5, .44);
+          if (op.includes('f')) B.box(Pt(sx, y0 + .4, .16), s.u, s.n, .8, y1 - y0 - 1.2, .32);
+          else B.cylinder(Pt(sx, y0 + .4, .34), .36, y1 - y0 - 1.2, 10, .3);
+          B.box(Pt(sx, y1 - .8, .22), s.u, s.n, 1.1, .45, .48); }
+        B.box(Pt(mx, y1 - .35, .2), s.u, s.n, Wd + 1.4, .4, .4);
+        if (op.includes('p')){ const pw = Wd + 2.4, ph = Math.min(3.2, pw*.2), pc = Pt(mx, eave, .1);
+          B.pediment(pc, s.u, s.n, pw, ph, .7); B.disc(Pt(mx, eave + ph*.36, .83), s.u, s.n, Math.min(.8, ph*.24), 16); }
+        B.end(); }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
