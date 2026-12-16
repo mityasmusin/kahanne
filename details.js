@@ -760,6 +760,66 @@ export function buildDetails(ctx){
         B.begin(3, bi, id); B.pediment(P(s.c.x, s.c.y, z0 + Hh + .16), s.u, s.n, W + .6, W*.34, dP + .35); B.end();
         B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .15, 0)).addScaledVector(s.n, dP/2 + .02), s.u, s.n, 1.1, Math.min(2.1, Hh - .5), .05); B.end();
       }
+      /* 'cornerset@x/y[:F[:K[:W]]]' = the corner of the 1950s Victory Square houses as one composition, on the cut corner whose
+         face is nearest the data point (cut the outline's corner in the data first): two tall arches side by side with a
+         carved shield over the pier between them, a stone balustrade, and an open loggia of free-standing columns from
+         floor F (default: the top two floors) up to the cornice; when the loggia starts on floor 4 or higher, the floor
+         under it stands forward with deep square openings. On top, centred over the corner, a square turret W metres wide:
+         K 'p' (default) a small stage with a pediment on each side and a spire (Nos. 31, 34), K 'o' a wider stage with a
+         round window in each side, pinnacles on its corners and a pyramid roof with a spire (Nos. 35, 38). From the review of 17 December 2026. */
+      for (const [pt, f0, k0, w0] of all('cornerset')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const L = s.L, F = Math.min(floors, Math.max(3, +f0 || floors - 1)), block = F >= 4, yL = flY(F - 1), yO = block ? flY(F - 2) : yL, yA = block ? flY(2) - .35 : yL - 1.3, yT = eave - .75;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        // plain wall over the painted windows of the cut face, up to the loggia
+        B.begin(0, bi, id); B.box(Pt(0, 0, .05), s.u, s.n, L - .1, yL - z0, .1); B.end();
+        // two arches side by side, a stone shield over the pier between them, granite steps
+        const aw = Math.min(3.2, (L - 2.2)/2), r = aw/2, rise = yA - z0 - r, ax = aw/2 + .7;
+        for (const sx of [-1, 1]){
+          B.begin(1, bi, id); archBand(Pt(sx*ax, rise, .16), s.u, s.n, r, r + .45, 12);
+          for (const sy of [-1, 1]) B.box(Pt(sx*ax + sy*(r + .22), .5, .1), s.u, s.n, .45, rise - .5, .2);
+          B.end();
+          B.begin(4, bi, id); B.quad(Pt(sx*ax - r, .5, .12), Pt(sx*ax + r, .5, .12), Pt(sx*ax + r, rise, .12), Pt(sx*ax - r, rise, .12), s.n.clone());
+          for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(sx*ax, rise, .12), Pt(sx*ax + Math.cos(a0)*r, rise + Math.sin(a0)*r, .12), Pt(sx*ax + Math.cos(a1)*r, rise + Math.sin(a1)*r, .12), s.n.clone()); }
+          B.end(); }
+        B.begin(1, bi, id); B.box(Pt(0, yA - z0 - .2, .12), s.u, s.n, 1.3, 1.8, .3); B.disc(Pt(0, yA - z0 + 2.1, .3), s.u, s.n, .75, 12); B.end();
+        B.begin(2, bi, id); B.box(Pt(0, 0, .9), s.u, s.n, 2*ax + aw + 1.4, .5, 1.8); B.end();
+        if (block){   // the floor below the loggia: a block standing forward with deep square openings
+          const nO = Math.max(2, Math.round(L/2.8)), ow = (L - .9)/nO;
+          B.begin(0, bi, id); B.box(Pt(0, yO - z0, .45), s.u, s.n, L + .5, yL - yO, .9); B.end();
+          B.begin(4, bi, id); for (let k=0;k<nO;k++) B.box(Pt((k - (nO-1)/2)*ow, yO - z0 + .45, .91), s.u, s.n, ow - .75, yL - yO - 1.0, .02); B.end(); }
+        // balustrade, then the column loggia up to the cornice
+        B.begin(1, bi, id); B.box(Pt(0, yL - z0, .55), s.u, s.n, L + .8, .3, 1.1); B.end();
+        { const e0 = Pt(-(L/2 + .3), 0, 1.0), e1 = Pt(L/2 + .3, 0, 1.0); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yL + .3, 1.0, bi]); }
+        B.begin(4, bi, id); B.box(Pt(0, yL - z0 + .3, .06), s.u, s.n, L - .2, yT - yL - .3, .04); B.end();
+        const nC = Math.max(3, Math.round(L/2.4) + 1);
+        for (let k=0;k<nC;k++){ const sx = (k/(nC - 1) - .5)*(L - .8); inst.column.push([Pt(sx, yL - z0 + .3, .75), yT - yL - 1.0, .3, bi]); }
+        B.begin(1, bi, id); B.box(Pt(0, yT - z0 - .75, .5), s.u, s.n, L + .4, .75, 1.0);
+        for (const sx of [-1, 1]) B.box(Pt(sx*(L/2 - .1), yL - z0 + .3, .25), s.u, s.n, .6, yT - yL - .3, .5);
+        B.end();
+        // the turret on the roof, centred over the corner
+        const oc = k0 === 'o', W = +w0 || (oc ? Math.min(7, L - .6) : 4.6), SH = oc ? 4.6 : 3.4;
+        const c0 = P(s.c.x, s.c.y, eave).addScaledVector(s.n, -(W/2 + .6)), lift = (yy) => c0.clone().add(new THREE.Vector3(0, yy, 0));
+        const sides = [[s.n, 1], [s.n, -1], [s.u, 1], [s.u, -1]];
+        B.begin(1, bi, id); B.box(c0, s.u, s.n, W + .5, .7, W + .5); B.end();
+        B.begin(0, bi, id); B.box(lift(.7), s.u, s.n, W, SH, W); B.end();
+        B.begin(5, bi, id); for (const a of [-1, 1]) for (const b2 of [-1, 1]) B.box(lift(.7).addScaledVector(s.u, a*(W/2 - .25)).addScaledVector(s.n, b2*(W/2 - .25)), s.u, s.n, .6, SH, .6); B.end();
+        if (oc){ const ro = Math.min(1.1, W*.17);   // a round window in a pale square panel on each side, drawn with the shared builder
+          for (const [ax2, sg] of sides){ const side = ax2 === s.n ? s.u : s.n, nn = ax2.clone().multiplyScalar(sg), cc = lift(.7 + SH*.5).addScaledVector(ax2, sg*W/2);
+            B.begin(5, bi, id); B.box(cc.clone().add(new THREE.Vector3(0, -ro - .35, 0)), side, nn, 2*ro + .9, 2*ro + .7, .1); B.end();
+            B.begin(1, bi, id); B.disc(cc.clone().addScaledVector(nn, .07), side, nn, ro + .25, 16); B.end();
+            B.begin(6, bi, id); B.disc(cc.clone().addScaledVector(nn, .09), side, nn, ro, 16); B.end(); } }
+        else { B.begin(6, bi, id); for (const [ax2, sg] of sides){ const side = ax2 === s.n ? s.u : s.n;
+          B.box(lift(1.3).addScaledVector(ax2, sg*(W/2 + .02)), side, ax2.clone().multiplyScalar(sg), W*.34, SH - 1.4, .04); } B.end(); }
+        B.begin(1, bi, id); B.box(lift(.7 + SH), s.u, s.n, W + .6, .4, W + .6);
+        if (oc){ B.box(lift(1.1 + SH), s.u, s.n, W - .4, .8, W - .4);
+          for (const a of [-1, 1]) for (const b2 of [-1, 1]){ const q = lift(1.1 + SH).addScaledVector(s.u, a*(W/2 - .1)).addScaledVector(s.n, b2*(W/2 - .1));
+            B.box(q, s.u, s.n, .5, .6, .5); B.cylinder(q.clone().add(new THREE.Vector3(0, .6, 0)), .22, 1.4, 6, .03); } }
+        else for (const [ax2, sg] of sides){ const side = ax2 === s.n ? s.u : s.n;
+          B.pediment(lift(1.1 + SH).addScaledVector(ax2, sg*(W/2 - .3)), side, ax2.clone().multiplyScalar(sg), W + .2, 1.1, .3); }
+        B.end();
+        B.begin(3, bi, id); B.cone(lift((oc ? 1.9 : 1.1) + SH), oc ? W*.42 : W*.5, oc ? 2.8 : 2.2, 4); B.end();
+        B.begin(4, bi, id); B.cylinder(lift((oc ? 4.7 : 3.3) + SH), .08, oc ? 2.2 : 2.6, 5, .02); B.end();
+      }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .12);
