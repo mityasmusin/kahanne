@@ -861,6 +861,47 @@ export function buildDetails(ctx){
         B.begin(3, bi, id); B.cone(lift((oc ? 1.9 : 1.1) + SH), oc ? W*.42 : W*.5, oc ? 2.8 : 2.2, 4); B.end();
         B.begin(4, bi, id); B.cylinder(lift((oc ? 4.7 : 3.3) + SH), .08, oc ? 2.2 : 2.6, 5, .02); B.end();
       }
+      /* from the building review of 17 December 2026 (Jubilee House, No. 26):
+         'onion@x/y:R:H' = a round tower of radius R centred on the data point, rising H metres above the eaves, with a cornice,
+         a drum, a dark onion dome and a cross on top; a few narrow arched windows run round its upper part.
+         'gablebay@x/y:W:D' = a white bay W metres wide standing D metres forward of the nearest wall, from the ground to above
+         the eaves, ending in a rounded gable, with an arched window on each upper floor and an arched doorway at its foot. */
+      for (const [pt, r0, h0] of all('onion')){ const [x, y] = xy(pt), R = +r0 || 2.6, Ht = eave + (+h0 || 3), c0 = P(x, y, z0);
+        B.begin(0, bi, id); B.cylinder(c0, R, Ht - z0, 16); B.end();
+        B.begin(1, bi, id); B.cylinder(P(x, y, Ht), R + .3, .45, 16); B.cylinder(P(x, y, z0), R + .2, .9, 16); B.end();
+        B.begin(6, bi, id);
+        for (let k=0;k<6;k++){ const a = k/6*Math.PI*2, nn = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), uu = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+          for (const yy of [eave - 2.6, Math.max(z0 + 2.5, eave - 6.6)]) B.box(P(x, y, yy).addScaledVector(nn, R + .02), uu, nn, .7, 1.7, .08); }
+        B.end();
+        const Rd = R*.62, d0 = Ht + .45;
+        B.begin(0, bi, id); B.cylinder(P(x, y, d0), Rd, 1.4, 14); B.end();
+        // onion: a lathe of rings bulging out past the drum and drawing to a point
+        const prof = [[.9, 0], [1.18, .28], [1.2, .5], [1.0, .72], [.55, .9], [.18, 1.02], [0, 1.12]], hD = Rd*2.4, base = d0 + 1.4;
+        B.begin(4, bi, id);
+        for (let j=0;j<prof.length-1;j++) for (let k=0;k<16;k++){ const a0 = k/16*Math.PI*2, a1 = (k+1)/16*Math.PI*2;
+          const Q = (p, a) => P(x, y, base + p[1]*hD).add(new THREE.Vector3(Math.cos(a)*p[0]*Rd, 0, Math.sin(a)*p[0]*Rd));
+          B.quad(Q(prof[j], a0), Q(prof[j+1], a0), Q(prof[j+1], a1), Q(prof[j], a1)); }
+        const top = base + 1.12*hD, ux = new THREE.Vector3(1, 0, 0), nz = new THREE.Vector3(0, 0, 1);
+        B.box(P(x, y, top), ux, nz, .14, 2.0, .14); B.box(P(x, y, top + 1.25), ux, nz, 1.0, .14, .14); B.box(P(x, y, top + .55), ux, nz, .6, .12, .14);
+        B.end();
+      }
+      for (const [pt, w0, d0] of all('gablebay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 5, Dp = +d0 || .8, r = W/2;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0;
+        B.begin(5, bi, id); B.box(Pt(0, 0, Dp/2), s.u, s.n, W, Hb + .3, Dp);
+        for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12;   // rounded gable over the eaves, front and back faces
+          for (const d of [Dp, .02]) B.tri(Pt(0, Hb + .3, d), Pt(Math.cos(a0)*r, Hb + .3 + Math.sin(a0)*r*.8, d), Pt(Math.cos(a1)*r, Hb + .3 + Math.sin(a1)*r*.8, d), s.n.clone().multiplyScalar(d > .1 ? 1 : -1)); }
+        B.end();
+        B.begin(1, bi, id); archBand(Pt(0, Hb + .3, Dp + .02), s.u, s.n, r - .05, r + .2, 12);
+        for (const sx of [-1, 1]) B.box(Pt(sx*(r - .15), 0, Dp + .08), s.u, s.n, .3, Hb + .3, .16);
+        B.cylinder(Pt(0, Hb + .3 + r*.8, Dp/2), .14, 1.1, 6, .04); B.end();
+        const ww = Math.min(1.5, W*.3), win = (y0, hh, role) => { const rr = ww/2, rise = hh - rr;
+          B.begin(role, bi, id); B.quad(Pt(-rr, y0, Dp + .03), Pt(rr, y0, Dp + .03), Pt(rr, y0 + rise, Dp + .03), Pt(-rr, y0 + rise, Dp + .03), s.n.clone());
+          for (let k=0;k<10;k++){ const a0 = Math.PI*k/10, a1 = Math.PI*(k+1)/10; B.tri(Pt(0, y0 + rise, Dp + .03), Pt(Math.cos(a0)*rr, y0 + rise + Math.sin(a0)*rr, Dp + .03), Pt(Math.cos(a1)*rr, y0 + rise + Math.sin(a1)*rr, Dp + .03), s.n.clone()); }
+          B.end(); };
+        win(.9, Math.min(3.2, flY(1) - z0 - 1.3), 4);
+        for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave) - flY(f); win(flY(f) - z0 + fh*.2, fh*.6, 6); }
+        win(Hb + .5, Math.min(1.6, r*.6), 6);
+      }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .12);
