@@ -51,7 +51,13 @@ class Builder {
       if (o.arch){ const a = new THREE.CylinderGeometry(ww/2, ww/2, dd, 12, 1, false, Math.PI/2, Math.PI); a.rotateX(Math.PI/2); a.translate(0, hh, 0); this.put(a, x, y, z, ry, col); }
     };
     if (fc !== false) mk(w + 2*e, h + e, t, fc);
-    mk(w, h, t + .08, gc);
+    // window glass reads as glass, never as a black hole (review of 16 December 2026): bluish glass is lifted towards the
+    // blue of the painted windows round it, and framed windows get white glazing bars; doors (brown or yellow) keep their colour
+    const g0 = new THREE.Color(gc), isGlass = g0.b > g0.r + .02;
+    mk(w, h, t + .08, isGlass ? g0.lerp(new THREE.Color(0x5f86b8), .5).getHex() : gc);
+    if (isGlass && fc !== false && w >= .8 && !o.nobars){ const tb = t + .14, bw = Math.min(.12, w*.08);
+      const bar = (ww, hh, yy) => { const g = new THREE.BoxGeometry(ww, hh, tb); g.translate(0, yy + hh/2, 0); this.put(g, x, y, z, ry, fc); };
+      bar(bw, h + (o.arch ? w/2 : 0) - .05, 0); bar(w, bw, h*.64); }
     if (o.sill) this.box(w + .5, .16, .3, x, y - .16, z, fc, ry);
   }
   disc(r, t, x, y, z, ry, c, seg=20){ const g = new THREE.CylinderGeometry(r, r, t, seg); g.rotateX(Math.PI/2); return this.put(g, x, y, z, ry, c); }
@@ -506,8 +512,9 @@ function govHouse(){
     B.blk(a - .36, b + .36, z, z + .4, 29.6, 29.95, WH); B.blk(a - .36, b + .36, z, z + .4, 3.85, 4.2, WH);
     for (const x of [x0 + .25, x1 - .25]) B.blk(x - .25, x + .25, z, z + .4, 0, 30.9, WH);       // the tower's own white corners
     B.blk(x0, x1, z, z + .5, 30.2, 31.1, WH); }
-  // entrance: square pillars in front of a dark recess
-  B.blk(-12.2, 12.0, 4.9, 5.25, .4, 3.2, DK);
+  // entrance: square pillars in front of a recess in shade with glazed doors between them (not a black hole: review of 16 December 2026)
+  B.blk(-12.2, 12.0, 4.9, 5.25, .4, 3.2, 0x8a8780);
+  for (let i=0;i<8;i++){ const x = -11.8 + (i + .5)*2.95; B.blk(x - .85, x + .85, 5.25, 5.32, .45, 2.9, 0x5f86b8); B.blk(x - .05, x + .05, 5.25, 5.36, .45, 2.9, MU); }
   for (let i=0;i<=8;i++){ const x = -11.8 + i*2.95; B.blk(x - .4, x + .4, 5.0, 5.8, 0, 3.7, WH); }
   B.blk(-12.4, 12.0, 4.9, 6.0, 3.5, 3.95, WH); B.blk(-12.4, 12.0, 5.0, 8.5, 0, .25, 0xc9c4b8); B.blk(-12.4, 12.0, 8.5, 9.6, 0, .12, 0xc9c4b8);
   return { g:B.geometry() };
@@ -537,7 +544,7 @@ function bspuTower(){
   meshes.push(prism(outer, 6.8, 57.6, [roof, wall]));
   meshes.push(prism(outer, 57.6, 60.0, [roof, cream], .05));
   meshes.push(prism(crown, 60.0, 64.2, [roof, cream]));
-  const B = new Builder(), WH = 0xf4efe2, GL = 0x26313d, DK = 0x1f2328;
+  const B = new Builder(), WH = 0xf4efe2, GL = 0x4a6a8e, DK = 0x6e6c68;   // glass and canopy soffit lifted from near black (review of 16 December 2026)
   // entrance: dark glazed front with a deep canopy under the crown
   B.blk(-8.6, 8.6, .0, .35, .3, 6.4, GL); for (let i=0;i<=8;i++) B.blk(-8.6 + i*2.15 - .08, -8.6 + i*2.15 + .08, .3, .45, .3, 6.4, 0xb8b2a6);
   B.blk(-10.2, 10.2, .0, 3.6, 6.4, 7.2, DK); B.blk(-10.2, 10.2, 3.2, 3.6, 5.9, 6.4, DK);

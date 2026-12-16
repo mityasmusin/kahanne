@@ -238,6 +238,44 @@ export function buildDetails(ctx){
   const archBand = (c, u, n, r0, r1, seg=10) => { const pt = (a, r) => c.clone().addScaledVector(u, Math.cos(a)*r).add(new THREE.Vector3(0, Math.sin(a)*r, 0));
     for (let k=0;k<seg;k++){ const a0 = Math.PI*k/seg, a1 = Math.PI*(k+1)/seg; B.quad(pt(a0, r0), pt(a0, r1), pt(a1, r1), pt(a1, r0), n.clone()); } };
   const hash = (i) => ((i*2654435761)>>>0) / 4294967296;
+  /* openings are never black holes (Mitya, 16 December 2026): an arch or a loggia is a recess in shade with something
+     in it, a passage shows the light of the courtyard at its far end, a window is glass like the painted windows round it.
+     Roles: 8 = recess wall in shade (the wall colour, darkened), 9 = daylight beyond a passage, 10 = a wooden door. */
+  // an arch-shaped face: a rectangle up to the springing line 'rise' and a half disc of radius r over it; c = bottom centre
+  const archFace = (c, u, n, r, rise, seg=12) => { const Q = (s, y) => c.clone().addScaledVector(u, s).addScaledVector(up, y);
+    if (rise > 0) B.quad(Q(-r, 0), Q(r, 0), Q(r, rise), Q(-r, rise), n.clone());
+    for (let k=0;k<seg;k++){ const a0 = Math.PI*k/seg, a1 = Math.PI*(k+1)/seg; B.tri(Q(0, rise), Q(Math.cos(a0)*r, rise + Math.sin(a0)*r), Q(Math.cos(a1)*r, rise + Math.sin(a1)*r), n.clone()); } };
+  // a carriage passage seen from the street: the vault in shade, the courtyard light at the far end, paving running in
+  const passage = (c, u, n, r, rise, bi, id) => {
+    B.begin(8, bi, id); archFace(c, u, n, r, rise); B.end();
+    B.begin(9, bi, id); archFace(c.clone().addScaledVector(n, .015).addScaledVector(up, .02), u, n, r*.56, Math.max(.4, rise*.66)); B.end();
+    B.begin(2, bi, id); B.quad(c.clone().addScaledVector(u, -r).addScaledVector(n, .03), c.clone().addScaledVector(u, r).addScaledVector(n, .03),
+      c.clone().addScaledVector(u, r*.56).addScaledVector(n, .03).addScaledVector(up, .02), c.clone().addScaledVector(u, -r*.56).addScaledVector(n, .03).addScaledVector(up, .02), n.clone()); B.end(); };
+  // an arched entrance: the reveal in shade, a wooden double door with glass panels, a glazed fanlight in the arch head
+  const doorArch = (c, u, n, r, rise, bi, id) => { const dw = Math.min(r*1.6, 2.6), dh = Math.min(rise, 3.1), C = (s, y, d) => c.clone().addScaledVector(u, s).addScaledVector(up, y).addScaledVector(n, d);
+    B.begin(8, bi, id); archFace(c, u, n, r, rise); B.end();
+    B.begin(10, bi, id); B.box(C(0, 0, .03), u, n, dw, dh, .04); B.end();
+    B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(C(sx*dw/4, dh*.4, .06), u, n, dw*.3, dh*.46, .02);
+      if (rise - dh > .2) B.box(C(0, dh + .12, .05), u, n, 2*r*.86, rise - dh - .12, .02);
+      archFace(C(0, rise, .05), u, n, r*.86, 0); B.end();
+    B.begin(5, bi, id); B.box(C(0, Math.max(dh, rise - .06), .07), u, n, 2*r*.9, .1, .02); B.box(C(0, rise, .07), u, n, .08, r*.85, .02); B.end(); };
+  // a glazed window with a white frame and glazing bars, bottom centre c
+  const frameWin = (c, u, n, w, h, bi, id) => { const C = (s, y, d) => c.clone().addScaledVector(u, s).addScaledVector(up, y).addScaledVector(n, d);
+    B.begin(5, bi, id); B.box(C(0, -.14, 0), u, n, w + .28, h + .28, .02); B.end();
+    B.begin(6, bi, id); B.box(C(0, 0, .02), u, n, w, h, .02); B.end();
+    B.begin(5, bi, id); B.box(C(0, 0, .04), u, n, .08, h, .02); B.box(C(0, h*.64, .04), u, n, w, .08, .02); B.end(); };
+  // a recessed loggia or opening one storey high: the back wall in shade with a balcony door and a window in it (w by h, bottom centre c)
+  const recess = (c, u, n, w, h, bi, id) => {
+    B.begin(8, bi, id); B.box(c, u, n, w, h, .04); B.end();
+    const f = c.clone().addScaledVector(n, .04), dh = Math.min(2.2, h*.84), wh = Math.min(1.5, h*.5);
+    if (w >= 2.4){ frameWin(f.clone().addScaledVector(u, -w*.24), u, n, .8, dh, bi, id); frameWin(f.clone().addScaledVector(u, w*.16).addScaledVector(up, dh - wh), u, n, Math.min(1.4, w*.34), wh, bi, id); }
+    else if (h > 1.2) frameWin(f.clone().addScaledVector(up, Math.max(.15, (h - wh)*.45)), u, n, Math.min(1.2, w*.6), Math.min(wh, h*.7), bi, id); };
+  // a tall recess spanning several storeys (an open column loggia): shaded back wall, windows on each storey between the columns
+  const recessWall = (c, u, n, L, H, fh, bi, id) => {
+    B.begin(8, bi, id); B.box(c, u, n, L, H, .04); B.end();
+    const nf = Math.max(1, Math.round(H/Math.max(2.6, fh))), sh = H/nf, nw = Math.max(1, Math.round(L/2.8));
+    for (let f=0; f<nf; f++) for (let k=0; k<nw; k++){ const wh = Math.min(1.7, sh*.5);
+      frameWin(c.clone().addScaledVector(n, .04).addScaledVector(u, (k - (nw-1)/2)*L/nw).addScaledVector(up, f*sh + sh*.3), u, n, Math.min(1.3, L/nw*.5), wh, bi, id); } };
 
   // once-per-building features (portico, tower, statues, lettering) go on the part with the best main facade
   const bestPart = new Map();
@@ -432,9 +470,7 @@ export function buildDetails(ctx){
           if (feats.has('loggiastacks')){
             const ks = balList.filter(k => k < nb).sort((a, b2) => a - b2), yA = flY(1);
             for (let i=0;i<ks.length;i++){ const k = ks[i], first = i === 0 || ks[i-1] !== k - 1, last = i === ks.length - 1 || ks[i+1] !== k + 1, cM = at((k+.5)*bw2);
-              B.begin(4, bi, id);
-              for (let f=1; f<floors-1; f++){ const y0 = flY(f) + .15, y1 = flY(f+1) - .35; B.box(P(cM.x, cM.y, y0).addScaledVector(nOut, .04), ed.u, nOut, bw2 - .5, y1 - y0, .04); }
-              B.end();
+              for (let f=1; f<floors-1; f++){ const y0 = flY(f) + .15, y1 = flY(f+1) - .35; recess(P(cM.x, cM.y, y0).addScaledVector(nOut, .04), ed.u, nOut, bw2 - .5, y1 - y0, bi, id); }
               B.begin(0, bi, id);
               if (first){ const c2 = at(k*bw2 + .2); B.box(P(c2.x, c2.y, yA).addScaledVector(nOut, .35), ed.u, nOut, .5, yTop - yA, .7); }
               if (last){ const c2 = at((k+1)*bw2 - .2); B.box(P(c2.x, c2.y, yA).addScaledVector(nOut, .35), ed.u, nOut, .5, yTop - yA, .7); }
@@ -533,7 +569,7 @@ export function buildDetails(ctx){
         const r = Math.min(slot/2 - .9, (top - 1.2)*.55), rise = top - .75 - r - .95, mid = at(ed.L/2);
         B.begin(0, bi, id); B.box(P(mid.x, mid.y, .9).addScaledVector(ed.n, .06), ed.u, ed.n, ed.L - .1, top - .9, .12); B.end();
         const door = (s) => { const c2 = at(s); B.begin(1, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .13), ed.u, ed.n, 1.9, 2.75, .06); B.end();
-          B.begin(4, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .16), ed.u, ed.n, 1.5, 2.5, .05); B.end(); };
+          B.begin(10, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .16), ed.u, ed.n, 1.5, 2.5, .05); B.end(); };
         for (let i=0;i<N;i++){ const s = (i + .5)*slot;
           if (grp && i % (grp + 1) === grp){ door(s); continue; }
           const c2 = at(s), Pt = (sx, y, d) => P(c2.x, c2.y, .95 + y).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
@@ -708,13 +744,7 @@ export function buildDetails(ctx){
       const mid = new THREE.Vector2().lerpVectors(main.p, main.q, .5), aw = 4.4, ah = Math.min(fl*1.8, 6.5);
       const c0 = P(mid.x, mid.y, 0).addScaledVector(main.n, .03);
       B.begin(1, bi, id); B.box(c0.clone(), main.u, main.n, aw + 1.4, ah + .7, .06); B.end();
-      B.begin(4, bi, id);
-      const seg = 10, r = aw/2, base = c0.clone().addScaledVector(main.n, .05), rise = ah - r;
-      const Pt = (s, y) => base.clone().addScaledVector(main.u, s).add(new THREE.Vector3(0, y, 0));
-      B.quad(Pt(-r, 0), Pt(r, 0), Pt(r, rise), Pt(-r, rise), main.n);
-      for (let k=0;k<seg;k++){ const a0 = Math.PI*k/seg, a1 = Math.PI*(k+1)/seg;
-        B.tri(Pt(0, rise), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r), main.n); }
-      B.end();
+      const r = aw/2; passage(c0.clone().addScaledVector(main.n, .05), main.u, main.n, r, ah - r, bi, id);
     }
     /* --- from the building review of December 2026: cinema arcade, entrance canopy, gateway wall --- */
     const arcF = [...feats].find(f => f.startsWith('arcade:'));
@@ -727,7 +757,7 @@ export function buildDetails(ctx){
         B.begin(2, bi, id); B.box(c0.clone().addScaledVector(main.n, .07), main.u, main.n, N*bw + .6, top, .14); B.end();
         for (let i=0;i<N;i++){ const cx = c0.clone().addScaledVector(main.u, (i - (N-1)/2)*bw);
           const Pt = (s, y, dd) => cx.clone().addScaledVector(main.u, s).add(new THREE.Vector3(0, y, 0)).addScaledVector(main.n, dd);
-          B.begin(4, bi, id); B.quad(Pt(-r, 0, .16), Pt(r, 0, .16), Pt(r, rise, .16), Pt(-r, rise, .16), main.n);
+          B.begin(8, bi, id); B.quad(Pt(-r, 0, .16), Pt(r, 0, .16), Pt(r, rise, .16), Pt(-r, rise, .16), main.n);
           for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(0, rise, .16), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .16), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .16), main.n); }
           B.end();
           B.begin(1, bi, id); archBand(Pt(0, rise, .19), main.u, main.n, r, r + .42, 12);
@@ -745,8 +775,8 @@ export function buildDetails(ctx){
       const ce = edges.filter(e => e.facing).sort((a, b2) => b2.L - a.L)[0];
       if (ce){ const mid = new THREE.Vector2().lerpVectors(ce.p, ce.q, .5), c0 = P(mid.x, mid.y, 0);
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, 3.7, 0)).addScaledVector(ce.n, 1.7), ce.u, ce.n, 11, .4, 3.4); B.end();
-        B.begin(4, bi, id); B.box(c0.clone().addScaledVector(ce.n, .1), ce.u, ce.n, 5, 3.3, .1);
-        for (const sx of [-1, 1]) B.cylinder(c0.clone().addScaledVector(ce.u, sx*5).addScaledVector(ce.n, 3.1), .12, 3.7, 8);
+        B.begin(6, bi, id); B.box(c0.clone().addScaledVector(ce.n, .1), ce.u, ce.n, 5, 3.3, .1); B.end();   // glazed entrance
+        B.begin(4, bi, id); for (const sx of [-1, 1]) B.cylinder(c0.clone().addScaledVector(ce.u, sx*5).addScaledVector(ce.n, 3.1), .12, 3.7, 8);
         B.end(); }
     }
     if (feats.has('gateway') && mh > 2.5){
@@ -789,9 +819,7 @@ export function buildDetails(ctx){
       for (const [pt, w0, h0] of all('archat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4.4, ah = +h0 || 6.5, r = aw/2, rise = ah - r;
         const c0 = P(s.c.x, s.c.y, z0), Pt = (sx, yy, d) => c0.clone().addScaledVector(s.u, sx).add(new THREE.Vector3(0, yy, 0)).addScaledVector(s.n, d);
         B.begin(1, bi, id); B.box(Pt(0, 0, .24), s.u, s.n, aw + 1.5, ah + .75, .1); B.end();
-        B.begin(4, bi, id); B.quad(Pt(-r, 0, .31), Pt(r, 0, .31), Pt(r, rise, .31), Pt(-r, rise, .31), s.n.clone());
-        for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(0, rise, .31), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .31), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .31), s.n.clone()); }
-        B.end();
+        passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
       // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows
@@ -815,7 +843,7 @@ export function buildDetails(ctx){
       // 'porch@x/y:W' = a dark projecting entrance porch with a flat roof on square posts (BSU main building)
       for (const [pt, w0] of all('porch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 14, hP = 4.4, dP = 3.6;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, dP/2);
-        B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .5, 0)), s.u, s.n, W - .8, hP - .5, dP - .5); B.end();
+        B.begin(8, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .5, 0)), s.u, s.n, W - .8, hP - .5, dP - .5); B.end();
         B.begin(2, bi, id); B.box(c0, s.u, s.n, W + 1.6, .5, dP + 1.6); B.end();
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, hP, 0)), s.u, s.n, W + .6, .55, dP + .6);
         const np = Math.max(2, Math.round(W/3.4)); for (let k=0;k<=np;k++) B.box(c0.clone().addScaledVector(s.u, (k/np - .5)*(W - .5)).add(new THREE.Vector3(0, .5, 0)).addScaledVector(s.n, dP/2 - .2), s.u, s.n, .45, hP - .5, .45);
@@ -828,7 +856,7 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); B.box(c0, s.u, s.n, 5.2, 5.6, .7); B.pediment(c0.clone().add(new THREE.Vector3(0, 5.6, 0)).addScaledVector(s.n, -.35), s.u, s.n, 6, 1.5, .9);
         for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*2.3).addScaledVector(s.n, .3), s.u, s.n, .6, 5.6, .5);
         B.end();
-        B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
+        B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
       // 'gableporch@x/y:W:H' = a small projecting entrance porch, W metres wide and H high, under its own gabled roof (wooden houses)
       for (const [pt, w0, h0] of all('gableporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hh = +h0 || 2.8, dP = 1.6;
@@ -838,7 +866,7 @@ export function buildDetails(ctx){
         for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*(W/2 - .12)).addScaledVector(s.n, dP/2), s.u, s.n, .24, Hh, .12);
         B.end();
         B.begin(3, bi, id); B.pediment(P(s.c.x, s.c.y, z0 + Hh + .16), s.u, s.n, W + .6, W*.34, dP + .35); B.end();
-        B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .15, 0)).addScaledVector(s.n, dP/2 + .02), s.u, s.n, 1.1, Math.min(2.1, Hh - .5), .05); B.end();
+        B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .15, 0)).addScaledVector(s.n, dP/2 + .02), s.u, s.n, 1.1, Math.min(2.1, Hh - .5), .05); B.end();
       }
       /* 'cornerset@x/y[:F[:K[:W]]]' = the corner of the 1950s Victory Square houses as one composition, on the cut corner whose
          face is nearest the data point (cut the outline's corner in the data first): two tall arches side by side with a
@@ -858,19 +886,17 @@ export function buildDetails(ctx){
           B.begin(1, bi, id); archBand(Pt(sx*ax, rise, .16), s.u, s.n, r, r + .45, 12);
           for (const sy of [-1, 1]) B.box(Pt(sx*ax + sy*(r + .22), .5, .1), s.u, s.n, .45, rise - .5, .2);
           B.end();
-          B.begin(4, bi, id); B.quad(Pt(sx*ax - r, .5, .12), Pt(sx*ax + r, .5, .12), Pt(sx*ax + r, rise, .12), Pt(sx*ax - r, rise, .12), s.n.clone());
-          for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(sx*ax, rise, .12), Pt(sx*ax + Math.cos(a0)*r, rise + Math.sin(a0)*r, .12), Pt(sx*ax + Math.cos(a1)*r, rise + Math.sin(a1)*r, .12), s.n.clone()); }
-          B.end(); }
+          doorArch(Pt(sx*ax, .5, .12), s.u, s.n, r, rise - .5, bi, id); }
         B.begin(1, bi, id); B.box(Pt(0, yA - z0 - .2, .12), s.u, s.n, 1.3, 1.8, .3); B.disc(Pt(0, yA - z0 + 2.1, .3), s.u, s.n, .75, 12); B.end();
         B.begin(2, bi, id); B.box(Pt(0, 0, .9), s.u, s.n, 2*ax + aw + 1.4, .5, 1.8); B.end();
         if (block){   // the floor below the loggia: a block standing forward with deep square openings
           const nO = Math.max(2, Math.round(L/2.8)), ow = (L - .9)/nO;
           B.begin(0, bi, id); B.box(Pt(0, yO - z0, .45), s.u, s.n, L + .5, yL - yO, .9); B.end();
-          B.begin(4, bi, id); for (let k=0;k<nO;k++) B.box(Pt((k - (nO-1)/2)*ow, yO - z0 + .45, .91), s.u, s.n, ow - .75, yL - yO - 1.0, .02); B.end(); }
+          for (let k=0;k<nO;k++) recess(Pt((k - (nO-1)/2)*ow, yO - z0 + .45, .91), s.u, s.n, ow - .75, yL - yO - 1.0, bi, id); }
         // balustrade, then the column loggia up to the cornice
         B.begin(1, bi, id); B.box(Pt(0, yL - z0, .55), s.u, s.n, L + .8, .3, 1.1); B.end();
         { const e0 = Pt(-(L/2 + .3), 0, 1.0), e1 = Pt(L/2 + .3, 0, 1.0); balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yL + .3, 1.0, bi]); }
-        B.begin(4, bi, id); B.box(Pt(0, yL - z0 + .3, .06), s.u, s.n, L - .2, yT - yL - .3, .04); B.end();
+        recessWall(Pt(0, yL - z0 + .3, .06), s.u, s.n, L - .2, yT - yL - .3, fl, bi, id);
         const nC = Math.max(3, Math.round(L/2.4) + 1);
         for (let k=0;k<nC;k++){ const sx = (k/(nC - 1) - .5)*(L - .8); inst.column.push([Pt(sx, yL - z0 + .3, .75), yT - yL - 1.0, .3, bi]); }
         B.begin(1, bi, id); B.box(Pt(0, yT - z0 - .75, .5), s.u, s.n, L + .4, .75, 1.0);
@@ -939,7 +965,7 @@ export function buildDetails(ctx){
           B.begin(role, bi, id); B.quad(Pt(-rr, y0, Dp + .03), Pt(rr, y0, Dp + .03), Pt(rr, y0 + rise, Dp + .03), Pt(-rr, y0 + rise, Dp + .03), s.n.clone());
           for (let k=0;k<10;k++){ const a0 = Math.PI*k/10, a1 = Math.PI*(k+1)/10; B.tri(Pt(0, y0 + rise, Dp + .03), Pt(Math.cos(a0)*rr, y0 + rise + Math.sin(a0)*rr, Dp + .03), Pt(Math.cos(a1)*rr, y0 + rise + Math.sin(a1)*rr, Dp + .03), s.n.clone()); }
           B.end(); };
-        win(.9, Math.min(3.2, flY(1) - z0 - 1.3), 4);
+        { const hh = Math.min(3.2, flY(1) - z0 - 1.3), rr = ww/2; doorArch(Pt(0, .9, Dp + .03), s.u, s.n, rr, hh - rr, bi, id); }
         for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave) - flY(f); win(flY(f) - z0 + fh*.2, fh*.6, 6); }
         win(Hb + .5, Math.min(1.6, r*.6), 6);
       }
@@ -950,7 +976,7 @@ export function buildDetails(ctx){
         const mid = (() => { const best = edges.filter(e => e.L >= 1).map(e => { const d = new THREE.Vector2().subVectors(e.q, e.p).divideScalar(e.L), t = THREE.MathUtils.clamp(new THREE.Vector2(x, y).sub(e.p).dot(d), 0, e.L);
           return { e, dist: e.p.clone().addScaledVector(d, t).distanceTo(new THREE.Vector2(x, y)) }; }).sort((a, b2) => a.dist - b2.dist)[0].e; return new THREE.Vector2().lerpVectors(best.p, best.q, .5); })();
         const Pt = (sx, yy, d) => P(mid.x, mid.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin(4, bi, id); B.box(Pt(0, y0, .04), s.u, s.n, L - 1.2, y1 - y0, .04); B.end();
+        recessWall(Pt(0, y0, .04), s.u, s.n, L - 1.2, y1 - y0, fl, bi, id);
         B.begin(1, bi, id);
         for (const sx of [-1, 1]) B.box(Pt(sx*(L/2 - .3), y0, .3), s.u, s.n, .6, y1 - y0, .6);
         B.box(Pt(0, y1 - .6, .35), s.u, s.n, L, .6, .7);
@@ -994,21 +1020,19 @@ export function buildDetails(ctx){
               B.end(); continue; }
             B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.24 - .18, Dp + .01), s.u, s.n, 1.66, hh + .36, .03); B.end();
             B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
-        if (noPass){ B.begin(1, bi, id); B.box(Pt(0, 0, Dp + .02), s.u, s.n, 2.3, 3.0, .08); B.end(); B.begin(4, bi, id); B.box(Pt(0, .1, Dp + .07), s.u, s.n, 1.6, 2.7, .04); B.end();
+        if (noPass){ B.begin(1, bi, id); B.box(Pt(0, 0, Dp + .02), s.u, s.n, 2.3, 3.0, .08); B.end(); B.begin(10, bi, id); B.box(Pt(0, .1, Dp + .07), s.u, s.n, 1.6, 2.7, .04); B.end();
           if (archMid && !low){ const bc1 = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp); inst.balcony.push([bc1.x, bc1.y, flY(archF), s.u, s.n, 2.4, bi]); inst.rail.push([bc1.x, bc1.y, flY(archF) + .12, s.u, s.n, 2.4, bi]); } }
         // passage arch through the two lowest floors
         if (!noPass){ const r = Math.min(2.4, W*.22), rise = yp - .4 - r;
         B.begin(1, bi, id); B.box(Pt(0, 0, .12), s.u, s.n, 2*r + 1.4, yp - .1, .2); B.end();
-        B.begin(4, bi, id); B.quad(Pt(-r, 0, .24), Pt(r, 0, .24), Pt(r, rise, .24), Pt(-r, rise, .24), s.n.clone());
-        for (let k=0;k<12;k++){ const a0 = Math.PI*k/12, a1 = Math.PI*(k+1)/12; B.tri(Pt(0, rise, .24), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .24), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .24), s.n.clone()); }
-        B.end(); }
+        passage(Pt(0, 0, .24), s.u, s.n, r, rise, bi, id); }
         const bc = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp), yb = flY(floors - 2);
         if (!low){ inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]); }
       }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .12);
-        B.begin(4, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)), s.u, s.n, 8, 3.6, .12); B.end();
+        B.begin(6, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)), s.u, s.n, 8, 3.6, .12); B.end();
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, 3.9, 0)).addScaledVector(s.n, .9), s.u, s.n, 9.4, .35, 2); B.end();
         signs.push({ text:'М', c:c0.clone().add(new THREE.Vector3(0, 6.6, 0)).addScaledVector(s.n, .2), n:s.n.clone(), w:22, h:2.8, ink:'#c8102e' });
       }
@@ -1025,7 +1049,7 @@ export function buildDetails(ctx){
         for (let yy = (gh || fl); yy < hh; yy += fl) B.box(c0.clone().add(new THREE.Vector3(0, yy - .6, 0)).addScaledVector(s.n, .05), s.u, s.n, W, .22, .08);
         B.box(c0.clone().add(new THREE.Vector3(0, 3.1, 0)).addScaledVector(s.n, 1.3), s.u, s.n, W*.6, .3, 2.6);
         B.end();
-        B.begin(4, bi, id); B.box(c0.clone().addScaledVector(s.n, .08), s.u, s.n, W*.42, 2.9, .06); B.end();
+        B.begin(10, bi, id); B.box(c0.clone().addScaledVector(s.n, .08), s.u, s.n, W*.42, 2.9, .06); B.end();
       }
       // 'glasspav' = blue glass shop pavilions standing out from the ground floor along the main front (Metro headquarters)
       if (feats.has('glasspav') && mh < 1) for (const ed of edges){ if (!ed.facing || ed.L < 30) continue;
@@ -1396,8 +1420,16 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 2) c.copy(w).multiplyScalar(.62).lerp(new THREE.Color(.42,.4,.38), .5);
     else if (role === 3) c.copy(r);
     else if (role === 4) c.set(0x4a4643);
-    else if (role === 6) c.set(S.night ? 0x8a6a3a : 0x2c313a);
+    else if (role === 6){   // window glass, the same as the painted windows of the walls in each style (it was near black: review of 16 December 2026)
+      const h = ((s*2654435761)>>>0) / 4294967296;
+      if (S.night) c.set(0x8a6a3a);
+      else if (S.cartoon) c.setRGB(.05 + .17*h, .12 + .28*h, .36 + .32*h);
+      else if (S.paint) c.setRGB(.17 + .066*h, .23 + .078*h, .34 + .084*h);
+      else c.setRGB(.11 + .07*h, .13 + .07*h, .16 + .07*h); }
     else if (role === 7) c.set(S.night ? 0x8a6a3a : 0x3f86ad);   // blue shop glass
+    else if (role === 8) c.copy(w).multiplyScalar(.52).lerp(new THREE.Color(.12,.13,.16), .2);   // recess wall in shade
+    else if (role === 9) c.copy(w).lerp(new THREE.Color(.8,.8,.74), .55);                         // daylight beyond a passage
+    else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
     if (S.night && role !== 5) c.multiplyScalar(.45);
     for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b);
