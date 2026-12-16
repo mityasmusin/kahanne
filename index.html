@@ -2402,17 +2402,17 @@ function placesUI(){ $('#places').innerHTML = '';
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
 /* --- background music: one track, kahanne.mp3 next to the page, looping quietly. Where the file is missing the button never shows.
-   The music is on unless the visitor has switched it off (the button remembers). It starts by itself where the browser allows
+   The music is on at every visit; the button switches it off until the page is closed. It starts by itself where the browser allows
    that; most browsers only let sound begin after a touch, a click or a key press, and then it begins with the visitor's first
    one. It fades in, and stops while the tab is hidden. --- */
 var MUSIC = { src:'kahanne.mp3', el:null, want:true, vol:.45 };      // var: the texts are applied (and musicUi called) before this line is reached
-try { if (localStorage.getItem('musicOff') === '1') MUSIC.want = false; } catch (_){ }
+try { localStorage.removeItem('musicOff'); } catch (_){ }      // the music is on at every visit: switching it off lasts until the page is closed
 function musicUi(){ const b = $('#music'); if (!b || !MUSIC) return; const on = !!MUSIC.el && MUSIC.want; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.musicoff' : 'nav.music'); b.setAttribute('aria-label', b.title); }
 // `on` is set by the element's own playing/pause events: a play() the browser has not allowed can leave it neither paused nor playing
 function musicPlay(){ const a = MUSIC.el; if (!a || (MUSIC.on && !a.paused)) return; try { a.volume = 0; } catch (_){ }
   let p; try { p = a.play(); } catch (_){ return; }
   if (p) p.then(() => { const t0 = performance.now(), up = () => { const k = Math.min(1, (performance.now() - t0)/2500); try { a.volume = MUSIC.vol*k; } catch (_){ } if (k < 1 && !a.paused) setTimeout(up, 50); }; up(); }, () => {}); }
-function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = !MUSIC.want; try { localStorage.setItem('musicOff', MUSIC.want ? '0' : '1'); } catch (_){ } if (MUSIC.want) musicPlay(); else a.pause(); musicUi(); }
+function musicToggle(){ const a = MUSIC.el; if (!a) return; MUSIC.want = !MUSIC.want; if (MUSIC.want) musicPlay(); else a.pause(); musicUi(); }
 fetch(MUSIC.src, { method:'HEAD' }).then(r => { if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) return;
   const a = MUSIC.el = new Audio(MUSIC.src); a.loop = true; a.preload = 'auto'; a.addEventListener('playing', () => { MUSIC.on = true; }); a.addEventListener('pause', () => { MUSIC.on = false; }); $('#music').hidden = false; musicUi();
   // every touch, click and key press is a chance to start (or to start again after the tab was away); a touch only counts once the finger lifts
