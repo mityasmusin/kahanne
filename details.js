@@ -958,6 +958,14 @@ export function buildDetails(ctx){
         B.begin(2, bi, id); B.box(c0.clone().addScaledVector(s.n, .5), s.u, s.n, 2.4, .18, .9); B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .18, 0)).addScaledVector(s.n, .1), s.u, s.n, 1.3, 2.3, .04); B.end();
       }
+      // 'quoinstrip@x/y[:W]' = a vertical strip of rusticated blocks, wide and narrow in turn, W metres wide (default 1), up the nearest
+      // wall at the point from the plinth to the cornice, framing a bay the way the corner quoins frame the house
+      // (Kamunistychnaya 34, night review of 18 December 2026)
+      for (const [pt, w0] of all('quoinstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 1, top = eave - .8, bh = .44, gap = .1, d = .07;
+        B.begin(1, bi, id); let k = 0;
+        for (let yy = z0 + .9; yy + bh <= top; yy += bh + gap, k++) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, d/2), s.u, s.n, k % 2 ? W*.62 : W, bh, d);
+        B.end(); }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
       for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
