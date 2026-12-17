@@ -1100,6 +1100,14 @@ export function buildDetails(ctx){
         B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W, H + .75, .02); B.end();
         B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W - .1, H, .04); B.end();
         B.begin(6, bi, id); B.box(Q(0, H + .17, .2), s.u, s.n, W - .2, .5, .02); for (const sx of [-1, 1]) B.box(Q(sx*W/4, H*.45, .22), s.u, s.n, W*.3, H*.42, .02); B.end(); }
+      // 'shopfront@x/y:W[:D[:H]]' = a glazed shop front W metres long standing D metres out (default 1.6) from the nearest wall,
+      // H metres high (default 4), with glazing bars and a deep fascia band over it in the shop-glass colour (Valadarskaha 16)
+      for (const [pt, w0, d0, h0] of all('shopfront')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Dp = +d0 || 1.6, Hs = +h0 || 4;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(7, bi, id); B.box(Q(0, .4, Dp/2), s.u, s.n, W, Hs - 1.6, Dp); B.box(Q(0, Hs - 1.25, Dp/2 + .15), s.u, s.n, W + .3, 1.25, Dp + .3); B.end();
+        B.begin(1, bi, id); B.box(Q(0, 0, Dp/2), s.u, s.n, W + .1, .4, Dp + .1);
+          const nm = Math.max(2, Math.round(W/2.4)); for (let k=0;k<=nm;k++) B.box(Q((k/nm - .5)*W, .4, Dp + .01), s.u, s.n, .12, Hs - 1.6, .06);
+          B.box(Q(0, Hs - 1.75, Dp + .02), s.u, s.n, W, .1, .06); B.end(); }
       // 'balat@x/y:F[:W]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point
       for (const [pt, f0, w0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4;
         inst.balcony.push([s.c.x, s.c.y, flY(F - 1), s.u, s.n, W, bi]); inst.rail.push([s.c.x, s.c.y, flY(F - 1) + .12, s.u, s.n, W, bi]); }
