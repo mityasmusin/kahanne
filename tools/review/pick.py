@@ -30,6 +30,16 @@ def inpoly(x, y, poly):
 # the Asmolovka quarter (OpenStreetMap place=quarter), reviewed straight after the avenue
 ASMOLOVKA = [[-558,791],[-414,719],[-390,706],[-346,681],[-343,681],[-302,654],[-274,635],[-264,626],[-252,618],[-246,619],[-170,720],
              [-127,778],[-127,781],[-208,838],[-294,896],[-306,902],[-477,972],[-482,971],[-558,798]]
+# the two districts added on 17 December 2026 (tools/districts/new_areas.py): reviewed after Asmolovka, before the other streets
+NORTH = [[[-347.5, 337.3], [-54.4, 175.2], [196.4, 624.7], [-96.7, 786.9]], [[-945.5, 496.7], [-420.5, 206.3], [-216.0, 573.0], [-741.0, 863.4]],
+         [[-855.4, 104.2], [-273.5, -217.7], [-54.4, 175.2], [-636.2, 497.0]]]
+NORTH_NOTE = ('District added on 17 December 2026 (tools/districts/north.py): colours and roofs are set, balconies and entrances are not. '
+              'These fronts are 50 to 100 m long and the panorama car drives close, so one view shows a third of the building: take two or '
+              'three overlapping views along the front before counting balconies or bays, and set them with balat@x/y:floor:W (see '
+              'tools/districts/README.md for the tokens and for the older panorama years and the satellite picture when trees hide a house). '
+              'The wall colours in the SPEC table of north.py marked src pano were checked; change them in that table, then run the script.')
+METHOD = ('When summer leaves hide a house in the 2026 panorama, open the year button at the top right of the panorama (about 648, 27) and try '
+          '2019 or 2010. For roofs and trees that no street shows, use tools/districts/satellite.py. Both are described in tools/districts/README.md.')
 ASM_NOTE = ('Asmolovka ensemble (post-war two-storey houses, 1946-1950s): all share one design set by tools/districts/asmolovka.py '
             '(ochre stucco, quoins, gabled grey roof, lunette in each gable). Treat them as an ensemble: solve a shared feature once and apply it '
             'to every house it fits; correct what differs per house (colour, balconies, porches, roof shape) from its own panoramas.')
@@ -91,14 +101,15 @@ for a, rows in groups.items():
         s0 = (tx + nx*off, ty + ny*off); stand = [s0, (s0[0] + ux*32, s0[1] + uy*32), (s0[0] - ux*32, s0[1] - uy*32)]
         # after the avenue comes Asmolovka, house by house along its streets, then every other street, nearest the avenue first
         asm = inpoly(cx, cy, ASMOLOVKA)
-        key = (1, 0, STREETS.get(street, street), n0, slug) if asm else (2, round(abs(across(tx, ty) - 41)/40), STREETS.get(street, street), n0, slug)
+        north = any(inpoly(cx, cy, q) for q in NORTH)
+        key = (1, 0, STREETS.get(street, street), n0, slug) if asm else (2, 0, STREETS.get(street, street), n0, slug) if north else (3, round(abs(across(tx, ty) - 41)/40), STREETS.get(street, street), n0, slug)
     eave, mh, fl = r[1] or 0, max(r[2] or 0, 0), r[8] or 3.3
     out.append((key, {'id': cid, 'address': a, 'title': (('No. ' + num.upper().replace(' К', ' k')) if street == AVENUE else STREETS.get(street, street) + ' ' + num), 'name': bp.get('n') or '',
-        'asmolovka': street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA), 'ensemble': ASM_NOTE if street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA) else '', 'floors': max(1, round((eave - mh)/fl)), 'rows': rows, 'landmark': (bp.get('id') in land), 'length': round(L, 1),
+        'north': street != AVENUE and any(inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), q) for q in NORTH), 'hint': NORTH_NOTE if street != AVENUE and any(inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), q) for q in NORTH) else '', 'asmolovka': street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA), 'ensemble': ASM_NOTE if street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA) else '', 'floors': max(1, round((eave - mh)/fl)), 'rows': rows, 'landmark': (bp.get('id') in land), 'length': round(L, 1),
         'view': f"v:{tx:.1f},{ty:.1f},{dist:.0f},{bearing:.0f},9", 'near': round(max(3, near), 1),
         'pano': [pano(x, y, bearing if k == 0 else towards(x, y, tx, ty)) for k, (x, y) in enumerate(stand)]}))
 
 done = set(json.load(open(sys.argv[1]))) if len(sys.argv) > 1 else set()
 count = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 todo = [c for _, c in sorted(out, key=lambda t: t[0]) if c['id'] not in done]
-print(json.dumps({'remaining': len(todo), 'remaining_on_the_avenue': sum(1 for c in todo if c['id'].startswith('ni')), 'remaining_in_asmolovka': sum(1 for c in todo if c.get('asmolovka')), 'candidates': todo[:count]}, ensure_ascii=False, indent=1))
+print(json.dumps({'method': METHOD, 'remaining': len(todo), 'remaining_in_the_new_districts': sum(1 for c in todo if c.get('north')), 'remaining_on_the_avenue': sum(1 for c in todo if c['id'].startswith('ni')), 'remaining_in_asmolovka': sum(1 for c in todo if c.get('asmolovka')), 'candidates': todo[:count]}, ensure_ascii=False, indent=1))

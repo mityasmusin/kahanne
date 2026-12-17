@@ -16,8 +16,9 @@ They need Python with Playwright and Pillow, Chrome or Chromium, and npm (three.
 
 ## Order
 
-`pick.py` lists Independence Avenue first, then the Asmolovka quarter, then every other street of the detailed area,
-nearest the avenue first. Asmolovka's two-storey houses were given one shared design by `tools/districts/asmolovka.py`
+`pick.py` lists Independence Avenue first, then the Asmolovka quarter, then the two districts added on 17 December 2026
+(between Asmolovka and Victory Square; the opera's side), then every other street of the detailed area, nearest the
+avenue first. Its output starts with a `method` note, and candidates in the new districts carry a `hint`: read both. Asmolovka's two-storey houses were given one shared design by `tools/districts/asmolovka.py`
 (ochre stucco, rusticated corners, gabled grey roofs with a half-round moulding in each gable, lawns, courtyard trees);
 their candidates carry `asmolovka: true` and an `ensemble` note: review them as an ensemble, solve a shared feature once,
 and correct each house's own differences from its panoramas.
