@@ -33,7 +33,6 @@ SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_n
   'w25387462':  dict(wall='#ecd9a0', src='pano'),                                   # Revalucyjnaja 5
   'w35995636':  dict(wall='#d9a05c', src='pano'),                                   # Revalucyjnaja 6
   'w482601237': dict(wall='#e8d6a4', src='pano'),                                   # Revalucyjnaja 3
-  'w25387350':  dict(wall='#a8553f', src='pano'),                                   # Revalucyjnaja 1A, bare brick
 }
 
 def inside(x, y, poly):
@@ -51,6 +50,22 @@ def main():
     for r in D['b']:
         i = D['bp'][r[3]].get('id') or f"p{r[3]}"; k = f"{i}#{seen.get(i, 0)}"; seen[i] = seen.get(i, 0) + 1
         if k in RF and (not r[6] or r[6] in ROOF.values()): r[6] = ROOF[RF[k]]; nr += 1
+    # the street-by-street pass: one line per building in nemiga_walls.tsv (way, wall, base, extras, what the panorama showed)
+    for ln in open(os.path.join(HERE, 'nemiga_walls.tsv'), encoding='utf-8'):
+        c = ln.rstrip('\n').split('\t')
+        if len(c) < 5 or not c[0]: continue
+        sp = dict(wall=c[1], src='pano')
+        if c[2]: sp['base'] = c[2]
+        add = []
+        for t in c[3].split(';'):
+            if not t: continue
+            if t.startswith('roof='): sp['roof'] = ROOF.get(t[5:], t[5:])
+            elif t.startswith('shop='): sp['shop'] = int(t[5:])
+            elif t.startswith('tarch='): sp['tarch'] = int(t[6:])
+            elif t == 'base2=1': sp['base2'] = 1
+            else: add.append(t)
+        if add: sp['add'] = ','.join(add)
+        SPEC[c[0]] = sp
     n = 0
     for r in D['b']:
         bp = D['bp'][r[3]]; sp = SPEC.get(bp.get('id'))
@@ -58,7 +73,7 @@ def main():
         if sp.get('wall'): r[5] = sp['wall']; r[21] = 1
         if sp.get('roof'): r[6] = sp['roof']
         if sp.get('floors'): r[1] = round((r[17] or 3.6) + (sp['floors'] - 1)*(r[8] or 3.4) + .4, 1)
-        if sp.get('base'): r[13] = sp['base']; r[24] = r[17] or 4.0
+        if sp.get('base'): r[13] = sp['base']; r[24] = (r[17] or 4.0) + ((r[8] or 3.2) if sp.get('base2') else 0)
         if 'tarch' in sp: r[20] = sp['tarch']
         if 'shop' in sp: r[19] = sp['shop']
         if 'win' in sp: r[9] = sp['win']
