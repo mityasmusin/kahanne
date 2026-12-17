@@ -11,7 +11,8 @@ The fit was checked against the building outlines of Asmolovka (December 2026): 
   python3 satellite.py mosaic tiles.json out_dir        -> out_dir/mosaic.png + geo.json  (tiles.json: [[lon, lat, file], ...])
   python3 satellite.py overlay out_dir x0 y0 x1 y1 zoom out.png   -> the picture with the map's outlines and addresses
   python3 satellite.py sheet out_dir rows.json prefix   -> a roof close-up of every building in rows.json (indexes into D.b)
-  python3 satellite.py trees out_dir area.json out.json -> a point under every tree crown inside the polygons of area.json,
+  python3 satellite.py trees out_dir area.json out.json [share] -> a point under every tree crown inside the polygons of area.json
+                                                           (share: how much of the ground within 3 m must be crown, default 0.6; 0.35 for dark firs),
                                                            off houses, roads and paths (loose 8 m grid)
 Map metres: x east, y north from lon 27.569740, lat 53.906078 (65579.8 m per degree of lon, 110574 per degree of lat)."""
 import json, math, os, random, sys
@@ -83,7 +84,7 @@ def sheet(od, rows, prefix):
             sh.paste(im, ((k % 4)*C, (k//4)*C))
         sh.save(f'{prefix}{s//12}.png'); print(f'{prefix}{s//12}.png')
 
-def trees(od, polys, out, grid=8.2):
+def trees(od, polys, out, grid=8.2, share=.6):
     """A point under every tree crown. Crowns are told from lawn, roofs and asphalt by colour (green clearly above red, at least
     as green as blue, not bright); a point is kept where 60 % of the ground within about 3 m is crown."""
     import numpy as np
@@ -107,7 +108,7 @@ def trees(od, polys, out, grid=8.2):
             x = cx0 + (i + (.5 if j % 2 else 0))*grid + rnd.uniform(-2, 2); y = cy0 + j*grid*.87 + rnd.uniform(-2, 2)
             if not any(inside(x, y, q) for q in polys): continue
             px, py = int((x - X0)*PPM), int((Y1 - y)*PPM)
-            if not (0 <= px < frac.shape[1] and 0 <= py < frac.shape[0]) or frac[py, px] < .6: continue
+            if not (0 <= px < frac.shape[1] and 0 <= py < frac.shape[0]) or frac[py, px] < share: continue
             if any(abs(f[0][0] - x) < 80 and abs(f[0][1] - y) < 80 and (inside(x, y, f) or min(seg_d(x, y, *f[k], *f[(k + 1) % len(f)]) for k in range(len(f))) < 3.2) for f in foot): continue
             if any(on_hard(x + dx, y + dy) for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))): continue
             T.append([round(x, 1), round(y, 1)])
@@ -119,4 +120,4 @@ if __name__ == '__main__':
     elif c == 'mosaic': mosaic(json.load(open(a[0])), a[1])
     elif c == 'overlay': overlay(a[0], *map(float, a[1:6]), a[6])
     elif c == 'sheet': sheet(a[0], json.load(open(a[1])), a[2])
-    elif c == 'trees': trees(a[0], json.load(open(a[1])), a[2])
+    elif c == 'trees': trees(a[0], json.load(open(a[1])), a[2], share=float(a[3]) if len(a) > 3 else .6)

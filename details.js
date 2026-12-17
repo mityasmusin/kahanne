@@ -926,8 +926,8 @@ export function buildDetails(ctx){
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
       // 'pierporch@x/y:W:H:N[:fs]' = a porch W metres wide and H high standing out from the wall at the point on N square piers, under a
-      // plain entablature and parapet, the doors in shade behind; 'f' adds four bronze figures on the parapet, 's' broad stone steps
-      // down in front (the opera's entrance and stage porch, panoramas of 2023 and 2019)
+      // plain entablature and parapet, the doors in shade behind; 'g' a bronze group over the middle, 'f' four single bronze figures on the
+      // ledge beside the porch, 's' broad stone steps down in front between side walls (the opera's entrance and stage porch, panoramas of 2023 and 2019)
       for (const [pt, w0, h0, n0, fl0] of all('pierporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 20, Hp = +h0 || 9, N = Math.max(2, +n0 || 6), dP = 5, fl = fl0 || '', U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
@@ -939,9 +939,16 @@ export function buildDetails(ctx){
         B.begin(8, bi, id); B.box(Q(0, .4, .06), s.u, s.n, W - 2, Hp - .4, .08); B.end();                     // the wall behind, in shade
         B.begin(10, bi, id); for (let k=0;k<N-1;k++) B.box(Q(((k + .5)/(N - 1) - .5)*(W - 1.6), .4, .12), s.u, s.n, 1.5, 3.2, .06); B.end();   // doors
         B.begin(6, bi, id); for (let k=0;k<N-1;k++) B.box(Q(((k + .5)/(N - 1) - .5)*(W - 1.6), 4.3, .12), s.u, s.n, 1.5, Math.max(1, Hp - 5.6), .06); B.end();   // windows over them
-        if (fl.includes('f')){ B.begin(4, bi, id);
-          for (const sx of [-W/2 + 1.6, -W/6, W/6, W/2 - 1.6]){ B.box(Q(sx, Hp + 2.5, dP - 1.2), s.u, s.n, .9, 2.3, .7); B.box(Q(sx, Hp + 4.8, dP - 1.2), s.u, s.n, .5, .55, .5); B.box(Q(sx, Hp + 2.5, dP - 1.2), s.u, s.n, 1.5, .25, 1.1); }
-          B.end(); }
+        // a bronze figure: plinth, robe, shoulders, head (dark metal, role 4)
+        const fig = (sx, yy, d, k) => { B.box(Q(sx, yy, d), s.u, s.n, 1.3*k, .3*k, 1.1*k); B.box(Q(sx, yy + .3*k, d), s.u, s.n, .85*k, 1.3*k, .7*k);
+          B.box(Q(sx, yy + 1.6*k, d), s.u, s.n, 1.05*k, .75*k, .6*k); B.box(Q(sx, yy + 2.35*k, d), s.u, s.n, .42*k, .5*k, .42*k); };
+        if (fl.includes('g')){ B.begin(1, bi, id); B.box(Q(0, Hp + 2.5, dP/2 - .6), s.u, s.n, 6.5, .9, 2.4); B.end();           // the group over the middle, on its base
+          B.begin(4, bi, id); fig(0, Hp + 3.4, dP/2 - .6, 1.45); fig(-2.1, Hp + 3.4, dP/2 - .4, 1.05); fig(2.1, Hp + 3.4, dP/2 - .4, 1.05); B.end(); }
+        if (fl.includes('f')){ B.begin(4, bi, id);                                                                                 // four single figures on the ledge, two each side of the porch
+          for (const sx of [-W/2 - 9, -W/2 - 3.5, W/2 + 3.5, W/2 + 9]) fig(sx, Hp + 1.2, 1.0, 1.15); B.end();
+          B.begin(1, bi, id); for (const sx of [-W/2 - 9, -W/2 - 3.5, W/2 + 3.5, W/2 + 9]) B.box(Q(sx, Hp - .2, 1.0), s.u, s.n, 1.9, 1.4, 1.7); B.end(); }
+        if (fl.includes('s')){ B.begin(2, bi, id);                                                                                 // side walls of the steps
+          for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + 9.5), -1.9, dP/2 + 4), s.u, s.n, 1.2, 2.6, dP + 9); B.end(); }
       }
       // 'housedoor@x/y' = a house door in the wall at the point: a wooden door in a light surround under a small pediment, one step up
       // (the street entrances of Kamunistychnaya 26 and 28, panoramas of 2010 and 2019)
@@ -1342,6 +1349,15 @@ export function buildDetails(ctx){
     }
 
     /* --- towers, turrets, clock towers, spires --- */
+    // 'spire[:H]' = this part of the building is a turret that ends in a spire: a short round lantern on its roof, a slim cone H metres
+    // tall (default 9) in the roof colour and a metal needle (the tower house on Kamunistychnaya, panorama of 2026)
+    const spF = [...feats].find(f => f === 'spire' || f.startsWith('spire:'));
+    if (spF){ let cx2 = 0, cy2 = 0, r2 = 1e9; for (const p of outer){ cx2 += p.x/outer.length; cy2 += p.y/outer.length; }
+      for (const e of edges){ const m2 = new THREE.Vector2().lerpVectors(e.p, e.q, .5); r2 = Math.min(r2, Math.hypot(m2.x - cx2, m2.y - cy2)); }
+      r2 = Math.max(r2, 2.1); const Hs = +spF.split(':')[1] || 9, top2 = P(cx2, cy2, eave);
+      B.begin(1, bi, id); B.cylinder(top2, r2*.8, 2.6, 10); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.6, 0)), r2*.9, .35, 10); B.end();
+      B.begin(3, bi, id); B.cone(top2.clone().add(new THREE.Vector3(0, 2.95, 0)), r2*.78, Hs, 10); B.end();
+      B.begin(4, bi, id); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.95 + Hs, 0)), .09, 2.6, 6, .02); B.end(); }
     const towerKind = ['spiretower','clocktower','lantern','belvedere','turret','tower','round_tower'].find(f => feats.has(f));
     if (once && towerKind && main){
       // corner where two facing edges meet, else the middle of the main edge
