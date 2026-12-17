@@ -1053,7 +1053,7 @@ export function buildDetails(ctx){
       }
       // 'colbay@x/y:W:N:A-B[:opts]' = N giant engaged columns spread over a stretch W metres wide of the nearest wall, centred on the point,
       // from floor A to the top of floor B, under their own entablature; opts: f = flat pilasters instead of round columns, p = a triangular
-      // pediment with a round medallion over the stretch, standing on the cornice; g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
+      // pediment with a round glazed oculus over the stretch, standing on a cornice (l = a low one); g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
       for (const [pt, w0, n0, rng, o0] of all('colbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 8, N = Math.max(2, +n0 || 4), [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), op = o0 || '';
         const Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
@@ -1067,8 +1067,10 @@ export function buildDetails(ctx){
           else B.cylinder(Pt(sx, y0 + .4, .34), .36, y1 - y0 - 1.2, 10, .3);
           B.box(Pt(sx, y1 - .8, .22), s.u, s.n, 1.1, .45, .48); }
         B.box(Pt(mx, y1 - .35, .2), s.u, s.n, Wd + 1.4, .4, .4);
-        if (op.includes('p')){ const pw = Wd + 2.4, ph = Math.min(3.2, pw*.2), pc = Pt(mx, eave, .1);
-          B.pediment(pc, s.u, s.n, pw, ph, .7); B.disc(Pt(mx, eave + ph*.36, .83), s.u, s.n, Math.min(.8, ph*.24), 16); }
+        if (op.includes('p')){ const pw = Wd + 2.4, ph = op.includes('l') ? Math.min(2.2, pw*.11) : Math.min(3.2, pw*.2), pc = Pt(mx, eave + .3, .1);
+          B.box(Pt(mx, eave - .2, .55), s.u, s.n, pw + .6, .5, 1.1);   // the cornice the pediment stands on
+          B.pediment(pc, s.u, s.n, pw, ph, .7); B.end();
+          B.begin(6, bi, id); B.disc(Pt(mx, eave + .3 + ph*.36, .83), s.u, s.n, Math.min(.7, ph*.24), 16); }   // its oculus, glazed
         B.end(); }
       // 'oriel@x/y:W:D:A-B' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
       // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
@@ -1093,9 +1095,16 @@ export function buildDetails(ctx){
           frameWin(Q(0, wy, D2 + .02), s.u, s.n, Math.min(1.4, (W - 2*D2)*.55), wh, bi, id);
           for (const sg of [-1, 1]){ const su = s.u.clone().multiplyScalar(-sg).addScaledVector(s.n, 1).normalize(), sn = s.u.clone().multiplyScalar(sg).addScaledVector(s.n, 1).normalize().multiplyScalar(1);
             const fc = Q(sg*(W/2 - D2/2), wy, D2/2).addScaledVector(sn, .02); frameWin(fc, su.clone().multiplyScalar(sg), sn, Math.min(.8, D2*1.41*.55), wh, bi, id); } } }
-      // 'door@x/y[:W[:H]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it
-      for (const [pt, w0, h0] of all('door')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.6, H = +h0 || 2.8;
+      // 'door@x/y[:W[:H[:a]]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it; a = arched
+      for (const [pt, w0, h0, k0] of all('door')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.6, H = +h0 || 2.8;
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        if (k0 === 'a'){   // a: an arched portal, the door under a round glazed fanlight in a stone archivolt
+          const r = W/2 + .35; B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + 1.2, H + .1, .16); archBand(Q(0, H + .1, .17), s.u, s.n, r, r + .45, 12); B.end();
+          B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W + .7, H, .02); archFace(Q(0, H, .17), s.u, s.n, r, 0, 12); B.end();
+          B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W, H - .1, .04); B.end();
+          B.begin(6, bi, id); archFace(Q(0, H + .05, .2), s.u, s.n, r - .2, 0, 12); for (const sx of [-1, 1]) B.box(Q(sx*W/4, H*.45, .22), s.u, s.n, W*.3, H*.42, .02); B.end();
+          B.begin(5, bi, id); for (const a of [-.5, 0, .5]) B.box(Q(Math.sin(a)*(r - .2)*.5, H + .05 + Math.cos(a)*(r - .2)*.5 - .02, .22), s.u, s.n, .07, (r - .2), .02); B.end();
+          continue; }
         B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + .8, H + 1.1, .16); B.box(Q(0, H + 1.0, .12), s.u, s.n, W + 1.2, .25, .26); B.end();
         B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W, H + .75, .02); B.end();
         B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W - .1, H, .04); B.end();
