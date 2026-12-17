@@ -13,3 +13,11 @@ They are not part of the site (`.assetsignore` keeps the folder out of the deplo
 | `INSPECTOR.md` | Instructions for the inspector agent that must pass every building before it counts as done |
 
 They need Python with Playwright and Pillow, Chrome or Chromium, and npm (three.js is fetched once into `.vendor`).
+
+## Order
+
+`pick.py` lists Independence Avenue first, then the Asmolovka quarter, then every other street of the detailed area,
+nearest the avenue first. Asmolovka's two-storey houses were given one shared design by `tools/districts/asmolovka.py`
+(ochre stucco, rusticated corners, gabled grey roofs with a half-round moulding in each gable, lawns, courtyard trees);
+their candidates carry `asmolovka: true` and an `ensemble` note: review them as an ensemble, solve a shared feature once,
+and correct each house's own differences from its panoramas.

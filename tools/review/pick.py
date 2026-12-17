@@ -27,6 +27,12 @@ def inpoly(x, y, poly):
         x1, y1 = poly[i]; x2, y2 = poly[i - 1]
         if (y1 > y) != (y2 > y) and x < (x2 - x1)*(y - y1)/(y2 - y1) + x1: c = not c
     return c
+# the Asmolovka quarter (OpenStreetMap place=quarter), reviewed straight after the avenue
+ASMOLOVKA = [[-558,791],[-414,719],[-390,706],[-346,681],[-343,681],[-302,654],[-274,635],[-264,626],[-252,618],[-246,619],[-170,720],
+             [-127,778],[-127,781],[-208,838],[-294,896],[-306,902],[-477,972],[-482,971],[-558,798]]
+ASM_NOTE = ('Asmolovka ensemble (post-war two-storey houses, 1946-1950s): all share one design set by tools/districts/asmolovka.py '
+            '(ochre stucco, quoins, gabled grey roof, lunette in each gable). Treat them as an ensemble: solve a shared feature once and apply it '
+            'to every house it fits; correct what differs per house (colour, balconies, porches, roof shape) from its own panoramas.')
 infocus = lambda x, y: any(inpoly(x, y, p) for p in M['focus'])
 pts = lambda r: list(zip(r[0][0][0::2], r[0][0][1::2]))
 along = lambda x, y: x*AX[0] + y*AX[1]
@@ -83,14 +89,16 @@ for a, rows in groups.items():
         clear = clear_ahead(tx, ty, nx, ny, set(rows)); bearing = math.degrees(math.atan2(-nx, -ny)) % 360
         dist = max(45, min(140, .95*L)); near = dist - max(8, min(38, clear - 2)); off = max(8, min(40, clear*.75))
         s0 = (tx + nx*off, ty + ny*off); stand = [s0, (s0[0] + ux*32, s0[1] + uy*32), (s0[0] - ux*32, s0[1] - uy*32)]
-        key = (1, round(abs(across(tx, ty) - 41)/40), STREETS.get(street, street), n0, slug)
+        # after the avenue comes Asmolovka, house by house along its streets, then every other street, nearest the avenue first
+        asm = inpoly(cx, cy, ASMOLOVKA)
+        key = (1, 0, STREETS.get(street, street), n0, slug) if asm else (2, round(abs(across(tx, ty) - 41)/40), STREETS.get(street, street), n0, slug)
     eave, mh, fl = r[1] or 0, max(r[2] or 0, 0), r[8] or 3.3
     out.append((key, {'id': cid, 'address': a, 'title': (('No. ' + num.upper().replace(' К', ' k')) if street == AVENUE else STREETS.get(street, street) + ' ' + num), 'name': bp.get('n') or '',
-        'floors': max(1, round((eave - mh)/fl)), 'rows': rows, 'landmark': (bp.get('id') in land), 'length': round(L, 1),
+        'asmolovka': street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA), 'ensemble': ASM_NOTE if street != AVENUE and inpoly(sum(x for x, _ in pts(r))/len(pts(r)), sum(y for _, y in pts(r))/len(pts(r)), ASMOLOVKA) else '', 'floors': max(1, round((eave - mh)/fl)), 'rows': rows, 'landmark': (bp.get('id') in land), 'length': round(L, 1),
         'view': f"v:{tx:.1f},{ty:.1f},{dist:.0f},{bearing:.0f},9", 'near': round(max(3, near), 1),
         'pano': [pano(x, y, bearing if k == 0 else towards(x, y, tx, ty)) for k, (x, y) in enumerate(stand)]}))
 
 done = set(json.load(open(sys.argv[1]))) if len(sys.argv) > 1 else set()
 count = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 todo = [c for _, c in sorted(out, key=lambda t: t[0]) if c['id'] not in done]
-print(json.dumps({'remaining': len(todo), 'remaining_on_the_avenue': sum(1 for c in todo if c['id'].startswith('ni')), 'candidates': todo[:count]}, ensure_ascii=False, indent=1))
+print(json.dumps({'remaining': len(todo), 'remaining_on_the_avenue': sum(1 for c in todo if c['id'].startswith('ni')), 'remaining_in_asmolovka': sum(1 for c in todo if c.get('asmolovka')), 'candidates': todo[:count]}, ensure_ascii=False, indent=1))
