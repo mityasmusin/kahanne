@@ -2866,5 +2866,19 @@ load().then(() => { requestAnimationFrame(frame);
   afterReveal(); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }
 </script>
+<script>
+/* Visit counter: one small request per page load to the site's own /hit (see worker.js). It sends where the visitor came
+   from, the browser language, phone or not, and a random id kept in this browser so repeat visits can be told apart.
+   Opening the site once with ?me marks this browser as the author's, so his own visits can be left out of the numbers. */
+(() => { try {
+  const q = new URLSearchParams(location.search), ls = localStorage;
+  if (q.has('me')) ls.setItem('kahanne-me', q.get('me') === '0' ? '0' : '1');
+  let v = ls.getItem('kahanne-v'); if (!v){ v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls.setItem('kahanne-v', v); }
+  let ref = ''; try { const r = new URL(document.referrer); if (r.host !== location.host) ref = r.host; } catch (_){ }
+  fetch('/hit', { method:'POST', keepalive:true, headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({
+    v, ref, lang: navigator.language || '', mobile: matchMedia('(pointer:coarse)').matches, me: ls.getItem('kahanne-me') === '1'
+  }) }).catch(() => {});
+} catch (_){ } })();
+</script>
 </body>
 </html>

@@ -1,14 +1,18 @@
 {
-  // Static site served by Cloudflare Workers. worker.js runs only for the music file (Safari needs it sent in parts);
-  // everything else is served straight from the files.
+  // Static site served by Cloudflare Workers. worker.js runs only for the music file (Safari needs it sent in parts)
+  // and for /hit, the visit counter; everything else is served straight from the files.
   "name": "kahanne",
   "compatibility_date": "2026-12-08",
   "main": "worker.js",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/kahanne.mp3"]
+    "run_worker_first": ["/kahanne.mp3", "/hit"]
   },
+  // Visit counter: one row per page load, written by worker.js when the page calls /hit.
+  "d1_databases": [
+    { "binding": "VISITS", "database_name": "kahanne-visits", "database_id": "e2f6849d-8dda-484a-9b69-d8c10d8d90af" }
+  ],
   // The site's own address. Setting routes would switch the workers.dev address off, so it is kept on explicitly:
   // links to kahanne.curlylabs.workers.dev that are already out there keep working.
   "workers_dev": true,
