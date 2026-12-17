@@ -925,6 +925,24 @@ export function buildDetails(ctx){
         B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
+      // 'pierporch@x/y:W:H:N[:fs]' = a porch W metres wide and H high standing out from the wall at the point on N square piers, under a
+      // plain entablature and parapet, the doors in shade behind; 'f' adds four bronze figures on the parapet, 's' broad stone steps
+      // down in front (the opera's entrance and stage porch, panoramas of 2023 and 2019)
+      for (const [pt, w0, h0, n0, fl0] of all('pierporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 20, Hp = +h0 || 9, N = Math.max(2, +n0 || 6), dP = 5, fl = fl0 || '', U = new THREE.Vector3(0, 1, 0);
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id);
+        for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - 1.6), .4, dP - .8), s.u, s.n, 1.6, Hp - .4, 1.6);
+        B.box(Q(0, Hp, dP/2), s.u, s.n, W + .5, 1.5, dP + .5); B.box(Q(0, Hp + 1.5, dP/2), s.u, s.n, W - .6, 1.0, dP - .4); B.end();
+        B.begin(2, bi, id); B.box(Q(0, 0, dP/2), s.u, s.n, W + .8, .4, dP + .8);
+        if (fl.includes('s')) for (let k=1;k<=4;k++) B.box(Q(0, -.45*k, dP/2 + 1.3*k), s.u, s.n, W + 6 + 2.2*k, .45, dP + .8); B.end();
+        B.begin(8, bi, id); B.box(Q(0, .4, .06), s.u, s.n, W - 2, Hp - .4, .08); B.end();                     // the wall behind, in shade
+        B.begin(10, bi, id); for (let k=0;k<N-1;k++) B.box(Q(((k + .5)/(N - 1) - .5)*(W - 1.6), .4, .12), s.u, s.n, 1.5, 3.2, .06); B.end();   // doors
+        B.begin(6, bi, id); for (let k=0;k<N-1;k++) B.box(Q(((k + .5)/(N - 1) - .5)*(W - 1.6), 4.3, .12), s.u, s.n, 1.5, Math.max(1, Hp - 5.6), .06); B.end();   // windows over them
+        if (fl.includes('f')){ B.begin(4, bi, id);
+          for (const sx of [-W/2 + 1.6, -W/6, W/6, W/2 - 1.6]){ B.box(Q(sx, Hp + 2.5, dP - 1.2), s.u, s.n, .9, 2.3, .7); B.box(Q(sx, Hp + 4.8, dP - 1.2), s.u, s.n, .5, .55, .5); B.box(Q(sx, Hp + 2.5, dP - 1.2), s.u, s.n, 1.5, .25, 1.1); }
+          B.end(); }
+      }
       // 'housedoor@x/y' = a house door in the wall at the point: a wooden door in a light surround under a small pediment, one step up
       // (the street entrances of Kamunistychnaya 26 and 28, panoramas of 2010 and 2019)
       for (const [pt] of all('housedoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
