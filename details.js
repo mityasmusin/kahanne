@@ -363,6 +363,16 @@ export function buildDetails(ctx){
 
     /* 'lunette' = a half-round moulding in each gable end of a gabled roof, standing on the cornice (Asmolovka). The gable ends
        are the short sides of a four-sided house; the arch stays inside the gable triangle. */
+    /* with 'lunette', a small half-moon window sits inside the moulding of each gable (Kamunistychnaya 34, 17 December 2026) */
+    if (feats.has('lunette') && n === 4 && ri >= 0){
+      const L01 = edges[0].L + edges[2].L, L12 = edges[1].L + edges[3].L, ends = L01 >= L12 ? [edges[1], edges[3]] : [edges[0], edges[2]];
+      for (const ed of ends){
+        const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), C0 = P(c.x, c.y, eave - .05), U = new THREE.Vector3(0, 1, 0), K = 16, Rg = ed.L*.085;
+        const at = (r, a, t) => C0.clone().addScaledVector(ed.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(ed.n, t);
+        B.begin(6, bi, id); for (let k=0;k<K;k++) B.quad(at(0, 0, .05), at(Rg, Math.PI*k/K, .05), at(Rg, Math.PI*(k+1)/K, .05), at(0, 0, .05)); B.end();
+        B.begin(1, bi, id); B.box(at(0, 0, .02).addScaledVector(U, -.12), ed.u, ed.n, 2*Rg + .4, .12, .14); B.box(at(0, 0, .07), ed.u, ed.n, .07, Rg, .04); B.end();
+      }
+    }
     if (feats.has('lunette') && n === 4 && ri >= 0){
       const L01 = edges[0].L + edges[2].L, L12 = edges[1].L + edges[3].L, ends = L01 >= L12 ? [edges[1], edges[3]] : [edges[0], edges[2]];
       B.begin(1, bi, id);
@@ -1179,8 +1189,46 @@ export function buildDetails(ctx){
           B.begin(6, bi, id); B.box(Q(sx, 3.3, .12), s.u, s.n, 1.7, .5, .02); for (const dx of [-.42, .42]) B.box(Q(sx + dx, 1.4, .13), s.u, s.n, .6, 1.2, .02); B.end(); }
         B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
       // 'balat@x/y:F[:W]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point
-      for (const [pt, f0, w0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4;
-        inst.balcony.push([s.c.x, s.c.y, flY(F - 1), s.u, s.n, W, bi]); inst.rail.push([s.c.x, s.c.y, flY(F - 1) + .12, s.u, s.n, W, bi]); }
+      //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
+      for (const [pt, f0, w0, k0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
+        inst.balcony.push([s.c.x, s.c.y, yB, s.u, s.n, W, bi]);
+        if (k0 === 'b'){ const e0 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, -W/2).addScaledVector(s.n, .95), e1 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, W/2).addScaledVector(s.n, .95);
+          balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yB + .12, .85, bi]);
+          B.begin(1, bi, id); B.box(P(s.c.x, s.c.y, yB + .95).addScaledVector(s.n, .55), s.u, s.n, W + .1, .1, .95);
+            for (const sx of [-W/2, W/2]) B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.u, sx).addScaledVector(s.n, .55), s.u, s.n, .14, .9, .85); B.end(); }
+        else if (k0 === 's'){ B.begin(10, bi, id); B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.n, .97), s.u, s.n, W, .9, .06);
+            for (const sx of [-W/2, W/2]) B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.u, sx).addScaledVector(s.n, .5), s.u, s.n, .06, .9, .9); B.end(); }
+        else inst.rail.push([s.c.x, s.c.y, yB + .12, s.u, s.n, W, bi]); }
+      // 'fronton@x/y[:W[:w]]' = a cross gable W metres wide (default 9) rising from the eaves over the middle of the wall at the point, its
+      // own little gabled roof running back into the main one; a half-round moulding with a half-moon window in it, or with 'w' a big
+      // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026)
+      for (const [pt, w0, k0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
+        const W = +w0 || 9, hF = W/2*Math.tan(Math.PI/6), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(3, bi, id); B.pediment(Q(0, -.02, -Dp), s.u, s.n, W + .7, hF + .25, Dp - .45); B.end();   // its roof, behind the gable wall
+        B.begin(0, bi, id); B.pediment(Q(0, -.05, -.45), s.u, s.n, W, hF, .5); B.end();
+        B.begin(1, bi, id); B.box(Q(0, -.25, .03), s.u, s.n, W + .3, .28, .2); B.end();   // the cornice runs across the foot of the gable
+        const win = k0 === 'w', R = win ? Math.min(1.7, hF*.78) : hF*.55, K = 16;
+        const at = (r, a, t) => Q(0, .05, 0).addScaledVector(s.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(s.n, t);
+        const Rg = win ? R : R*.55;
+        B.begin(6, bi, id); for (let k=0;k<K;k++) B.quad(at(0, 0, .08), at(Rg, Math.PI*k/K, .08), at(Rg, Math.PI*(k+1)/K, .08), at(0, 0, .08)); B.end();
+        B.begin(1, bi, id);
+        for (let k=0;k<K;k++){ const a0 = Math.PI*k/K, a1 = Math.PI*(k+1)/K, Ro = R + .12, Ri = R - .06;   // the arch moulding, or the window's frame
+          B.quad(at(Ri, a0, .12), at(Ro, a0, .12), at(Ro, a1, .12), at(Ri, a1, .12), s.n); }
+        for (const a of win ? [Math.PI/4, Math.PI/2, 3*Math.PI/4] : [Math.PI/2]) B.box(at(Rg/2, a, .1).addScaledVector(U, -.04), new THREE.Vector3().subVectors(at(Rg, a, 0), at(0, a, 0)).normalize(), s.n, Rg, .08, .04);
+        B.end();
+        if (win){ const Wb = 2*R + .8, yB = eave - .2;
+          inst.balcony.push([s.c.x, s.c.y, yB, s.u, s.n, Wb, bi]);
+          const e0 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, -Wb/2).addScaledVector(s.n, .95), e1 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, Wb/2).addScaledVector(s.n, .95);
+          balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yB + .12, .85, bi]);
+          B.begin(1, bi, id); B.box(P(s.c.x, s.c.y, yB + .95).addScaledVector(s.n, .55), s.u, s.n, Wb + .1, .1, .95); B.end(); } }
+      // 'walldormer@x/y[:W]' = a small gabled dormer standing on the wall at the point, its front flush with the facade, clad in painted
+      // sheet metal (role 10), a window in it (Asmolovka's hipped houses, 17 December 2026)
+      for (const [pt, w0] of all('walldormer')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 2.6, Hd = 1.7, Dd = 2.2;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(10, bi, id); B.box(Q(0, -.3, .1 - Dd/2), s.u, s.n, W, Hd + .3, Dd); B.pediment(Q(0, Hd, -Dd + .15), s.u, s.n, W + .35, 1.0, Dd + .05); B.end();
+        B.begin(6, bi, id); B.box(Q(0, .2, .11), s.u, s.n, .95, 1.0, .02); B.end();
+        B.begin(1, bi, id); B.box(Q(0, .12, .13), s.u, s.n, 1.15, .1, .05); B.box(Q(0, .7, .13), s.u, s.n, .06, 1.0, .04); B.end(); }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
