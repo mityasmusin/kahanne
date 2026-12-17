@@ -17,13 +17,13 @@ SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_n
   'w53037722':  dict(wall='#eadfb8', shop=1, src='pano'),                           # Nemiga 3: cream fronts, red mansards, shops
   'w25387271':  dict(wall='#eadfb8', shop=1, src='pano'),
   'w25387260':  dict(wall='#eadfb8', shop=1, src='pano'),
-  'w53037751':  dict(wall='#efe8da', base='#d48c7c', shop=1, src='pano'),           # Nemiga 5: white over a pink shop floor, round corner tower
+  'w53037751':  dict(wall='#efe8da', base='#d48c7c', base2=1, shop=2, src='pano'),           # Nemiga 5: white over a pink shop floor, round corner tower
   'w25387439':  dict(wall='#8fa3b3', src='pano'),                                   # Nemiga 12A, the glass drum
   'w960722750': dict(wall='#a9a7a0', src='pano'),                                   # the trade house: grey concrete terraces
   'w25387326':  dict(wall='#7a8087', src='pano'),                                   # the dark glass hall beside the church
-  'w25434522':  dict(wall='#ecebe6', src='pano'),                  # the long house: white panel towers (their balcony bands are not drawn yet)
-  'w25434457':  dict(wall='#ecebe6', src='pano'),
-  'w543987863': dict(wall='#ecebe6', src='pano'),
+  'w25434522':  dict(wall='#ecebe6', add='loggias', src='pano'),                  # the long house: white panel towers with glazed loggia bands
+  'w25434457':  dict(wall='#ecebe6', add='loggias', src='pano'),
+  'w543987863': dict(wall='#ecebe6', add='loggias', src='pano'),
   'w25387231':  dict(wall='#f4f2ea', src='pano'),                                   # the Town Hall
   'w25387224':  dict(wall='#e8e0c8', src='pano'),                                   # Freedom Square 2, 4, 8: the cream two-storey row
   'w25387321':  dict(wall='#e8e0c8', src='pano'),

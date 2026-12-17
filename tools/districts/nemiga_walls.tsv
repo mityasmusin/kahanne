@@ -63,7 +63,7 @@ w359177651	#eeeeea			Zybickaja 8: low white garage-like house with a metal roof
 w25327498	#f2f1ea		roof=#3f5a48	Herzen 12: white, one and a half storeys, yellow plinth, dark green gabled roof
 w25388473	#e9e8e4			Kalektarnaja 3: low white block-clad hall with a ribbon of glazing under the eaves
 w25388407	#7a7f7d	#d8c9b4		Nemiga 30: grey glazed upper floors over a beige two-storey shop base
-w465187327	#d9d0bd	#3a3d42		Ramanauskaja Slabada 8, the bank: cream panels cut by dark slanted fins, dark glazed ground floor
+w465187327	#d9d0bd	#3a3d42	fins	Ramanauskaja Slabada 8, the bank: cream panels cut by dark slanted fins, dark glazed ground floor
 w35980670	#eeeeec			Nemiga 14A: low white block with a blue band
 w25434654	#e9d27a		balconies;tarch=1	Ramanauskaja Slabada 3: yellow, white pilasters and frames, arched top-floor windows, iron balconies
 w25434672	#d9cba8	#5f5f66	balconies;shop=2;base2=1	Ramanauskaja Slabada 1: cream above, the two lower floors in dark grey rustication with arched windows, stone balconies
@@ -73,6 +73,6 @@ w25327504	#7fb09a	#d9a6a6	balconies	Bahdanovicha 7: sea green over a pink ground
 w25327500	#ece6d4		roof=RED	Bahdanovicha 11: cream, 2 floors, red tiles with dormers
 w25327489	#e6b990			Bahdanovicha 3: peach, low (seen from a distance, uncertain)
 w25387282	#a8483a		balconies	Zybickaja 27: red brick with white bands and corner piers, 3 floors, arched windows, iron balconies
-w361680328	#dfe1e3			Nemiga 10, a section of the long house: pale grey-white panels, glazed loggia bands (2019)
-w361680329	#dfe1e3			Nemiga 12: the same long house
+w361680328	#dfe1e3		loggias	Nemiga 10, a section of the long house: pale grey-white panels, glazed loggia bands (2019)
+w361680329	#dfe1e3		loggias	Nemiga 12: the same long house
 w35740825	#c9a763			Ramanauskaja Slabada 10B: a tower in yellow-brown brick with teal balcony bands, white shop base
