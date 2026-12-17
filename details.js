@@ -814,7 +814,9 @@ export function buildDetails(ctx){
       B.begin(1, bi, id);
       const fb = feats.has('finbays') && bayWs;   // 'finbays': one deep fin on every bay line, so the fins frame the glazed bays (City Executive Committee)
       for (const ed of edges){ if (!ed.facing || ed.L < 10) continue; const nF = fb ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/2.2);
-        for (let k=1;k<nF;k++){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, k/nF); B.box(P(c2.x, c2.y, Math.max(mh,0) + (fb ? .9 : fl)).addScaledVector(ed.n, fb ? .42 : .3), ed.u, ed.n, fb ? .3 : .25, eave - (fb ? .9 : fl) - Math.max(mh,0) - .3, fb ? .84 : .6); } }
+        const ucF = [...feats].find(f => f.startsWith('undercroft')), f0 = ucF ? +(ucF.split(':')[1]) || fl : (fb ? .9 : fl);   // over an undercroft the fins start on its band
+        const fw = +([...feats].find(f => f.startsWith('finw:')) || 'finw:0').slice(5) || (fb ? .3 : .25);   // 'finw:W' = fins W metres wide
+        for (let k=1;k<nF;k++){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, k/nF); B.box(P(c2.x, c2.y, Math.max(mh,0) + f0).addScaledVector(ed.n, fb ? .42 : .3), ed.u, ed.n, fw, eave - f0 - Math.max(mh,0) - .3, fb ? .84 : .6); } }
       B.end();
     }
 
@@ -1095,10 +1097,11 @@ export function buildDetails(ctx){
           frameWin(Q(0, wy, D2 + .02), s.u, s.n, Math.min(1.4, (W - 2*D2)*.55), wh, bi, id);
           for (const sg of [-1, 1]){ const su = s.u.clone().multiplyScalar(-sg).addScaledVector(s.n, 1).normalize(), sn = s.u.clone().multiplyScalar(sg).addScaledVector(s.n, 1).normalize().multiplyScalar(1);
             const fc = Q(sg*(W/2 - D2/2), wy, D2/2).addScaledVector(sn, .02); frameWin(fc, su.clone().multiplyScalar(sg), sn, Math.min(.8, D2*1.41*.55), wh, bi, id); } } }
-      // 'door@x/y[:W[:H[:a]]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it; a = arched
+      // 'door@x/y[:W[:H[:a]]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it; a = arched, s = granite steps
       for (const [pt, w0, h0, k0] of all('door')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.6, H = +h0 || 2.8;
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        if (k0 === 'a'){   // a: an arched portal, the door under a round glazed fanlight in a stone archivolt
+        if ((k0 || '').includes('s')){ B.begin(12, bi, id); for (let i=0;i<4;i++) B.box(Q(0, 0, .8 + i*.32), s.u, s.n, W + 2.6 - i*.2, .6 - i*.15, .34); B.end(); }   // s: a flight of granite steps out to the pavement
+        if ((k0 || '').includes('a')){   // a: an arched portal, the door under a round glazed fanlight in a stone archivolt
           const r = W/2 + .35; B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + 1.2, H + .1, .16); archBand(Q(0, H + .1, .17), s.u, s.n, r, r + .45, 12); B.end();
           B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W + .7, H, .02); archFace(Q(0, H, .17), s.u, s.n, r, 0, 12); B.end();
           B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W, H - .1, .04); B.end();
@@ -1117,6 +1120,25 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); B.box(Q(0, 0, Dp/2), s.u, s.n, W + .1, .4, Dp + .1);
           const nm = Math.max(2, Math.round(W/2.4)); for (let k=0;k<=nm;k++) B.box(Q((k/nm - .5)*W, .4, Dp + .01), s.u, s.n, .12, Hs - 1.6, .06);
           B.box(Q(0, Hs - 1.75, Dp + .02), s.u, s.n, W, .1, .06); B.end(); }
+      // 'undercroft@x/y:H[:P]' = the ground floor of the nearest wall is an undercroft H metres high: a dark granite wall with a few small
+      // windows, square dark granite piers about P metres apart (default 3.2) in the line of the front, a pale band over them
+      // (Kamsamolskaya 28, night review of 17 December 2026)
+      for (const [pt, h0, p0] of all('undercroft')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const Hu = +h0 || 4.5, N = Math.max(1, Math.round(s.L / (+p0 || 3.2)));
+        const mid = (() => { const best = edges.filter(e => e.L >= 1).sort((a, b2) => { const da = new THREE.Vector2().lerpVectors(a.p, a.q, .5).distanceTo(new THREE.Vector2(x, y)), db = new THREE.Vector2().lerpVectors(b2.p, b2.q, .5).distanceTo(new THREE.Vector2(x, y)); return da - db; })[0]; return new THREE.Vector2().lerpVectors(best.p, best.q, .5); })();
+        const Q = (sx, yy, d) => P(mid.x, mid.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(12, bi, id); B.box(Q(0, 0, .04), s.u, s.n, s.L - .1, Hu, .04); B.end();   // the back wall is the same dark granite, in the shade of the floors above
+        for (let k=1; k<N; k+=2) frameWin(Q((k/N - .5)*s.L + s.L/(2*N), Hu*.35, .09), s.u, s.n, .9, 1.2, bi, id);
+        B.begin(12, bi, id); for (let k=0; k<=N; k++){ const sx = Math.min(s.L/2 - .35, Math.max(-s.L/2 + .35, (k/N - .5)*s.L)); B.box(Q(sx, 0, .1), s.u, s.n, .7, Hu, .7); } B.end();
+        B.begin(1, bi, id); B.box(Q(0, Hu, .2), s.u, s.n, s.L, .45, .9); B.end(); }
+      // 'porchrecess@x/y:W[:H]' = an entrance porch recessed under the floors above, W metres wide and H high (default 4) on the nearest
+      // wall: the back wall in shade with glazed double doors, a broad flight of granite steps along its whole width (Kamsamolskaya 28)
+      for (const [pt, w0, h0] of all('porchrecess')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 8, Hp = +h0 || 4;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(8, bi, id); B.box(Q(0, .6, .09), s.u, s.n, W, Hp - .6, .02); B.end();
+        const nd = Math.max(1, Math.round(W/3.4));
+        for (let k=0;k<nd;k++){ const sx = (k + .5 - nd/2)*W/nd; B.begin(10, bi, id); B.box(Q(sx, .6, .11), s.u, s.n, 1.7, 2.6, .03); B.end();
+          B.begin(6, bi, id); B.box(Q(sx, 3.3, .12), s.u, s.n, 1.7, .5, .02); for (const dx of [-.42, .42]) B.box(Q(sx + dx, 1.4, .13), s.u, s.n, .6, 1.2, .02); B.end(); }
+        B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
       // 'balat@x/y:F[:W]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point
       for (const [pt, f0, w0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4;
         inst.balcony.push([s.c.x, s.c.y, flY(F - 1), s.u, s.n, W, bi]); inst.rail.push([s.c.x, s.c.y, flY(F - 1) + .12, s.u, s.n, W, bi]); }
@@ -1565,7 +1587,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 9) c.copy(w).lerp(new THREE.Color(.8,.8,.74), .55);                         // daylight beyond a passage
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
-    else if (role === 12) c.set(0x6a4640);                                                          // dark red granite plinth
+    else if (role === 12) c.set(0x5c423d);                                                          // dark red granite plinth
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
     if (S.night && role !== 5) c.multiplyScalar(.45);
     for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b);
