@@ -340,6 +340,45 @@ export function buildDetails(ctx){
       if (blF) for (const k of blF.slice(6).split('+').map(Number)) if (k >= 1 && flY(k) < eave - 1) band(flY(k) - .08, flY(k) + .16, .1, 1);
     }
 
+    /* 'quoins' = rusticated corners: long and short stone blocks in turn, in the cornice colour, up every outside corner
+       from the plinth to the cornice (Asmolovka, 2026 panoramas). */
+    if (feats.has('quoins') && H >= 4){
+      const top = eave - .8, bh = .44, gap = .1, d = .07;
+      B.begin(1, bi, id);
+      for (let i=0;i<n;i++){
+        const eIn = edges[(i + n - 1) % n], eOut = edges[i], p = outer[i];
+        const ax = eIn.q.x - eIn.p.x, ay = eIn.q.y - eIn.p.y, bx = eOut.q.x - eOut.p.x, by = eOut.q.y - eOut.p.y;
+        if (ax*by - ay*bx <= 0 || eIn.L < 2.5 || eOut.L < 2.5) continue;          // outside corners only (the ring runs anticlockwise)
+        let k = 0;
+        for (let y = Math.max(mh, 0) + .9; y + bh <= top; y += bh + gap, k++){
+          const lo = k % 2 ? .55 : .95, la = k % 2 ? .95 : .55;                 // the long block swaps sides course by course
+          const cOut = new THREE.Vector2(p.x + (eOut.q.x - p.x)/eOut.L*lo/2, p.y + (eOut.q.y - p.y)/eOut.L*lo/2);
+          const cIn = new THREE.Vector2(p.x - (p.x - eIn.p.x)/eIn.L*la/2, p.y - (p.y - eIn.p.y)/eIn.L*la/2);
+          B.box(P(cOut.x, cOut.y, y).addScaledVector(eOut.n, d/2), eOut.u, eOut.n, lo, bh, d);
+          B.box(P(cIn.x, cIn.y, y).addScaledVector(eIn.n, d/2), eIn.u, eIn.n, la, bh, d);
+        }
+      }
+      B.end();
+    }
+
+    /* 'lunette' = a half-round moulding in each gable end of a gabled roof, standing on the cornice (Asmolovka). The gable ends
+       are the short sides of a four-sided house; the arch stays inside the gable triangle. */
+    if (feats.has('lunette') && n === 4 && ri >= 0){
+      const L01 = edges[0].L + edges[2].L, L12 = edges[1].L + edges[3].L, ends = L01 >= L12 ? [edges[1], edges[3]] : [edges[0], edges[2]];
+      B.begin(1, bi, id);
+      for (const ed of ends){
+        const hw = ed.L/2, R = hw*.4, K = 16, th = .2, d = .08, c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), C0 = P(c.x, c.y, eave - .05), U = new THREE.Vector3(0, 1, 0);
+        const at = (r, a, t) => C0.clone().addScaledVector(ed.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(ed.n, t);
+        for (let k=0;k<K;k++){
+          const a0 = Math.PI*k/K, a1 = Math.PI*(k+1)/K, Ro = R + th/2, Ri = R - th/2;
+          B.quad(at(Ri, a0, d), at(Ro, a0, d), at(Ro, a1, d), at(Ri, a1, d), ed.n);                                 // front of the moulding
+          B.quad(at(Ro, a0, d), at(Ro, a0, 0), at(Ro, a1, 0), at(Ro, a1, d));                                       // its outer edge
+          B.quad(at(Ri, a1, d), at(Ri, a1, 0), at(Ri, a0, 0), at(Ri, a0, d));                                       // its inner edge
+        }
+      }
+      B.end();
+    }
+
     /* --- per facing edge: pilasters, balconies, awnings --- */
     const floors = gh ? 1 + Math.max(0, Math.round((eave - Math.max(mh, 0) - gh) / fl)) : Math.max(1, Math.round((eave - Math.max(mh, 0)) / fl));
     let mainEd = null;
