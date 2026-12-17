@@ -30,9 +30,9 @@ SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_n
   'w25387279':  dict(wall='#e8e0c8', src='pano'),
   'w35995638':  dict(wall='#e8a48e', add='rustic', src='pano'),                     # Revalucyjnaja 8
   'w25387343':  dict(wall='#e8c878', src='pano'),                                   # Revalucyjnaja 10
-  'w25387462':  dict(wall='#ecd9a0', src='pano'),                                   # Revalucyjnaja 5
+  'w25387462':  dict(wall='#eee2bd', src='pano'),                                   # Revalucyjnaja 5
   'w35995636':  dict(wall='#d9a05c', src='pano'),                                   # Revalucyjnaja 6
-  'w482601237': dict(wall='#e8d6a4', src='pano'),                                   # Revalucyjnaja 3
+  'w482601237': dict(wall='#ece4cc', src='pano'),                                   # Revalucyjnaja 3
 }
 
 def inside(x, y, poly):
