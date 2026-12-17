@@ -375,24 +375,25 @@ function palace(){
 const GATE = { id:'r11788611', o:[212.7, 71.3], f:[.784, .62] };
 function parkGate(){
   const B = new Builder(), ST = 0xc3bcac, LT = 0xd6d0c2, DK = 0xa9a294;
-  const px = 14.1, pw = 6.5, pd = 8.4, H = 13.1, E = 17.6;
-  B.blk(-px - pw/2 - .4, px + pw/2 + .4, -pd/2 - .4, pd/2 + .4, -2.5, .35, DK);
+  const px = 15.5, pw = 4.9, pd = 8.4, H = 11.6, E = 15.6;   // narrow pylons, a colonnade about 70% of the width (night review of 17 December 2026)
   for (const s of [-1, 1]){ const x0 = s*px - pw/2, x1 = s*px + pw/2;
+    B.blk(x0 - .4, x1 + .4, -pd/2 - .4, pd/2 + .4, -2.5, .35, DK);
     B.blk(x0, x1, -pd/2, pd/2, 0, E, ST); B.blk(x0 - .15, x1 + .15, -pd/2 - .15, pd/2 + .15, 0, 1.3, DK); B.blk(x0 - .12, x1 + .12, -pd/2 - .12, pd/2 + .12, H - .3, H + .1, LT);
     for (const z of [pd/2 + .02, -pd/2 - .02]){ const ry = z > 0 ? 0 : Math.PI;                    // recessed panel with a garland on each face
-      B.box(pw - 2, 5.2, .12, s*px, 6.6, z, LT, ry); B.box(pw - 2.6, 4.6, .16, s*px, 6.9, z, ST, ry);
-      for (const dx of [-1.2, 0, 1.2]){ const g = new THREE.SphereGeometry(.42, 8, 5); g.scale(1.25, .8, .35); B.put(g, s*px + dx, H - 2.1 - (dx ? 0 : .35), z, ry, LT); } } }
-  // six pairs of columns on low plinths
-  for (const x of [-8.75, -5.25, -1.75, 1.75, 5.25, 8.75]) for (const z of [-1.75, 1.75]){
-    B.box(1.5, .5, 1.5, x, .2, z, DK); B.cyl(.6, .52, H - 1.6, x, .7, z, LT, 14); B.box(1.45, .5, 1.45, x, H - .9, z, LT); B.box(1.6, .4, 1.6, x, H - .4, z, LT); }
+      B.box(pw - 1.6, 4.6, .12, s*px, 5.4, z, LT, ry); B.box(pw - 2.2, 4.0, .16, s*px, 5.7, z, ST, ry);
+      for (const dx of [-1, 0, 1]){ const g = new THREE.SphereGeometry(.42, 8, 5); g.scale(1.25, .8, .35); B.put(g, s*px + dx, H - 1.3 - (dx ? 0 : .35), z, ry, LT); } } }
+  // two rows of eight columns on low plinths standing on the pavement, a wider passage in the middle
+  B.blk(-px + pw/2, px - pw/2, -3, 3, -2.5, .02, DK);
+  for (const x of [-11.6, -8.4, -5.2, -2.6, 2.6, 5.2, 8.4, 11.6]) for (const z of [-1.75, 1.75]){
+    B.box(1.5, .5, 1.5, x, 0, z, DK); B.cyl(.6, .52, H - 1.4, x, .5, z, LT, 14); B.box(1.45, .5, 1.45, x, H - .9, z, LT); B.box(1.6, .4, 1.6, x, H - .4, z, LT); }
   // entablature between the pylons, cornice, parapet with balustrade, pedestals and urns
   B.blk(-px + pw/2 - .1, px - pw/2 + .1, -2.65, 2.65, H, E, ST); B.blk(-px + pw/2, px - pw/2, -2.8, 2.8, H + .5, H + .8, LT);
   B.blk(-px - pw/2 - .5, px + pw/2 + .5, -pd/2 - .5, pd/2 + .5, E, E + .5, LT); B.blk(-px + pw/2, px - pw/2, -3.2, 3.2, E, E + .5, LT);
-  const yp = E + .5, xs = [-17, -11.3, -5.7, 0, 5.7, 11.3, 17];
+  const yp = E + .5, xe = px + pw/2 - .6, xs = [0, 1, 2, 3, 4, 5, 6].map(i => -xe + i*xe/3);
   for (const z of [-2.6, 2.6]){ for (let i=0;i<xs.length-1;i++) B.balustrade(xs[i] + .5, z, xs[i+1] - .5, z, yp, LT, 1.05);
     for (const x of xs){ B.box(1, 1.3, 1, x, yp, z, LT); B.cyl(.18, .3, .3, x, yp + 1.3, z, LT, 8); const u = new THREE.SphereGeometry(.42, 8, 6); u.scale(1, 1.15, 1); u.translate(x, yp + 2.0, z); B.add(u, LT); B.cyl(.34, .42, .16, x, yp + 2.4, z, LT, 8); } }
-  for (const s of [-1, 1]) B.balustrade(s*17, -2.1, s*17, 2.1, yp, LT, 1.05);
-  return { g:B.geometry(), flat:{ s:'Центральный детский парк', w:20.5, h:2.9, x:0, y:H + 2.3, z:2.72, ink:0x6a6865 } };
+  for (const s of [-1, 1]) B.balustrade(s*xe, -2.1, s*xe, 2.1, yp, LT, 1.05);
+  return { g:B.geometry(), flat:{ s:'Центральный детский парк', w:25, h:2.6, x:0, y:H + 1.9, z:2.72, ink:0x6a6865 } };
 }
 
 /* Remove the OpenStreetMap parts these models replace, and pull back the portico's mass on No. 17 so the hand-built
