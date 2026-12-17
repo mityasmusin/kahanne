@@ -925,6 +925,14 @@ export function buildDetails(ctx){
         B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
+      // 'housedoor@x/y' = a house door in the wall at the point: a wooden door in a light surround under a small pediment, one step up
+      // (the street entrances of Kamunistychnaya 26 and 28, panoramas of 2010 and 2019)
+      for (const [pt] of all('housedoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .09);
+        B.begin(1, bi, id); B.box(c0, s.u, s.n, 2.0, 2.9, .18); B.pediment(c0.clone().add(new THREE.Vector3(0, 2.9, 0)).addScaledVector(s.n, -.09), s.u, s.n, 2.6, .7, .45); B.end();
+        B.begin(2, bi, id); B.box(c0.clone().addScaledVector(s.n, .5), s.u, s.n, 2.4, .18, .9); B.end();
+        B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .18, 0)).addScaledVector(s.n, .1), s.u, s.n, 1.3, 2.3, .04); B.end();
+      }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
       for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
@@ -1201,13 +1209,14 @@ export function buildDetails(ctx){
         else inst.rail.push([s.c.x, s.c.y, yB + .12, s.u, s.n, W, bi]); }
       // 'fronton@x/y[:W[:w]]' = a cross gable W metres wide (default 9) rising from the eaves over the middle of the wall at the point, its
       // own little gabled roof running back into the main one; a half-round moulding with a half-moon window in it, or with 'w' a big
-      // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026)
+      // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026), or with 'p' nothing
       for (const [pt, w0, k0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
         const W = +w0 || 9, hF = W/2*Math.tan(Math.PI/6), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         B.begin(3, bi, id); B.pediment(Q(0, -.02, -Dp), s.u, s.n, W + .7, hF + .25, Dp - .45); B.end();   // its roof, behind the gable wall
         B.begin(0, bi, id); B.pediment(Q(0, -.05, -.45), s.u, s.n, W, hF, .5); B.end();
         B.begin(1, bi, id); B.box(Q(0, -.25, .03), s.u, s.n, W + .3, .28, .2); B.end();   // the cornice runs across the foot of the gable
+        if (k0 === 'p') continue;                                                         // 'p' = a plain pediment, nothing in it (Kuibysheva 27)
         const win = k0 === 'w', R = win ? Math.min(1.7, hF*.78) : hF*.55, K = 16;
         const at = (r, a, t) => Q(0, .05, 0).addScaledVector(s.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(s.n, t);
         const Rg = win ? R : R*.55;
