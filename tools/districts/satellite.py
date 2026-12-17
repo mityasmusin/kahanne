@@ -11,8 +11,9 @@ The fit was checked against the building outlines of Asmolovka (December 2026): 
   python3 satellite.py mosaic tiles.json out_dir        -> out_dir/mosaic.png + geo.json  (tiles.json: [[lon, lat, file], ...])
   python3 satellite.py overlay out_dir x0 y0 x1 y1 zoom out.png   -> the picture with the map's outlines and addresses
   python3 satellite.py sheet out_dir rows.json prefix   -> a roof close-up of every building in rows.json (indexes into D.b)
-  python3 satellite.py trees out_dir area.json out.json [share] -> a point under every tree crown inside the polygons of area.json
-                                                           (share: how much of the ground within 3 m must be crown, default 0.6; 0.35 for dark firs),
+  python3 satellite.py trees out_dir area.json out.json [share [haze]] -> a point under every tree crown inside the polygons of area.json
+                                                           (share: how much of the ground within 3 m must be crown, default 0.6; 0.35 for dark firs;
+                                                           a fifth argument R,G,B is the haze to take off a blue, hazy picture: its darkest pixels),
                                                            off houses, roads and paths (loose 8 m grid)
 Map metres: x east, y north from lon 27.569740, lat 53.906078 (65579.8 m per degree of lon, 110574 per degree of lat)."""
 import json, math, os, random, sys
@@ -84,20 +85,23 @@ def sheet(od, rows, prefix):
             sh.paste(im, ((k % 4)*C, (k//4)*C))
         sh.save(f'{prefix}{s//12}.png'); print(f'{prefix}{s//12}.png')
 
-def trees(od, polys, out, grid=8.2, share=.6):
+def trees(od, polys, out, grid=8.2, share=.6, haze=None):
     """A point under every tree crown. Crowns are told from lawn, roofs and asphalt by colour (green clearly above red, at least
     as green as blue, not bright); a point is kept where 60 % of the ground within about 3 m is crown."""
     import numpy as np
     g = json.load(open(os.path.join(od, 'geo.json'))); X0, Y1 = g['X0'], g['Y1']; D = load()
     a = np.asarray(Image.open(os.path.join(od, 'mosaic.png')).convert('RGB').filter(ImageFilter.GaussianBlur(1.2))).astype(np.int16)
     R, G, B = a[:, :, 0], a[:, :, 1], a[:, :, 2]
-    can = (G - R >= 6) & (G - B >= 0) & (G < 124)
+    if haze:                                                   # a hazy picture (blue cast): take the haze off first, then crowns are the dark pixels that are not blue shadow
+        R, G, B = R - haze[0], G - haze[1], B - haze[2]
+        can = (G - R >= 3) & (G - B >= -6) & (G < 62) & (G > 6)
+    else: can = (G - R >= 6) & (G - B >= 0) & (G < 124)
     can = np.asarray(Image.fromarray((can*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
     frac = np.asarray(Image.fromarray((can*255).astype(np.uint8)).filter(ImageFilter.BoxBlur(6))).astype(np.float32)/255
     xs = [p[0] for q in polys for p in q]; ys = [p[1] for q in polys for p in q]
     bx0, bx1, by0, by1 = min(xs) - 60, max(xs) + 60, min(ys) - 60, max(ys) + 60
     foot = [list(zip(r[0][0][0::2], r[0][0][1::2])) for r in D['b'] if bx0 < r[0][0][0] < bx1 and by0 < r[0][0][1] < by1]
-    hard = [p for k in ('road_service', 'road_major', 'road_minor', 'plaza', 'road_path') for p in D['flat'].get(k, [])
+    hard = [p for k in ('road_service', 'road_major', 'road_minor', 'plaza', 'road_path', 'water') for p in D['flat'].get(k, [])
             if any(bx0 < x < bx1 and by0 < y < by1 for x, y in zip(p[0][0::2], p[0][1::2]))]
     flat = lambda x, y, rg: inside(x, y, list(zip(rg[0::2], rg[1::2])))
     on_hard = lambda x, y: any(flat(x, y, p[0]) and not any(flat(x, y, h) for h in p[1:]) for p in hard)
@@ -120,4 +124,4 @@ if __name__ == '__main__':
     elif c == 'mosaic': mosaic(json.load(open(a[0])), a[1])
     elif c == 'overlay': overlay(a[0], *map(float, a[1:6]), a[6])
     elif c == 'sheet': sheet(a[0], json.load(open(a[1])), a[2])
-    elif c == 'trees': trees(a[0], json.load(open(a[1])), a[2], share=float(a[3]) if len(a) > 3 else .6)
+    elif c == 'trees': trees(a[0], json.load(open(a[1])), a[2], share=float(a[3]) if len(a) > 3 else .6, haze=[float(v) for v in a[4].split(',')] if len(a) > 4 else None)
