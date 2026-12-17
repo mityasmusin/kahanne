@@ -1070,6 +1070,39 @@ export function buildDetails(ctx){
         if (op.includes('p')){ const pw = Wd + 2.4, ph = Math.min(3.2, pw*.2), pc = Pt(mx, eave, .1);
           B.pediment(pc, s.u, s.n, pw, ph, .7); B.disc(Pt(mx, eave + ph*.36, .83), s.u, s.n, Math.min(.8, ph*.24), 16); }
         B.end(); }
+      // 'oriel@x/y:W:D:A-B' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
+      // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
+      // (Valadarskaha 15, night review of 17 December 2026); when B is the top floor the bay rises through the cornice under its own cap
+      for (const [pt, w0, d0, rng] of all('oriel')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 4.5, D2 = Math.min(+d0 || 1.2, W/3), [fa, fb] = (rng || '2-4').split('-').map(Number), y0 = flY(fa - 1), y1 = fb >= floors ? eave + .5 : Math.min(flY(fb), eave - .75);   // a bay up to the top floor breaks through the cornice
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        const pts = [[-W/2, 0], [-W/2 + D2, D2], [W/2 - D2, D2], [W/2, 0]];
+        B.begin(0, bi, id);
+        for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate();
+          B.quad(Q(a, y0, da), Q(b2, y0, db), Q(b2, y1, db), Q(a, y1, da), nn); }
+        B.end();
+        B.begin(1, bi, id);
+        for (const [yy, hh, ex] of [[y0 - .45, .45, .25], [y1, .4, .3]]){ const e = ex, P4 = [[-W/2 - e, 0], [-W/2 + D2, D2 + e], [W/2 - D2, D2 + e], [W/2 + e, 0]];
+          for (let i=0;i<3;i++){ const [a, da] = P4[i], [b2, db] = P4[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate();
+            B.quad(Q(a, yy, da), Q(b2, yy, db), Q(b2, yy + hh, db), Q(a, yy + hh, da), nn); }
+          B.quad(Q(-W/2 - e, yy + hh, 0), Q(W/2 + e, yy + hh, 0), Q(W/2 - D2, yy + hh, D2 + e), Q(-W/2 + D2, yy + hh, D2 + e), new THREE.Vector3(0, 1, 0));
+          B.quad(Q(-W/2 - e, yy, 0), Q(-W/2 + D2, yy, D2 + e), Q(W/2 - D2, yy, D2 + e), Q(W/2 + e, yy, 0), new THREE.Vector3(0, -1, 0)); }
+        for (const [a, da] of pts) B.box(Q(a, y0, da + .02), s.u, s.n, .3, y1 - y0, .12);   // light corner strips, so the bay reads against the wall
+        B.end();
+        for (let f = fa; f <= fb; f++){ const yf = flY(f - 1), fh = (f < floors ? flY(f) : eave - .75) - yf, wy = yf + fh*.24, wh = Math.min(2.0, fh*.52);
+          frameWin(Q(0, wy, D2 + .02), s.u, s.n, Math.min(1.4, (W - 2*D2)*.55), wh, bi, id);
+          for (const sg of [-1, 1]){ const su = s.u.clone().multiplyScalar(-sg).addScaledVector(s.n, 1).normalize(), sn = s.u.clone().multiplyScalar(sg).addScaledVector(s.n, 1).normalize().multiplyScalar(1);
+            const fc = Q(sg*(W/2 - D2/2), wy, D2/2).addScaledVector(sn, .02); frameWin(fc, su.clone().multiplyScalar(sg), sn, Math.min(.8, D2*1.41*.55), wh, bi, id); } } }
+      // 'door@x/y[:W[:H]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it
+      for (const [pt, w0, h0] of all('door')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.6, H = +h0 || 2.8;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + .8, H + 1.1, .16); B.box(Q(0, H + 1.0, .12), s.u, s.n, W + 1.2, .25, .26); B.end();
+        B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W, H + .75, .02); B.end();
+        B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W - .1, H, .04); B.end();
+        B.begin(6, bi, id); B.box(Q(0, H + .17, .2), s.u, s.n, W - .2, .5, .02); for (const sx of [-1, 1]) B.box(Q(sx*W/4, H*.45, .22), s.u, s.n, W*.3, H*.42, .02); B.end(); }
+      // 'balat@x/y:F[:W]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point
+      for (const [pt, f0, w0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4;
+        inst.balcony.push([s.c.x, s.c.y, flY(F - 1), s.u, s.n, W, bi]); inst.rail.push([s.c.x, s.c.y, flY(F - 1) + .12, s.u, s.n, W, bi]); }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
