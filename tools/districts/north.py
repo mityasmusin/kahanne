@@ -20,13 +20,13 @@ SPEC = {
   'w609000303': dict(wall='#e6dabc', roof=LIGHT, add='pilasters', src='pano'),                       # Kamunistychnaya 18
   'w25431838':  dict(wall='#e6dabc', roof=LIGHT, add='pilasters', src='pano'),                       # Kamunistychnaya 16
   'w25431844':  dict(roof=LIGHT, src='pano'),                                                        # the tower house on the corner of Chyrvonaya (its salmon walls come from OpenStreetMap)
-  'w25431835':  dict(wall='#d4b684', base='#c2a06c', roof=MID, add='rustic,balconies', src='pano'),  # Kamunistychnaya 10
+  'w25431835':  dict(wall='#d4b684', base='#c2a06c', roof=MID, add='rustic,balconies', tarch=1, src='pano'),  # Kamunistychnaya 10: arched top-floor windows
   'w25431855':  dict(wall='#e6b48e', roof=LIGHT, add='balconies', src='pano'),                       # Chyrvonaya 3
-  'w25326632':  dict(wall='#ebe7da', roof=DARK, src='pano'),                                         # Chyrvonaya 4, the state TV company
+  'w25326632':  dict(wall='#e6dfc0', roof=DARK, add='pilasters', src='pano'),                        # Chyrvonaya 4, the state TV company
   'w25431846':  dict(wall='#e9e6dc', roof=LIGHT, add='balconies', src='pano'),                       # the corner of Chyrvonaya and Kisialiova
   'w25431847':  dict(wall='#cdbdb0', base='#8a4a44', roof=RED, add='rustic,balconies', src='pano'),  # Kisialiova 11
   'w607718461': dict(wall='#dc9f7a', base='#c98463', roof=RED, add='rustic,balconies', src='pano'),  # Kisialiova, the salmon house
-  'w25431836':  dict(wall='#e8dfc4', roof=RED, src='pano'),                                          # Kisialiova 10
+  'w25431836':  dict(wall='#e4e2d7', roof=RED, add='balconies', src='pano'),                         # Kisialiova 10
   'w25326633':  dict(roof=RED, src='sat'),                                                           # Kisialiova 9, gymnasium No. 50
   'w25326637':  dict(wall='#e3e3df', roof=DARK, src='pano'),                                         # Kisialiova 17, new flats
   'w25326611':  dict(wall='#dedad0', roof=DARK, src='pano'),                                         # Kisialiova 21
@@ -42,14 +42,14 @@ SPEC = {
   'w25432603':  dict(wall='#e8e4d8', roof=RED, add='balconies', src='pano'),
   'w25432599':  dict(wall='#dcdcd4', roof=DARK, add='pilasters', src='pano'),                        # Chycheryna 5, the Academy of Music
   'w25327467':  dict(wall='#e6e6e0', roof=DARK, floors=5, add='rustic', src='pano'),                 # Kamunistychnaya 11
-  'w25432595':  dict(wall='#e6dcc0', roof=LIGHT, add='balconies', src='pano'),                       # Bahdanovicha 8
+  'w25432595':  dict(wall='#ece8dc', roof=LIGHT, add='balconies,balustrade', shop=2, src='pano'),    # Bahdanovicha 8: arched shop windows, balconies in stacks
   'w25432565':  dict(wall='#ebe6d6', roof=LIGHT, add='balconies', src='pano'),                       # the corner of Bahdanovicha and Pashkevich
-  'w35995647':  dict(wall='#d9b987', roof=LIGHT, src='pano'),                                        # Pashkevich 5
-  'w25327461':  dict(wall='#d9b987', roof=LIGHT, src='pano'),                                        # Chycheryna 1
-  'w25327450':  dict(roof=LIGHT, src='sat'),                                                         # Pashkevich 3
-  'w25432596':  dict(roof=LIGHT, src='sat'),                                                         # Chycheryna 3
-  'w25327474':  dict(wall='#b9b4a6', roof=LIGHT, src='pano'),                                        # Kuibysheva 19, school
-  'w25327476':  dict(wall='#b3aa98', base='#6e6a64', roof=LIGHT, src='pano'),                        # Bahdanovicha 29, college
+  'w35995647':  dict(wall='#e8dfb0', roof=LIGHT, add='balconies', src='pano'),                       # Pashkevich 5 (2019)
+  'w25327461':  dict(wall='#d9d3bd', roof=LIGHT, src='pano'),                                        # Chycheryna 1
+  'w25327450':  dict(wall='#e8dfb0', roof=LIGHT, add='balconies', src='pano'),                       # Pashkevich 3 (2019)
+  'w25432596':  dict(wall='#ddd5bd', roof=LIGHT, add='balconies,pilasters', src='pano'),             # Chycheryna 3
+  'w25327474':  dict(wall='#b5b1a3', roof=LIGHT, src='pano'),                                        # Kuibysheva 19, school
+  'w25327476':  dict(wall='#a89f8c', base='#77705f', roof=LIGHT, add='rustic,pilasters', src='pano'),  # Bahdanovicha 29, college
   'w25432502':  dict(roof=LIGHT, src='sat'),
   'w536141671': dict(wall='#f1efe8', roof='#6b7074', src='pano'),                                    # Bahdanovicha 2, the hotel houses
   'w536141672': dict(wall='#f1efe8', roof='#6b7074', src='pano'),
@@ -85,6 +85,8 @@ def main():
         if sp.get('roof'): r[6] = sp['roof']
         if sp.get('floors'): r[1] = round((r[17] or 3.6) + (sp['floors'] - 1)*(r[8] or 3.4) + .4, 1)
         if sp.get('base'): r[13] = sp['base']; r[24] = r[17] or 4.0
+        if 'tarch' in sp: r[20] = sp['tarch']
+        if 'shop' in sp: r[19] = sp['shop']
         feats = [f for f in (r[11] or '').split(',') if f]
         for t in (sp.get('add') or '').split(','):
             if t and t not in feats: feats.append(t)
