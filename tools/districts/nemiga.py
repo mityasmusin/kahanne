@@ -416,6 +416,37 @@ WIN = [
     ('w25327547', dict(wall='#e0cc98')),                                                # Kiryly i Mjafodzija 6: pale straw yellow
     ('w274148485', dict(wall='#f1efe9', rc='#b9553f', cls='S', eave=6.5, gh=4.0, shop=2, rows=2)),   # the white gate house of the Basilian yard: round-arched passages under a red roof, not a beige box
     ('w25327539@-767/-224', dict(roof='gable', rc='#b0503a')),                         # Engelsa 1, the south wing of the monastery: red tiles like the rest
+    # --- Karla Marksa again, house by house from 64 new panoramas taken every 30 m, 19 December 2026 ---
+    ('w25327619', dict(wall='#d9c890')),                                                # Engelsa 7 on the Karla Marksa corner: muted olive yellow with white trims, not lemon
+    ('w401636935', dict(wall='#c6b9a1', shop=2, gh=5.0, drop='awnings')),              # Karla Marksa 36, the Writers' House: warm grey stone, tall round-arched shop windows with carved lunettes, no awnings
+    ('w552517231', dict(wall='#c3b69d')),                                               # Karla Marksa 39: warm grey-beige stone
+    ('w25432635', dict(wall='#dddcd5', cls='S', shop=0)),                               # Karla Marksa 34: grey-white stucco, plain windows on the ground floor (no shopfronts) and white surrounds, not orange hoods
+    ('w25327587', dict(wall='#bdb19a', drop='rustic', add='smooth')),                   # Karla Marksa 37, the British embassy: warm grey stucco, plain ground floor
+    ('w25432618', dict(wall='#d9c9a3', add='rustic')),                                   # Karla Marksa 35 at the Lenina corner: cream stucco (tan in the shade of Karla Marksa), rusticated
+    ('w35995652', dict(cls='S')),                                                       # Karla Marksa 30, the Sventsitski house: white surrounds, not orange hoods
+    ('w25432653', dict(base='#a87060', bt=8.5)),                                        # Karla Marksa 33: the terracotta shop front covers the two lower storeys
+    ('w35995666', dict(wall='#e2dccb', shop=0)),                                        # Karla Marksa 26: grey white with balconies and plain ground-floor windows, not yellow shopfronts
+    ('w25327593', dict(shop=2, gh=4.6)),                                                # Karla Marksa 24: round-arched windows in the rusticated ground floor
+    ('w25327628', dict(eave=20.5, rows=5, wall='#b3a78f')),                             # Karla Marksa 31, the university faculties: five storeys of grey-beige stone over a rusticated ground floor
+    ('w25432638', dict(cls='S', wall='#e6e3da')),                                       # Karla Marksa 20: light grey-white with white surrounds (round-headed windows on the first floor), not orange hoods
+    ('w25327616', dict(cls='S', tarch=1)),                                              # Karla Marksa 29: round-headed upper windows over a rusticated ground floor, white surrounds
+    ('w35995665', dict(wall='#e6daa9', add='rustic')),                                  # Karla Marksa 18: pale buff yellow with white trims over a rusticated ground floor
+    ('w25432639', dict(nobase=1, eave=21.0, rows=6, wall='#ebe3d0')),                  # Karla Marksa 25: six storeys of cream-white with balconies, the ground floor the same colour (2026), not four over pink
+    ('w25432677', dict(cls='S', add='pilasters+awn:e9e3d2', wall='#ede3cf')),                          # Karla Marksa 16: pale apricot with white pilasters and cream cafe awnings, not orange hoods and green awnings
+    ('w35995650', dict(wall='#5f574c', base='#46403a', bt=1.2, add='rustic')),          # Karla Marksa 14 with the round corner: grey-khaki stone, rusticated below, a low dark granite plinth (not a dark brown storey)
+    ('w25434692', dict(cls='S', wall='#d4c393', add='balconies')),                      # Karla Marksa 21: buff yellow with white balustraded balconies and white surrounds, not orange hoods
+    ('w25387528', dict(cls='S', tarch=1)),                                              # Karla Marksa 12: white stucco, round-headed windows above the rusticated ground floor, white surrounds
+    ('w25387592', dict(wall='#f0f0ed', cls='S', add='checker+smooth')),                 # Karla Marksa 10, the Palace of Chess and Draughts: white with a black and white chequerboard above the ground floor, not a yellow block
+    ('w25434704', dict(cls='S', shop=0, wall='#e5d8ad')),                               # Karla Marksa 19, the Munvez house: cream yellow, plain ground floor windows, white surrounds
+    ('w25434741', dict(wall='#dbc98f')),                                                # Karla Marksa 8: buff yellow, a little deeper than drawn
+    ('w25434740', dict(cls='S', shop=0)),                                               # Karla Marksa 17, the old philharmonic: salmon pink with white surrounds and plain ground floor windows
+    ('w586354951', dict(cls='S', wall='#e8dfc0')),                                      # Karla Marksa 9: pale cream with white surrounds, not orange hoods
+    ('w25434707', dict(cls='S', wall='#ebe3c8')),                                       # Karla Marksa 7: cream with white surrounds, not orange hoods
+    ('w25434694', dict(wall='#e8e2d2', shop=2, gh=4.6)),                                # Karla Marksa 6: off-white stucco, round-arched recesses along the ground floor, not pinkish shopfronts
+    ('w35996172', dict(cls='S', wall='#723a2a')),                                       # Karla Marksa 5, the red house: darker red-brown brick, brick reveals, not orange hoods
+    ('w25387563', dict(cls='S', wall='#d4b384', base='#5a3c36')),                       # Karla Marksa 3: ochre tan over a dark red granite ground floor
+    ('w25387604', dict(base='#d8c2a6')),                                                # Karla Marksa 2 (Sviardlova 7): a peach-tan rusticated ground floor under the white
+    ('w25387542', dict(drop='pilasters')),                                              # Karla Marksa 1: its pilasters are the same yellow as the wall, not white stripes
 ]
 
 def street_edges(D, r):
@@ -441,6 +472,9 @@ def street_edges(D, r):
         if any(street_edges.polys[j].contains(p) for j in street_edges.tree.query(p)): out.append(i)
     return out
 
+# the lawns in front of the Presidential Administration at the Engelsa corner and the chess courtyard of Karla Marksa 10 are full of
+# big trees in the street photos (19 December 2026), and a tall one stands in the gap beside Karla Marksa 18; OpenStreetMap has only a few
+KM_TREES = [(-758.5, -884.0), (-940.0, -1048.0), (-960.0, -1050.0), (-408.6, -669.2), (-419.5, -658.7), (-410.8, -657.7), (-430.1, -649.1), (-420.9, -648.6), (-409.3, -648.9), (-427.4, -639.2), (-417.0, -638.6), (-409.6, -639.9), (-399.0, -641.0), (-419.0, -628.9), (-408.7, -629.0), (-400.8, -630.4), (-409.5, -619.2), (-389.1, -616.0), (-390.3, -608.1), (-380.2, -608.3), (-468.6, -709.2), (-459.7, -710.8), (-475.4, -699.4), (-952, -1027), (-957, -1042)]
 LENINA_AREA = [[-580.7, -966.5], [-120.7, -1386.5], [0.7, -1253.5], [-459.3, -833.5]]   # Lenina south of the avenue to Kirava, drawn in full (was haze)
 KIRAVA_AREA = [[-585.5, -849.4], [-35.5, -429.4], [55.5, -548.6], [-494.5, -968.6]]   # Kirava from Lenina to the avenue, drawn in full (was haze)
 
@@ -588,7 +622,7 @@ def main():
     for r in D['b']:                                                                          # Freedom Square 2: two floors, not one
         if D['bp'][r[3]].get('id') == 'w25387224' and r[1] <= 3.7: r[1] = 8.0; r[8] = 3.6; r[17] = 4.0
     # trees the satellite picture shows and OpenStreetMap lacks (nemiga_trees.json, made with satellite.py trees)
-    T = [tuple(p) for p in json.load(open(os.path.join(HERE, 'nemiga_trees.json')))]; S = set(T)
+    T = [tuple(p) for p in json.load(open(os.path.join(HERE, 'nemiga_trees.json')))] + KM_TREES; S = set(T)
     D['trees'] = [t for t in D['trees'] if (t[0], t[1]) not in S]
     rnd = random.Random(1067)
     for x, y in T: D['trees'].append([x, y, 0, 2 if rnd.random() < .06 else 0, 0])

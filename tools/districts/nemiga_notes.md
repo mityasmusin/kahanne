@@ -92,3 +92,20 @@ Pipeline and renderer changes made on the way:
   dark green when not given).
 - Lesson: the sunny cartoon light lifts roofs and base bands a lot. A dark brown roof needs about #4a2e25 to read as brown,
   and a pinkish base band needs a little blue in it (#bb9a98) not to turn orange.
+
+## Karla Marksa again (19 December 2026)
+
+The street still looked wrong, so it was redone from 64 new panoramas, one every 30 m from Engelsa to Sviardlova,
+each looking 60 or 120 degrees off the street to both sides. Entries are in the WIN table under
+"Karla Marksa again". Main corrections:
+- Orange window hoods (the 'H' window style) on Nos. 34, 30, 20, 16, 21, 9, 7, 5 and 3 replaced by the plain white
+  surrounds the photos show ('S').
+- The Writers' House (No. 36) has its tall round-arched shop windows; Nos. 24 and 6 have arched ground floors;
+  Nos. 34, 26, 19, 17 have plain ground-floor windows instead of shopfronts and awnings.
+- No. 31 (university faculties) is five storeys, not four; No. 25 is six storeys of cream-white, not four over pink.
+- Colours: No. 26 grey-white not yellow, No. 35 cream with rustication, No. 14 dark grey-khaki stone over a low
+  granite plinth (it had a dark brown storey), No. 5 a darker red brick, No. 3 ochre over dark red granite,
+  No. 1 without the white pilaster stripes, No. 33 with its terracotta shop front over two storeys.
+- No. 10, the Palace of Chess and Draughts, has its black and white chequerboard (new 'checker' feature)
+  instead of a yellow block; trees added in its courtyard and on the lawns at the Engelsa corner (KM_TREES).
+- Dark surveyed walls may now go down to lightness .28 (was .36), so brick and dark stone stay dark.
