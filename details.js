@@ -958,11 +958,11 @@ export function buildDetails(ctx){
         B.begin(2, bi, id); B.box(c0.clone().addScaledVector(s.n, .5), s.u, s.n, 2.4, .18, .9); B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .18, 0)).addScaledVector(s.n, .1), s.u, s.n, 1.3, 2.3, .04); B.end();
       }
-      // 'quoinstrip@x/y[:W]' = a vertical strip of rusticated blocks, wide and narrow in turn, W metres wide (default 1), up the nearest
-      // wall at the point from the plinth to the cornice, framing a bay the way the corner quoins frame the house
-      // (Kamunistychnaya 34, night review of 18 December 2026)
-      for (const [pt, w0] of all('quoinstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
-        const W = +w0 || 1, top = eave - .8, bh = .44, gap = .1, d = .07;
+      // 'quoinstrip@x/y[:W[:F]]' = a vertical strip of rusticated blocks, wide and narrow in turn, W metres wide (default 1), up the nearest
+      // wall at the point from the plinth to the cornice, framing a bay the way the corner quoins frame the house; with F, only up the
+      // lowest F floors (Kamunistychnaya 34, Kuibysheva 27: night review of 18 December 2026)
+      for (const [pt, w0, f0] of all('quoinstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 1, top = +f0 ? Math.min(eave - .8, flY(+f0) - .25) : eave - .8, bh = .44, gap = .1, d = .07;
         B.begin(1, bi, id); let k = 0;
         for (let yy = z0 + .9; yy + bh <= top; yy += bh + gap, k++) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, d/2), s.u, s.n, k % 2 ? W*.62 : W, bh, d);
         B.end(); }
