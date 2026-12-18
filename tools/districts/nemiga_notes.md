@@ -109,3 +109,13 @@ each looking 60 or 120 degrees off the street to both sides. Entries are in the 
 - No. 10, the Palace of Chess and Draughts, has its black and white chequerboard (new 'checker' feature)
   instead of a yellow block; trees added in its courtyard and on the lawns at the Engelsa corner (KM_TREES).
 - Dark surveyed walls may now go down to lightness .28 (was .36), so brick and dark stone stay dark.
+
+## Roof and base colours true to the photos (19 December 2026)
+
+The sunny cartoon light and the painter's saturation push (x1.4 in the final pass) lifted checked brown roofs to
+terracotta and pink or terracotta base storeys to orange, so earlier passes had darkened those colours by hand.
+Now the renderer compensates: roofG() lays an orange-brown roof darker than mid (hue .025 to .11, lightness under .42)
+down 30 % darker and 20 % greyer (red tiles, hue under .025, are left alone), and warm saturated base colours lose a
+quarter of their saturation before they reach the shader. The hand-darkened values were put back to the photo
+colours (Zybitskaja 4 and 6 roofs, Lenina 3, the Kristall corner, Nemiga 5, Karla Marksa 33), and the renders match
+the hand-tuned ones, so new entries can now be written straight from the photos.

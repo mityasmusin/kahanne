@@ -368,9 +368,9 @@ WIN = [
     ('w25327488@-801/-16', dict(wall='#b5643f', add='brick', eave=5.2, rows=1, roof='flat', tarch=1, dorm=0)),   # the low red brick house with four arched gates (8B) at the Zybitskaja corner
     ('w25327488@-823/-35', dict(wall='#e9dcbc', base='#d8a99c', bt=0.6)),                     # the cream house behind it on Kiryly i Mjafodzija, pink plinth
     ('w359177651', dict(rc='#8a5246')),                                                 # the little white substation with the folk-pattern mural: brown-red gable
-    ('r7657316', dict(wall='#ece2c4', roof='mansard', rc='#553629')),                  # Zybitskaja 6, the bar row: cream under a brown mansard with dormers, not yellow
+    ('r7657316', dict(wall='#ece2c4', roof='mansard', rc='#7a4f3e')),                  # Zybitskaja 6, the bar row: cream under a brown mansard with dormers, not yellow
     ('w25327498', dict(base='#e0cd93', bt=1.0, rc='#8b8d8c', dorm=0)),                  # Herzena 12 (the clinic): a yellow plinth, a grey gable, no dormers
-    ('w336559337', dict(wall='#e6b48a', rc='#4a2e25')),                                # Zybitskaja 4: tan brick piers and glass bays under a brown roof, not red
+    ('w336559337', dict(wall='#e6b48a', rc='#6e4235')),                                # Zybitskaja 4: tan brick piers and glass bays under a brown roof, not red
     ('w775589273', dict(wall='#e8dcb6')),                                               # Internacyjanalnaja 31A on Muzychny: pale cream, not yellow
     ('w25327517', dict(wall='#e5d699', rc='#8a4a3a')),                                  # Internacyjanalnaja 33A, the portico house on Muzychny: pale yellow, not lime
     ('w1309124187', dict(eave=3.6, rows=1, wall='#7d5d40', roof='flat', cls='V', add='boards+smooth')),     # the timber cafe pavilion at the foot of Zybitskaja: one low storey, brown boards, not a yellow block
@@ -397,19 +397,19 @@ WIN = [
     ('w25434542', dict(wall='#a65a36', base='#5a4b44')),                                # Lenina 2: deeper terracotta over an arcade of dark grey-brown stone, not red
     ('w25327595', dict(shop=1, nobase=1, add='awnings+awn:7d2a2e')),                    # the Europe hotel: a white ground floor of tall square windows under dark red awnings, not dark arches
     ('w25327578', dict(wall='#d6c9b2', bt=7.0)),                                        # Internacyjanalnaja 32: beige stone over two storeys of dark granite
-    ('w25432661', dict(wall='#e2c29a', base='#c4a698')),                               # Lenina 3: pale ochre with terracotta friezes (sunlit 2026 panorama), the arcade storey pinkish stone, not orange
+    ('w25432661', dict(wall='#e2c29a', base='#c9a58c')),                               # Lenina 3: pale ochre with terracotta friezes (sunlit 2026 panorama), the arcade storey pinkish stone, not orange
     ('w25434624', dict(shop=2, gh=4.2, add='balconies')),                               # Freedom Square 5 on Lenina: round-arched windows on the ground floor, little balconies above
     ('w25387466', dict(eave=15.0, rows=3, cls='S', wall='#eadcbf')),                   # Freedom Square 7, the old Jesuit college: three tall storeys of pale cream, not a five-storey block
     ('w25387224', dict(rc='#8d3b30')),                                                  # Freedom Square 2: a dark red roof over the white house
     ('w25387321', dict(eave=12.5, rows=3, add='balconies+awnings+awn:a3262a+drum@-935/-229.5:3.2:4:cupola')),   # Freedom Square 4: three white storeys with balconies and red cafe awnings, a domed turret at its east end
     ('w25387248', dict(base='#2f2f30', bt=0.9)),                                        # Kiryly i Mjafodzija 5: white over a black plinth
-    ('w53037751@-1322/-446', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),                    # Nemiga 5 on Haradski Val: pastel peach and cream above a deep red arcade storey
-    ('w53037751@-1344/-470', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),
-    ('w53037751@-1337/-483', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),
+    ('w53037751@-1322/-446', dict(wall='#ecd5b9', base='#a0584c', bt=3.6)),                    # Nemiga 5 on Haradski Val: pastel peach and cream above a deep red arcade storey
+    ('w53037751@-1344/-470', dict(wall='#ecd5b9', base='#a0584c', bt=3.6)),
+    ('w53037751@-1337/-483', dict(wall='#ecd5b9', base='#a0584c', bt=3.6)),
     ('w25434629', dict(rc='#4a3830')),                                                  # Revalucyjnaja 17 on Haradski Val: a dark brown mansard
     ('w613397229', dict(roof='flat')),                                                  # Kamsamolskaja 11: a stucco parapet to the street, no gable end
     ('w35995626', dict(wall='#d3bfb1')),                                                # Kamsamolskaja 12: pinkish beige stucco
-    ('w35995645', dict(wall='#e3d7c2', base='#bb9a98', bt=7.0)),                        # the Kristall corner on pedestrian Kamsamolskaja: cream rusticated stone above, two rose storeys below
+    ('w35995645', dict(wall='#e3d7c2', base='#c49a8a', bt=7.0)),                        # the Kristall corner on pedestrian Kamsamolskaja: cream rusticated stone above, two rose storeys below
     ('w25387398', dict(wall='#dccaa9')),                                                # Kamsamolskaja 7: light tan with white trims, not white
     ('w25434101', dict(eave=10.0, rows=3, cls='S', wall='#a7a2a8', add='blank@-1296.3/-157.5+smooth')),                   # Rakauskaja 12: a tall grey-mauve house with a blind gable to the corner, not a low pink one
     ('w25387279', dict(eave=16.0, rows=5, gh=4.0, shop=1, wall='#dcdcd6', base='#4a4744', bt=4.0, add='balconies')),   # Freedom Square 8: light grey with pilaster strips, four storeys over dark glazed cafes
@@ -424,7 +424,7 @@ WIN = [
     ('w25327587', dict(wall='#bdb19a', drop='rustic', add='smooth')),                   # Karla Marksa 37, the British embassy: warm grey stucco, plain ground floor
     ('w25432618', dict(wall='#d9c9a3', add='rustic')),                                   # Karla Marksa 35 at the Lenina corner: cream stucco (tan in the shade of Karla Marksa), rusticated
     ('w35995652', dict(cls='S')),                                                       # Karla Marksa 30, the Sventsitski house: white surrounds, not orange hoods
-    ('w25432653', dict(base='#a87060', bt=8.5)),                                        # Karla Marksa 33: the terracotta shop front covers the two lower storeys
+    ('w25432653', dict(base='#b06a4c', bt=8.5)),                                        # Karla Marksa 33: the terracotta shop front covers the two lower storeys
     ('w35995666', dict(wall='#e2dccb', shop=0)),                                        # Karla Marksa 26: grey white with balconies and plain ground-floor windows, not yellow shopfronts
     ('w25327593', dict(shop=2, gh=4.6)),                                                # Karla Marksa 24: round-arched windows in the rusticated ground floor
     ('w25327628', dict(eave=20.5, rows=5, wall='#b3a78f')),                             # Karla Marksa 31, the university faculties: five storeys of grey-beige stone over a rusticated ground floor

@@ -796,7 +796,10 @@ function buildBuildings(){
     curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0) + (feats.includes('smooth') ? 512 : 0) + (feats.includes('boards') ? 1024 : 0) + (feats.includes('checker') ? 2048 : 0);
     // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
     curExt = [gh ? gh + Math.max(mh,0) : 0, surv ? (shop||0) : ((focus && (cls==='S'||cls==='H')) ? 1 : 0), tarch ? 1 : 0, surv ? 1 : 0];
-    if (wc2 && bt){ const c2 = new THREE.Color(wc2); curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
+    if (wc2 && bt){ const c2 = new THREE.Color(wc2);
+      // base storeys skip the wall's gentling, so warm pinks and terracottas came out orange: take a little of their saturation away (19 December 2026)
+      { const h = {}; c2.getHSL(h); if ((h.h < .11 || h.h > .95) && h.s > .25) c2.setHSL(h.h, h.s*.76, h.l*.95); }
+      curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
     const fkeys = new Set(); const src = rings[0], m0 = src.length/2;
     for (const i of (facing || [])){ const j = (i+1)%m0; fkeys.add(`${src[2*i].toFixed(1)},${src[2*i+1].toFixed(1)}`+'|'+`${src[2*j].toFixed(1)},${src[2*j+1].toFixed(1)}`); }
     const faces = (p, q) => { const A = `${p.x.toFixed(1)},${p.y.toFixed(1)}`, Bk = `${q.x.toFixed(1)},${q.y.toFixed(1)}`; return fkeys.has(A+'|'+Bk) || fkeys.has(Bk+'|'+A); };
@@ -1685,7 +1688,11 @@ function buildingColours(info, S, mode, hgt){
     // cream stays cream and brick stays dark (Nemiga street-level comparison, 18 December 2026); unchecked colours get the painter's push
     const gentle = (c) => { const h = {}; c.getHSL(h); c.setHSL(h.h, Math.min(.5, h.s*.92), Math.min(Math.max(h.l, .28), .94)); c.b = Math.min(1, c.b*1.1 + .008); return c; };   // the warm sun takes blue out of walls: give a little back; dark checked walls (brick, grey-khaki stone) may go down to lightness .28 (Karla Marksa, 19 December 2026)
     const wall = tw ? (info.surv ? gentle(tw) : strong(tw, 1.45, .62, .58, .78)) : new THREE.Color(p.rel ? 0xf2ead8 : NAIVE_WALLS[Math.floor(r*NAIVE_WALLS.length)]);
-    const roofG = (c) => { const h = {}; c.getHSL(h); if (h.s < .09) return c.setHSL(.58, .18, Math.min(h.l, .5)); return c.setHSL(h.h, Math.min(.58, h.s*1.05), Math.min(Math.max(h.l, .22), .6)); };   // checked roofs: dark brown stays brown
+    const roofG = (c) => { const h = {}; c.getHSL(h); if (h.s < .09) return c.setHSL(.58, .18, Math.min(h.l, .5));
+      // the warm sun and the painter's saturation push lift brown roofs to terracotta: a checked brown (orange-brown hue, darker
+      // than mid) is laid down darker and a little greyer, so it reads as the brown of the photo (19 December 2026); red tiles keep their red
+      const brown = h.h > .025 && h.h < .11 && h.l < .42 ? 1 : 0;
+      return c.setHSL(h.h, Math.min(.58, h.s*(1.05 - .2*brown)), Math.min(Math.max(h.l*(1 - .3*brown), .15), .6)); };   // checked roofs: dark brown stays brown
     const roof = tr ? (info.surv ? roofG(tr) : strong(tr, 1.3, .6, .3, .55, true)) : new THREE.Color(info.pitched ? NAIVE_ROOFS[Math.floor(hashI(info.pi+7)*NAIVE_ROOFS.length)] : NAIVE_FLAT[Math.floor(hashI(info.pi+5)*NAIVE_FLAT.length)]);
     return [wall, roof];
   }
