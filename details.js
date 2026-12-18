@@ -1171,13 +1171,14 @@ export function buildDetails(ctx){
       // 'colbay@x/y:W:N:A-B[:opts]' = N giant engaged columns spread over a stretch W metres wide of the nearest wall, centred on the point,
       // from floor A to the top of floor B, under their own entablature; opts: f = flat pilasters instead of round columns, p = a triangular
       // pediment with a round glazed oculus over the stretch, standing on a cornice (l = a low one); g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
+      // w = the pilasters and their entablature in the wall colour rather than the paler trim (Kupala Museum, review of 19 December 2026)
       for (const [pt, w0, n0, rng, o0] of all('colbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 8, N = Math.max(2, +n0 || 4), [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), op = o0 || '';
         const Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         // g: the columns stand on the lines between the painted window bays, the nearest ones to where they were asked for
         const bw = s.L / Math.max(1, Math.round(s.L / (bayWs || 3.3))), span = Math.max(1, Math.round(W/(N - 1)/bw)), g0 = Math.round((s.t - span*bw*(N - 1)/2)/bw)*bw - s.t;
         const colX = (k) => op.includes('g') ? g0 + k*span*bw : (k/(N - 1) - .5)*W, Wd = op.includes('g') ? span*bw*(N - 1) : W, mx = op.includes('g') ? g0 + Wd/2 : 0;
-        B.begin(1, bi, id);
+        B.begin(op.includes('w') ? 0 : 1, bi, id);
         for (let k=0; k<N; k++){ const sx = colX(k);
           B.box(Pt(sx, y0 - .1, .22), s.u, s.n, 1.2, .5, .44);
           if (op.includes('f')) B.box(Pt(sx, y0 + .4, .16), s.u, s.n, .8, y1 - y0 - 1.2, .32);
@@ -1227,6 +1228,28 @@ export function buildDetails(ctx){
         B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W, H + .75, .02); B.end();
         B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W - .1, H, .04); B.end();
         B.begin(6, bi, id); B.box(Q(0, H + .17, .2), s.u, s.n, W - .2, .5, .02); for (const sx of [-1, 1]) B.box(Q(sx*W/4, H*.45, .22), s.u, s.n, W*.3, H*.42, .02); B.end(); }
+      // 'portal@x/y:W:H:L[:F]' = a raised main entrance as one composition (Kupala Museum, review of 19 December 2026): a door W by H
+      // metres standing L metres up at the head of a broad flight of grey stone steps between low side walls, framed by a stone
+      // surround that stands out from the wall under a flat cornice canopy, and a blank framed panel instead of the window above it
+      // on floor F (default 2); the panel is left plain (no lettering, emblem or portrait)
+      for (const [pt, w0, h0, l0, f0] of all('portal')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 1.8, H = +h0 || 3, L = +l0 || 1.2, F = Math.max(2, +f0 || 2), Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        const N = Math.max(3, Math.round(L/.17)), rise = L/N, Ws = W + 3.2, Dp = .55, Ds = N*.36;
+        B.begin(2, bi, id);
+        for (let i=0;i<N;i++) B.box(Q(0, 0, Dp + Ds - (i + .5)*.36), s.u, s.n, Ws, (i + 1)*rise, .36);   // the steps, highest by the door
+        B.box(Q(0, 0, Dp/2), s.u, s.n, Ws, L, Dp);                                                         // the landing
+        for (const sx of [-1, 1]) B.box(Q(sx*(Ws/2 + .3), 0, (Dp + Ds)/2), s.u, s.n, .6, L + .45, Dp + Ds);   // low side walls
+        B.end();
+        B.begin(1, bi, id); B.box(Q(0, L, Dp/2), s.u, s.n, W + 1.5, H + .7, Dp);                          // the stone surround
+        B.box(Q(0, L + H + .7, Dp/2 + .2), s.u, s.n, W + 2.4, .38, Dp + .4); B.end();                       // its cornice canopy
+        B.begin(8, bi, id); B.box(Q(0, L, Dp + .01), s.u, s.n, W + .3, H + .1, .02); B.end();
+        B.begin(10, bi, id); B.box(Q(0, L, Dp + .03), s.u, s.n, W, H - .55, .04); B.end();
+        B.begin(6, bi, id); B.box(Q(0, L + H - .45, Dp + .04), s.u, s.n, W - .2, .4, .02); for (const sx of [-1, 1]) B.box(Q(sx*W/4, L + (H - .55)*.45, Dp + .06), s.u, s.n, W*.3, (H - .55)*.4, .02); B.end();
+        if (F <= floors){ const y0 = flY(F - 1) - z0, y1 = (F < floors ? flY(F) : eave - .75) - z0, bw = s.L/Math.max(1, Math.round(s.L/(bayWs || 3.3)));
+          B.begin(0, bi, id); B.box(Q(0, y0 + .25, .03), s.u, s.n, bw*.9, y1 - y0 - .5, .06); B.end();          // wall over the painted window
+          const ph = Math.min(2.6, (y1 - y0)*.6), pw = Math.min(bw*.62, 2.0), py = y0 + (y1 - y0 - ph)/2;
+          B.begin(1, bi, id); B.box(Q(0, py - .2, .08), s.u, s.n, pw + .4, ph + .4, .1); B.end();
+          B.begin(5, bi, id); B.box(Q(0, py, .12), s.u, s.n, pw, ph, .04); B.end(); } }
       // 'shopfront@x/y:W[:D[:H]]' = a glazed shop front W metres long standing D metres out (default 1.6) from the nearest wall,
       // H metres high (default 4), with glazing bars and a deep fascia band over it in the shop-glass colour (Valadarskaha 16)
       for (const [pt, w0, d0, h0] of all('shopfront')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Dp = +d0 || 1.6, Hs = +h0 || 4;
