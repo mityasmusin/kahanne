@@ -60,3 +60,35 @@ was haze and is now drawn in full (KIRAVA_AREA). The changes are in the WIN tabl
 (dark brown Karla Marksa 14, khaki Kamsamolskaja 38 and 32, white Kirava 49 and Chyrvonaarmejskaja 11,
 the terracotta shops at Karla Marksa 33), round-headed windows where the photos show them, the Pobeda
 cinema as one tall floor, and flat roofs on the white Kirava buildings.
+
+## Zybitskaja, Freedom Square and the lanes between (18 December 2026)
+
+129 new Yandex panoramas on Zybitskaja, Herzena, Kiryly i Mjafodzija, Muzychny, Freedom Square, the stretch of
+Lenina and Internacyjanalnaja along it, Revalucyjnaja, pedestrian Kamsamolskaja and Rakauskaja, each compared with
+the map drawn from the same point. The changes are in the WIN table under "Zybitskaja, Freedom Square, Herzena,
+Kiryly i Mjafodzija, Revalucyjnaja and Kamsamolskaja":
+- Zybitskaja 27 is two houses: white 27/1 and 27/2 under grey-green mansards, and the red brick corner block.
+  Zybitskaja 25 (St Kiryla Turauski) is white under green roofs on a red-brown plinth, not a row of pastel houses.
+  Kiryly i Mjafodzija 7 is white over a grey ground floor; the low red brick house with four arched gates stands at the corner.
+- The cafe pavilion and the parking booth at the foot of Zybitskaja were 10 m yellow blocks: now one low storey each.
+- The Zhuravinka hotel is pinkish tan stone with dark red awnings; the Europe hotel has a white ground floor under
+  dark red awnings instead of dark arches.
+- Herzena 6, the Rapaport house: two storeys of dark timber boarding. Herzena 8E has its arched windows back; its
+  northern part is bare buff brick. Muzychny 2 is dark red brick.
+- Freedom Square 11 is red brick, four storeys (it was ochre and five). Freedom Square 7, the Jesuit college, is three
+  tall storeys of pale cream (it was a five-storey yellow block). Freedom Square 4 is three storeys with balconies, red
+  cafe awnings and a domed turret at its east end. Freedom Square 8 is light grey, five storeys over dark glazed cafes.
+  Freedom Square 17 is beige stone with ribbon windows over red-brown granite (it was white with an orange wing).
+- Revalucyjnaja 3 is ochre with white pilasters; Nemiga 3A is dark grey-brown; Nemiga 5 on Haradski Val is pastel over a
+  terracotta arcade storey; the Kristall corner on Kamsamolskaja is cream over two rose storeys; Rakauskaja 12 is a tall
+  grey house with a blind wall to the corner.
+
+Pipeline and renderer changes made on the way:
+- A plinth (bt under 2 m) now stays a plinth: before, every base band was rounded up to a whole storey, so the plinths
+  of Lenina 14 and 30/2 had become dark ground floors.
+- roof='mansard' finds and reuses its roof when an earlier step has flattened the house, so nemiga.py stays idempotent.
+- rc no longer repaints gilded domes ('gold') unless the entry says gold=1.
+- New features: 'boards' (horizontal timber boarding on the walls) and 'awn:rrggbb' (the colour of a house's shop awnings;
+  dark green when not given).
+- Lesson: the sunny cartoon light lifts roofs and base bands a lot. A dark brown roof needs about #4a2e25 to read as brown,
+  and a pinkish base band needs a little blue in it (#bb9a98) not to turn orange.

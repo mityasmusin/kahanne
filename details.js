@@ -127,9 +127,10 @@ const balusterTex = () => canvasTex(64, 64, (x, w, h) => {   // classical balust
   for (const cx of [16, 48]){ x.beginPath(); x.moveTo(cx-6, h-7); x.quadraticCurveTo(cx-13, 38, cx-4, 26); x.quadraticCurveTo(cx-7, 16, cx-5, 9);
     x.lineTo(cx+5, 9); x.quadraticCurveTo(cx+7, 16, cx+4, 26); x.quadraticCurveTo(cx+13, 38, cx+6, h-7); x.closePath(); x.fill(); }
 });
+// awning canvas is neutral and takes each house's colour per instance ('awn:rrggbb' in its features; dark green when none is given)
 const awningTex = () => canvasTex(64, 32, (x, w, h) => {
-  x.fillStyle = '#1f5a3c'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#17452e'; x.fillRect(0, h-6, w, 6); x.fillStyle = '#e9e2cf'; x.fillRect(0, h-8, w, 1.5);
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#c4c4c4'; x.fillRect(0, h-6, w, 6); x.fillStyle = '#f6f1e4'; x.fillRect(0, h-8, w, 1.5);
 });
 
 /* ---------- instanced parts ---------- */
@@ -673,10 +674,11 @@ export function buildDetails(ctx){
       }
       // shop awnings on busy ground floors
       if (feats.has('awnings') && mh < 1 && ed.L > 12){
+        const awTok = [...feats].find(f => f.startsWith('awn:')), awC = awTok ? parseInt(awTok.slice(4), 16) : 0x1f5a3c;
         for (let k=0;k<cnt;k++){
           if (k % 2) continue;
           const c2 = at((k+.5)*bayW);
-          inst.awning.push([c2.x, c2.y, Math.min((gh || fl) - .2, 3.4), ed.u, ed.n, bayW*.85, bi]);
+          inst.awning.push([c2.x, c2.y, Math.min((gh || fl) - .2, 3.4), ed.u, ed.n, bayW*.85, awC, bi]);   // the house index stays last (the time machine reads it there)
         }
       }
     }
@@ -1677,7 +1679,8 @@ export function buildDetails(ctx){
   mkInst(colG, new THREE.MeshStandardMaterial({ roughness:.7 }), inst.column, ([base, h, r]) => { M.compose(base, q.identity(), s.set(r, h, r)); return M; }, 'column');
   // awnings: sloped striped canvas
   const awG = (() => { const g = new THREE.PlaneGeometry(1, 1.1); g.rotateX(-Math.PI/2 + .55); g.translate(0, -.25, .5); return g; })();
-  mkInst(awG, new THREE.MeshLambertMaterial({ map:awningTex(), side:THREE.DoubleSide }), inst.awning, ([x,y,z,u,n,w]) => placeAlong(x,y,z,u,n,w,1,1), 'awning');
+  const awI = mkInst(awG, new THREE.MeshLambertMaterial({ map:awningTex(), side:THREE.DoubleSide }), inst.awning, ([x,y,z,u,n,w]) => placeAlong(x,y,z,u,n,w,1,1), 'awning');
+  if (awI){ const ac = new THREE.Color(); inst.awning.forEach((it, i) => awI.setColorAt(i, ac.setHex(it.length > 7 ? it[6] : 0x1f5a3c))); awI.instanceColor.needsUpdate = true; }
   // roof statues
   mkInst(statueGeometry(), new THREE.MeshStandardMaterial({ color:0xd9d4c8, roughness:.8 }), inst.statue, ([x,y,z,h]) => { M.compose(P(x,y,z), q.identity(), s.set(h/1.82*1.2, h/1.82, h/1.82*1.2)); return M; }, 'statue');
 

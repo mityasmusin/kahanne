@@ -793,7 +793,7 @@ function buildBuildings(){
     const feats = (featStr || '').split(',');
     const blank = feats.filter(f => f.startsWith('blank@')).map(f => f.slice(6).split('/').map(Number));
     curCls = CLS[cls] || 0;
-    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0) + (feats.includes('smooth') ? 512 : 0);
+    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0) + (feats.includes('smooth') ? 512 : 0) + (feats.includes('boards') ? 1024 : 0);
     // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
     curExt = [gh ? gh + Math.max(mh,0) : 0, surv ? (shop||0) : ((focus && (cls==='S'||cls==='H')) ? 1 : 0), tarch ? 1 : 0, surv ? 1 : 0];
     if (wc2 && bt){ const c2 = new THREE.Color(wc2); curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
@@ -936,7 +936,7 @@ function patchFacade(mat){
       .replace('#include <color_fragment>', `#include <color_fragment>
       float bid = floor(vAux.y + .5), kind = floor(vAux.x + .5);
       float cls = floor(vSty.x + .5), flg = floor(vSty.y + .5);
-      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.), fSmooth = mod(floor(flg/512.), 2.);
+      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.), fSmooth = mod(floor(flg/512.), 2.), fBoards = mod(floor(flg/1024.), 2.);
       if (kind > .5) {
         float h = vFac.y, top = vFac.z, flr = vFac.w;
         if (vExt2.w > .1 && h < vExt2.w && uTwo > .5) diffuseColor.rgb = vExt2.rgb * (uNight > .5 ? .45 : 1.);   // stone base storeys
@@ -950,13 +950,15 @@ function patchFacade(mat){
         float joint = max(1.-smoothstep(0., mw.x*1.2+.03, min(mf.x, 1.-mf.x)), 1.-smoothstep(0., mw.y*1.2+.05, min(mf.y, 1.-mf.y)));
         float mfade = clamp(1. - max(mw.x, mw.y)*3., 0., 1.);
         float masonry = fBrick > .5 ? .2 : uPaint*.13*(1. - uToon);
-        float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick) * (1. - fSmooth);   // naive look: about half the houses show pale block joints ('smooth': plaster checked on a panorama shows none)
+        float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick) * (1. - fSmooth) * (1. - fBoards);   // naive look: about half the houses show pale block joints ('smooth': plaster checked on a panorama shows none)
         float gH = vExt.x > .1 ? vExt.x : flr;
         if (fRustic > .5 && h < gH && cls < 3.5) masonry = max(masonry, .28);
         diffuseColor.rgb *= 1. - masonry*joint*mfade;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*.55 + vec3(.47,.45,.4), blocky*joint*mfade*.8);
         diffuseColor.rgb *= mix(1., .93 + .14*vn(vec2(vFac.x*.6 + bid*7.3, h*.22)), uPaint);   // painted brush tone
         if (fBrick > .5) diffuseColor.rgb *= .93 + .12*h2(vec2(floor(bx), row) + bid)*mfade;
+        if (fBoards > .5) { float bq = h/.21, bw = fwidth(bq);                              // timber houses: horizontal boarding, each board a touch different
+          diffuseColor.rgb *= (1. - .32*(1. - smoothstep(0., bw*1.2 + .05, min(fract(bq), 1. - fract(bq))))*clamp(1. - bw*3., 0., 1.)) * (.94 + .1*h2(vec2(floor(bq), bid))); }
         if (fStripes > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.22,.16), step(.62, fract(vFac.x)));
         if (fSpan > .5 && h > gH && h < top - .9) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.33,.36,.4)*(uNight > .5 ? .45 : 1.), .82*(1. - step(.3, fract((h - gH)/flr))*step(fract((h - gH)/flr), .76)));   // dark panels between the floors of glazed bays (No. 8)
         if (fBands > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.95,.93), step(.7, fract(h/flr)));

@@ -360,6 +360,62 @@ WIN = [
     ('w332888504', dict(wall='#e9e2d1', rc='#8b4b3b')),                                   # Kamsamolskaja 18 at Internacyjanalnaja: cream white under a red-brown roof
     ('w35995653', dict(wall='#d9cdb5')),                                                  # Karla Marksa 32: grey beige, not sand yellow
     ('w25431875', dict(wall='#c9b994', base='#6e3a30')),                                  # Karla Marksa 13 at Janki Kupaly: stone beige over a dark red granite ground floor
+    # --- Zybitskaja, Freedom Square, Herzena, Kiryly i Mjafodzija, Revalucyjnaja and Kamsamolskaja, 18 December 2026, from 129 new panoramas ---
+    ('w25387282', dict(wall='#eeede8', drop='brick', roof='mansard', rc='#728b7d', eave=9.0)),   # Zybitskaja 27/1 and 27/2: white houses under grey-green mansards with balconies, not red brick
+    ('w25387282@-917/-15', dict(wall='#a8483a', add='brick', roof='flat', tarch=1, eave=10.4)),  # Zybitskaja 27, the corner block: the red brick one, round-headed upper windows
+    ('w347338491', dict(wall='#f2f1ec', rc='#4f8a63', base='#7d4436', bt=0.9)),                                # Zybitskaja 25, St Kiryla Turauski church and its houses: white under green roofs
+    ('w25327493', dict(wall='#f0efea', base='#5d6064', bt=3.6)),                     # Kiryly i Mjafodzija 7: white over a dark grey ground floor
+    ('w25327488@-801/-16', dict(wall='#b5643f', add='brick', eave=5.2, rows=1, roof='flat', tarch=1, dorm=0)),   # the low red brick house with four arched gates (8B) at the Zybitskaja corner
+    ('w25327488@-823/-35', dict(wall='#e9dcbc', base='#d8a99c', bt=0.6)),                     # the cream house behind it on Kiryly i Mjafodzija, pink plinth
+    ('w359177651', dict(rc='#8a5246')),                                                 # the little white substation with the folk-pattern mural: brown-red gable
+    ('r7657316', dict(wall='#ece2c4', roof='mansard', rc='#553629')),                  # Zybitskaja 6, the bar row: cream under a brown mansard with dormers, not yellow
+    ('w25327498', dict(base='#e0cd93', bt=1.0, rc='#8b8d8c', dorm=0)),                  # Herzena 12 (the clinic): a yellow plinth, a grey gable, no dormers
+    ('w336559337', dict(wall='#e6b48a', rc='#4a2e25')),                                # Zybitskaja 4: tan brick piers and glass bays under a brown roof, not red
+    ('w775589273', dict(wall='#e8dcb6')),                                               # Internacyjanalnaja 31A on Muzychny: pale cream, not yellow
+    ('w25327517', dict(wall='#e5d699', rc='#8a4a3a')),                                  # Internacyjanalnaja 33A, the portico house on Muzychny: pale yellow, not lime
+    ('w1309124187', dict(eave=3.6, rows=1, wall='#7d5d40', roof='flat', cls='V', add='boards+smooth')),     # the timber cafe pavilion at the foot of Zybitskaja: one low storey, brown boards, not a yellow block
+    ('w25327551', dict(wall='#c39e86', rows=4, add='awn:8a2a2e')),                                     # Janki Kupaly 25 (the Zhuravinka hotel): pinkish tan stone, four floors with the glazed top one
+    ('w25327534', dict(wall='#e7dec6')),                                                # Internacyjanalnaja 33 (the Legend bar corner): cream, not pink
+    ('w78411542', dict(wall='#e8e0c6', rc='#b0553f')),                                  # Internacyjanalnaja 33V: cream under a red tiled roof
+    ('w574852129', dict(eave=3.4, rows=1, wall='#e6e4dc', roof='flat', cls='V')),      # the little white booth by the Zhuravinka parking: one low storey, not a yellow tower
+    ('w347338490', dict(wall='#8c3d2d', add='brick')),                                  # Muzychny 2, at the Herzena corner: dark red brick, not salmon plaster
+    ('w25327528@-762/-153', dict(base='#6f675c', bt=1.3)),                              # Muzychny 1/2, the white wing: a plinth of grey rubble stone
+    ('w25327509', dict(wall='#efe0d9')),                                                # Muzychny 3: white with the faintest pink, under its green mansard
+    ('w25327505@-789/-95', dict(win=1, cls='R', rows=1, dorm=1, wall='#ecd3ad')),        # Herzena 8E along the street: arched windows in pink panels on pale yellow, dark red metal roof with dormers
+    ('w25327505@-785/-70', dict(win=1, cls='S', rows=1, dorm=0, wall='#c7a275', add='brick', drop='smooth+pilasters', rc='#7a3b30')),   # its northern part: bare buff brick with red brick window arches
+    ('w25327495', dict(base='#6f675c', bt=1.0)),                                        # Herzena 8: white over a plinth of grey rubble stone
+    ('w25327503', dict(eave=8.0, rows=2, add='boards+smooth')),                         # Herzena 6, the Rapaport house: two storeys of dark timber boarding with white carved frames
+    ('w53037722@-1159.5/-251', dict(wall='#e8dfc8', cls='R', rows=2)),                   # Nemiga 3, the long back wall on the lane: cream, with round-headed windows under the white roof truss
+    ('w25387271', dict(wall='#69615b', base='#a89490', bt=3.4)),                         # Nemiga 3A: dark grey-brown frame of open galleries over a pinkish ground floor, not cream
+    ('w486927912', dict(wall='#eadfb2', base='#d8a27f', bt=3.4, cls='S')),             # the house over the gateway behind Freedom Square 15: pale yellow with white pilasters, peach below
+    ('w25387289', dict(wall='#ead9a0', rc='#9a3a32', cls='V')),                        # Revalucyjnaja 6V: pale yellow (its red tiled roof is too wide and broken for one gable)
+    ('w25387324', dict(wall='#d9c6a8', base='#6e5650', bt=7.0, cls='K')),             # Freedom Square 17, the office block: beige stone with ribbon windows over red-brown granite, not white
+    ('w754479924', dict(wall='#d9c6a8', base='#6e5650', bt=7.0, cls='K')),            # its lower wing: the same stone, not orange
+    ('w482601237', dict(wall='#e2c27f', cls='S', add='pilasters')),                    # Revalucyjnaja 3: ochre yellow with white pilasters and a columned porch, not grey white
+    ('w482601234', dict(wall='#9b4634', add='brick', drop='smooth', cls='S', shop=2, gh=4.4, eave=16.0, rows=4)),         # Freedom Square 11, beside the cathedral: red brick, not ochre plaster
+    ('w478294136', dict(base='#8b3a30', bt=1.4)),                                       # Internacyjanalnaja 24A: a dark red plinth under the buff brick
+    ('w25434542', dict(wall='#a65a36', base='#5a4b44')),                                # Lenina 2: deeper terracotta over an arcade of dark grey-brown stone, not red
+    ('w25327595', dict(shop=1, nobase=1, add='awnings+awn:7d2a2e')),                    # the Europe hotel: a white ground floor of tall square windows under dark red awnings, not dark arches
+    ('w25327578', dict(wall='#d6c9b2', bt=7.0)),                                        # Internacyjanalnaja 32: beige stone over two storeys of dark granite
+    ('w25432661', dict(wall='#e2c29a', base='#c4a698')),                               # Lenina 3: pale ochre with terracotta friezes (sunlit 2026 panorama), the arcade storey pinkish stone, not orange
+    ('w25434624', dict(shop=2, gh=4.2, add='balconies')),                               # Freedom Square 5 on Lenina: round-arched windows on the ground floor, little balconies above
+    ('w25387466', dict(eave=15.0, rows=3, cls='S', wall='#eadcbf')),                   # Freedom Square 7, the old Jesuit college: three tall storeys of pale cream, not a five-storey block
+    ('w25387224', dict(rc='#8d3b30')),                                                  # Freedom Square 2: a dark red roof over the white house
+    ('w25387321', dict(eave=12.5, rows=3, add='balconies+awnings+awn:a3262a+drum@-935/-229.5:3.2:4:cupola')),   # Freedom Square 4: three white storeys with balconies and red cafe awnings, a domed turret at its east end
+    ('w25387248', dict(base='#2f2f30', bt=0.9)),                                        # Kiryly i Mjafodzija 5: white over a black plinth
+    ('w53037751@-1322/-446', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),                    # Nemiga 5 on Haradski Val: pastel peach and cream above a deep red arcade storey
+    ('w53037751@-1344/-470', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),
+    ('w53037751@-1337/-483', dict(wall='#ecd5b9', base='#94605a', bt=3.6)),
+    ('w25434629', dict(rc='#4a3830')),                                                  # Revalucyjnaja 17 on Haradski Val: a dark brown mansard
+    ('w613397229', dict(roof='flat')),                                                  # Kamsamolskaja 11: a stucco parapet to the street, no gable end
+    ('w35995626', dict(wall='#d3bfb1')),                                                # Kamsamolskaja 12: pinkish beige stucco
+    ('w35995645', dict(wall='#e3d7c2', base='#bb9a98', bt=7.0)),                        # the Kristall corner on pedestrian Kamsamolskaja: cream rusticated stone above, two rose storeys below
+    ('w25387398', dict(wall='#dccaa9')),                                                # Kamsamolskaja 7: light tan with white trims, not white
+    ('w25434101', dict(eave=10.0, rows=3, cls='S', wall='#a7a2a8', add='blank@-1296.3/-157.5+smooth')),                   # Rakauskaja 12: a tall grey-mauve house with a blind gable to the corner, not a low pink one
+    ('w25387279', dict(eave=16.0, rows=5, gh=4.0, shop=1, wall='#dcdcd6', base='#4a4744', bt=4.0, add='balconies')),   # Freedom Square 8: light grey with pilaster strips, four storeys over dark glazed cafes
+    ('w25327547', dict(wall='#e0cc98')),                                                # Kiryly i Mjafodzija 6: pale straw yellow
+    ('w274148485', dict(wall='#f1efe9', rc='#b9553f', cls='S', eave=6.5, gh=4.0, shop=2, rows=2)),   # the white gate house of the Basilian yard: round-arched passages under a red roof, not a beige box
+    ('w25327539@-767/-224', dict(roof='gable', rc='#b0503a')),                         # Engelsa 1, the south wing of the monastery: red tiles like the rest
 ]
 
 def street_edges(D, r):
@@ -402,14 +458,17 @@ def windows(D):
             if r is None: continue
             if 'eave' in w: r[1] = w['eave']
             if 'wall' in w: r[5] = w['wall']; r[21] = 1
-            if 'rc' in w: r[6] = w['rc']
+            if 'rc' in w and (r[6] != 'gold' or w.get('gold')): r[6] = w['rc']     # gilded domes keep their gold unless the entry says otherwise
             if w.get('nobase'): r[13] = 0; r[24] = 0
             if 'base' in w: r[13] = w['base']; r[24] = r[24] or (w.get('gh') or r[17] or 4.0)
             if 'bt' in w: r[24] = w['bt']                                    # top of the base band, metres
             if w.get('roof') == 'flat': r[7] = -1
-            if w.get('roof') == 'mansard' and 'mans' not in (r[11] or ''):  # a mansard with its steep lower slope, as the photos show
-                m = mansard(r[0][0], h=3.2, d=1.4)
-                if m: D['roofs'].append(m); r[7] = len(D['roofs']) - 1; r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['mans'])
+            if w.get('roof') == 'mansard' and ('mans' not in (r[11] or '') or r[7] < 0):  # a mansard with its steep lower slope, as the photos show
+                m = mansard(r[0][0], h=3.2, d=1.4)                          # (again when an earlier step flattened the house: the same roof is found and reused)
+                if m:
+                    if m in D['roofs']: r[7] = D['roofs'].index(m)
+                    else: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
+                    if 'mans' not in (r[11] or ''): r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['mans'])
             if w.get('roof') == 'gable' and 'wgab' not in (r[11] or ''):    # a pitched roof where OpenStreetMap gives the house a flat top
                 v = r[0][0]; mr = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).minimum_rotated_rectangle
                 D['roofs'].append(gable([round(q, 2) for p in list(mr.exterior.coords)[:4] for q in p])); r[7] = len(D['roofs']) - 1
@@ -424,7 +483,7 @@ def windows(D):
             if 'rows' in w:
                 g = r[17] or 0; k = w['rows'] - (1 if g else 0)
                 r[8] = round((r[1] - max(r[2], 0) - g - (.6 if r[7] < 0 else .3))/max(k, 1), 2)
-            if r[24] and r[13]: r[24] = (r[17] or 4.0) + (r[8] if r[24] > (r[17] or 4.0) + .5 else 0)   # a base band keeps to whole storeys
+            if r[24] >= 2 and r[13]: r[24] = (r[17] or 4.0) + (r[8] if r[24] > (r[17] or 4.0) + .5 else 0)   # a base band keeps to whole storeys; a plinth under 2 m stays as it is
             f = [t for t in (r[11] or '').split(',') if t]
             if w.get('dorm') == 0 and 'nodormers' not in f: f.append('nodormers')
             if w.get('dorm') == 1: f = [t for t in f if t != 'nodormers']
