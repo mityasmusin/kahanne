@@ -13,7 +13,7 @@ ROOF = dict(RED='#b4553f', GREEN='#599784', LIGHT='#b7bdbf', MID='#8a9093', DARK
 RED, GREEN, LIGHT, MID, DARK = (ROOF[k] for k in ('RED', 'GREEN', 'LIGHT', 'MID', 'DARK'))
 SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_notes.md
   'w25387312':  dict(wall='#efe2ad', src='pano'),                                   # Peter and Paul church
-  'w25387324':  dict(wall='#d9cdb5', src='pano'),                                   # Freedom Square 17, the beige office slab
+  'w25387324':  dict(wall='#d9cdb5', roof=DARK, src='pano'),                                   # Freedom Square 17, the beige office slab
   'w53037722':  dict(wall='#eadfb8', shop=1, src='pano'),                           # Nemiga 3: cream fronts, red mansards, shops
   'w25387271':  dict(wall='#eadfb8', shop=1, src='pano'),
   'w25387260':  dict(wall='#eadfb8', shop=1, src='pano'),
@@ -31,8 +31,8 @@ SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_n
   'w35995638':  dict(wall='#e8a48e', add='rustic', src='pano'),                     # Revalucyjnaja 8
   'w25387343':  dict(wall='#e8c878', src='pano'),                                   # Revalucyjnaja 10
   'w25387462':  dict(wall='#eee2bd', src='pano'),                                   # Revalucyjnaja 5
-  'w35995636':  dict(wall='#d9a05c', src='pano'),                                   # Revalucyjnaja 6
-  'w482601237': dict(wall='#ece4cc', src='pano'),                                   # Revalucyjnaja 3
+  'w35995636':  dict(wall='#d9a05c', floors=3, src='pano'),                                   # Revalucyjnaja 6
+  'w482601237': dict(wall='#ece4cc', floors=3, src='pano'),                                   # Revalucyjnaja 3
 }
 
 def inside(x, y, poly):
@@ -63,6 +63,8 @@ def main():
             elif t.startswith('shop='): sp['shop'] = int(t[5:])
             elif t.startswith('tarch='): sp['tarch'] = int(t[6:])
             elif t == 'base2=1': sp['base2'] = 1
+            elif t.startswith('floors='): sp['floors'] = int(t[7:])
+            elif t == 'win=1': sp['win'] = 1; sp['cls'] = 'M'
             else: add.append(t)
         if add: sp['add'] = ','.join(add)
         SPEC[c[0]] = sp
@@ -77,12 +79,28 @@ def main():
         if 'tarch' in sp: r[20] = sp['tarch']
         if 'shop' in sp: r[19] = sp['shop']
         if 'win' in sp: r[9] = sp['win']
+        if 'cls' in sp: r[10] = sp['cls']
         feats = [f for f in (r[11] or '').split(',') if f]
         for t in (sp.get('add') or '').split(','):
             if t and t not in feats: feats.append(t)
         for t in (sp.get('drop') or '').split(','):
             feats = [f for f in feats if f.split(':')[0].split('@')[0] != t]
         r[11] = ','.join(feats); n += 1
+    # the Town Hall: OpenStreetMap has it as five loose parts with wrong heights (a 3.6 m shed, a 1.4 m wide 32 m pole), drawn as a glass hall.
+    # Rebuilt from the panorama of 2019: a white two-storey block, pale green hipped roof, a square clock tower over the middle
+    # with its tiered cap and a spire. The columned porches are not drawn. Heights are estimates from that view.
+    for r in D['b']:
+        if D['bp'][r[3]].get('id') != 'w25387231': continue
+        v = r[0][0]; m = len(v)//2; xs, ys = v[0::2], v[1::2]
+        A = abs(sum(xs[i]*ys[(i + 1) % m] - xs[(i + 1) % m]*ys[i] for i in range(m)))/2
+        r[10] = 'S'; r[5] = '#f4f2ea'; r[21] = 1; r[11] = 'nodormers'
+        if A < 3:    r[1] = 19.0; r[9] = 0                                                      # OpenStreetMap's pole: hidden inside the tower, the spire is drawn on the tower instead
+        elif A < 80: r[1] = 19.5; r[8] = 4.4; r[17] = 10.5; r[6] = '#4f5a55'; r[7] = -1; r[11] = 'nodormers,nochim,spire:7'      # the tower: blank up to the roof, then two tiers of windows
+        elif r[1] <= 3.7: r[1] = 1.0; r[9] = 0; r[5] = '#cfcac0'; r[6] = '#cfcac0'             # the terrace on the south side
+        else:
+            r[1] = 9.6; r[8] = 4.3; r[17] = 4.9; r[6] = '#8fb39c'
+    for r in D['b']:                                                                          # Freedom Square 2: two floors, not one
+        if D['bp'][r[3]].get('id') == 'w25387224' and r[1] <= 3.7: r[1] = 8.0; r[8] = 3.6; r[17] = 4.0
     # trees the satellite picture shows and OpenStreetMap lacks (nemiga_trees.json, made with satellite.py trees)
     T = [tuple(p) for p in json.load(open(os.path.join(HERE, 'nemiga_trees.json')))]; S = set(T)
     D['trees'] = [t for t in D['trees'] if (t[0], t[1]) not in S]

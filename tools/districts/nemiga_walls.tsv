@@ -62,14 +62,14 @@ w336559342	#ece7d8		roof=#6b4a45	Zybickaja, corner house: cream, 2 floors, brown
 w359177651	#eeeeea			Zybickaja 8: low white garage-like house with a metal roof
 w25327498	#f2f1ea		roof=#3f5a48	Herzen 12: white, one and a half storeys, yellow plinth, dark green gabled roof
 w25388473	#e9e8e4			Kalektarnaja 3: low white block-clad hall with a ribbon of glazing under the eaves
-w25388407	#7a7f7d	#d8c9b4		Nemiga 30: grey glazed upper floors over a beige two-storey shop base
+w25388407	#7a7f7d	#d8c9b4	win=1	Nemiga 30: grey glazed upper floors over a beige two-storey shop base
 w465187327	#d9d0bd	#3a3d42	fins	Ramanauskaja Slabada 8, the bank: cream panels cut by dark slanted fins, dark glazed ground floor
 w35980670	#eeeeec			Nemiga 14A: low white block with a blue band
 w25434654	#e9d27a		balconies;tarch=1	Ramanauskaja Slabada 3: yellow, white pilasters and frames, arched top-floor windows, iron balconies
 w25434672	#d9cba8	#5f5f66	balconies;shop=2;base2=1	Ramanauskaja Slabada 1: cream above, the two lower floors in dark grey rustication with arched windows, stone balconies
 w25388416	#8f8c84			Ramanauskaja Slabada 5: grey pebble-dash panels, white window bands, 5 floors
 w25327519	#f1f0ea		roof=#8f3b36	Bahdanovicha 2/4: white, 2 floors, dark red roof
-w25327504	#7fb09a	#d9a6a6	balconies	Bahdanovicha 7: sea green over a pink ground floor, dormers, iron balconies
+w25327504	#7fb09a	#d9a6a6	balconies;floors=3	Bahdanovicha 7: sea green over a pink ground floor, dormers, iron balconies
 w25327500	#ece6d4		roof=RED	Bahdanovicha 11: cream, 2 floors, red tiles with dormers
 w25327489	#e6b990			Bahdanovicha 3: peach, low (seen from a distance, uncertain)
 w25387282	#a8483a		balconies	Zybickaja 27: red brick with white bands and corner piers, 3 floors, arched windows, iron balconies
@@ -81,4 +81,4 @@ w903830730	#e6e6e2	#9a958c		Kalektarnaja 8: new flats, white with lime-green bal
 w25388486	#b9bcc0			Kalektarnaja 4: grey metal hall with a glazed band
 w25388495	#8d8474			Karalia 2: grey-brown panel office, ribbon windows, 7 floors
 w1193323375	#3c3f45			Karalia 2, the entrance block: dark cladding under a broad canopy, rubble-stone plinth
-w35740824	#dcdcd8			Karalia 2, the low wing: white-grey, dark vertical window strips, 3 floors
+w35740824	#dcdcd8		win=1	Karalia 2, the low wing: white-grey, dark vertical window strips, 3 floors
