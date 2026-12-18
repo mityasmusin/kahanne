@@ -50,3 +50,13 @@ Three-street pass, 18 December 2026: Internacyjanalnaja, Lenina, Muzychny (WIN e
   points beside them. Lenina beyond Kirava (the brewery wall and the factory) lies outside the map and was left alone.
 - Lenina between the avenue and Kirava was drawn as haze (outside every focus outline); LENINA_AREA brings it into the map.
 - New in windows(): roof='flat'/'mansard', rc, wall, base, bt (base band top), nobase.
+
+## Four more streets (18 December 2026)
+
+Karla Marksa, Kirava, Kamsamolskaja and Revalucyjnaja, house by house, from 82 new Yandex panoramas
+(one every 60 to 70 m, looking 50 degrees off the street to each side). Kirava from Lenina to the avenue
+was haze and is now drawn in full (KIRAVA_AREA). The changes are in the WIN table under
+"Karla Marksa, Kirava, Kamsamolskaja and Revalucyjnaja": mostly wall and ground-floor colours
+(dark brown Karla Marksa 14, khaki Kamsamolskaja 38 and 32, white Kirava 49 and Chyrvonaarmejskaja 11,
+the terracotta shops at Karla Marksa 33), round-headed windows where the photos show them, the Pobeda
+cinema as one tall floor, and flat roofs on the white Kirava buildings.

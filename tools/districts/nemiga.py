@@ -321,6 +321,45 @@ WIN = [
     ('w25432653', dict(wall='#d9b3a0', base='#8e4a3a')),                                  # Lenina 16 / Karla Marksa 33: salmon beige over a brown-red shop floor
     ('w25327595', dict(add='drum@-851.5/-376.5:4.2:6:cupola+drum@-833/-404:3.6:5:cupola')),   # the Europe hotel: domed round towers on its corners
     ('w38809286', dict(add='drum@-1199.5/-596:3.6:4:dome')),                               # Haradski Val 10: the round corner tower with its dome
+    # --- Karla Marksa, Kirava, Kamsamolskaja and Revalucyjnaja, 18 December 2026, from 82 new panoramas ---
+    ('w25327569', dict(rows=3, cls='S', tarch=1, wall='#c4bba7')),                       # Chyrvonaarmejskaja 3 (the swimming base on Karla Marksa): grey stone, three tall floors, round-headed hall windows
+    ('w176540481', dict(wall='#ebdfbd', shop=0, drop='balconies')),                      # Kamsamolskaja 35 at Kirava: pale cream, plain windows down to the ground
+    ('w25432689', dict(wall='#dcc6a0', base='#e4e0d5', shop=0, drop='balconies')),       # Kamsamolskaja 33: sand beige over a whitish ground floor, no balconies, not pink
+    ('w35995661', dict(wall='#bdb38f')),                                                 # Independence 18, the Kamsamolskaja corner: khaki grey stone, not beige
+    ('w976911450', dict(wall='#aba37d', base='#dcd8cc', shop=0)),                        # Kamsamolskaja 32: olive khaki over a pale ground floor
+    ('w976911452', dict(wall='#d5a965')),                                                # the ochre corner with the round-headed shop windows: deeper ochre
+    ('w35995650', dict(wall='#6c5a45', base='#4f4238', drop='rustic', add='smooth')),                                  # Karla Marksa 14 at Kamsamolskaja: dark brown stone with the rounded corner, not pale
+    ('w25327680', dict(wall='#b9a987', base='#5d5750')),                                  # Kamsamolskaja 38: khaki rusticated stone over grey granite
+    ('w25432653', dict(wall='#dcc6a2', base='#b55b40')),                                  # Karla Marksa 33 at Lenina: cream over a terracotta ground floor of shops, not pink
+    ('w25327628', dict(wall='#a99f84', base='#8b8270')),                                  # Karla Marksa 31, the economics faculty: grey khaki stone, darker rusticated ground floor
+    ('w25327616', dict(wall='#c8bea5', tarch=1)),                                         # Karla Marksa 29: grey stone, round-headed windows on the top floor
+    ('w25432639', dict(wall='#ebe1c6', base='#d8b2a8')),                                  # Karla Marksa 25: pale cream over a pinkish ground floor, not white
+    ('w586354950', dict(wall='#6f5949')),                                                 # Karla Marksa 9, the low cafe wing: dark brown, not yellow
+    ('w35996172', dict(wall='#87402f', tarch=1)),                                         # Karla Marksa 5, the red brick house: deeper red, round-headed upper windows
+    ('w25387563', dict(wall='#dcc3a3', base='#6a4a3e', tarch=1)),                         # Karla Marksa 3: pinkish beige, round-headed top windows, brown granite base
+    ('w25387542', dict(wall='#dbb15d')),                                                  # Karla Marksa 1: deeper ochre yellow
+    ('w552517231', dict(wall='#cbbea3')),                                                 # Karla Marksa 39: warm stone beige, not grey
+    ('w25326702', dict(wall='#eeeee8', base='#d6d5cf', roof='flat', dorm=0)),             # Chyrvonaarmejskaja 11 on Kirava: white, flat roof behind the attic, on its high white plinth wall
+    ('w25326696', dict(wall='#eeeee8', base='#3d3d40', roof='flat', dorm=0)),             # Kirava 49: white over black granite, flat roof
+    ('w25431883', dict(wall='#e9e7e0', base='#7b3e31')),                                  # Kirava 9 at Karla Marksa: white, red granite ground floor with the pedimented door
+    ('w25327562', dict(wall='#dcb3a2', base='#6a3a31')),                                  # Kirava 43: terracotta bays between cream piers, red granite base
+    ('w25326691', dict(wall='#d8d8d2')),                                                  # Chyrvonaarmejskaja 4 on Kirava: light grey rusticated stone, not mid grey
+    ('w25387471', dict(rows=1, wall='#d7b883')),                                          # Internacyjanalnaja 20, the Pobeda cinema: one tall floor of windows, sandy ochre
+    ('w25387432', dict(wall='#e4e2db', tarch=1)),                                         # Kamsamolskaja 22-24, the Weisbrem house: off-white, round-headed upper windows, not sand
+    ('w35995628', dict(wall='#d8b569', base='#7a3a3a')),                                  # Kamsamolskaja 28A: ochre over a burgundy ground floor, not cream
+    ('w25434675', dict(base='#a69e86', bt=8.5)),                                          # Independence 19 on Kamsamolskaja: the two lower floors in khaki rusticated stone
+    ('w25387402', dict(base='#ddae78')),                                                  # Kamsamolskaja 6 on the pedestrian stretch: warm ochre ground floor under the white upper floors
+    ('w568632795', dict(wall='#d9c69c', base='#cbb487')),                                 # Kirava 14: sand beige with the blind arcade on the ground floor, not lemon yellow
+    ('w25434700', dict(tarch=1)),                                                         # Kirava 11: round-headed top windows in the red front
+    ('w25387595', dict(wall='#ebdcd5')),                                                  # Kirava 13: a pinkish white
+    ('w25326688', dict(wall='#ded3b7')),                                                  # Karla Marksa 40 at the square: warm cream stone, not white
+    ('w35995645', dict(wall='#d3b9a9')),                                                  # the Kristall corner on pedestrian Kamsamolskaja: rose beige stone, not grey
+    ('w759851562', dict(wall='#c6b499')),                                                 # Revalucyjnaja 9: plain light brown, not yellow
+    ('w25434676', dict(wall='#e4e0d4')),                                                  # Kamsamolskaja 14: off-white, not grey brown
+    ('w35995626', dict(wall='#ddd3c0')),                                                  # Kamsamolskaja 12: light warm stone
+    ('w332888504', dict(wall='#e9e2d1', rc='#8b4b3b')),                                   # Kamsamolskaja 18 at Internacyjanalnaja: cream white under a red-brown roof
+    ('w35995653', dict(wall='#d9cdb5')),                                                  # Karla Marksa 32: grey beige, not sand yellow
+    ('w25431875', dict(wall='#c9b994', base='#6e3a30')),                                  # Karla Marksa 13 at Janki Kupaly: stone beige over a dark red granite ground floor
 ]
 
 def street_edges(D, r):
@@ -347,10 +386,12 @@ def street_edges(D, r):
     return out
 
 LENINA_AREA = [[-580.7, -966.5], [-120.7, -1386.5], [0.7, -1253.5], [-459.3, -833.5]]   # Lenina south of the avenue to Kirava, drawn in full (was haze)
+KIRAVA_AREA = [[-585.5, -849.4], [-35.5, -429.4], [55.5, -548.6], [-494.5, -968.6]]   # Kirava from Lenina to the avenue, drawn in full (was haze)
 
 def windows(D):
     D['meta']['focus'] = [f for f in D['meta']['focus'] if f != [[-480.8, -1056.3], [-120.8, -1386.3], [0.8, -1253.7], [-359.2, -923.7]]]   # a first, shorter outline
     if LENINA_AREA not in D['meta']['focus']: D['meta']['focus'].append(LENINA_AREA)
+    if KIRAVA_AREA not in D['meta']['focus']: D['meta']['focus'].append(KIRAVA_AREA)
     sys.path.insert(0, HERE); from asmolovka import gable
     from shapely.geometry import Polygon
     for key, w in WIN:
