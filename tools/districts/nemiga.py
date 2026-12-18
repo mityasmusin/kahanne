@@ -77,6 +77,7 @@ def main():
             elif t == 'base2=1': sp['base2'] = 1
             elif t.startswith('floors='): sp['floors'] = int(t[7:])
             elif t == 'win=1': sp['win'] = 1; sp['cls'] = 'M'
+            elif t == 'nowin=1': sp['win'] = 0; sp['low'] = 1
             else: add.append(t)
         if add: sp['add'] = ','.join(add)
         SPEC[c[0]] = sp
@@ -92,6 +93,7 @@ def main():
         if 'shop' in sp: r[19] = sp['shop']
         if 'win' in sp: r[9] = sp['win']
         if 'cls' in sp: r[10] = sp['cls']
+        if sp.get('low'): r[1] = min(r[1], 4.2); r[11] = ''
         feats = [f for f in (r[11] or '').split(',') if f]
         for t in (sp.get('add') or '').split(','):
             if t and t not in feats: feats.append(t)

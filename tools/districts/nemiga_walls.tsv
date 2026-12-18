@@ -82,3 +82,6 @@ w25388486	#b9bcc0			Kalektarnaja 4: grey metal hall with a glazed band
 w25388495	#8d8474			Karalia 2: grey-brown panel office, ribbon windows, 7 floors
 w1193323375	#3c3f45			Karalia 2, the entrance block: dark cladding under a broad canopy, rubble-stone plinth
 w35740824	#dcdcd8		win=1	Karalia 2, the low wing: white-grey, dark vertical window strips, 3 floors
+w486762575	#5d666f		shop=1	Nemiga 2A, the hall beside the church: dark glass over a grey concrete frame, shops along the ground floor (street-level comparison)
+w1217885336	#f2efe6		nowin=1	Peter and Paul church gate, left pavilion: small, white, pyramid roof (was drawn as a tall orange block with windows)
+w1217885337	#f2efe6		nowin=1	Peter and Paul church gate, right pavilion
