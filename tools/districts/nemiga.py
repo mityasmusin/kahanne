@@ -54,6 +54,37 @@ def low_hip(ring, pitch=math.radians(20)):
     V = [round(q, 2) for q in (*a, 0, *b, 0, *c, 0, *d, 0, *r1, h, *r0, h)]
     return [V, [0, 1, 4, 0, 4, 5, 2, 3, 5, 2, 5, 4, 1, 2, 4, 3, 0, 5], []]
 
+def nemiga3(D):
+    """Nemiga 3 is one footprint in OpenStreetMap (shops in front, a car park deck behind) and was drawn as one yellow slab.
+    The street front is really a row of separate houses (panoramas of 2026 from three points): from the north-east a cream house of
+    3 floors, a white one of 4, a taller cream one with a gable over the middle, a pale yellow one and a white one, all with red
+    roofs and a glazed shop floor. The front 12 m become five houses of their own; the deck behind stays low and flat."""
+    sys.path.insert(0, HERE); from asmolovka import gable
+    B = D['b']; main = next(r for r in B if D['bp'][r[3]].get('id') == 'w53037722' and 'nem3sec' not in (r[11] or ''))
+    if not any('nem3sec' in (r[11] or '') for r in B):
+        v = main[0][0]; P = [(v[i], v[i + 1]) for i in range(0, len(v), 2)]
+        p1, p2, p3 = P[1], P[2], P[3]; n = (0.743, -0.669); dep = 12.0
+        L1 = math.dist(p3, p2); L2 = math.dist(p2, p1); T = L1 + L2
+        def at(t):
+            if t <= L1: k = t/L1; return (p3[0] + (p2[0] - p3[0])*k, p3[1] + (p2[1] - p3[1])*k)
+            k = (t - L1)/L2; return (p2[0] + (p1[0] - p2[0])*k, p2[1] + (p1[1] - p2[1])*k)
+        cuts = [0, 23, 46, 70, 94, T]
+        spec = [('#efe8d6', 3, ''), ('#f6f6f4', 4, ''), ('#efe8d6', 5, 'F'), ('#efe2a8', 4, ''), ('#f6f6f4', 4, '')]
+        for k, (wall, fl, extra) in enumerate(spec):
+            a, b = at(cuts[k + 1]), at(cuts[k]); c = (b[0] + n[0]*dep, b[1] + n[1]*dep); d = (a[0] + n[0]*dep, a[1] + n[1]*dep)
+            ring = [round(q, 1) for p in (a, b, c, d) for q in p]
+            r = json.loads(json.dumps(main)); r[0] = [ring]; r[1] = round(4.4 + (fl - 1)*3.2 + .4, 1); r[8] = 3.2; r[17] = 4.4
+            r[5] = wall; r[13] = 0; r[24] = 0; r[6] = RED; r[21] = 1; r[19] = 1; r[10] = 'M'; r[12] = [0]; r[15] = 0; r[16] = round(math.dist(a, b), 1)
+            D['roofs'].append(gable(ring)); r[7] = len(D['roofs']) - 1
+            mx, my = (a[0] + b[0])/2, (a[1] + b[1])/2
+            r[11] = 'nem3sec' + (',fronton@%.1f/%.1f:7:w' % (mx, my) if extra == 'F' else '')
+            B.append(r)
+        for i in (1, 2, 3): P[i] = (round(P[i][0] + n[0]*(dep + .3), 1), round(P[i][1] + n[1]*(dep + .3), 1))
+        main[0][0] = [q for p in P for q in p]
+    main[1] = 9.0; main[6] = LIGHT; main[19] = 0; main[12] = []; main[5] = '#cfcabb'; main[21] = 1; main[11] = 'nodormers,nochim'
+    for r, wall in zip([r for r in B if 'nem3sec' in (r[11] or '')], ['#efe8d6', '#f6f6f4', '#efe8d6', '#efe2a8', '#f6f6f4']):
+        r[5] = wall; r[21] = 1                                                                # the houses keep their own colours when the script runs again
+
 def main():
     D = json.load(open(F, encoding='utf-8'))
     if AREA not in D['meta']['focus']: D['meta']['focus'].append(AREA)
@@ -84,7 +115,7 @@ def main():
     n = 0
     for r in D['b']:
         bp = D['bp'][r[3]]; sp = SPEC.get(bp.get('id'))
-        if not sp: continue
+        if not sp or 'nem3sec' in (r[11] or ''): continue
         if sp.get('wall'): r[5] = sp['wall']; r[21] = 1
         if sp.get('roof'): r[6] = sp['roof']
         if sp.get('floors'): r[1] = round((r[17] or 3.6) + (sp['floors'] - 1)*(r[8] or 3.4) + .4, 1)
@@ -117,6 +148,9 @@ def main():
             if m == 4: D['roofs'][r[7]] = low_hip(v) if r[7] >= 0 else D['roofs'][r[7]]          # a low hipped roof in place of OpenStreetMap's steep gables
             if 120 < A < 200: r[11] = 'nodormers,nochim,colporch@-900/-267.5:11:9.3:4'
             else: r[11] = 'nodormers,nochim,colporch@-876.5/-270.5:9.5:9.3:4,colporch@-911.5/-287:9.5:9.3:4'
+    nemiga3(D)
+    for r in D['b']:                                                                          # Freedom Square 10: cream like the rest of the row, not pink (panorama of 2019)
+        if D['bp'][r[3]].get('id') == 'w25387237' and r[1] > 2: r[5] = '#e8e0c8'; r[21] = 1
     for r in D['b']:                                                                          # Freedom Square 2: two floors, not one
         if D['bp'][r[3]].get('id') == 'w25387224' and r[1] <= 3.7: r[1] = 8.0; r[8] = 3.6; r[17] = 4.0
     # trees the satellite picture shows and OpenStreetMap lacks (nemiga_trees.json, made with satellite.py trees)
