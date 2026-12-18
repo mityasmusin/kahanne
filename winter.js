@@ -1,5 +1,5 @@
 /* Winter-only decorations on October Square in front of the Palace of the Republic:
-   the city's main New Year tree and an open-air skating rink with skaters. Shown only in the winter season. */
+   the city's main New Year tree and an open-air skating rink with skaters, and the tree on Independence Square by the Red Church. Shown only in the winter season. */
 import * as THREE from 'three';
 
 export function buildWinter({ P, personGeometry, camera, tint }){
@@ -47,6 +47,99 @@ export function buildWinter({ P, personGeometry, camera, tint }){
   // low fence ring around the tree
   const fence = new THREE.Mesh(new THREE.TorusGeometry(TR + 2.5, .08, 4, 48), new THREE.MeshStandardMaterial({ color:0x333333 }));
   fence.rotation.x = Math.PI/2; fence.position.set(base.x, base.y + .9, base.z); g.add(fence);
+
+  /* --- the Independence Square tree, on the paving south of the Red Church in front of its yard wall (from a photo of it):
+     an 18 m smooth dark fir cone thick with red, gold and silver baubles, gold openwork snowflake medallions and gold drops,
+     a ring of small decorated firs round its foot, a silver eight-point star, a low green railing --- */
+  const I = (() => {
+    const X = -1439, Y = -1098, H = 17.2, R = 4.1, o = P(X, Y, 0);
+    const darkFir = new THREE.MeshStandardMaterial({ color:0x0f2e1b, roughness:.95 });
+    // the cone, lightly lumpy so it reads as boughs rather than a funnel
+    const cg = new THREE.ConeGeometry(R, H, 40, 24, false);
+    const pa = cg.attributes.position, v = new THREE.Vector3();
+    for (let i=0;i<pa.count;i++){ v.fromBufferAttribute(pa, i); const r = Math.hypot(v.x, v.z); if (r < .05) continue;
+      const a = Math.atan2(v.z, v.x), t = (v.y + H/2)/H, k = 1 + .045*Math.sin(a*9 + t*31) * Math.sin(t*57) + .03*Math.sin(a*23 - t*13);
+      pa.setXYZ(i, v.x*k, v.y, v.z*k); }
+    cg.computeVertexNormals();
+    const cone = new THREE.Mesh(cg, darkFir); cone.position.set(o.x, o.y + .4 + H/2, o.z); cone.castShadow = true; g.add(cone);
+    const rAt = (t) => R*(1 - t);               // cone radius at height fraction t
+    let h = 7;
+    const rnd = () => (h = (h*9301 + 49297) % 233280) / 233280;
+    const onCone = (t, a, out) => { const r = rAt(t) + out; return [o.x + Math.cos(a)*r, o.y + .4 + t*H, o.z + Math.sin(a)*r]; };
+    // spread points evenly over the cone's surface (more low down where it is wider)
+    const spread = (n, t0, t1) => { const pts = []; for (let i=0;i<n;i++){ const u = rnd(); const t = 1 - Math.sqrt((1 - t0)**2 - u*((1 - t0)**2 - (1 - t1)**2)); pts.push([t, rnd()*Math.PI*2]); } return pts; };
+    const M4 = new THREE.Matrix4(), cc = new THREE.Color(), up = new THREE.Vector3(0,1,0), slope = Math.atan2(R, H);
+    const ballG = new THREE.SphereGeometry(1, 12, 9);
+    const shiny = new THREE.MeshStandardMaterial({ roughness:.22, metalness:.45 });
+    const balls = [];
+    for (const [t, a] of spread(300, .02, .97)) balls.push([t, a, .12 + rnd()*.06, 0xc8162a]);           // red
+    for (const [t, a] of spread(200, .02, .97)) balls.push([t, a, .1 + rnd()*.06, 0xd9b44a]);          // gold
+    for (const [t, a] of spread(150, .02, .97)) balls.push([t, a, .1 + rnd()*.05, 0xe9e6df]);          // silver-white
+    const bIm2 = new THREE.InstancedMesh(ballG, shiny, balls.length);
+    balls.forEach(([t, a, s, c], i) => { const [x, y, z] = onCone(t, a, s*.6); M4.makeScale(s, s, s).setPosition(x, y, z); bIm2.setMatrixAt(i, M4); bIm2.setColorAt(i, cc.set(c)); });
+    g.add(bIm2);
+    // openwork snowflake medallions: a gold ring with a six-armed flake inside, cut out of a picture
+    const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sx = sc.getContext('2d');
+    sx.strokeStyle = '#fff'; sx.lineCap = 'round';
+    sx.lineWidth = 7; sx.beginPath(); sx.arc(64, 64, 57, 0, 7); sx.stroke();
+    sx.lineWidth = 3; sx.beginPath(); sx.arc(64, 64, 47, 0, 7); sx.stroke();
+    for (let k=0;k<6;k++){ const a = k*Math.PI/3, ca = Math.cos(a), sa = Math.sin(a);
+      sx.lineWidth = 7; sx.beginPath(); sx.moveTo(64, 64); sx.lineTo(64 + ca*48, 64 + sa*48); sx.stroke();
+      sx.lineWidth = 4;
+      for (const d of [20, 33]){ const px = 64 + ca*d, py = 64 + sa*d, l = d < 25 ? 11 : 9;
+        for (const s of [-1, 1]){ const b = a + s*Math.PI/3; sx.beginPath(); sx.moveTo(px, py); sx.lineTo(px + Math.cos(b)*l, py + Math.sin(b)*l); sx.stroke(); } }
+      sx.beginPath(); sx.arc(64 + Math.cos(a + Math.PI/6)*40, 64 + Math.sin(a + Math.PI/6)*40, 5, 0, 7); sx.fill(); }
+    sx.fillStyle = '#fff'; sx.beginPath(); sx.arc(64, 64, 9, 0, 7); sx.fill();
+    const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 4;
+    const flakeM = new THREE.MeshStandardMaterial({ map:st, color:0xf3e3b4, metalness:.25, roughness:.45, alphaTest:.5, transparent:false, side:THREE.DoubleSide });
+    const flakes = spread(170, .04, .92);
+    const fIm = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), flakeM, flakes.length);
+    const q2 = new THREE.Quaternion(), e2 = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+    flakes.forEach(([t, a], i) => { const s = (.9 + rnd()*.25) * (1 - t*.4); const [x, y, z] = onCone(t, a, .18);
+      e2.set(-slope, Math.PI/2 - a, 0, "YXZ"); q2.setFromEuler(e2);
+      M4.compose(pv.set(x, y, z), q2, sv.set(s, s, s)); fIm.setMatrixAt(i, M4); });
+    g.add(fIm);
+    // gold drops hanging between the baubles
+    const dropG = new THREE.ConeGeometry(.1, .42, 6); dropG.rotateX(Math.PI);
+    const drops = spread(200, .03, .95);
+    const dIm = new THREE.InstancedMesh(dropG, new THREE.MeshStandardMaterial({ color:0xc9a443, metalness:.6, roughness:.3 }), drops.length);
+    drops.forEach(([t, a], i) => { const [x, y, z] = onCone(t, a, .12); M4.makeTranslation(x, y, z); dIm.setMatrixAt(i, M4); });
+    g.add(dIm);
+    // warm white lights all over, glowing after dark
+    const lights = spread(900, .01, .99);
+    const lIm = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 6, 4), lit(0xfff1c8), lights.length + 8*70);
+    lights.forEach(([t, a], i) => { const [x, y, z] = onCone(t, a, .08); M4.makeTranslation(x, y, z); lIm.setMatrixAt(i, M4); });
+    // the ring of small decorated firs round the foot
+    const smallG = new THREE.ConeGeometry(1.1, 3.6, 16); let li = lights.length;
+    const ring = [];
+    for (let k=0;k<8;k++){ const a = k*Math.PI/4 + Math.PI/8, cx = o.x + Math.cos(a)*(R + .2), cz = o.z + Math.sin(a)*(R + .2);
+      const m = new THREE.Mesh(smallG, darkFir); m.position.set(cx, o.y + 1.8, cz); m.castShadow = true; g.add(m);
+      for (let j=0;j<70;j++){ const t = rnd()*.95, b = rnd()*Math.PI*2, r = 1.1*(1 - t) + .05;
+        M4.makeTranslation(cx + Math.cos(b)*r, o.y + t*3.6, cz + Math.sin(b)*r); lIm.setMatrixAt(li++, M4); }
+      for (let j=0;j<12;j++){ const t = rnd()*.85, b = rnd()*Math.PI*2, r = 1.1*(1 - t) + .1; ring.push([cx + Math.cos(b)*r, o.y + t*3.6, cz + Math.sin(b)*r, j % 3]); } }
+    g.add(lIm);
+    const rIm = new THREE.InstancedMesh(ballG, shiny, ring.length);
+    ring.forEach(([x, y, z, c], i) => { M4.makeScale(.12, .12, .12).setPosition(x, y, z); rIm.setMatrixAt(i, M4); rIm.setColorAt(i, cc.set([0xc8162a, 0xd9b44a, 0xe9e6df][c])); });
+    g.add(rIm);
+    // the silver eight-point star on a short spike
+    const s8 = new THREE.Shape();
+    for (let k=0;k<16;k++){ const a = Math.PI/2 + k*Math.PI/8, r = k%2 ? .32 : 1.15; k ? s8.lineTo(Math.cos(a)*r, Math.sin(a)*r) : s8.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
+    const s8G = new THREE.ExtrudeGeometry(s8, { depth:.12, bevelEnabled:false }); s8G.translate(0, 0, -.06);
+    const silver = new THREE.MeshStandardMaterial({ color:0xdfe3ea, metalness:.8, roughness:.25, emissive:0x3a3d44 });
+    for (const rot of [0, Math.PI/2]){ const s = new THREE.Mesh(s8G, silver); s.position.set(o.x, o.y + .4 + H + 1.2, o.z); s.rotation.y = rot; g.add(s); }
+    const spike = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, 1.2, 6), silver); spike.position.set(o.x, o.y + .4 + H + .3, o.z); g.add(spike);
+    // low green railing in eight straight panels: rails and close bars
+    const fg = new THREE.MeshStandardMaterial({ color:0x17704a, roughness:.55, metalness:.2 });
+    const FR = R + 1.9, bars = [];
+    for (let k=0;k<8;k++){ const a0 = k*Math.PI/4, a1 = a0 + Math.PI/4;
+      const p0 = [o.x + Math.cos(a0)*FR, o.z + Math.sin(a0)*FR], p1 = [o.x + Math.cos(a1)*FR, o.z + Math.sin(a1)*FR];
+      const L2 = Math.hypot(p1[0]-p0[0], p1[1]-p0[1]), ang = Math.atan2(p1[1]-p0[1], p1[0]-p0[0]);
+      for (const yy of [.12, 1.12]){ const rl = new THREE.Mesh(new THREE.BoxGeometry(L2, .07, .07), fg); rl.position.set((p0[0]+p1[0])/2, o.y + yy, (p0[1]+p1[1])/2); rl.rotation.y = -ang; g.add(rl); }
+      for (let j=0;j<=Math.floor(L2/.16);j++){ const f = j*.16/L2; bars.push([p0[0] + (p1[0]-p0[0])*f, p0[1] + (p1[1]-p0[1])*f]); } }
+    const barIm = new THREE.InstancedMesh(new THREE.BoxGeometry(.035, 1.0, .035), fg, bars.length);
+    bars.forEach(([x, z], i) => { M4.makeTranslation(x, o.y + .62, z); barIm.setMatrixAt(i, M4); }); g.add(barIm);
+    return [X, Y];
+  })();
 
   /* --- skating rink: rounded rectangle of ice inside white boards, string lights on posts, skaters gliding round --- */
   const RX = -539, RY = -397, L = 34, W = 20, rr = 5;
@@ -114,5 +207,5 @@ export function buildWinter({ P, personGeometry, camera, tint }){
   note.position.set(sp.x, sp.y + 6, sp.z); note.userData.song = 1; g.add(note); pick.push(note);
   const hit = new THREE.Mesh(new THREE.BoxGeometry(1.6, 5, 1.6), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(sp.x, sp.y + 2.5, sp.z); hit.userData.song = 1; g.add(hit); pick.push(hit);
   return { group:g, pick, tick(sec){ if (!g.visible) return; place(sec);
-    if (camera){ const d = camera.position.distanceTo(note.position), k = THREE.MathUtils.clamp(d*.024, 1.2, 10); note.scale.set(k, k, 1); } }, tree:[TX, TY], rink:[RX, RY] };
+    if (camera){ const d = camera.position.distanceTo(note.position), k = THREE.MathUtils.clamp(d*.024, 1.2, 10); note.scale.set(k, k, 1); } }, tree:[TX, TY], tree2:I, rink:[RX, RY] };
 }
