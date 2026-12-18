@@ -75,7 +75,7 @@ def nemiga3(D):
             a, b = at(cuts[k + 1]), at(cuts[k]); c = (b[0] + n[0]*dep, b[1] + n[1]*dep); d = (a[0] + n[0]*dep, a[1] + n[1]*dep)
             ring = [round(q, 1) for p in (a, b, c, d) for q in p]
             r = json.loads(json.dumps(main)); r[0] = [ring]; r[1] = round(4.4 + (fl - 1)*3.2 + .4, 1); r[8] = 3.2; r[17] = 4.4
-            r[5] = wall; r[13] = 0; r[24] = 0; r[6] = RED; r[21] = 1; r[19] = 1; r[10] = 'M'; r[12] = [0]; r[15] = 0; r[16] = round(math.dist(a, b), 1)
+            r[5] = wall; r[13] = 0; r[24] = 0; r[6] = RED; r[21] = 1; r[19] = 1; r[10] = 'S'; r[18] = 2.9; r[12] = [0]; r[15] = 0; r[16] = round(math.dist(a, b), 1)
             D['roofs'].append(gable(ring)); r[7] = len(D['roofs']) - 1
             mx, my = (a[0] + b[0])/2, (a[1] + b[1])/2
             r[11] = 'nem3sec' + (',fronton@%.1f/%.1f:7:w' % (mx, my) if extra == 'F' else '')
@@ -204,6 +204,140 @@ def streetfix(D):
         elif cx > -1225: setr(q, wall='#efe6d8', base='#b8664c')
         else: setr(q, wall='#ead6c8')
 
+# The window pass: rows, columns and kinds of windows, shopfronts, dormers and balconies, building by building, read off the
+# street-level comparison (the map drawn from each panorama's own point beside the photo). Key: way, or way@x/y for one part.
+# eave = height of the wall top; rows = rows of windows counted on the photo, ground floor included; cls = window kind (S tall
+# framed, H with hoods, M plain modern, K wide, C glass wall, V small village, R arched); bay = metres between window centres;
+# gh = ground floor height; shop = 0 none, 1 square shop windows, 2 arched; tarch = 1 arched top row; dorm = 0 no dormers, 1 dormers;
+# add / drop = features to add or take away (separated by +).
+WIN = [
+    ('w486762575', dict(cls='C', shop=1, gh=3.6)),                                        # Nemiga 2A: dark glass hall
+    ('w53037751@-1219/-309', dict(eave=20.5, rows=6, cls='S', bay=2.8, gh=4.0)),          # Nemiga 5, corner house with the rotunda
+    ('w53037751@-1217/-308', dict(eave=20.5, rows=6, cls='S', bay=2.8, gh=4.0)),
+    ('w53037751@-1234/-336', dict(eave=21.5, rows=6, cls='S', bay=2.7, gh=4.2)),          # Nemiga 5, the white house
+    ('w53037751@-1322/-446', dict(eave=23.0, rows=7, cls='S', bay=2.7, gh=3.6)),          # METRO block: two-storey arcade, five floors over it
+    ('w53037751@-1344/-470', dict(eave=23.0, rows=7, cls='S', bay=2.7, gh=3.6)),
+    ('w53037751@-1337/-483', dict(eave=23.0, rows=7, cls='S', bay=2.7, gh=3.6)),
+    ('w156144834', dict(rows=2, cls='R', bay=5.5, dorm=0)),                               # Freedom Square 23A, the church: two tiers of tall arched windows
+    ('w25387237', dict(rows=2, cls='S', bay=3.0)),                                         # Freedom Square 10: two tall floors of framed windows
+    ('w611216464', dict(cls='S', rows=3)),                                                 # Freedom Square 13/2: white, tall windows
+    ('w638748801', dict(cls='S', rows=3, gh=4.0, shop=2)),                               # Internacyjanalnaja 3: dark brick, arched ground-floor windows
+    ('w38809285', dict(cls='S', rows=2, gh=3.4, shop=1, dorm=0)),                         # Internacyjanalnaja 5: two tall floors, cafe windows below
+    ('w25327535', dict(cls='S', rows=2, bay=2.7, dorm=0)),                                # Internacyjanalnaja 23: two floors of close tall windows
+    ('w960462884', dict(cls='C', add='fins')),                                            # Valadarskaha 2A tower: white piers and glass strips
+    ('w38809286', dict(tarch=1)),                                                         # Haradski Val 10: arched windows in the top row
+    ('w332899356', dict(cls='S', dorm=0)),                                                # Internacyjanalnaja 12: white, tall windows, iron balcony
+    ('w35605528', dict(rows=4, dorm=0, wall='#e8c6aa')),                                   # Kamsamolskaja 17: peach, four floors, no dormers
+    ('w35605527', dict(cls='S', rows=2)),                                                 # Kamsamolskaja 15: red brick, two floors
+    ('w25387469', dict(cls='S', bay=2.8, add='balconies')),                               # Kamsamolskaja 13: white, tall windows, small balconies
+    ('w25387471', dict(wall='#d9bd92')),                                                  # Pobeda cinema: sandy ochre all over, columns too
+    ('w35605529', dict(wall='#a5523f', add='brick', drop='smooth')),                      # Internacyjanalnaja 22: dark red brick
+    ('w25434673', dict(cls='M', shop=1, gh=3.6, add='balconies')),                       # Internacyjanalnaja 15: plain post-war windows, closed balconies, shop windows
+    ('w441748756', dict(eave=12.0, rows=3, gh=4.4, cls='S', dorm=1)),                     # Herzen / Muzychny corner: two floors over a tall ground floor, mansard with dormers
+    ('w25327528', dict(cls='S', rows=2, bay=2.6)),                                       # Muzychny 1/2: red brick, two floors of narrow tall windows
+    ('w78411554', dict(eave=3.6, rows=1, cls='V', roof='gable', rc='#6b4a3a', dorm=1)),   # Zybickaja 9: one storey under brown gabled roofs with dormers
+    ('w386718948', dict(cls='S', rows=4, gh=4.0, shop=1, dorm=1)),                       # Zybickaja 2/5: shop floor, three floors of tall windows, mansard dormers
+    ('w180967655', dict(dorm=0)),                                                          # Zybickaja 3: one storey, a fronton, no dormers
+    ('r7657316', dict(cls='S', rows=3, gh=4.4, shop=1, dorm=1)),                          # Zybickaja 6: shops below, two tall floors, dormers in the mansard
+    ('w336559337', dict(eave=10.5, cls='S', rows=3, gh=4.0, shop=1, dorm=1)),            # Zybickaja 4: shop floor, two tall floors, mansard with dormers
+    ('w25434629', dict(eave=14.0, cls='S', rows=4, gh=4.0, shop=1, bay=2.6, dorm=1)),     # Revalucyjnaja 17: sand, shops, three tall floors, dormers
+    ('w263934875', dict(cls='S', rows=2, tarch=1, gh=4.2, shop=1)),                       # Revalucyjnaja 32: olive, round-headed upper windows, bar below
+    ('w263934874', dict(cls='S', gh=4.2, shop=1, nobase=1, add='balconies')),             # Revalucyjnaja 30: iron balconies at the upper windows, shops below
+    ('w25387419', dict(dorm=0, add='balconies')),                                         # Revalucyjnaja 7: white, small iron balconies, no dormers
+    ('w35995626', dict(cls='S')),                                                          # Kamsamolskaja 12: tall framed windows
+    ('w25387420', dict(cls='S', bay=2.9)),                                                # Revalucyjnaja 12: red, narrow tall windows
+    ('w35995640', dict(cls='S', tarch=1, dorm=0)),                                         # Revalucyjnaja 14: yellow, round-headed upper windows
+    ('w25387294', dict(cls='S', base='#e6d6a4')),                                          # Revalucyjnaja 4: peach over a pale yellow ground floor, tall windows
+    ('w25327505', dict(eave=3.8, win=0, dorm=0, add='nochim+pilasters')),                 # Herzen 8B: one storey of blind peach panels, no windows to the street, no dormers
+    ('w25327495', dict(wall='#f1efe8', cls='V', dorm=0)),                                  # Herzen 8: white, small windows, a gable end
+    ('w25388485', dict(cls='S', rows=3)),                                                 # Miasnikova 25, the hotel: three floors of tall classical windows
+    ('w25435123', dict(cls='M')),                                                          # Miasnikova 17: plain post-war windows and many balconies
+    ('w532544199', dict(cls='K', bay=3.0)),                                               # Miasnikova 5: tall glass bays between grey stone piers
+    ('w532544200', dict(cls='K', bay=3.0)),
+    ('w25434608', dict(cls='S', dorm=0)),                                                  # Revalucyjnaja 28: yellow, tall windows, no dormers
+    ('w35606014', dict(cls='S', tarch=1, base='#e0a493')),                                 # Revalucyjnaja 22: cream over a pink ground floor, arched upper windows
+    ('w25387399', dict(cls='S')),                                                          # Revalucyjnaja 16: white, tall windows
+    ('w35995645', dict(wall='#d3ccc0', cls='S')),                                         # Kamsamolskaja 8: grey-beige rusticated stone, big arched shop windows
+    ('w25387313', dict(eave=9.5, rows=2, cls='S', add='blank@-1074/-225')),               # Freedom Square 15, the city museum: its end wall to the yard is blind
+    ('w25327488', dict(rows=2, cls='S')),                                                  # the carriage wing: two floors
+    ('w336559342', dict(cls='S', rows=2)),                                                 # Zybickaja corner house: two floors and an attic lunette
+    ('w25327498@-790/-32', dict(cls='S', rc='#6f6b66')),                                   # Herzen 12: grey metal roof, not green
+    ('w465187327', dict(win=0)),                                                           # the bank on Ramanauskaja Slabada: closed panels between its fins, no windows
+    ('w25434654', dict(rows=3, tarch=1)),                                                  # Ramanauskaja Slabada 3: three floors, round-headed top windows
+    ('w25434672', dict(dorm=0)),                                                           # Ramanauskaja Slabada 1: no dormers
+    ('w25388473', dict(cls='M', bay=4.2, dorm=0)),                                         # Kalektarnaja 3: the white sports hall, small square windows
+    ('w25388416', dict(cls='K', bay=2.6)),                                                 # Ramanauskaja Slabada 5: grey panels and ribbon windows
+    ('w35740825', dict(wall='#bf9670', add='balconies')),                                  # Ramanauskaja Slabada 10B: brown tower, balconies on every floor
+    ('w25327519', dict(cls='S', roof='gable', rc='#8f3b36')),                              # Bahdanovicha 2/4: white, under a red-brown pitched roof
+    ('w25327504', dict(cls='S', dorm=1)),                                                  # Bahdanovicha 7: teal over pink, tall windows, dormers
+    ('w25387282', dict(tarch=1)),                                                          # Zybickaja 27: red brick, round-headed top windows
+]
+
+def street_edges(D, r):
+    """Indices of the outline's edges that face a street: a point 5 m out from the edge's middle lies on a road or pavement."""
+    from shapely.geometry import Polygon, Point
+    from shapely.strtree import STRtree
+    if not hasattr(street_edges, 'tree'):
+        polys = []
+        for k in ('road_major', 'road_minor', 'road_service', 'sidewalk'):
+            for q in D['flat'].get(k, []):
+                v = q[0]
+                if len(v) >= 6:
+                    pg = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).buffer(0)
+                    if not pg.is_empty: polys.append(pg)
+        street_edges.polys = polys; street_edges.tree = STRtree(polys)
+    v = r[0][0]; pts = [(v[i], v[i + 1]) for i in range(0, len(v), 2)]; poly = Polygon(pts).buffer(0); out = []
+    for i in range(len(pts)):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]; L = math.hypot(bx - ax, by - ay)
+        if L < 4: continue
+        mx, my, nx, ny = (ax + bx)/2, (ay + by)/2, (by - ay)/L, -(bx - ax)/L
+        if poly.contains(Point(mx + nx*1.5, my + ny*1.5)): nx, ny = -nx, -ny
+        p = Point(mx + nx*5, my + ny*5)
+        if any(street_edges.polys[j].contains(p) for j in street_edges.tree.query(p)): out.append(i)
+    return out
+
+def windows(D):
+    sys.path.insert(0, HERE); from asmolovka import gable
+    from shapely.geometry import Polygon
+    for key, w in WIN:
+        if '@' in key:
+            way, xy = key.split('@'); x, y = map(float, xy.split('/')); rs = [part(D, way, x, y)]
+        else: rs = parts(D, key)
+        for r in rs:
+            if r is None: continue
+            if 'eave' in w: r[1] = w['eave']
+            if 'wall' in w: r[5] = w['wall']; r[21] = 1
+            if 'rc' in w: r[6] = w['rc']
+            if w.get('nobase'): r[13] = 0; r[24] = 0
+            if 'base' in w: r[13] = w['base']
+            if w.get('roof') == 'gable' and 'wgab' not in (r[11] or ''):    # a pitched roof where OpenStreetMap gives the house a flat top
+                v = r[0][0]; mr = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).minimum_rotated_rectangle
+                D['roofs'].append(gable([round(q, 2) for p in list(mr.exterior.coords)[:4] for q in p])); r[7] = len(D['roofs']) - 1
+                r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['wgab'])
+            if 'gh' in w: r[17] = w['gh']
+            if 'cls' in w: r[10] = w['cls']
+            if 'bay' in w: r[18] = w['bay']
+            if 'shop' in w: r[19] = w['shop']
+            if w.get('shop') and not r[12]: r[12] = street_edges(D, r)        # shop windows go on the walls to the street
+            if 'tarch' in w: r[20] = w['tarch']
+            if 'win' in w: r[9] = w['win']
+            if 'rows' in w:
+                g = r[17] or 0; k = w['rows'] - (1 if g else 0)
+                r[8] = round((r[1] - max(r[2], 0) - g - (.6 if r[7] < 0 else .3))/max(k, 1), 2)
+            if r[24] and r[13]: r[24] = (r[17] or 4.0) + (r[8] if r[24] > (r[17] or 4.0) + .5 else 0)   # a base band keeps to whole storeys
+            f = [t for t in (r[11] or '').split(',') if t]
+            if w.get('dorm') == 0 and 'nodormers' not in f: f.append('nodormers')
+            if w.get('dorm') == 1: f = [t for t in f if t != 'nodormers']
+            for t in (w.get('add') or '').split('+'):
+                if t and t not in f: f.append(t)
+            for t in (w.get('drop') or '').split('+'):
+                f = [q for q in f if q.split(':')[0].split('@')[0] != t]
+            r[11] = ','.join(f)
+    for r in D['b']:                                                                          # the five houses of Nemiga 3: tall framed windows, closer set
+        if 'nem3sec' in (r[11] or ''): r[10] = 'S'; r[18] = 2.9
+    for r in D['b']:                                                                          # shop floors set by the street pass need walls to the street too
+        if r[21] and r[19] and not r[12] and D['bp'][r[3]].get('id') in SPEC: r[12] = street_edges(D, r)
+
 def main():
     D = json.load(open(F, encoding='utf-8'))
     if AREA not in D['meta']['focus']: D['meta']['focus'].append(AREA)
@@ -228,6 +362,12 @@ def main():
             elif t.startswith('floors='): sp['floors'] = int(t[7:])
             elif t == 'win=1': sp['win'] = 1; sp['cls'] = 'M'
             elif t == 'nowin=1': sp['win'] = 0; sp['low'] = 1
+            elif t.startswith('cls='): sp['cls'] = t[4:]          # window kind: S classical, H with hoods, M modern, K wide, C glass wall, V village, R arched
+            elif t.startswith('fl='): sp['fl'] = float(t[3:])     # storey height, so the rows of windows come out as counted
+            elif t.startswith('gh='): sp['gh'] = float(t[3:])     # ground-floor height
+            elif t.startswith('bay='): sp['bay'] = float(t[4:])   # window spacing along the wall, so the columns come out as counted
+            elif t.startswith('rows='): sp['rows'] = int(t[5:])  # rows of windows counted on the photo, ground floor included
+            elif t.startswith('drop='): sp['drop'] = t[5:].replace('+', ',')
             else: add.append(t)
         if add: sp['add'] = ','.join(add)
         SPEC[c[0]] = sp
@@ -237,7 +377,13 @@ def main():
         if not sp or 'nem3sec' in (r[11] or ''): continue
         if sp.get('wall'): r[5] = sp['wall']; r[21] = 1
         if sp.get('roof'): r[6] = sp['roof']
+        if sp.get('fl'): r[8] = sp['fl']
+        if sp.get('gh'): r[17] = sp['gh']
+        if sp.get('bay'): r[18] = sp['bay']
         if sp.get('floors'): r[1] = round((r[17] or 3.6) + (sp['floors'] - 1)*(r[8] or 3.4) + .4, 1)
+        if sp.get('rows'):
+            g = r[17] or 0; k = sp['rows'] - (1 if g else 0)
+            r[8] = round((r[1] - g - (.6 if r[7] < 0 else .3))/max(k, 1), 2)
         if sp.get('base'): r[13] = sp['base']; r[24] = (r[17] or 4.0) + ((r[8] or 3.2) if sp.get('base2') else 0)
         if 'tarch' in sp: r[20] = sp['tarch']
         if 'shop' in sp: r[19] = sp['shop']
@@ -263,15 +409,21 @@ def main():
         A = abs(sum(xs[i]*ys[(i + 1) % m] - xs[(i + 1) % m]*ys[i] for i in range(m)))/2
         r[10] = 'S'; r[5] = '#f4f2ea'; r[21] = 1; r[11] = 'nodormers,nochim'; r[13] = 0; r[24] = 0
         if A < 3:    r[1] = 19.0; r[9] = 0                                                      # OpenStreetMap's pole: hidden inside the tower
-        elif A < 80: r[1] = 21.0; r[8] = 4.6; r[17] = 11.8; r[6] = '#3f4446'; r[7] = -1; r[11] = 'nodormers,nochim,bellcap:5'; r[20] = 1
+        elif A < 80:                                                                          # the tower: OpenStreetMap's 8 m square is too stout; the photos give about 6 m
+            r[1] = 21.0; r[8] = 4.6; r[17] = 11.8; r[6] = '#3f4446'; r[7] = -1; r[11] = 'nodormers,nochim,bellcap:5'; r[20] = 1
+            if A > 45:
+                cx, cy = sum(xs)/m, sum(ys)/m; k = 6.0/math.sqrt(A)
+                r[0] = [[round(q, 2) for i in range(m) for q in (cx + (xs[i] - cx)*k, cy + (ys[i] - cy)*k)]]
         elif r[1] <= 3.7 or r[1] == 1.0: r[1] = 1.0; r[9] = 0; r[5] = '#cfcac0'; r[6] = '#cfcac0'  # the terrace on the south side
         else:
             r[1] = 9.6; r[8] = 4.3; r[17] = 4.9; r[6] = '#8f9a8c'
+            r[19] = 2; r[12] = list(range(m))                                                     # round-headed windows all round the ground floor
             if m == 4: D['roofs'][r[7]] = low_hip(v) if r[7] >= 0 else D['roofs'][r[7]]          # a low hipped roof in place of OpenStreetMap's steep gables
             if 120 < A < 200: r[11] = 'nodormers,nochim,colporch@-900/-267.5:11:9.3:4'
             else: r[11] = 'nodormers,nochim,colporch@-876.5/-270.5:9.5:9.3:4,colporch@-911.5/-287:9.5:9.3:4'
     nemiga3(D)
     streetfix(D)
+    windows(D)
     for r in D['b']:                                                                          # Freedom Square 10: cream like the rest of the row, not pink (panorama of 2019)
         if D['bp'][r[3]].get('id') == 'w25387237' and r[1] > 2: r[5] = '#e8e0c8'; r[21] = 1
     for r in D['b']:                                                                          # Freedom Square 2: two floors, not one

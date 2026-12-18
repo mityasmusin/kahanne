@@ -791,6 +791,7 @@ function buildBuildings(){
     const p0 = pos.length, base = BASE[bi] || 0, drop = DROP[bi] || 0;
     const info = { pi, ranges:[], pitched: ri>=0, wc, rc, eave, cls, wc2, focus, surv: surv || SURV_PI.has(pi) };   // every part of a surveyed building keeps its checked colour
     const feats = (featStr || '').split(',');
+    const blank = feats.filter(f => f.startsWith('blank@')).map(f => f.slice(6).split('/').map(Number));
     curCls = CLS[cls] || 0;
     curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0) + (feats.includes('smooth') ? 512 : 0);
     // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
@@ -807,7 +808,8 @@ function buildBuildings(){
         const p=ring[i], q=ring[(i+1)%ring.length];
         const dx=q.x-p.x, dy=q.y-p.y, L=Math.hypot(dx,dy)||1;
         const nx=dy/L, nz=dx/L;
-        const cnt = (win && L >= 2.6) ? (bayW ? Math.max(1, Math.round(L/bayW)) : Math.round(L/3.3)) : 0, kind = cnt>0 ? 1 : 2;   // piers and columns narrower than a window get plain walls
+        const mx = (p.x + q.x)/2, my = (p.y + q.y)/2, blind = blank.some(([bx, by]) => Math.hypot(mx - bx, my - by) < 3.5);   // 'blank@x/y': the wall through that point has no windows
+        const cnt = (win && L >= 2.6 && !blind) ? (bayW ? Math.max(1, Math.round(L/bayW)) : Math.round(L/3.3)) : 0, kind = cnt>0 ? 1 : 2;   // piers and columns narrower than a window get plain walls
         const A=P(p.x,p.y,mh), B=P(q.x,q.y,mh), C=P(q.x,q.y,eave), E=P(p.x,p.y,eave);
         const us = new Map([[A,0],[E,0],[B,cnt],[C,cnt]]);
         n.crossVectors(a.subVectors(B,A), b.subVectors(C,A));
@@ -1025,7 +1027,7 @@ function patchFacade(mat){
           diffuseColor.rgb = mix(diffuseColor.rgb, frameC, sill * fm * (1. - step(4.5, cls)));
           diffuseColor.rgb = mix(diffuseColor.rgb, hoodC, hood * fm);
           glass = mix(glass, frameC, clamp(bar, 0., 1.) * (uPaint > .5 ? 1. : .6));
-          if (shop > .5) { glass = mix(vec3(.2,.21,.24) + .05*h2(id + bid), vec3(.78,.62,.36), max(uGlowW, uTale*uToon)); cosy = uTale*uToon; }
+          if (shop > .5) { glass = mix((uToon > .5 ? vec3(.08,.12,.19) : vec3(.2,.21,.24)) + .05*h2(id + bid), vec3(.78,.62,.36), max(uGlowW, uTale*uToon)); cosy = uTale*uToon; }   // shop glass reads dark by day, as in the photos
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
           diffuseColor.rgb *= mix(.84, 1., aa*valid + (1.-valid));
           float lit = max(step(1. - uLitF, h2(id*1.37 + bid*.11)), shop);      // which windows have their light on (half of them in the evening, few in the small hours)

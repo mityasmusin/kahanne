@@ -36,3 +36,10 @@ Street-level comparison, 18 December 2026
   is drawn smooth ('smooth'), without the block joints the naive look gives half the houses.
 - Still off: the coloured glass in windows (the naive look's style), balcony positions, arched windows, shopfronts, dormers drawn by
   the generic rule rather than where they are.
+
+Window pass, 18 December 2026 (nemiga.py WIN and windows())
+- Read off the same 90 street-level pairs: rows of windows counted, window kind (tall framed for the old houses, which OpenStreetMap
+  left as plain modern ones), shop floors, round-headed rows, dormers kept only where the photo shows them, balconies, roof colour.
+- Shop windows need walls marked as facing the street: street_edges() finds them (a point 5 m out lies on road or pavement).
+- New map feature 'blank@x/y': the wall through that point gets no windows (the museum's blind end wall on Freedom Square).
+- The Town Hall tower is 6 m square (OpenStreetMap: 8 m); the ground floor has round-headed windows all round.
