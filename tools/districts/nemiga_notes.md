@@ -43,3 +43,10 @@ Window pass, 18 December 2026 (nemiga.py WIN and windows())
 - Shop windows need walls marked as facing the street: street_edges() finds them (a point 5 m out lies on road or pavement).
 - New map feature 'blank@x/y': the wall through that point gets no windows (the museum's blind end wall on Freedom Square).
 - The Town Hall tower is 6 m square (OpenStreetMap: 8 m); the ground floor has round-headed windows all round.
+
+Three-street pass, 18 December 2026: Internacyjanalnaja, Lenina, Muzychny (WIN entries after the "three-street pass" comment)
+- 99 new panoramas, taken every 36 m along each street from OpenStreetMap's own street lines, looking 50 degrees off the street
+  axis to both sides (25 in the narrow lane), so each photo shows a run of facades and their roofs; the map is drawn from the same
+  points beside them. Lenina beyond Kirava (the brewery wall and the factory) lies outside the map and was left alone.
+- Lenina between the avenue and Kirava was drawn as haze (outside every focus outline); LENINA_AREA brings it into the map.
+- New in windows(): roof='flat'/'mansard', rc, wall, base, bt (base band top), nobase.

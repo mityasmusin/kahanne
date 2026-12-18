@@ -271,6 +271,54 @@ WIN = [
     ('w25327519', dict(cls='S', roof='gable', rc='#8f3b36')),                              # Bahdanovicha 2/4: white, under a red-brown pitched roof
     ('w25327504', dict(cls='S', dorm=1)),                                                  # Bahdanovicha 7: teal over pink, tall windows, dormers
     ('w25387282', dict(tarch=1)),                                                          # Zybickaja 27: red brick, round-headed top windows
+    # --- the three-street pass (Internacyjanalnaja, Lenina, Muzychny), 18 December 2026, from 99 new panoramas ---
+    ('w25327539@-794/-174', dict(eave=7.5, rows=2, cls='H', roof='gable', rc='#9a4a32', dorm=0)),  # Basilian monastery, the gable house over the arched passage on Muzychny
+    ('w1213421919', dict(eave=15.0, rows=4, gh=4.0, cls='S', wall='#ece4d0', base='#a8553f', roof='flat')),  # Internacyjanalnaja 25A: brick ground floor, cream above, dark glazed attic
+    ('w1019494219', dict(eave=6.5, rows=2, gh=2.4, cls='K', wall='#efe9dc', base='#8d8a84')),  # the one-storey terrace restaurant on its high stone base (Muzychny)
+    ('w25327528@-762/-153', dict(wall='#f2f1ec', drop='brick', add='smooth')),               # Muzychny 1/2: the west wing is white plaster, the brick begins further east
+    ('w25327509', dict(wall='#e6c3bb')),                                                  # Muzychny 3: pale pink, not salmon
+    ('w25327540', dict(eave=9.5, rows=2, cls='S', wall='#f3f2ec', roof='gable', rc='#6f6b66')),                    # Herzen 2A: white, two floors under a gable, not 20 m
+    ('w25327511', dict(wall='#efe2d8', dorm=1)),                                          # Muzychny 5: pale pinkish cream, green metal roof with dormers
+    ('w638748801', dict(eave=14.0, rows=4, gh=4.0, cls='S', shop=2, wall='#dcdddc', base='#5f6062', roof='mansard', rc='#4a4d52', dorm=1)),  # Internacyjanalnaja 3: light grey, four floors over a dark grey ground floor with arches, dark mansard with dormers
+    ('w38809289', dict(wall='#ece6d4')),                                                  # Internacyjanalnaja 14: light cream, not yellow
+    ('w332888698', dict(wall='#8e97c9', cls='S', tarch=1, shop=2, gh=4.2, drop='bluebands+whitebands')),  # Internacyjanalnaja 16: lavender blue, round-headed windows
+    ('w25387442', dict(wall='#e5dac3')),                                                  # Kamsamolskaja 16: pale stone cream, not yellow
+    ('w25387452', dict(wall='#efe6d2', base='#dcbfa9', gh=4.2, shop=2, tarch=1, dorm=0)),  # Internacyjanalnaja 11, the Garni hotel: cream, pinkish ground floor with round-headed windows
+    ('w478294136', dict(wall='#c9a46a', add='brick', drop='smooth')),    # Internacyjanalnaja 24A: buff yellow brick with balconies, not grey
+    ('w25434624', dict(wall='#cda77a')),                                                  # Freedom Square 5, the corner on Internacyjanalnaja: buff ochre, not bright yellow
+    ('w25327595', dict(eave=22.0, rows=6, gh=4.5, shop=2, wall='#efebe3', rc='#4f5257', roof='mansard', dorm=1)),  # Internacyjanalnaja 28, the Europe hotel: six floors and a dark mansard
+    ('w25327551', dict(cls='K', bay=3.6, wall='#c2b195')),                                # Janki Kupaly 25: beige stone, big glass bays, red awnings over the windows
+    ('w25327624', dict(wall='#e9dfc9')),                                                  # Internacyjanalnaja 30: cream, not grey
+    ('w25327578', dict(wall='#e7e2d8')),                                                  # Internacyjanalnaja 32: pale stone
+    ('r8478813', dict(wall='#d6bb72', cls='S', rows=3)),                                  # Freedom Square 23 on the Internacyjanalnaja corner: ochre yellow with white surrounds (panorama of 2026)
+    ('w25327522', dict(wall='#efe9dc', eave=11.5, rows=3, cls='S', add='balconies')),    # Engelsa 3 on the corner with Internacyjanalnaja: white, three floors, iron balcony
+    ('w180967644', dict(cls='S', rc='#8a3b30', dorm=1, wall='#eceae6')),                  # Internacyjanalnaja 25: white, red roof with dark red dormers
+    ('w180967647', dict(cls='S', wall='#cf8676')),                                        # Internacyjanalnaja 27: salmon red with white surrounds
+    ('w25327518', dict(wall='#d9c8ab', base='#7e6d5c')),                                  # Internacyjanalnaja 31: beige over a rubble-stone ground floor
+    ('w775589274', dict(wall='#efe8d8', dorm=0)),                                        # Internacyjanalnaja 33B: cream, a pediment, red roof without dormers
+    ('w25432683', dict(wall='#f1f0ec', base='#eadc9f', gh=3.6, rows=4, cls='S')),          # Lenina 21/21A: white over a pale yellow ground floor
+    ('w25327684', dict(wall='#dcc28e', cls='S', rows=3)),                                 # Lenina 30, the hospital: ochre cream, three tall floors
+    ('w25327679', dict(wall='#dcc28e', cls='S', eave=13.0, rows=3)),
+    ('r6984454', dict(wall='#a9a294', base='#6f6a63', gh=4.5, bt=2.0, shop=0, cls='S', add='pilasters')),  # Lenina 17: grey-beige stone with a giant order, dark granite base
+    ('w25327598', dict(wall='#59665e', win=0, rc='#3b463f')),                             # Lenina 20 corner block under reconstruction: wrapped in dark green netting on a steel frame (2026)
+    ('w25434542', dict(wall='#bf7048')),                                                  # Lenina 2: terracotta orange like the rest of the row, darker than drawn
+    ('w25432657', dict(wall='#bf7048')),                                                  # Lenina 4
+    ('w25432614', dict(wall='#c4774e')),                                                  # Lenina 6
+    ('w25432661', dict(wall='#d3925e')),                                                  # Lenina 3: orange ochre, not pale
+    ('w25434542', dict(gh=6.5, shop=2, base='#7a4a38', bt=6.5)),                         # Lenina 2-8: a two-storey arcade of round arches in dark brown stone under the terracotta
+    ('w25432657', dict(gh=6.5, shop=2, base='#7a4a38', bt=6.5)),
+    ('w25432614', dict(gh=6.5, shop=2, base='#7a4a38', bt=6.5)),
+    ('w25432641', dict(gh=6.5, shop=2, base='#7a4a38', bt=6.5)),
+    ('w25432661', dict(gh=6.0, shop=2, base='#b9784c', bt=6.0)),                         # Lenina 3 and 5: tall round-arched ground floor under the ochre
+    ('w25432665', dict(gh=6.0, shop=2, base='#b9784c', bt=6.0, wall='#d3925e')),
+    ('w35995662', dict(wall='#aaa395')),                                                  # avenue 20 on the Lenina corner: grey-brown stone, not white
+    ('w35995663', dict(base='#6e3b34', bt=1.2)),                                          # Lenina 14: dark red granite plinth under the sand stone
+    ('w35995652', dict(wall='#d6d2c8', base='#a7a49d', shop=0)),                          # Lenina 13, the Svyatitsky house row: grey-beige stucco, rough grey ground floor
+    ('w25327591', dict(wall='#d99260')),                                                  # Karla Marksa 28 on the Lenina corner: orange salmon
+    ('w25327691', dict(wall='#d7bd85', base='#6e4a42', bt=1.0, rows=4, cls='M')),         # Lenina 30/2, the hospital blocks: buff, plain windows, dark red plinth
+    ('w25327693', dict(wall='#d7bd85', base='#6e4a42', bt=1.0, cls='M')),
+    ('w25327627', dict(wall='#b3ad9f', eave=14.0, rows=2, cls='S')),                      # Lenina 20, the Art Museum: grey stone, two tall storeys behind its portico
+    ('w25432653', dict(wall='#d9b3a0', base='#8e4a3a')),                                  # Lenina 16 / Karla Marksa 33: salmon beige over a brown-red shop floor
 ]
 
 def street_edges(D, r):
@@ -296,7 +344,11 @@ def street_edges(D, r):
         if any(street_edges.polys[j].contains(p) for j in street_edges.tree.query(p)): out.append(i)
     return out
 
+LENINA_AREA = [[-580.7, -966.5], [-120.7, -1386.5], [0.7, -1253.5], [-459.3, -833.5]]   # Lenina south of the avenue to Kirava, drawn in full (was haze)
+
 def windows(D):
+    D['meta']['focus'] = [f for f in D['meta']['focus'] if f != [[-480.8, -1056.3], [-120.8, -1386.3], [0.8, -1253.7], [-359.2, -923.7]]]   # a first, shorter outline
+    if LENINA_AREA not in D['meta']['focus']: D['meta']['focus'].append(LENINA_AREA)
     sys.path.insert(0, HERE); from asmolovka import gable
     from shapely.geometry import Polygon
     for key, w in WIN:
@@ -309,7 +361,12 @@ def windows(D):
             if 'wall' in w: r[5] = w['wall']; r[21] = 1
             if 'rc' in w: r[6] = w['rc']
             if w.get('nobase'): r[13] = 0; r[24] = 0
-            if 'base' in w: r[13] = w['base']
+            if 'base' in w: r[13] = w['base']; r[24] = r[24] or (w.get('gh') or r[17] or 4.0)
+            if 'bt' in w: r[24] = w['bt']                                    # top of the base band, metres
+            if w.get('roof') == 'flat': r[7] = -1
+            if w.get('roof') == 'mansard' and 'mans' not in (r[11] or ''):  # a mansard with its steep lower slope, as the photos show
+                m = mansard(r[0][0], h=3.2, d=1.4)
+                if m: D['roofs'].append(m); r[7] = len(D['roofs']) - 1; r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['mans'])
             if w.get('roof') == 'gable' and 'wgab' not in (r[11] or ''):    # a pitched roof where OpenStreetMap gives the house a flat top
                 v = r[0][0]; mr = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).minimum_rotated_rectangle
                 D['roofs'].append(gable([round(q, 2) for p in list(mr.exterior.coords)[:4] for q in p])); r[7] = len(D['roofs']) - 1
