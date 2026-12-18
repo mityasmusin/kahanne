@@ -1172,6 +1172,7 @@ export function buildDetails(ctx){
       // from floor A to the top of floor B, under their own entablature; opts: f = flat pilasters instead of round columns, p = a triangular
       // pediment with a round glazed oculus over the stretch, standing on a cornice (l = a low one); g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
       // w = the pilasters and their entablature in the wall colour rather than the paler trim (Kupala Museum, review of 19 December 2026)
+      // e = a deep plain frieze from the capitals up to the cornice over the whole stretch (Palace of Culture of Veterans, review of 19 December 2026)
       for (const [pt, w0, n0, rng, o0] of all('colbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 8, N = Math.max(2, +n0 || 4), [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), op = o0 || '';
         const Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
@@ -1185,6 +1186,7 @@ export function buildDetails(ctx){
           else B.cylinder(Pt(sx, y0 + .4, .34), .36, y1 - y0 - 1.2, 10, .3);
           B.box(Pt(sx, y1 - .8, .22), s.u, s.n, 1.1, .45, .48); }
         B.box(Pt(mx, y1 - .35, .2), s.u, s.n, Wd + 1.4, .4, .4);
+        if (op.includes('e') && eave - .45 > y1) B.box(Pt(mx, y1 - .35, .16), s.u, s.n, Wd + 1.4, (eave - .45) - (y1 - .35), .32);
         if (op.includes('p')){ const pw = Wd + 2.4, ph = op.includes('l') ? Math.min(2.2, pw*.11) : Math.min(3.2, pw*.2), pc = Pt(mx, eave + .3, .1);
           B.box(Pt(mx, eave - .2, .55), s.u, s.n, pw + .6, .5, 1.1);   // the cornice the pediment stands on
           B.pediment(pc, s.u, s.n, pw, ph, .7); B.end();
@@ -1213,15 +1215,19 @@ export function buildDetails(ctx){
           frameWin(Q(0, wy, D2 + .02), s.u, s.n, Math.min(1.4, (W - 2*D2)*.55), wh, bi, id);
           for (const sg of [-1, 1]){ const su = s.u.clone().multiplyScalar(-sg).addScaledVector(s.n, 1).normalize(), sn = s.u.clone().multiplyScalar(sg).addScaledVector(s.n, 1).normalize().multiplyScalar(1);
             const fc = Q(sg*(W/2 - D2/2), wy, D2/2).addScaledVector(sn, .02); frameWin(fc, su.clone().multiplyScalar(sg), sn, Math.min(.8, D2*1.41*.55), wh, bi, id); } } }
-      // 'door@x/y[:W[:H[:a]]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it; a = arched, s = granite steps
+      // 'door@x/y[:W[:H[:a]]]' = a street door W by H metres (default 1.6 by 2.8) in a stone surround with a glazed fanlight over it; a = arched, s = granite steps (p = grey, w = broad)
       for (const [pt, w0, h0, k0] of all('door')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.6, H = +h0 || 2.8;
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        if ((k0 || '').includes('s')){ B.begin(12, bi, id); for (let i=0;i<4;i++) B.box(Q(0, 0, .8 + i*.32), s.u, s.n, W + 2.6 - i*.2, .6 - i*.15, .34); B.end(); }   // s: a flight of granite steps out to the pavement
+        if ((k0 || '').includes('s')){ B.begin((k0 || '').includes('p') ? 2 : 12, bi, id); const sw = (k0 || '').includes('w') ? W + 6 : W + 2.6; for (let i=0;i<4;i++) B.box(Q(0, 0, .8 + i*.32), s.u, s.n, sw - i*.2, .6 - i*.15, .34); B.end(); }   // s: a flight of granite steps out to the pavement (p = grey stone, w = a broad flight)
         if ((k0 || '').includes('a')){   // a: an arched portal, the door under a round glazed fanlight in a stone archivolt
-          const r = W/2 + .35; B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + 1.2, H + .1, .16); archBand(Q(0, H + .1, .17), s.u, s.n, r, r + .45, 12); B.end();
+          // a portal taller than 3.6 m keeps a door of ordinary height and is glazed above it, and covers the painted windows of the floor it reaches into (review of 19 December 2026)
+          const r = W/2 + .35, Hd = H > 3.6 ? 3.1 : H - .1; B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + 1.2, H + .1, .16); archBand(Q(0, H + .1, .17), s.u, s.n, r, r + .45, 12); B.end();
+          if (H > 3.6){ B.begin(0, bi, id); B.box(Q(0, .2, .04), s.u, s.n, W + 3.4, H + r + .9, .06); B.end(); }
           B.begin(8, bi, id); B.box(Q(0, .05, .17), s.u, s.n, W + .7, H, .02); archFace(Q(0, H, .17), s.u, s.n, r, 0, 12); B.end();
-          B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W, H - .1, .04); B.end();
-          B.begin(6, bi, id); archFace(Q(0, H + .05, .2), s.u, s.n, r - .2, 0, 12); for (const sx of [-1, 1]) B.box(Q(sx*W/4, H*.45, .22), s.u, s.n, W*.3, H*.42, .02); B.end();
+          B.begin(10, bi, id); B.box(Q(0, .05, .19), s.u, s.n, W, Hd, .04); B.end();
+          B.begin(6, bi, id); archFace(Q(0, H + .05, .2), s.u, s.n, r - .2, 0, 12); for (const sx of [-1, 1]) B.box(Q(sx*W/4, Hd*.45, .22), s.u, s.n, W*.3, Hd*.42, .02);
+            if (H > 3.6) B.box(Q(0, Hd + .25, .2), s.u, s.n, W, H - Hd - .2, .02); B.end();
+          if (H > 3.6){ B.begin(5, bi, id); B.box(Q(0, Hd + .05, .22), s.u, s.n, W + .1, .18, .03); for (const sx of [-1/3, 1/3]) B.box(Q(sx*W, Hd + .2, .22), s.u, s.n, .1, H - Hd + r*.8, .03); B.end(); }
           B.begin(5, bi, id); for (const a of [-.5, 0, .5]) B.box(Q(Math.sin(a)*(r - .2)*.5, H + .05 + Math.cos(a)*(r - .2)*.5 - .02, .22), s.u, s.n, .07, (r - .2), .02); B.end();
           continue; }
         B.begin(1, bi, id); B.box(Q(0, 0, .08), s.u, s.n, W + .8, H + 1.1, .16); B.box(Q(0, H + 1.0, .12), s.u, s.n, W + 1.2, .25, .26); B.end();
@@ -1250,6 +1256,12 @@ export function buildDetails(ctx){
           const ph = Math.min(2.6, (y1 - y0)*.6), pw = Math.min(bw*.62, 2.0), py = y0 + (y1 - y0 - ph)/2;
           B.begin(1, bi, id); B.box(Q(0, py - .2, .08), s.u, s.n, pw + .4, ph + .4, .1); B.end();
           B.begin(5, bi, id); B.box(Q(0, py, .12), s.u, s.n, pw, ph, .04); B.end(); } }
+      // 'endpier@x/y:W[:r]' = a blank pier W metres wide at the end of a front, standing a little forward of the nearest wall from the
+      // plinth to the cornice in the wall colour and hiding the painted windows there; r = with horizontal rustication grooves
+      // (Palace of Culture of Veterans, review of 19 December 2026)
+      for (const [pt, w0, k0] of all('endpier')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, y0 = z0 + .9, y1 = eave - .75;
+        B.begin(0, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .14), s.u, s.n, W, y1 - y0, .28); B.end();
+        if ((k0 || '').includes('r')){ B.begin(2, bi, id); for (let yy = y0 + .62; yy < y1 - .3; yy += .62) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .29), s.u, s.n, W, .07, .02); B.end(); } }
       // 'shopfront@x/y:W[:D[:H]]' = a glazed shop front W metres long standing D metres out (default 1.6) from the nearest wall,
       // H metres high (default 4), with glazing bars and a deep fascia band over it in the shop-glass colour (Valadarskaha 16)
       for (const [pt, w0, d0, h0] of all('shopfront')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Dp = +d0 || 1.6, Hs = +h0 || 4;
