@@ -467,6 +467,12 @@ WIN = [
     ('w25387432', dict(cls='S')),                                                       # Kamsamolskaja 22-24, the Weisbrem house: two storeys with white surrounds, not orange hoods
     ('w25327528@-762/-153', dict(roof='hip')),                                      # Muzychny 1/2, the white wing: its terracotta tiles on a hipped roof, not a flat top
     ('w347338491@-908/-47', dict(roof='hip')),                                     # the low house of the Zybitskaja 25 church yard: a green hipped roof like its neighbours
+    # --- Nemiga street, Maxima Bahdanovicha and Ramanauskaja Slabada, 19 December 2026, from 26 new panoramas ---
+    ('w25387229', dict(wall='#e2c6b0', cls='S', add='smooth')),                         # Trajeckaja embankment 2, the corner of the Trinity row: pinkish beige under red tiles, not orange-yellow blocks
+    ('w25327489', dict(wall='#ead8a8')),                                                # Maxima Bahdanovicha 3: pale yellow with its gable to the street
+    ('w25327500', dict(wall='#e3cf9c', base='#d6a59c', bt=1.0)),                        # Maxima Bahdanovicha 9: pale yellow over a pink plinth, not white
+    ('w25327497', dict(wall='#d0c3ab')),                                                # Maxima Bahdanovicha 11: grey beige
+    ('w960722749', dict(wall='#cfc3ad')),                                               # the long canopy over the Nemiga gallery: beige concrete
 ]
 
 def street_edges(D, r):

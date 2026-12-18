@@ -130,3 +130,12 @@ the hand-tuned ones, so new entries can now be written straight from the photos.
 - New roof='hip' in the WIN table: hipped() lays an even-pitched roof (35 degrees) over any outline, inset as deep as
   the footprint allows, for old houses too ragged for one gable. Used on Revalucyjnaja 6V, the white wing of
   Muzychny 1/2 and the low house of the Zybitskaja 25 church yard.
+
+## Nemiga street, Maxima Bahdanovicha, Ramanauskaja Slabada (19 December 2026)
+
+26 new panoramas along the parts of these streets inside the detailed area. Corrected: the Trinity row on Maxima
+Bahdanovicha (Trajeckaja embankment 2 pinkish beige instead of the orange-yellow default, Nos. 3, 9 and 11), and the
+beige concrete canopy over the long Nemiga gallery. Rakauskaja west of Nemiga, Staravilenskaja and most of the Trinity
+Suburb lie outside the detailed area (drawn as haze); taking them in would need a new focus outline, as was done for
+Lenina and Kirava. Not modelled yet: the alternating pastel sections and the white corner rotunda of Nemiga 5 on Nemiga
+street, and the dark arcade under the Nemiga gallery canopy.
