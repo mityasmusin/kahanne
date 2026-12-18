@@ -42,6 +42,18 @@ def inside(x, y, poly):
         if (y1 > y) != (y2 > y) and x < (x2 - x1)*(y - y1)/(y2 - y1) + x1: c = not c
     return c
 
+def low_hip(ring, pitch=math.radians(20)):
+    """A low hipped roof over a rectangle (heights from the eave): ridge along the long axis, four slopes."""
+    Pn = list(zip(ring[0::2], ring[1::2]))
+    if sum(Pn[i][0]*Pn[(i + 1) % 4][1] - Pn[(i + 1) % 4][0]*Pn[i][1] for i in range(4)) < 0: Pn = Pn[::-1]
+    L = [math.dist(Pn[i], Pn[(i + 1) % 4]) for i in range(4)]; s = 0 if L[0] + L[2] >= L[1] + L[3] else 1
+    a, b, c, d = Pn[s], Pn[(s + 1) % 4], Pn[(s + 2) % 4], Pn[(s + 3) % 4]
+    half = (L[(s + 1) % 4] + L[(s + 3) % 4])/4; h = half*math.tan(pitch)
+    m1 = ((b[0] + c[0])/2, (b[1] + c[1])/2); m0 = ((d[0] + a[0])/2, (d[1] + a[1])/2); Lr = math.dist(m0, m1); k = min(.45, half/Lr)
+    r0 = (m0[0] + (m1[0] - m0[0])*k, m0[1] + (m1[1] - m0[1])*k); r1 = (m1[0] + (m0[0] - m1[0])*k, m1[1] + (m0[1] - m1[1])*k)
+    V = [round(q, 2) for q in (*a, 0, *b, 0, *c, 0, *d, 0, *r1, h, *r0, h)]
+    return [V, [0, 1, 4, 0, 4, 5, 2, 3, 5, 2, 5, 4, 1, 2, 4, 3, 0, 5], []]
+
 def main():
     D = json.load(open(F, encoding='utf-8'))
     if AREA not in D['meta']['focus']: D['meta']['focus'].append(AREA)
@@ -87,18 +99,22 @@ def main():
             feats = [f for f in feats if f.split(':')[0].split('@')[0] != t]
         r[11] = ','.join(feats); n += 1
     # the Town Hall: OpenStreetMap has it as five loose parts with wrong heights (a 3.6 m shed, a 1.4 m wide 32 m pole), drawn as a glass hall.
-    # Rebuilt from the panorama of 2019: a white two-storey block, pale green hipped roof, a square clock tower over the middle
-    # with its tiered cap and a spire. The columned porches are not drawn. Heights are estimates from that view.
+    # Rebuilt from panoramas of 2019 and 2026 taken from four sides: a white two-storey block under a low grey-green hipped roof,
+    # a middle projection to the square, porches of four round columns with balustrade balconies on the square side and both ends,
+    # a square white tower of two tiers over the middle with a clock, a dark bell cap and a needle. Heights are read off the photos.
     for r in D['b']:
         if D['bp'][r[3]].get('id') != 'w25387231': continue
         v = r[0][0]; m = len(v)//2; xs, ys = v[0::2], v[1::2]
         A = abs(sum(xs[i]*ys[(i + 1) % m] - xs[(i + 1) % m]*ys[i] for i in range(m)))/2
-        r[10] = 'S'; r[5] = '#f4f2ea'; r[21] = 1; r[11] = 'nodormers'
-        if A < 3:    r[1] = 19.0; r[9] = 0                                                      # OpenStreetMap's pole: hidden inside the tower, the spire is drawn on the tower instead
-        elif A < 80: r[1] = 19.5; r[8] = 4.4; r[17] = 10.5; r[6] = '#4f5a55'; r[7] = -1; r[11] = 'nodormers,nochim,spire:7'      # the tower: blank up to the roof, then two tiers of windows
-        elif r[1] <= 3.7: r[1] = 1.0; r[9] = 0; r[5] = '#cfcac0'; r[6] = '#cfcac0'             # the terrace on the south side
+        r[10] = 'S'; r[5] = '#f4f2ea'; r[21] = 1; r[11] = 'nodormers,nochim'; r[13] = 0; r[24] = 0
+        if A < 3:    r[1] = 19.0; r[9] = 0                                                      # OpenStreetMap's pole: hidden inside the tower
+        elif A < 80: r[1] = 21.0; r[8] = 4.6; r[17] = 11.8; r[6] = '#3f4446'; r[7] = -1; r[11] = 'nodormers,nochim,bellcap:5'; r[20] = 1
+        elif r[1] <= 3.7 or r[1] == 1.0: r[1] = 1.0; r[9] = 0; r[5] = '#cfcac0'; r[6] = '#cfcac0'  # the terrace on the south side
         else:
-            r[1] = 9.6; r[8] = 4.3; r[17] = 4.9; r[6] = '#8fb39c'
+            r[1] = 9.6; r[8] = 4.3; r[17] = 4.9; r[6] = '#8f9a8c'
+            if m == 4: D['roofs'][r[7]] = low_hip(v) if r[7] >= 0 else D['roofs'][r[7]]          # a low hipped roof in place of OpenStreetMap's steep gables
+            if 120 < A < 200: r[11] = 'nodormers,nochim,colporch@-900/-267.5:11:9.3:4'
+            else: r[11] = 'nodormers,nochim,colporch@-876.5/-270.5:9.5:9.3:4,colporch@-911.5/-287:9.5:9.3:4'
     for r in D['b']:                                                                          # Freedom Square 2: two floors, not one
         if D['bp'][r[3]].get('id') == 'w25387224' and r[1] <= 3.7: r[1] = 8.0; r[8] = 3.6; r[17] = 4.0
     # trees the satellite picture shows and OpenStreetMap lacks (nemiga_trees.json, made with satellite.py trees)

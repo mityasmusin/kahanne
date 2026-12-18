@@ -950,6 +950,29 @@ export function buildDetails(ctx){
         if (fl.includes('s')){ B.begin(2, bi, id);                                                                                 // side walls of the steps
           for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + 9.5), -1.9, dP/2 + 4), s.u, s.n, 1.2, 2.6, dP + 9); B.end(); }
       }
+      // 'colporch@x/y:W:H:N[:D]' = a classical porch of N round columns the full height H against the nearest wall at the point, W metres wide,
+      // D deep (default 3.2): bases, shafts with a slight taper, capitals, a plain entablature and cornice, a balcony slab at half height
+      // with a white balustrade between the columns, a door under a fanlight in the middle and a window over it, a low metal roof
+      // (the Town Hall on Freedom Square, panoramas of 2019 and 2026 from four sides)
+      for (const [pt, w0, h0, n0, d0] of all('colporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 10, Hp = +h0 || 9, N = Math.max(2, +n0 || 4), dP = +d0 || 3.2, rC = Math.min(.62, W/N*.2), yB = Hp*.47;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        const cx = (k) => (k/(N - 1) - .5)*(W - 2*rC - .5);
+        B.begin(1, bi, id);
+        for (let k=0;k<N;k++){ B.box(Q(cx(k), .3, dP - rC - .25), s.u, s.n, 2*rC + .45, .35, 2*rC + .45);
+          B.cylinder(Q(cx(k), .65, dP - rC - .25), rC, Hp - 1.45, 12, rC*.86);
+          B.box(Q(cx(k), Hp - .8, dP - rC - .25), s.u, s.n, 2*rC + .35, .3, 2*rC + .35); }
+        B.box(Q(0, Hp - .5, dP/2), s.u, s.n, W + .2, 1.15, dP + .2); B.box(Q(0, Hp + .65, dP/2), s.u, s.n, W + .9, .3, dP + .9);      // entablature, cornice
+        B.box(Q(0, yB, (dP - rC)/2), s.u, s.n, W - .3, .28, dP - rC);                                                                   // balcony slab
+        for (let k=0;k<N-1;k++){ const a0 = cx(k) + rC + .1, a1 = cx(k + 1) - rC - .1, L = a1 - a0, nb = Math.max(3, Math.round(L/.38));
+          B.box(Q((a0 + a1)/2, yB + 1.0, dP - rC - .25), s.u, s.n, L, .14, .3);
+          for (let j=0;j<nb;j++) B.cylinder(Q(a0 + (j + .5)*L/nb, yB + .28, dP - rC - .25), .085, .72, 6, .06); }
+        B.end();
+        B.begin(2, bi, id); B.box(Q(0, 0, dP/2), s.u, s.n, W + .8, .3, dP + .8); B.box(Q(0, -.25, dP/2 + .5), s.u, s.n, W + 1.6, .25, dP + 1.6); B.end();
+        B.begin(3, bi, id); B.box(Q(0, Hp + .95, dP/2), s.u, s.n, W + .5, .22, dP + .5); B.box(Q(0, Hp + 1.17, dP/2 - .3), s.u, s.n, W - 1.4, .2, dP - 1.0); B.end();
+        B.begin(10, bi, id); B.box(Q(0, .3, .1), s.u, s.n, 1.5, 2.7, .06); B.end();
+        B.begin(6, bi, id); B.box(Q(0, 3.05, .1), s.u, s.n, 1.5, .55, .06); B.box(Q(0, yB + .6, .1), s.u, s.n, 1.3, 2.0, .06); B.end();
+      }
       // 'housedoor@x/y' = a house door in the wall at the point: a wooden door in a light surround under a small pediment, one step up
       // (the street entrances of Kamunistychnaya 26 and 28, panoramas of 2010 and 2019)
       for (const [pt] of all('housedoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
@@ -1366,6 +1389,18 @@ export function buildDetails(ctx){
       B.begin(1, bi, id); B.cylinder(top2, r2*.8, 2.6, 10); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.6, 0)), r2*.9, .35, 10); B.end();
       B.begin(3, bi, id); B.cone(top2.clone().add(new THREE.Vector3(0, 2.95, 0)), r2*.78, Hs, 10); B.end();
       B.begin(4, bi, id); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.95 + Hs, 0)), .09, 2.6, 6, .02); B.end(); }
+    // 'bellcap[:H]' = this part is a square tower ending in a cornice, a low dark bell-shaped cap and a thin needle H metres tall (default 5)
+    // with a clock face on each side under the cornice (the Town Hall tower)
+    const bcF = [...feats].find(f => f === 'bellcap' || f.startsWith('bellcap:'));
+    if (bcF){ let cx3 = 0, cy3 = 0, r3 = 1e9; for (const p of outer){ cx3 += p.x/outer.length; cy3 += p.y/outer.length; }
+      for (const e of edges){ const m3 = new THREE.Vector2().lerpVectors(e.p, e.q, .5); r3 = Math.min(r3, Math.hypot(m3.x - cx3, m3.y - cy3)); }
+      const Hn = +bcF.split(':')[1] || 5, t3 = P(cx3, cy3, eave), up = (h) => t3.clone().add(new THREE.Vector3(0, h, 0));
+      B.begin(1, bi, id); for (const e of edges) B.box(P((e.p.x + e.q.x)/2, (e.p.y + e.q.y)/2, eave - .35), e.u, e.n, e.L + .5, .35, .5); B.end();
+      B.begin(4, bi, id); B.cylinder(up(0), r3*1.05, .5, 14, r3*.98); B.cylinder(up(.5), r3*.98, 1.1, 14, r3*.72); B.cylinder(up(1.6), r3*.72, .8, 14, r3*.3);
+      B.cylinder(up(2.4), r3*.3, .5, 10, .12); B.cylinder(up(2.9), .1, Hn, 6, .03); B.end();
+            B.begin(1, bi, id); for (const e of edges){ const c = P((e.p.x + e.q.x)/2, (e.p.y + e.q.y)/2, eave - 3.0).addScaledVector(e.n, .05); B.box(c, e.u, e.n, 1.5, 1.5, .08); } B.end();
+      B.begin(4, bi, id); for (const e of edges){ const c = P((e.p.x + e.q.x)/2, (e.p.y + e.q.y)/2, eave - 2.3).addScaledVector(e.n, .1); B.box(c, e.u, e.n, .08, .55, .04); B.box(c, e.u, e.n, .4, .08, .04); } B.end();
+    }
     const towerKind = ['spiretower','clocktower','lantern','belvedere','turret','tower','round_tower'].find(f => feats.has(f));
     if (once && towerKind && main){
       // corner where two facing edges meet, else the middle of the main edge
