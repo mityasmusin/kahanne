@@ -631,22 +631,25 @@ export function buildDetails(ctx){
       // 'bigarches:W[:G]' = the ground floor redrawn as wide arched shop windows about W metres apart, with a door between them;
       // with G, every (G+1)-th place is plain wall with a door, so the arches stand in groups of G (Nos. 16 and 22)
       const bga = tok('bigarches');
-      if (bga && mh < 1 && ed.L >= 12){ const [bw0, grp] = bga.split(':').map(Number), N = Math.max(1, Math.round(ed.L / bw0)), slot = ed.L / N, top = flY(1) - .12;
-        const r = Math.min(slot/2 - .9, (top - 1.2)*.55), rise = top - .75 - r - .95, mid = at(ed.L/2);
-        B.begin(0, bi, id); B.box(P(mid.x, mid.y, .9).addScaledVector(ed.n, .06), ed.u, ed.n, ed.L - .1, top - .9, .12); B.end();
+      if (bga && mh < 1 && ed.L >= 12){ const [bw0, grp, rg, r0] = bga.split(':'), N = Math.max(1, Math.round(ed.L / +bw0)), slot = ed.L / N, top = flY(1) - .12;
+        // optional A-B = arches only in places A to B along the wall (the other places keep the painted windows); R = arch half-width,
+        // with a surround as thick as a quarter of it (Kamunistychnaya 8, review of 19 December 2026)
+        const [pA, pB] = rg ? rg.split('-').map(Number) : [0, N - 1], rIn = +r0 || 0, bt2 = rIn ? Math.max(.3, rIn*.25) : .3;
+        const r = rIn || Math.min(slot/2 - .9, (top - 1.2)*.55), rise = top - .75 - r - .95, mid = at((pA + pB + 1)*slot/2);
+        B.begin(0, bi, id); B.box(P(mid.x, mid.y, .9).addScaledVector(ed.n, .06), ed.u, ed.n, (pB - pA + 1)*slot - .1, top - .9, .12); B.end();
         const door = (s) => { const c2 = at(s); B.begin(1, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .13), ed.u, ed.n, 1.9, 2.75, .06); B.end();
           B.begin(10, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .16), ed.u, ed.n, 1.5, 2.5, .05); B.end(); };
-        for (let i=0;i<N;i++){ const s = (i + .5)*slot;
-          if (grp && i % (grp + 1) === grp){ door(s); continue; }
+        for (let i=0;i<N;i++){ const s = (i + .5)*slot; if (i < pA || i > pB) continue;
+          if (+grp && i % (+grp + 1) === +grp){ door(s); continue; }
           const c2 = at(s), Pt = (sx, y, d) => P(c2.x, c2.y, .95 + y).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
           B.begin(6, bi, id); B.quad(Pt(-r, 0, .14), Pt(r, 0, .14), Pt(r, rise, .14), Pt(-r, rise, .14), ed.n.clone());
           for (let q2=0;q2<12;q2++){ const a0 = Math.PI*q2/12, a1 = Math.PI*(q2+1)/12; B.tri(Pt(0, rise, .14), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .14), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .14), ed.n.clone()); }
           B.end();
-          B.begin(1, bi, id); archBand(Pt(0, rise, .16), ed.u, ed.n, r, r + .3, 12);
-          for (const sx of [-1, 1]){ B.box(Pt(sx*(r + .15), 0, .13), ed.u, ed.n, .3, rise, .1); B.box(Pt(sx*r/3, 0, .16), ed.u, ed.n, .1, rise + r*.9, .04); }
+          B.begin(1, bi, id); archBand(Pt(0, rise, .16), ed.u, ed.n, r, r + bt2, 12);
+          for (const sx of [-1, 1]){ B.box(Pt(sx*(r + bt2/2), 0, .13), ed.u, ed.n, bt2, rise, .1); B.box(Pt(sx*r/3, 0, .16), ed.u, ed.n, .1, rise + r*.9, .04); }
           B.box(Pt(0, rise - .06, .16), ed.u, ed.n, 2*r, .12, .04);
           B.end();
-          if (!grp && slot - 2*r > 3.2 && i < N - 1) door((i + 1)*slot);
+          if (!+grp && slot - 2*r > 3.2 && i < pB) door((i + 1)*slot);
         }
       }
       // New Year decoration: lit display in every shop window, swags of fairy lights under the belt course
