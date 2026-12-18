@@ -1389,6 +1389,36 @@ export function buildDetails(ctx){
       B.begin(1, bi, id); B.cylinder(top2, r2*.8, 2.6, 10); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.6, 0)), r2*.9, .35, 10); B.end();
       B.begin(3, bi, id); B.cone(top2.clone().add(new THREE.Vector3(0, 2.95, 0)), r2*.78, Hs, 10); B.end();
       B.begin(4, bi, id); B.cylinder(top2.clone().add(new THREE.Vector3(0, 2.95 + Hs, 0)), .09, 2.6, 6, .02); B.end(); }
+    /* 'drum@x/y:R:H[:cap]' = a round corner tower of radius R standing on the ground at data point x/y, rising H metres above the
+       eaves: rows of windows round it on every floor, a cornice at the eaves and at the top, and a cap: 'dome' (a low dark dome),
+       'cupola' (a dome with a small lantern and a needle), 'cone' (a pointed slate cap) or 'flat'. From the street-level pass of
+       18 December 2026 (the Europe hotel, Haradski Val 10). */
+    for (const dF of [...feats].filter(f => f.startsWith('drum@'))){
+      const [xy, R0, H0, cap0] = dF.slice(5).split(':'), [dx, dy] = xy.split('/').map(Number);
+      const R = +R0 || 3, top = eave + (+H0 || 3), cap = cap0 || 'dome', z0 = Math.max(mh, 0), up = new THREE.Vector3(0, 1, 0);
+      const seg = Math.max(16, Math.round(R*6)), at = (h) => P(dx, dy, h);
+      B.begin(0, bi, id); B.cylinder(at(z0), R, top - z0, seg); B.end();
+      B.begin(1, bi, id); B.cylinder(at(eave - .45), R + .25, .5, seg); B.cylinder(at(top - .1), R + .35, .45, seg);
+        if (gh > 0) B.cylinder(at(z0 + gh - .2), R + .12, .3, seg); B.end();
+      // windows: one ring per floor, the panes set into the curved wall
+      const nW = Math.max(5, Math.round(2*Math.PI*R/2.7)), rows = [];
+      if (gh > 0){ rows.push([z0 + .9, gh - 1.6]); for (let y = z0 + gh; y + fl*.6 < top - .6; y += fl) rows.push([y + fl*.25, fl*.52]); }
+      else for (let y = z0; y + fl*.6 < top - .6; y += fl) rows.push([y + fl*.25, fl*.52]);
+      B.begin(6, bi, id);
+      for (const [y0, hW] of rows) for (let k=0;k<nW;k++){ const a = (k + .5)/nW*Math.PI*2, ca = Math.cos(a), sa = Math.sin(a);
+        const c = P(dx + ca*(R + .02), dy + sa*(R + .02), y0), n = new THREE.Vector3(ca, 0, -sa), u = new THREE.Vector3(-sa, 0, -ca);
+        B.box(c, u, n, Math.min(1.25, 2*Math.PI*R/nW*.45), hW, .05); }
+      B.end();
+      const t = at(top + .35);
+      if (cap === 'cupola' || cap === 'dome'){
+        B.begin(3, bi, id); B.dome(t, R*.97, R*(cap === 'cupola' ? .85 : .6), seg, 5); B.end();
+        if (cap === 'cupola'){ const t2 = t.clone().addScaledVector(up, R*.85 - .1);
+          B.begin(0, bi, id); B.cylinder(t2, R*.28, 1.5, 12); B.end();
+          B.begin(3, bi, id); B.dome(t2.clone().addScaledVector(up, 1.5), R*.32, R*.3, 12, 3); B.end();
+          B.begin(4, bi, id); B.cylinder(t2.clone().addScaledVector(up, 1.5 + R*.3), .07, 2.4, 6, .02); B.end(); }
+      } else if (cap === 'cone'){ B.begin(3, bi, id); B.cone(t, R + .25, R*1.4, seg); B.end();
+        B.begin(4, bi, id); B.cylinder(t.clone().addScaledVector(up, R*1.4), .06, 1.6, 6, .02); B.end(); }
+    }
     // 'bellcap[:H]' = this part is a square tower ending in a cornice, a low dark bell-shaped cap and a thin needle H metres tall (default 5)
     // with a clock face on each side under the cornice (the Town Hall tower)
     const bcF = [...feats].find(f => f === 'bellcap' || f.startsWith('bellcap:'));
@@ -1752,7 +1782,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 6){   // window glass, the same as the painted windows of the walls in each style (it was near black: review of 16 December 2026)
       const h = ((s*2654435761)>>>0) / 4294967296;
       if (S.night) c.set(0x8a6a3a);
-      else if (S.cartoon) c.setRGB(.05 + .17*h, .12 + .28*h, .36 + .32*h);
+      else if (S.cartoon) c.setRGB(.04 + .13*h, .08 + .21*h, .2 + .27*h);   // dark blue-grey, as the wall panes (18 December 2026)
       else if (S.paint) c.setRGB(.17 + .066*h, .23 + .078*h, .34 + .084*h);
       else c.setRGB(.11 + .07*h, .13 + .07*h, .16 + .07*h); }
     else if (role === 7) c.set(S.night ? 0x8a6a3a : 0x3f86ad);   // blue shop glass

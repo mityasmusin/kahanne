@@ -1013,8 +1013,9 @@ function patchFacade(mat){
           if (uToon > .5 && cls != 5.) {
             // painted panes: mostly blues from deep to pale, now and then a lamp-lit, curtained or rosy window
             float gr = h2(id*1.9 + bid*.37);
-            glass = mix(vec3(.05,.12,.36), vec3(.22,.4,.68), h2(id*1.3 + bid));
-            if (gr > .94) glass = vec3(.7,.48,.16); else if (gr > .9) glass = vec3(.1,.27,.24); else if (gr > .87) glass = vec3(.42,.22,.26);
+            // panes as the street photos show them: dark blue-grey glass, some catching the sky; the odd curtained one stays (rarer than before)
+            glass = mix(vec3(.04,.08,.2), vec3(.17,.29,.47), h2(id*1.3 + bid)*h2(id*.7 + bid*1.3));
+            if (gr > .975) glass = vec3(.55,.38,.16); else if (gr > .955) glass = vec3(.32,.2,.22);
             cosy = uTale * step(.8, h2(id*2.3 + bid*.71));                  // winter tale: one window in five has its lamp on
             if (cosy > .5) glass = mix(vec3(1.,.6,.16), vec3(1.,.78,.32), h2(id + bid*1.9));
           }

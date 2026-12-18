@@ -319,6 +319,8 @@ WIN = [
     ('w25327693', dict(wall='#d7bd85', base='#6e4a42', bt=1.0, cls='M')),
     ('w25327627', dict(wall='#b3ad9f', eave=14.0, rows=2, cls='S')),                      # Lenina 20, the Art Museum: grey stone, two tall storeys behind its portico
     ('w25432653', dict(wall='#d9b3a0', base='#8e4a3a')),                                  # Lenina 16 / Karla Marksa 33: salmon beige over a brown-red shop floor
+    ('w25327595', dict(add='drum@-851.5/-376.5:4.2:6:cupola+drum@-833/-404:3.6:5:cupola')),   # the Europe hotel: domed round towers on its corners
+    ('w38809286', dict(add='drum@-1199.5/-596:3.6:4:dome')),                               # Haradski Val 10: the round corner tower with its dome
 ]
 
 def street_edges(D, r):

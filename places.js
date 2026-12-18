@@ -83,7 +83,7 @@ export function buildPlaces({ P, camera }){
     list.push({ id:'kino-centralny', F }); }
 
   { // «Победа», Internatsionalnaya 20: the ochre portico of four columns up the steps, «Победа» in script on the roof, «КІНАТЭАТР» over the left wing
-    const F = frame(-1021.35, -516.45, -.469, .883), OC = 0xf0d894, OCL = 0xfaf3df;
+    const F = frame(-1021.35, -516.45, -.469, .883), OC = 0xd9bd92, OCL = 0xeee3cc;   // sandy ochre like the walls (street photos, 18 December 2026)
     for (const s of [-6.3, -2.1, 2.1, 6.3]){ F.cyl(OC, .46, 6.9, s, .5, 3.9, { r2:.4, seg:14 }); F.box(OCL, 1.1, .3, 1.1, s, .2, 3.9); F.box(OCL, 1.15, .32, 1.15, s, 7.4, 3.9); }
     F.box(OC, 15.2, .95, 1.5, 0, 7.7, 3.9); F.box(OCL, 15.6, .18, 1.9, 0, 8.6, 3.9); F.box(OC, 15.2, .22, 3.6, 0, 8.4, 1.8);
     for (let i=0;i<4;i++) F.box(0xbdb4a6, 17 + i*.8, .15, 1.9 + i*.5, 0, .45 - i*.15, 3.9 + .2 + (i*.5)/2);
