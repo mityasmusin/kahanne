@@ -11,6 +11,7 @@ UN = lambda x, y: (x*U[0] + y*U[1], x*N[0] + y*N[1])
 AREA = [P(-1760, 289), P(-480, 289), P(-480, 762), P(-1760, 762)]
 ROOF = dict(RED='#b4553f', GREEN='#599784', LIGHT='#b7bdbf', MID='#8a9093', DARK='#5f6569')   # tiles or red metal, the Upper Town's green metal, new light metal, grey, dark flat
 RED, GREEN, LIGHT, MID, DARK = (ROOF[k] for k in ('RED', 'GREEN', 'LIGHT', 'MID', 'DARK'))
+BRICK = {'#a8553f', '#a5523f', '#b0553c', '#a8483a', '#9e4c39'}   # bare brick walls get courses drawn; every other checked wall is smooth plaster
 SPEC = {   # all from street panoramas (2026; Freedom Square 2019), see nemiga_notes.md
   'w25387312':  dict(wall='#efe2ad', src='pano'),                                   # Peter and Paul church
   'w25387324':  dict(wall='#d9cdb5', roof=DARK, src='pano'),                                   # Freedom Square 17, the beige office slab
@@ -85,6 +86,124 @@ def nemiga3(D):
     for r, wall in zip([r for r in B if 'nem3sec' in (r[11] or '')], ['#efe8d6', '#f6f6f4', '#efe8d6', '#efe2a8', '#f6f6f4']):
         r[5] = wall; r[21] = 1                                                                # the houses keep their own colours when the script runs again
 
+def mansard(ring, h=3.2, d=1.3):
+    """A mansard roof over any simple footprint (heights from the eave): a steep lower slope rising h metres while it steps d metres in
+    from every wall, then a low top. The inset outline is the mitred offset of the walls; None when the footprint is too small or too
+    ragged for that, and the caller keeps the old roof."""
+    from shapely.geometry import Polygon
+    import shapely
+    P = [(ring[i], ring[i + 1]) for i in range(0, len(ring), 2)]
+    if len(P) > 1 and P[0] == P[-1]: P = P[:-1]
+    area = sum(P[i][0]*P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0]*P[i][1] for i in range(len(P)))/2
+    if area < 0: P = P[::-1]
+    n = len(P); Q = []
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]
+        e1 = (b[0] - a[0], b[1] - a[1]); e2 = (c[0] - b[0], c[1] - b[1]); l1 = math.hypot(*e1) or 1; l2 = math.hypot(*e2) or 1
+        n1 = (-e1[1]/l1, e1[0]/l1); n2 = (-e2[1]/l2, e2[0]/l2)                  # inward normals (counter-clockwise ring)
+        m = (n1[0] + n2[0], n1[1] + n2[1]); ml = math.hypot(*m)
+        if ml < 1e-6: return None
+        m = (m[0]/ml, m[1]/ml); k = d/max(.35, m[0]*n1[0] + m[1]*n1[1])
+        if k > 3*d: return None
+        Q.append((b[0] + m[0]*k, b[1] + m[1]*k))
+    po, pi = Polygon(P), Polygon(Q)
+    if not pi.is_valid or pi.area < .25*po.area or not po.buffer(.01).contains(pi): return None
+    V = []
+    for x, y in P: V += [round(x, 2), round(y, 2), 0]
+    for x, y in Q: V += [round(x, 2), round(y, 2), h]
+    RT = []
+    for i in range(n):
+        j = (i + 1) % n; RT += [i, j, n + j, i, n + j, n + i]
+    tris = shapely.constrained_delaunay_triangles(pi)
+    idx = {(round(x, 2), round(y, 2)): n + k for k, (x, y) in enumerate(Q)}
+    for t in tris.geoms:
+        cs = list(t.exterior.coords)[:3]; ids = [idx.get((round(x, 2), round(y, 2))) for x, y in cs]
+        if None in ids: return None
+        RT += ids
+    return [V, RT, []]
+
+def part(D, way, x, y):
+    """The part of a building (OpenStreetMap way) whose footprint centre is nearest to x, y."""
+    best = None
+    for r in D['b']:
+        if D['bp'][r[3]].get('id') != way: continue
+        v = r[0][0]; cx = sum(v[0::2])/(len(v)/2); cy = sum(v[1::2])/(len(v)/2); d = math.hypot(cx - x, cy - y)
+        if best is None or d < best[0]: best = (d, r)
+    return best[1] if best else None
+
+def parts(D, way):
+    return [r for r in D['b'] if D['bp'][r[3]].get('id') == way]
+
+def setr(r, eave=None, wall=None, roof=None, base=None, feats=None, floors_h=None, flat=False):
+    if r is None: return
+    if eave is not None: r[1] = eave
+    if floors_h: r[8] = floors_h
+    if wall: r[5] = wall; r[21] = 1
+    if roof: r[6] = roof
+    if base is not None: r[13] = base or 0; r[24] = (r[17] or 4.0) if base else 0
+    if flat: r[7] = -1
+    if feats is not None:
+        f = [t for t in (r[11] or '').split(',') if t]
+        for t in feats:
+            if t.startswith('-'): f = [q for q in f if q.split(':')[0].split('@')[0] != t[1:]]
+            elif t not in f: f.append(t)
+        r[11] = ','.join(f)
+
+def streetfix(D):
+    """Fixes from the street-level comparison of 18 December 2026: the map rendered from the exact point and direction of about 90
+    street panoramas and set beside them. Heights here replace OpenStreetMap's where the photo plainly disagrees (floors counted)."""
+    sys.path.insert(0, HERE); from asmolovka import gable
+    def regable(r):
+        if r is None or 'regab' in (r[11] or ''): return
+        v = r[0][0]
+        if len(v) == 8: D['roofs'].append(gable(v)); r[7] = len(D['roofs']) - 1; setr(r, feats=['regab'])
+    for r in parts(D, 'w25327528'): setr(r, eave=8.5, floors_h=3.4)                         # Muzychny 1/2: two floors over a basement, not 20 m
+    r = part(D, 'w25327498', -790, -32); setr(r, eave=5.2, floors_h=2.8, roof='#3f5a48')       # Herzen 12: one and a half storeys under a steep dark green roof
+    if r is not None and 'mans' not in (r[11] or ''):
+        m = mansard(r[0][0], h=3.6, d=2.6) or mansard(r[0][0], h=3.0, d=1.8)
+        if not m:                                                                             # a ragged outline: a gable over its main rectangle
+            from shapely.geometry import Polygon
+            v = r[0][0]; mr = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).minimum_rotated_rectangle
+            m = gable([round(q, 2) for p in list(mr.exterior.coords)[:4] for q in p])
+        if m: D['roofs'].append(m); r[7] = len(D['roofs']) - 1; setr(r, feats=['mans'])
+    for r in parts(D, 'w359177651'): setr(r, eave=4.0, floors_h=4.0, feats=['nodormers'])   # Zybickaja 8: a low white garage-like house
+    for r in parts(D, 'w478294133'): setr(r, eave=3.0, floors_h=3.0, wall='#c9c7c0')        # the guard booth on Internacyjanalnaja: 7 m² drawn 16 m tall
+    for r in parts(D, 'w532544199') + parts(D, 'w532544200'): setr(r, eave=19.0, floors_h=3.6, wall='#d5d8db', base='#3a3d42')   # Miasnikova 5, the court: five floors
+    for r in parts(D, 'w25388486'): setr(r, eave=9.0, floors_h=4.5, wall='#ecebe7', feats=['smooth'])   # Kalektarnaja 4: a two-storey white hall, glazed band under the eaves
+    for r in parts(D, 'w25387439'): setr(r, eave=15.0, floors_h=3.6, wall='#d3c4a6', feats=['smooth'])  # Nemiga 12A: beige block of four floors beside its glass drum
+    for r in parts(D, 'w25387370'): setr(r, eave=8.0, floors_h=4.0, wall='#cdbfa5', feats=['smooth'])   # Nemiga 30: the beige two-storey shop base
+    for r in parts(D, 'w441748756'): setr(r, eave=14.0, floors_h=3.4)                        # Herzen/Muzychny corner: four floors and a mansard
+    r = part(D, 'w25327488', -800, -10); setr(r, eave=8.0, floors_h=4.0)                      # carriage-museum wing: two floors
+    r = part(D, 'w25327505', -775, -45); setr(r, eave=4.6, floors_h=4.6)                      # Herzen 8B: one storey of peach panels
+    for r in parts(D, 'w25327537'): setr(r, wall='#f2f0e8', roof='#b4553f', feats=['smooth'])   # St Joseph (Bernardine) church: white under red tiles
+    for r in parts(D, 'w156144834'):
+        if r[1] > 2: setr(r, wall='#f3f1ea', feats=['smooth'])                                # Freedom Square 23A: the white church front on the square
+    for r in parts(D, 'r8478813'): setr(r, wall='#efe6cf', feats=['smooth'])                 # the Bernardine monastery: ivory, red roof
+    for r in parts(D, 'w25387324'): setr(r, wall='#e6e5e1')                                 # Freedom Square 17: white-grey slab with blue glass bands
+    for r in parts(D, 'w35995643'): setr(r, wall='#f3f2ee', roof=DARK, feats=['smooth'])     # Kamsamolskaja 3: the new white house with a round corner
+    for r in parts(D, 'w25387402'): setr(r, wall='#d9d8d4', feats=['smooth'])                # Kamsamolskaja 6: plain grey-white
+    for r in parts(D, 'w478294136'): setr(r, wall='#cdcac2', feats=['smooth'])               # Internacyjanalnaja 24A: grey-white
+    for r in parts(D, 'w25387459'): setr(r, wall='#9e4c39', feats=['brick'])                 # Internacyjanalnaja 24: red brick behind the firs
+    for r in parts(D, 'w25387282'): setr(r, roof=DARK, flat=True, feats=['nodormers', 'brick'])   # Zybickaja 27: flat roof behind a parapet, brick
+    for r in parts(D, 'w465187327'): setr(r, feats=['darkfins'])                             # the bank: its fins are dark
+    # mansard roofs the panoramas show (steep lower slope, dormers), on top of the walls: Nemiga 3, Revalucyjnaja 6, Zybickaja 2, 4, 6
+    # and the corner house, the Herzen/Muzychny corner, Revalucyjnaja 17 on Haradski Val
+    MANS = {'w35995636': '#8f3b36', 'w386718948': '#5c4038', 'w336559337': RED, 'r7657316': '#5c5552', 'w441748756': '#8f3b36',
+            'w25434629': '#6b4a3a', 'w336559342': '#6b4a45'}
+    for r in D['b']:
+        way = D['bp'][r[3]].get('id'); sec = 'nem3sec' in (r[11] or '')
+        if (way in MANS or sec) and 'mans' not in (r[11] or ''):
+            m = mansard(r[0][0], h=3.0 if sec else 3.2)
+            if m: D['roofs'].append(m); r[7] = len(D['roofs']) - 1; r[6] = RED if sec else MANS[way]; setr(r, feats=['mans'])
+
+    # Nemiga 5, three blocks: the long front on Nemiga (white over a cream shop floor), the round corner tower at Revalucyjnaja (cream over
+    # one terracotta floor) and the METRO block at Ramanauskaja Slabada (pink and cream over a two-storey dark red arcade)
+    for q in parts(D, 'w53037751'):
+        v = q[0][0]; cx = sum(v[0::2])/(len(v)/2); cy = sum(v[1::2])/(len(v)/2)
+        if abs(cx + 1234) < 8 and abs(cy + 336) < 8: setr(q, wall='#f4f3ef', base='#e6d6a8')
+        elif cx > -1225: setr(q, wall='#efe6d8', base='#b8664c')
+        else: setr(q, wall='#ead6c8')
+
 def main():
     D = json.load(open(F, encoding='utf-8'))
     if AREA not in D['meta']['focus']: D['meta']['focus'].append(AREA)
@@ -126,6 +245,9 @@ def main():
         if 'cls' in sp: r[10] = sp['cls']
         if sp.get('low'): r[1] = min(r[1], 4.2); r[11] = ''
         feats = [f for f in (r[11] or '').split(',') if f]
+        brick = (sp.get('wall') or '').lower() in BRICK
+        for t in (['brick'] if brick else ['smooth']):
+            if t not in feats: feats.append(t)
         for t in (sp.get('add') or '').split(','):
             if t and t not in feats: feats.append(t)
         for t in (sp.get('drop') or '').split(','):
@@ -149,6 +271,7 @@ def main():
             if 120 < A < 200: r[11] = 'nodormers,nochim,colporch@-900/-267.5:11:9.3:4'
             else: r[11] = 'nodormers,nochim,colporch@-876.5/-270.5:9.5:9.3:4,colporch@-911.5/-287:9.5:9.3:4'
     nemiga3(D)
+    streetfix(D)
     for r in D['b']:                                                                          # Freedom Square 10: cream like the rest of the row, not pink (panorama of 2019)
         if D['bp'][r[3]].get('id') == 'w25387237' and r[1] > 2: r[5] = '#e8e0c8'; r[21] = 1
     for r in D['b']:                                                                          # Freedom Square 2: two floors, not one

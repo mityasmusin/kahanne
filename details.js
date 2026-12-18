@@ -860,7 +860,7 @@ export function buildDetails(ctx){
       B.end();
     }
     if (feats.has('fins')){
-      B.begin(1, bi, id);
+      B.begin(feats.has('darkfins') ? 4 : 1, bi, id);   // 'darkfins': the fins are dark, not trim-coloured (the bank on Ramanauskaja Slabada)
       const fb = feats.has('finbays') && bayWs;   // 'finbays': one deep fin on every bay line, so the fins frame the glazed bays (City Executive Committee)
       for (const ed of edges){ if (!ed.facing || ed.L < 10) continue; const nF = fb ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/2.2);
         const ucF = [...feats].find(f => f.startsWith('undercroft')), f0 = ucF ? +(ucF.split(':')[1]) || fl : (fb ? .9 : fl);   // over an undercroft the fins start on its band

@@ -25,3 +25,14 @@ Revalucyjnaja (2026)
 
 Internacyjanalnaja (2026, at -945,-429): No. 13 a long cream-beige front of 3 to 4 floors; opposite it a pink-red brick house behind firs.
 Zybickaja: the panorama point opened inside a bar; not seen yet.
+
+Street-level comparison, 18 December 2026
+- Method: the map is rendered from the exact point, direction and field of view of each panorama (life.py "eye" shots: 95.4 degrees
+  wide, eye 2.6 m above ground, the orbit control's floor lifted) and set beside it. 90 panoramas, sheets in the chat.
+- Fixed from it: heights of Muzychny 1/2, Herzen 12, Zybickaja 8, the guard booth, Miasnikova 5, Kalektarnaja 4, Nemiga 12A and 30,
+  the Herzen/Muzychny corner, the carriage wing; white churches on Freedom Square that were yellow; Nemiga 5 in three blocks; mansard
+  roofs on Nemiga 3, Revalucyjnaja 6 and 17, Zybickaja 2, 4, 6 and the corner house, the Herzen/Muzychny corner.
+- Renderer: checked colours are no longer pushed to paint strength (olive stayed olive, cream stopped turning yellow); checked plaster
+  is drawn smooth ('smooth'), without the block joints the naive look gives half the houses.
+- Still off: the coloured glass in windows (the naive look's style), balcony positions, arched windows, shopfronts, dormers drawn by
+  the generic rule rather than where they are.

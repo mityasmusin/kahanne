@@ -792,7 +792,7 @@ function buildBuildings(){
     const info = { pi, ranges:[], pitched: ri>=0, wc, rc, eave, cls, wc2, focus, surv: surv || SURV_PI.has(pi) };   // every part of a surveyed building keeps its checked colour
     const feats = (featStr || '').split(',');
     curCls = CLS[cls] || 0;
-    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0);
+    curFlags = (feats.includes('brick') ? 1 : 0) + (feats.includes('rustic') ? 2 : 0) + (feats.includes('redstripes') ? 8 : 0) + (feats.includes('whitebands') || feats.includes('bluebands') ? 16 : 0) + (feats.includes('ochreframes') ? 32 : 0) + (feats.includes('creamtop') ? 64 : 0) + (feats.includes('shopsplit') ? 128 : 0) + (feats.includes('spandrels') ? 256 : 0) + (feats.includes('smooth') ? 512 : 0);
     // ground-floor height, shopfront mode (0 none, 1 square, 2 arched, -1 = default), arched top floor, surveyed
     curExt = [gh ? gh + Math.max(mh,0) : 0, surv ? (shop||0) : ((focus && (cls==='S'||cls==='H')) ? 1 : 0), tarch ? 1 : 0, surv ? 1 : 0];
     if (wc2 && bt){ const c2 = new THREE.Color(wc2); curExt2 = [c2.r, c2.g, c2.b, bt + Math.max(mh,0)]; } else curExt2 = [0,0,0,0];
@@ -934,7 +934,7 @@ function patchFacade(mat){
       .replace('#include <color_fragment>', `#include <color_fragment>
       float bid = floor(vAux.y + .5), kind = floor(vAux.x + .5);
       float cls = floor(vSty.x + .5), flg = floor(vSty.y + .5);
-      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.);
+      float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.), fSmooth = mod(floor(flg/512.), 2.);
       if (kind > .5) {
         float h = vFac.y, top = vFac.z, flr = vFac.w;
         if (vExt2.w > .1 && h < vExt2.w && uTwo > .5) diffuseColor.rgb = vExt2.rgb * (uNight > .5 ? .45 : 1.);   // stone base storeys
@@ -948,7 +948,7 @@ function patchFacade(mat){
         float joint = max(1.-smoothstep(0., mw.x*1.2+.03, min(mf.x, 1.-mf.x)), 1.-smoothstep(0., mw.y*1.2+.05, min(mf.y, 1.-mf.y)));
         float mfade = clamp(1. - max(mw.x, mw.y)*3., 0., 1.);
         float masonry = fBrick > .5 ? .2 : uPaint*.13*(1. - uToon);
-        float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick);          // naive look: about half the houses show pale block joints
+        float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick) * (1. - fSmooth);   // naive look: about half the houses show pale block joints ('smooth': plaster checked on a panorama shows none)
         float gH = vExt.x > .1 ? vExt.x : flr;
         if (fRustic > .5 && h < gH && cls < 3.5) masonry = max(masonry, .28);
         diffuseColor.rgb *= 1. - masonry*joint*mfade;
@@ -1666,11 +1666,21 @@ function buildingColours(info, S, mode, hgt){
   if (S.cartoon){
     // naive look: checked colours keep their hue but are pushed to the strength of paint; the rest draw on the painter's palette
     const r = hashI(info.pi + 1), tw = cssColor(info.wc), tr = cssColor(info.rc);
-    const strong = (c, k, smax, lmin, lmax, roof) => { const h = {}; c.getHSL(h);
+    // pale walls stay pale: the boost grows with how colourful the checked colour really is (its chroma, max - min), so white and
+    // off-white plaster keep their lightness instead of turning cream, and cream does not turn yellow (Nemiga, 18 December 2026)
+    const strong = (c, k, smax, lmin, lmax, roof) => { const h = {}; c.getHSL(h); const o = c.clone();
       if (h.s < .09) return roof ? c.setHSL(.58, .2, Math.min(h.l, .46)) : c.setHSL(h.h, h.s, Math.min(Math.max(h.l, .5), .88));   // greys: slate for roofs, left alone for walls
-      return c.setHSL(h.h, Math.min(smax, h.s*k + .1), Math.min(Math.max(h.l*.95, lmin), lmax)); };
-    const wall = tw ? strong(tw, 1.45, .62, .58, .78) : new THREE.Color(p.rel ? 0xf2ead8 : NAIVE_WALLS[Math.floor(r*NAIVE_WALLS.length)]);
-    const roof = tr ? strong(tr, 1.3, .6, .3, .55, true) : new THREE.Color(info.pitched ? NAIVE_ROOFS[Math.floor(hashI(info.pi+7)*NAIVE_ROOFS.length)] : NAIVE_FLAT[Math.floor(hashI(info.pi+5)*NAIVE_FLAT.length)]);
+      c.setHSL(h.h, Math.min(smax, h.s*k + .1), Math.min(Math.max(h.l*.95, lmin), lmax));
+      if (roof) return c;
+      const chroma = Math.max(o.r, o.g, o.b) - Math.min(o.r, o.g, o.b), t = Math.min(1, Math.max(0, (chroma - .05)/.14));
+      if (t < 1){ const p = o.clone(); const ph = {}; p.getHSL(ph); p.setHSL(ph.h, Math.min(ph.s, .45), Math.min(ph.l, .93)); c.lerp(p, 1 - t); }
+      return c; };
+    // a colour checked against a street photo (surveyed) is shown close to what was checked: only a light lift, so olive stays olive,
+    // cream stays cream and brick stays dark (Nemiga street-level comparison, 18 December 2026); unchecked colours get the painter's push
+    const gentle = (c) => { const h = {}; c.getHSL(h); c.setHSL(h.h, Math.min(.5, h.s*.92), Math.min(Math.max(h.l, .36), .94)); c.b = Math.min(1, c.b*1.1 + .008); return c; };   // the warm sun takes blue out of walls: give a little back
+    const wall = tw ? (info.surv ? gentle(tw) : strong(tw, 1.45, .62, .58, .78)) : new THREE.Color(p.rel ? 0xf2ead8 : NAIVE_WALLS[Math.floor(r*NAIVE_WALLS.length)]);
+    const roofG = (c) => { const h = {}; c.getHSL(h); if (h.s < .09) return c.setHSL(.58, .18, Math.min(h.l, .5)); return c.setHSL(h.h, Math.min(.58, h.s*1.05), Math.min(Math.max(h.l, .22), .6)); };   // checked roofs: dark brown stays brown
+    const roof = tr ? (info.surv ? roofG(tr) : strong(tr, 1.3, .6, .3, .55, true)) : new THREE.Color(info.pitched ? NAIVE_ROOFS[Math.floor(hashI(info.pi+7)*NAIVE_ROOFS.length)] : NAIVE_FLAT[Math.floor(hashI(info.pi+5)*NAIVE_FLAT.length)]);
     return [wall, roof];
   }
   if (S.paint){
@@ -2130,7 +2140,7 @@ async function load(){
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
   controls.addEventListener('change', syncHash);
-  window.MinskMap = { get walk(){ return walk; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  window.MinskMap = { get walk(){ return walk; }, get bInfo(){ return bInfo; }, get bMesh(){ return bMesh; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
     setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
