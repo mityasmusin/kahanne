@@ -86,7 +86,22 @@ def nemiga3(D):
     for r, wall in zip([r for r in B if 'nem3sec' in (r[11] or '')], ['#efe8d6', '#f6f6f4', '#efe8d6', '#efe2a8', '#f6f6f4']):
         r[5] = wall; r[21] = 1                                                                # the houses keep their own colours when the script runs again
 
-def mansard(ring, h=3.2, d=1.3):
+def hipped(ring, pitch=35):
+    """A hipped roof over any footprint: every wall slopes in at the same pitch up to a small flat top, the inset as deep as the
+    footprint allows (the mitred offset of mansard(), taken as far in as it stays valid). Irregular old houses whose outline is too
+    ragged for one gable get this (19 December 2026). None when even a shallow inset fails."""
+    from shapely.geometry import Polygon
+    P = Polygon([(ring[i], ring[i + 1]) for i in range(0, len(ring), 2)])
+    w = P.minimum_rotated_rectangle; c = list(w.exterior.coords)
+    short = min(math.dist(c[0], c[1]), math.dist(c[1], c[2]))
+    d = short*.46
+    while d > .8:
+        m = mansard(ring, h=round(d*math.tan(math.radians(pitch)), 2), d=d, minfrac=.02)
+        if m: return m
+        d *= .85
+    return None
+
+def mansard(ring, h=3.2, d=1.3, minfrac=.25):
     """A mansard roof over any simple footprint (heights from the eave): a steep lower slope rising h metres while it steps d metres in
     from every wall, then a low top. The inset outline is the mitred offset of the walls; None when the footprint is too small or too
     ragged for that, and the caller keeps the old roof."""
@@ -107,7 +122,7 @@ def mansard(ring, h=3.2, d=1.3):
         if k > 3*d: return None
         Q.append((b[0] + m[0]*k, b[1] + m[1]*k))
     po, pi = Polygon(P), Polygon(Q)
-    if not pi.is_valid or pi.area < .25*po.area or not po.buffer(.01).contains(pi): return None
+    if not pi.is_valid or pi.area < minfrac*po.area or not po.buffer(.01).contains(pi): return None
     V = []
     for x, y in P: V += [round(x, 2), round(y, 2), 0]
     for x, y in Q: V += [round(x, 2), round(y, 2), h]
@@ -388,7 +403,7 @@ WIN = [
     ('w53037722@-1159.5/-251', dict(wall='#e8dfc8', cls='R', rows=2)),                   # Nemiga 3, the long back wall on the lane: cream, with round-headed windows under the white roof truss
     ('w25387271', dict(wall='#69615b', base='#a89490', bt=3.4)),                         # Nemiga 3A: dark grey-brown frame of open galleries over a pinkish ground floor, not cream
     ('w486927912', dict(wall='#eadfb2', base='#d8a27f', bt=3.4, cls='S')),             # the house over the gateway behind Freedom Square 15: pale yellow with white pilasters, peach below
-    ('w25387289', dict(wall='#ead9a0', rc='#9a3a32', cls='V')),                        # Revalucyjnaja 6V: pale yellow (its red tiled roof is too wide and broken for one gable)
+    ('w25387289', dict(wall='#ead9a0', rc='#9a3a32', cls='V', roof='hip')),            # Revalucyjnaja 6V: pale yellow under a hipped red tiled roof (its outline is too broken for one gable)
     ('w25387324', dict(wall='#d9c6a8', base='#6e5650', bt=7.0, cls='K')),             # Freedom Square 17, the office block: beige stone with ribbon windows over red-brown granite, not white
     ('w754479924', dict(wall='#d9c6a8', base='#6e5650', bt=7.0, cls='K')),            # its lower wing: the same stone, not orange
     ('w482601237', dict(wall='#e2c27f', cls='S', add='pilasters')),                    # Revalucyjnaja 3: ochre yellow with white pilasters and a columned porch, not grey white
@@ -447,6 +462,11 @@ WIN = [
     ('w25387563', dict(cls='S', wall='#d4b384', base='#5a3c36')),                       # Karla Marksa 3: ochre tan over a dark red granite ground floor
     ('w25387604', dict(base='#d8c2a6')),                                                # Karla Marksa 2 (Sviardlova 7): a peach-tan rusticated ground floor under the white
     ('w25387542', dict(drop='pilasters')),                                              # Karla Marksa 1: its pilasters are the same yellow as the wall, not white stripes
+    # --- storey check over 211 older panoramas, 19 December 2026 ---
+    ('w25327686', dict(wall='#dcc0a6', shop=0, nobase=1)),                              # Lenina 28, the Supreme Court: pinkish beige, four storeys over plain ground floor windows, no shopfronts
+    ('w25387432', dict(cls='S')),                                                       # Kamsamolskaja 22-24, the Weisbrem house: two storeys with white surrounds, not orange hoods
+    ('w25327528@-762/-153', dict(roof='hip')),                                      # Muzychny 1/2, the white wing: its terracotta tiles on a hipped roof, not a flat top
+    ('w347338491@-908/-47', dict(roof='hip')),                                     # the low house of the Zybitskaja 25 church yard: a green hipped roof like its neighbours
 ]
 
 def street_edges(D, r):
@@ -503,6 +523,12 @@ def windows(D):
                     if m in D['roofs']: r[7] = D['roofs'].index(m)
                     else: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
                     if 'mans' not in (r[11] or ''): r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['mans'])
+            if w.get('roof') == 'hip' and 'hip' not in (r[11] or '').split(','):    # a hipped roof all round, for outlines too ragged for one gable
+                m = hipped(r[0][0])
+                if m:
+                    if m in D['roofs']: r[7] = D['roofs'].index(m)
+                    else: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
+                    r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['hip'])
             if w.get('roof') == 'gable' and 'wgab' not in (r[11] or ''):    # a pitched roof where OpenStreetMap gives the house a flat top
                 v = r[0][0]; mr = Polygon([(v[i], v[i + 1]) for i in range(0, len(v), 2)]).minimum_rotated_rectangle
                 D['roofs'].append(gable([round(q, 2) for p in list(mr.exterior.coords)[:4] for q in p])); r[7] = len(D['roofs']) - 1

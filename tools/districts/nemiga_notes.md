@@ -119,3 +119,14 @@ down 30 % darker and 20 % greyer (red tiles, hue under .025, are left alone), an
 quarter of their saturation before they reach the shader. The hand-darkened values were put back to the photo
 colours (Zybitskaja 4 and 6 roofs, Lenina 3, the Kristall corner, Nemiga 5, Karla Marksa 33), and the renders match
 the hand-tuned ones, so new entries can now be written straight from the photos.
+
+## Storey check and hipped roofs (19 December 2026)
+
+- Storey counts were compared on 211 older panoramas (Muzychny, Internacyjanalnaja, Lenina, Kamsamolskaja, Kirava,
+  Nemiga and the square), photo beside the map from the same point. They agree almost everywhere; corrected were
+  Lenina 28 (four plain storeys, no shopfronts, pinkish beige) and the Weisbrem house on Kamsamolskaja (white surrounds).
+  The height mistakes of the last run (Freedom Square 7 and 11, Rakauskaja 12, the pavilions at the foot of Zybitskaja)
+  came from OpenStreetMap levels; Karla Marksa 31 and 25 were also short by a storey.
+- New roof='hip' in the WIN table: hipped() lays an even-pitched roof (35 degrees) over any outline, inset as deep as
+  the footprint allows, for old houses too ragged for one gable. Used on Revalucyjnaja 6V, the white wing of
+  Muzychny 1/2 and the low house of the Zybitskaja 25 church yard.
