@@ -1293,7 +1293,10 @@ export function buildDetails(ctx){
       // plinth to the cornice in the wall colour and hiding the painted windows there; r = with horizontal rustication grooves
       // (Palace of Culture of Veterans, review of 19 December 2026)
       for (const [pt, w0, k0] of all('endpier')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, y0 = z0 + .9, y1 = eave - .75;
-        B.begin(0, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .14), s.u, s.n, W, y1 - y0, .28); B.end();
+        // on a two-tone house (base storeys in their own colour up to bt) the pier takes both colours, split where the wall's are (20 December 2026)
+        const ySp = wc2 && bt ? Math.min(y1, Math.max(y0, bt + Math.max(mh,0))) : y0;
+        if (ySp > y0){ B.begin(14, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .14), s.u, s.n, W, ySp - y0, .28); B.end(); }
+        if (y1 > ySp){ B.begin(0, bi, id); B.box(P(s.c.x, s.c.y, ySp).addScaledVector(s.n, .14), s.u, s.n, W, y1 - ySp, .28); B.end(); }
         if ((k0 || '').includes('r')){ B.begin(2, bi, id); for (let yy = y0 + .62; yy < y1 - .3; yy += .62) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .29), s.u, s.n, W, .07, .02); B.end(); } }
       // 'blankwall@x/y:W:A[:R[:d]]' = the nearest wall is blank over a stretch W metres wide from floor A up to the cornice, standing a
       // little forward and rising R metres above the eaves under its own cornice; d = a diamond lattice in relief on it
@@ -1910,6 +1913,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
     else if (role === 12) c.set(0x5c423d);                                                          // dark red granite plinth
+    else if (role === 14){ const inf = bInfo[bi]; c.copy(inf && inf.wc2 ? colourOf({ ...inf, wc: inf.wc2 })[0] : w); }   // the base storeys' own colour on a two-tone house (wall colour when there is none)
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
     if (S.night && role !== 5) c.multiplyScalar(.45);
     for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b);
