@@ -1196,19 +1196,26 @@ export function buildDetails(ctx){
           B.pediment(pc, s.u, s.n, pw, ph, .7); B.end();
           B.begin(6, bi, id); B.disc(Pt(mx, eave + .3 + ph*.36, .83), s.u, s.n, Math.min(.7, ph*.24), 16); }   // its oculus, glazed
         B.end(); }
-      // 'oriel@x/y:W:D:A-B[:l]' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
+      // 'oriel@x/y:W:D:A-B[:l|g]' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
       // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
       // (Valadarskaha 15, night review of 17 December 2026); when B is the top floor the bay rises through the cornice under its own cap
       for (const [pt, w0, d0, rng, o0] of all('oriel')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 4.5, D2 = Math.min(+d0 || 1.2, W/3), [fa, fb] = (rng || '2-4').split('-').map(Number), y0 = flY(fa - 1), y1 = fb >= floors ? eave + .5 : Math.min(flY(fb), eave - .75);   // a bay up to the top floor breaks through the cornice
         // l = the top floor of the bay is an open loggia: a recess in shade behind two free-standing columns at the front corners, under the cap (Kisialiova 11, review of 19 December 2026)
         const openTop = (o0 || '').includes('l') && fb > fa, yL = openTop ? flY(fb - 1) : y1;
+        // g = a glazed bay: the faces are glass in white frames with a band at every floor, as on modern glass bows (Kisialiova 17, review of 19 December 2026)
+        const glazed = (o0 || '').includes('g');
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         const pts = [[-W/2, 0], [-W/2 + D2, D2], [W/2 - D2, D2], [W/2, 0]];
-        B.begin(0, bi, id);
+        B.begin(glazed ? 6 : 0, bi, id);
         for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate();
           B.quad(Q(a, y0, da), Q(b2, y0, db), Q(b2, yL, db), Q(a, yL, da), nn); }
         B.end();
+        if (glazed){ B.begin(1, bi, id);
+          for (let f = fa; f <= fb; f++){ const yf = flY(f - 1); if (yf > yL - .3) break;
+            for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate(), o = nn.clone().multiplyScalar(.03);
+              B.quad(Q(a, yf, da).add(o), Q(b2, yf, db).add(o), Q(b2, yf + .9, db).add(o), Q(a, yf + .9, da).add(o), nn); } }
+          B.end(); }
         if (openTop){ recess(Q(0, yL + .15, .04), s.u, s.n, W - .4, y1 - yL - .3, bi, id);
           B.begin(1, bi, id); for (const [a, da] of [pts[1], pts[2]]) B.cylinder(Q(a, yL + .2, da - .1), .2, y1 - yL - .25, 10, .17);
             const e = .25, P4 = [[-W/2 - e, 0], [-W/2 + D2, D2 + e], [W/2 - D2, D2 + e], [W/2 + e, 0]];   // the floor slab of the loggia, its edge in trim
@@ -1224,7 +1231,7 @@ export function buildDetails(ctx){
           B.quad(Q(-W/2 - e, yy, 0), Q(-W/2 + D2, yy, D2 + e), Q(W/2 - D2, yy, D2 + e), Q(W/2 + e, yy, 0), new THREE.Vector3(0, -1, 0)); }
         for (const [a, da] of pts) B.box(Q(a, y0, da + .02), s.u, s.n, .3, yL - y0, .12);   // light corner strips, so the bay reads against the wall
         B.end();
-        for (let f = fa; f <= (openTop ? fb - 1 : fb); f++){ const yf = flY(f - 1), fh = (f < floors ? flY(f) : eave - .75) - yf, wy = yf + fh*.24, wh = Math.min(2.0, fh*.52);
+        for (let f = fa; f <= (glazed ? fa - 1 : openTop ? fb - 1 : fb); f++){ const yf = flY(f - 1), fh = (f < floors ? flY(f) : eave - .75) - yf, wy = yf + fh*.24, wh = Math.min(2.0, fh*.52);
           frameWin(Q(0, wy, D2 + .02), s.u, s.n, Math.min(1.4, (W - 2*D2)*.55), wh, bi, id);
           for (const sg of [-1, 1]){ const su = s.u.clone().multiplyScalar(-sg).addScaledVector(s.n, 1).normalize(), sn = s.u.clone().multiplyScalar(sg).addScaledVector(s.n, 1).normalize().multiplyScalar(1);
             const fc = Q(sg*(W/2 - D2/2), wy, D2/2).addScaledVector(sn, .02); frameWin(fc, su.clone().multiplyScalar(sg), sn, Math.min(.8, D2*1.41*.55), wh, bi, id); } } }
