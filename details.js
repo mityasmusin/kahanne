@@ -1321,7 +1321,7 @@ export function buildDetails(ctx){
         for (let k=0;k<nd;k++){ const sx = (k + .5 - nd/2)*W/nd; B.begin(10, bi, id); B.box(Q(sx, .6, .11), s.u, s.n, 1.7, 2.6, .03); B.end();
           B.begin(6, bi, id); B.box(Q(sx, 3.3, .12), s.u, s.n, 1.7, .5, .02); for (const dx of [-.42, .42]) B.box(Q(sx + dx, 1.4, .13), s.u, s.n, .6, 1.2, .02); B.end(); }
         B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
-      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s or B (a heavy stone balcony)
+      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony) or D (a deep slab with a dark railing; Dc with a canopy)
       //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
       for (const [pt, f0, w0, k0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
         inst.balcony.push([s.c.x, s.c.y, yB, s.u, s.n, W, bi]);
@@ -1329,6 +1329,14 @@ export function buildDetails(ctx){
           balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yB + .12, .85, bi]);
           B.begin(1, bi, id); B.box(P(s.c.x, s.c.y, yB + .95).addScaledVector(s.n, .55), s.u, s.n, W + .1, .1, .95);
             for (const sx of [-W/2, W/2]) B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.u, sx).addScaledVector(s.n, .55), s.u, s.n, .14, .9, .85); B.end(); }
+        else if (k0 && k0[0] === 'D'){   // D: a deep slab balcony with a dark metal railing that reads from the street; Dc = with a flat canopy over it (Yanki Kupaly 23, review of 19 December 2026)
+          const Dp = 1.3, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+          B.begin(2, bi, id); B.box(Q(0, -.22, Dp/2), s.u, s.n, W + .2, .24, Dp);
+            if (k0.includes('c')) B.box(Q(0, fl - .25, Dp/2), s.u, s.n, W + .4, .14, Dp + .15); B.end();
+          B.begin(4, bi, id); B.box(Q(0, .95, Dp - .05), s.u, s.n, W + .1, .06, .06);
+            for (const sx of [-W/2, W/2]) B.box(Q(sx, .95, Dp/2), s.u, s.n, .06, .06, Dp);
+            const nB = Math.max(4, Math.round(W/.22)); for (let k=0; k<=nB; k++) B.box(Q(-W/2 + k*W/nB, .02, Dp - .05), s.u, s.n, .035, .93, .035);
+            for (let k=0; k<=4; k++) for (const sx of [-W/2, W/2]) B.box(Q(sx, .02, k*(Dp - .05)/4), s.u, s.n, .035, .93, .035); B.end(); }
         else if (k0 === 'B'){   // B: a heavy stone balcony, a thick slab on the wall with a row of white balusters and a top rail (Kamunistychnaya 18, review of 19 December 2026)
           const Dp = 1.15, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
           B.begin(1, bi, id); B.box(Q(0, -.3, Dp/2), s.u, s.n, W + .3, .32, Dp); B.box(Q(0, .92, Dp - .1), s.u, s.n, W + .2, .16, .26);
