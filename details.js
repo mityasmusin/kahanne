@@ -684,6 +684,11 @@ export function buildDetails(ctx){
           inst.awning.push([c2.x, c2.y, Math.min((gh || fl) - .2, 3.4), ed.u, ed.n, bayW*.85, awC, bi]);   // the house index stays last (the time machine reads it there)
         }
       }
+      // 'awnfloors:F+F[:m]' = awnings over every window of upper floors F as well; m = not on the main front (Yanki Kupaly 25, review of 19 December 2026)
+      const awfTok = [...feats].find(f => f.startsWith('awnfloors:'));
+      if (awfTok && feats.has('awnings') && ed.L > 12 && !(awfTok.split(':')[2] === 'm' && ed === mainEd)){ const awTok = [...feats].find(f => f.startsWith('awn:')), awC = awTok ? parseInt(awTok.slice(4), 16) : 0x1f5a3c;
+        for (const F of awfTok.slice(10).split(':')[0].split('+').map(Number)){ if (!(F >= 2 && F <= floors)) continue; const yA = (F < floors ? flY(F) : eave - .75) - .45;
+          for (let k=0;k<cnt;k++){ const c2 = at((k+.5)*bayW); inst.awning.push([c2.x, c2.y, yA, ed.u, ed.n, Math.min(bayW*.8, 2.2), awC, bi]); } } }
     }
 
     /* --- porticos and colonnades on the main facing edge --- */
@@ -1298,6 +1303,15 @@ export function buildDetails(ctx){
               if (yb - ya < .3) continue; const a1 = Z(sxAt(ya), ya), b1 = Z(sxAt(yb), yb), off = s.u.clone().multiplyScalar(.07);
               B.quad(a1.clone().sub(off), a1.clone().add(off), b1.clone().add(off), b1.clone().sub(off), s.n.clone()); } }
         B.end(); }
+      // 'glassbay@x/y:W[:A]' = a tall glazed bay W metres wide on the nearest wall from floor A (default 2) to just under the eaves,
+      // between dark metal fins under a dark band, as on modern office fronts (Yanki Kupaly 25, review of 19 December 2026)
+      for (const [pt, w0, a0] of all('glassbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 4, y0 = flY(Math.max(1, +a0 || 2) - 1) + .3, y1 = eave - 1.3, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(6, bi, id); B.box(Q(0, y0, .14), s.u, s.n, W, y1 - y0, .04); B.end();
+        B.begin(5, bi, id); const nv = Math.max(1, Math.round(W/1.5)); for (let k=1;k<nv;k++) B.box(Q(-W/2 + k*W/nv, y0, .17), s.u, s.n, .07, y1 - y0, .03);
+          for (let yy = y0 + fl; yy < y1 - .5; yy += fl) B.box(Q(0, yy, .17), s.u, s.n, W, .08, .03); B.end();
+        B.begin(4, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .18), y0 - .2, .25), s.u, s.n, .36, y1 - y0 + .7, .5);
+          B.box(Q(0, y1, .25), s.u, s.n, W + .72, .5, .5); B.end(); }
       // 'steps@x/y:W[:H]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point
       for (const [pt, w0, h0] of all('steps')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 10, H = +h0 || .9, N = Math.max(2, Math.round(H/.16));
         B.begin(2, bi, id); for (let i=0;i<N;i++) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, .1 + (N - i - .5)*.36), s.u, s.n, W, (i + 1)*H/N, .36); B.end(); }
