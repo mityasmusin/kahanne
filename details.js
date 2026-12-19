@@ -1352,8 +1352,10 @@ export function buildDetails(ctx){
         B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
       // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony) or D (a deep slab with a dark railing; Dc with a canopy)
       //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
-      for (const [pt, f0, w0, k0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
+      //   a fifth value 'd' puts a glazed balcony door in the wall behind it, from the slab to the window head (Chycherina 14, review of 20 December 2026)
+      for (const [pt, f0, w0, k0, d0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
         inst.balcony.push([s.c.x, s.c.y, yB, s.u, s.n, W, bi]);
+        if (d0 === 'd') frameWin(P(s.c.x, s.c.y, yB + .12).addScaledVector(s.n, .05), s.u, s.n, Math.min(1.1, W*.45), Math.min(2.4, fl - .75), bi, id);
         if (k0 === 'b'){ const e0 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, -W/2).addScaledVector(s.n, .95), e1 = P(s.c.x, s.c.y, 0).addScaledVector(s.u, W/2).addScaledVector(s.n, .95);
           balRuns.push([e0.x, -e0.z, e1.x, -e1.z, yB + .12, .85, bi]);
           B.begin(1, bi, id); B.box(P(s.c.x, s.c.y, yB + .95).addScaledVector(s.n, .55), s.u, s.n, W + .1, .1, .95);
