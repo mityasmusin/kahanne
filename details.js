@@ -894,12 +894,13 @@ export function buildDetails(ctx){
         passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
-      // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows
-      for (const [pt, w0, d0, h0] of all('upper')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0, Dp = +d0, Hh = +h0, back = -(Dp/2 + 1.6);
+      // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows;
+      // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026)
+      for (const [pt, w0, d0, h0, k0] of all('upper')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0, Dp = +d0, Hh = +h0, blank = (k0 || '').includes('b'), back = (k0 || '').includes('f') ? -(Dp/2) + .05 : -(Dp/2 + 1.6);
         const c0 = P(s.c.x, s.c.y, eave - .3).addScaledVector(s.n, back);
         B.begin(0, bi, id); B.box(c0, s.u, s.n, W, Hh + .3, Dp); B.end();
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, Hh + .3, 0)), s.u, s.n, W + .7, .45, Dp + .7); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)), s.u, s.n, W + .3, .25, Dp + .3); B.end();
-        const nw = Math.max(1, Math.floor(W/3)), rows = Math.max(1, Math.floor(Hh/3.3));
+        const nw = blank ? 0 : Math.max(1, Math.floor(W/3)), rows = Math.max(1, Math.floor(Hh/3.3));
         B.begin(6, bi, id);
         for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++) B.box(c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.3 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2 + .02), s.u, s.n, 1.2, Math.min(1.8, Hh/rows - 1.3), .04);
         B.end();
@@ -1265,6 +1266,25 @@ export function buildDetails(ctx){
       for (const [pt, w0, k0] of all('endpier')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, y0 = z0 + .9, y1 = eave - .75;
         B.begin(0, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .14), s.u, s.n, W, y1 - y0, .28); B.end();
         if ((k0 || '').includes('r')){ B.begin(2, bi, id); for (let yy = y0 + .62; yy < y1 - .3; yy += .62) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .29), s.u, s.n, W, .07, .02); B.end(); } }
+      // 'blankwall@x/y:W:A[:R[:d]]' = the nearest wall is blank over a stretch W metres wide from floor A up to the cornice, standing a
+      // little forward and rising R metres above the eaves under its own cornice; d = a diamond lattice in relief on it
+      // (Belteleradio, review of 19 December 2026)
+      for (const [pt, w0, a0, r0, k0] of all('blankwall')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 12, A = Math.max(1, +a0 || 2), R = +r0 || 0, y0 = flY(A - 1) + .15, y1 = eave + R, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(0, bi, id); B.box(Q(0, y0, -1.2), s.u, s.n, W, y1 - y0, 2.6); B.end();
+        B.begin(1, bi, id); B.box(Q(0, y1, -1.1), s.u, s.n, W + .6, .45, 2.8); B.box(Q(0, y0 - .3, .05), s.u, s.n, W + .3, .4, .3);
+          if (R > 0) B.box(Q(0, eave - .75, .05), s.u, s.n, W + .3, .5, .3);
+          if ((k0 || '').includes('d')){ const step = 1.6, hgt = y1 - y0 - .6, n0 = s.n.clone().multiplyScalar(.12), Z = (sx, yy) => Q(sx, y0 + .3 + yy, .11);
+            for (const dir of [1, -1]) for (let c = -W/2 - hgt; c < W/2; c += step){
+              // a thin strip along the line sx = c + dir*yy (clipped to the panel)
+              let ya = 0, yb = hgt; const sxAt = yy => dir > 0 ? c + yy : c + hgt - yy;
+              ya = Math.max(ya, dir > 0 ? -W/2 - c : c + hgt - W/2); yb = Math.min(yb, dir > 0 ? W/2 - c : c + hgt + W/2);
+              if (yb - ya < .3) continue; const a1 = Z(sxAt(ya), ya), b1 = Z(sxAt(yb), yb), off = s.u.clone().multiplyScalar(.07);
+              B.quad(a1.clone().sub(off), a1.clone().add(off), b1.clone().add(off), b1.clone().sub(off), s.n.clone()); } }
+        B.end(); }
+      // 'steps@x/y:W[:H]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point
+      for (const [pt, w0, h0] of all('steps')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 10, H = +h0 || .9, N = Math.max(2, Math.round(H/.16));
+        B.begin(2, bi, id); for (let i=0;i<N;i++) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, .1 + (N - i - .5)*.36), s.u, s.n, W, (i + 1)*H/N, .36); B.end(); }
       // 'shopfront@x/y:W[:D[:H]]' = a glazed shop front W metres long standing D metres out (default 1.6) from the nearest wall,
       // H metres high (default 4), with glazing bars and a deep fascia band over it in the shop-glass colour (Valadarskaha 16)
       for (const [pt, w0, d0, h0] of all('shopfront')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Dp = +d0 || 1.6, Hs = +h0 || 4;
