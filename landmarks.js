@@ -1,7 +1,7 @@
 /* Signature buildings modelled by hand from street panoramas instead of from OpenStreetMap outlines:
    the Belarusian State Circus, the Yanka Kupala National Theatre, the Red Church (Saints Simon and Helena),
-   the Palace of Culture of the Trade Unions,
-   and the portico and corner tower of the building at Independence Avenue 17.
+   the Palace of Culture of the Trade Unions, the portico and corner tower of the building at Independence Avenue 17,
+   and in the Upper Town the Cathedral of Saints Peter and Paul, the Town Hall and the former Church of the Holy Spirit.
    Each model is built in its own frame: +Z points out of the main front, +X to the right as seen from the front, Y up. */
 import * as THREE from 'three';
 
@@ -268,6 +268,338 @@ function church(){
   B.cyl(8.6, 8.6, 10.5, 0, -2.5, az, BR, 24, false, Math.PI/2, Math.PI);
   { const g = new THREE.CylinderGeometry(5.2, 8.9, 2.6, 24, 1, false, Math.PI/2, Math.PI); g.translate(0, 8 + 1.3, az); B.add(g, TILE); }
   for (let a = 105; a <= 255; a += 25){ const t = a*D2R; B.win(8.62*Math.sin(t), 2.4, az + 8.62*Math.cos(t), .9, 2.8, t, W); B.win(5.12*Math.sin(t), 10.6, az + 5.12*Math.cos(t), .7, 2.4, t, W); }
+  return { g:B.geometry() };
+}
+
+/* ---------------- shared pieces for the Upper Town models ---------------- */
+// a polygon (points [x, z] in plan) extruded from y0 to y1
+function prism(B, pts, y0, y1, c){
+  const s = new THREE.Shape(); pts.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z));
+  const g = new THREE.ExtrudeGeometry(s, { depth:y1 - y0, bevelEnabled:false }); g.rotateX(-Math.PI/2); g.translate(0, y0, 0); return B.add(g, c);
+}
+// faces given as lists of [x, y, z] corners (triangles or convex quads), flat shaded
+function faces(B, F, c){
+  const p = [];
+  for (const f of F) for (let i=1;i+1<f.length;i++) p.push(...f[0], ...f[i], ...f[i+1]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return B.add(g, c);
+}
+// a roof falling from one apex point to every edge of a polygon eave (a polygonal apse roof, a helm)
+function tent(B, pts, y, apex, c){ const F = []; for (let i=0;i<pts.length;i++){ const a = pts[i], b = pts[(i + 1) % pts.length]; F.push([[b[0], y, b[1]], [a[0], y, a[1]], apex]); } return faces(B, F, c); }
+// a four-sided bell or ogee helmet: profile of half-widths a over heights y, on a square base
+function helm(B, prof, x, y, z, c){
+  const g0 = new THREE.LatheGeometry(prof.map(([a, h]) => new THREE.Vector2(a*Math.SQRT2, h)), 4, Math.PI/4), g = g0.toNonIndexed();
+  g.deleteAttribute('normal'); g.deleteAttribute('uv'); g.computeVertexNormals(); g.translate(x, y, z); return B.add(g, c);
+}
+// a pointed (lancet) window: frame, glass and a mullion, on a wall facing ry
+function lancet(B, x, y, z, w, h, ry, o={}){
+  const fc = o.frame ?? 0xf3efe2, gc = o.glass ?? 0x3e4c5c, ah = w*.85;
+  const mk = (ww, hh, aa, d, col, dz) => { const s = new THREE.Shape(); s.moveTo(-ww/2, 0); s.lineTo(ww/2, 0); s.lineTo(ww/2, hh);
+    s.quadraticCurveTo(ww/2, hh + aa*.62, 0, hh + aa); s.quadraticCurveTo(-ww/2, hh + aa*.62, -ww/2, hh); s.lineTo(-ww/2, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth:d, bevelEnabled:false, curveSegments:6 }); g.translate(0, 0, dz - d/2); return B.put(g, x, y, z, ry, col); };
+  mk(w + .36, h, ah + .22, .16, fc, 0); mk(w, h, ah, .26, gc, 0);
+  B.box(.1, h + ah*.7, .32, x, y, z, fc, ry);
+  if (o.bars){ for (const k of [.33, .66]){ const g = new THREE.BoxGeometry(w, .08, .32); g.translate(0, h*k, 0); B.put(g, x, y, z, ry, fc); } }
+}
+// a clock face for the towers
+function clockFace(r, x, y, z, ry){
+  return canvasPlane(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#2b2a28'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill();
+    c.fillStyle = '#f4f1e6'; c.beginPath(); c.arc(64, 64, 55, 0, 7); c.fill(); c.fillStyle = '#2b2a28';
+    for (let i=0;i<12;i++){ const a = i*Math.PI/6; c.save(); c.translate(64, 64); c.rotate(a); c.fillRect(-2, -52, 4, i % 3 ? 8 : 13); c.restore(); }
+    c.lineCap = 'round'; c.strokeStyle = '#2b2a28'; c.lineWidth = 5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64 - 22, 64 - 18); c.stroke();
+    c.lineWidth = 3.5; c.beginPath(); c.moveTo(64, 64); c.lineTo(64 + 30, 64 - 26); c.stroke(); }, 2*r, 2*r, x, y, z, ry, { cut:true });
+}
+
+/* ---------------- Cathedral of Saints Peter and Paul, Rakauskaja 4 (1612, rebuilt) ----------------
+   The oldest church in Minsk. Pale yellow walls with white pilasters and cornices. The front has two square towers with
+   arched belfries under green four-sided bell helmets and gilt crosses, and a pediment between them over the portal and
+   a tall arched window; behind it the tall nave under a red roof with pairs of arched windows over the lower side aisles,
+   whose grey lean-to roofs carry small eyebrow dormers; at the east end a polygonal apse with tall arched windows under a
+   grey roof, the nave gable with a round window above it. Built from street panoramas of 2023 and 2026 taken from the gate,
+   from across Nemiga street and from the east; the heights are read off them (aisles 9.5 m, nave 17.5 m to the cornice
+   and 23 m to the ridge, crosses 31.5 m). Frame: +Z out of the front (west-south-west), +X to the south. */
+const PPCH = { id:'w25387312', o:[-1199.56, -157.23], f:[-.96943, -.24537] };
+function ppChurch(){
+  const B = new Builder(), WALL = 0xeee3b9, TR = 0xf7f3e6, RED = 0x704139, GREY = 0x4c4f52, CAP = 0x454d49, GOLD = 0xd9b24c,
+        GL = 0x55697d, DARK = 0x2f2e32, DOOR = 0x5a3e2c, BASE = 0xd2c8ae;
+  const W = { frame:TR, glass:GL, arch:true, edge:.16 }, EV = 17.5, RIDGE = 23.2, AE = 9.5, AT = 12.8;
+  const nw = 5.5, aw = 9.25, z0 = -6.7, z1 = -31.6, bays = [-10.3, -15.6, -20.9, -26.2];
+  const cross = (x, y, z, s=1, ry=0) => { B.box(.14*s, 1.9*s, .14*s, x, y, z, GOLD, ry); B.box(1.0*s, .13*s, .13*s, x, y + 1.25*s, z, GOLD, ry); B.box(.6*s, .12*s, .12*s, x, y + 1.62*s, z, GOLD, ry); };
+  B.blk(-aw - .2, aw + .2, z1 - .2, z0 + .3, -2.5, .45, BASE); B.blk(-10.8, 10.8, z0, .2, -2.5, .45, BASE);
+  // ---- nave
+  B.blk(-nw, nw, z1, z0, 0, EV, WALL);
+  for (const s of [-1, 1]) B.blk(s*nw, s*(nw + .35), z1 - .3, z0, EV - .5, EV, TR);
+  B.gable(2*nw + 1.0, RIDGE - EV, z0 - z1 + .35, 0, EV - .05, (z0 + z1)/2 - .17, RED);
+  for (const s of [-1, 1]){ const ry = s*Math.PI/2, x = s*(nw + .02);
+    for (const z of [-7.7, -13.0, -18.3, -23.6, -28.9]) B.box(.7, EV - AT, .22, x, AT, z, TR, ry);
+    for (const zc of bays) for (const dz of [-.75, .75]) B.win(x, 13.6, zc + dz, 1.0, 2.3, ry, W); }
+  // east gable of the nave: wall triangle with a round window, a cross on top
+  B.gable(2*nw + .2, RIDGE - EV - .35, .25, 0, EV, z1 - .45, WALL); B.gable(2*nw + 1.0, .3, .5, 0, EV - .3, z1 - .4, TR);
+  B.disc(.85, .25, 0, 19.7, z1 - .6, Math.PI, TR); B.disc(.62, .3, 0, 19.7, z1 - .62, Math.PI, GL);
+  cross(0, RIDGE - .1, z1 - .4, .8);
+  // ---- side aisles under grey lean-to roofs with eyebrow dormers
+  for (const s of [-1, 1]){ const ry = s*Math.PI/2, x0 = s*nw, x1 = s*aw;
+    B.blk(x0, x1, z1, z0, 0, AE, WALL); B.blk(x1, x1 + s*.3, z1 - .2, z0, AE - .45, AE, TR);
+    const d = aw - nw + .45, sl = (AT - AE)/(aw - nw);
+    B.shed(z0 - z1 + .4, sl*d, d, x0, AT - sl*d, (z0 + z1)/2, GREY, ry);
+    B.blk(x1, x0, z1 - .2, z1, AE, AE + .01, GREY);
+    { const g = new THREE.BufferGeometry(), e = z1 - .2, xa = x0, xb = x1 + s*.45;   // hipped end of the lean-to at the apse
+      g.setAttribute('position', new THREE.Float32BufferAttribute([xa, AT, z1, xb, AT - sl*d, e, xa, AT - sl*d + .01, e], 3)); g.computeVertexNormals(); B.add(g, GREY); }
+    for (const z of [-7.0, -13.0, -18.3, -23.6, -29.0, -31.3]) B.box(.7, AE - .45, .22, s*(aw + .02), 0, z, TR, ry);
+    for (const zc of bays.slice(0, 3)) B.win(s*(aw + .02), 3.5, zc, 3.0, 2.6, ry, { ...W, edge:.3 });          // one wide round-headed window a bay, white surround
+    B.win(s*(aw + .02), 3.2, bays[3], .8, 3.8, ry, W);
+    for (const zc of bays.slice(0, 3)){ const xd = s*(nw + 1.9), yd = AT - sl*1.9;
+      B.box(.9, .75, 1.3, xd, yd - .2, zc, GREY, ry); B.win(s*(nw + 2.36), yd - .05, zc, .7, .25, ry, { frame:TR, glass:DARK, arch:true, edge:.1 }); } }
+  // ---- polygonal apse with tall arched windows under a grey roof
+  const AP = 14.0, ap = [[-5.5, z1], [-5.5, z1 - 2.4], [-3.0, z1 - 6.0], [3.0, z1 - 6.0], [5.5, z1 - 2.4], [5.5, z1]];
+  prism(B, ap, -2.5, AP, WALL); prism(B, ap.map(([x, z]) => [x*1.06, z1 + (z - z1)*1.06]), AP - .5, AP, TR);
+  const apo = ap.map(([x, z]) => [x*1.1, z1 + (z - z1)*1.1 - (z === z1 ? 0 : .05)]);
+  tent(B, apo.slice(0, -1).concat([[apo[5][0], z1]]), AP, [0, EV + .2, z1], GREY);
+  for (let i=1;i<5;i++){ const [xa, za] = ap[i-1], [xb, zb] = ap[i], mx = (xa + xb)/2, mz = (za + zb)/2, ry = Math.atan2(-(zb - za), xb - xa) + Math.PI;
+    if (i === 1 || i === 4) continue;
+    B.win(mx + .02*Math.sin(ry), 4.8, mz + .02*Math.cos(ry), i === 2 || i === 3 ? 1.25 : 1, 5.2, ry, W); }
+  B.win(0, 4.8, z1 - 6.02, 1.3, 5.4, Math.PI, W);
+  for (const [x, z] of ap.slice(1, -1)) B.box(.55, AP - .5, .55, x, 0, z, TR);
+  for (const s of [-1, 1]) B.win(s*5.52, 6.2, z1 - 1.2, .8, 3.6, s*Math.PI/2, W);
+  // ---- the front between the towers: the west wall of the nave with its pediment stands back between the towers, which come
+  // forward 4 m; a low porch with an arched portal under a lean-to roof fills the recess (panoramas from the gate, 2023)
+  const fx = 6.4, fz = z0 - .02;
+  B.blk(-fx, fx, z0 - .3, z0 + .3, 0, EV, WALL);
+  B.blk(-fx - .1, fx + .1, z0 - .2, z0 + .5, EV - .5, EV, TR);
+  B.gable(2*fx + .9, RIDGE - EV + .5, .3, 0, EV - .15, z0 + .45, TR); B.gable(2*fx - .3, RIDGE - EV - .25, .3, 0, EV + .05, z0 + .62, WALL);
+  cross(0, RIDGE + .35, z0 + .45, .85);
+  B.disc(.75, .2, 0, 19.6, z0 + .82, 0, TR); B.disc(.52, .25, 0, 19.6, z0 + .84, 0, GL);
+  for (const x of [-fx + .35, -2.6, 2.6, fx - .35]) B.box(.75, EV - .5, .24, x, 0, z0 + .32, TR);
+  B.win(0, 7.0, z0 + .34, 1.8, 4.4, 0, W); B.win(0, 12.6, z0 + .34, 1.1, 2.4, 0, W);
+  for (const s of [-1, 1]) B.win(s*4.5, 11.6, z0 + .34, .8, 2.4, 0, W);
+  // the porch
+  const PH = 4.6;
+  B.blk(-fx, fx, z0, 0, 0, PH, WALL); B.blk(-fx - .05, fx + .05, -.3, .15, PH - .35, PH, TR);
+  B.shed(2*fx, 1.6, -z0 + .45, 0, PH, z0, 0x6a3d36);
+  B.win(0, .3, .04, 2.0, 2.9, 0, { frame:TR, glass:DOOR, arch:true, edge:.32 });
+  for (const x of [-fx + .3, -2.1, 2.1, fx - .3]) B.box(.6, PH - .35, .2, x, 0, .04, TR);
+  for (const s of [-1, 1]) B.win(s*4.3, 1.5, .04, .9, 1.8, 0, W);
+  // ---- the two towers
+  for (const s of [-1, 1]){ const tx0 = s*fx, tx1 = s*10.6, tz0 = -6.7, tz1 = -2.5, cx = (tx0 + tx1)/2, cz = (tz0 + tz1)/2, hs = 2.1, T1 = 18.0, T2 = 24.3;
+    B.blk(tx0, tx1, tz0, tz1, 0, T1, WALL);
+    B.blk(cx - hs - .25, cx + hs + .25, cz - hs - .25, cz + hs + .25, T1 - .45, T1 + .1, TR); B.blk(cx - hs - .12, cx + hs + .12, cz - hs - .12, cz + hs + .12, AE - .3, AE + .05, TR);
+    B.blk(cx - hs + .1, cx + hs - .1, cz - hs + .1, cz + hs - .1, T1, T2, WALL);
+    B.blk(cx - hs - .2, cx + hs + .2, cz - hs - .2, cz + hs + .2, T2 - .35, T2 + .15, TR);
+    for (const [px, pz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]){ B.box(.55, T1 - .45, .55, cx + px*(hs - .2), 0, cz + pz*(hs - .2), TR); B.box(.5, T2 - T1 - .35, .5, cx + px*(hs - .25), T1, cz + pz*(hs - .25), TR); }
+    for (let k=0;k<4;k++){ const ry = k*Math.PI/2, nx = Math.sin(ry), nz = Math.cos(ry), outer = nx === s || nz > .5, back = nz < -.5;
+      const at = (f, y, w, h, o) => B.win(cx + nx*f, y, cz + nz*f, w, h, ry, o);
+      if (nz > .5){ at(hs + .02, 2.8, .9, 2.4, W); }
+      if (outer || back) at(hs + .02, 10.6, .85, 2.1, W);
+      if (nx !== -s){ B.disc(.78, .2, cx + nx*(hs + .05), 15.6, cz + nz*(hs + .05), ry, TR); B.disc(.6, .24, cx + nx*(hs + .06), 15.6, cz + nz*(hs + .06), ry, GL);
+        const q = new THREE.BoxGeometry(1.0, .16, .3); B.put(q, cx + nx*(hs + .12), 15.52, cz + nz*(hs + .12), ry, TR); const q2 = new THREE.BoxGeometry(.16, 1.0, .3); q2.translate(0, -.42, 0); B.put(q2, cx + nx*(hs + .12), 16.0, cz + nz*(hs + .12), ry, TR); }
+      at(hs - .08, 19.2, 1.15, 3.0, { frame:TR, glass:DARK, arch:true, edge:.2 }); }
+    // green bell helmet, ball, spike and cross
+    helm(B, [[2.35, 0], [2.4, .18], [2.3, .55], [2.05, 1.0], [1.66, 1.5], [1.18, 2.0], [.76, 2.42], [.48, 2.78], [.34, 3.05], [.3, 3.3], [.0, 3.31]], cx, T2 + .15, cz, CAP);
+    { const g = new THREE.SphereGeometry(.34, 10, 8); g.translate(cx, T2 + 3.75, cz); B.add(g, CAP); }
+    B.cyl(.14, .03, 1.5, cx, T2 + 3.9, cz, CAP, 6); cross(cx, T2 + 5.0, cz, .78); }
+  return { g:B.geometry() };
+}
+
+/* ---------------- The Town Hall, Freedom Square 2A (rebuilt 2004 in its look of the 1830s) ----------------
+   A white two-storey block under a low grey-green hipped roof, with a wing to the square in the middle of the north side.
+   Porticos of four giant Ionic columns with a balustraded balcony between them stand on both ends and on the wing; their
+   roofs are the green hips of the main roof. Over the junction of block and wing rises the square white tower: a broad
+   base ringed by a balustrade, a shaft with an arched window, a narrower clock stage with four dials, a low dark cap and a
+   tall needle with a vane. A one-storey annex with arched windows runs along the south side. Rebuilt from panoramas of
+   2023 and 2026 taken from all sides (portico cornice 10.5 m, roof 13.4 m, balustrade 14 m, clock stage 21.6 to 26.8 m,
+   needle 33.5 m). Frame: +Z out of the wing (north-north-west, to the square), +X to the west end. */
+const HALL = { id:'w25387231', o:[-893.7, -278.8], f:[-.4338, .9011] };
+function townHall(){
+  const B = new Builder(), WH = 0xf3f1ea, WH2 = 0xe7e4da, ROOF = 0x7d9181, DK = 0x5c6063, GL = 0x46586a, DOOR = 0x5c3f2d, BASE = 0xcfc9bc;
+  const L = 19.35, D = 5.2, EV = 10.5, F1 = .7, PD = 3.6, ax0 = -9.6, ax1 = 10.7, az1 = 12.75, extra = [];
+  const W = { frame:WH, glass:GL, edge:.17 };
+  // base and podium steps
+  B.blk(-L - PD - .6, L + PD + .6, -D - .3, D + .3, -2.5, F1, BASE); B.blk(ax0 - .3, ax1 + .3, D, az1 + PD + .6, -2.5, F1, BASE);
+  for (const s of [-1, 1]) for (let i=0;i<3;i++) B.blk(s*(L + PD + .6), s*(L + PD + .6 + .4*(i + 1)), -D + .4*i, D - .4*i, -2.5, F1 - .23*(i + 1), BASE);
+  // walls with a dentilled cornice
+  B.blk(-L, L, -D, D, F1, EV, WH); B.blk(ax0, ax1, D - .1, az1, F1, EV, WH);
+  B.blk(-L - .4, L + .4, -D - .4, D + .4, EV - .6, EV, WH2); B.blk(ax0 - .4, ax1 + .4, D, az1 + .4, EV - .6, EV, WH2);
+  B.blk(-L - .05, L + .05, -D - .05, D + .05, F1, F1 + .5, WH2); B.blk(-L - .05, L + .05, -D - .05, D + .05, 5.15, 5.4, WH2);
+  // roofs: one low hip over the block and its end porticos, a hip over the wing, a hipped end over the wing's portico
+  B.hip(2*(L + PD) + .5, 2*D + .8, 2.9, 0, EV, 0, ROOF);
+  B.hip(ax1 - ax0 + .8, az1 - D + .8, 2.2, (ax0 + ax1)/2, EV, (D + az1)/2 + .2, ROOF);
+  // the portico on the wing carries its own pediment: a gable roof running out from the wing to a white tympanum
+  { const cx = .8, w = 12.4, z0 = D + 2.5, z1 = az1 + PD + .35, h = 2.8;
+    B.gable(w, h, z1 - z0, cx, EV, (z0 + z1)/2, ROOF); B.gable(w + .1, h + .15, .2, cx, EV - .08, z1 + .02, WH2); B.gable(w - 1.0, h - .5, .2, cx, EV + .12, z1 + .08, WH);
+    B.disc(.55, .2, cx, EV + 1.05, z1 + .2, 0, WH2); }
+  // chimneys on the long slopes
+  for (const [x, z] of [[-9, -3.2], [9, -3.2], [-13.5, 2.6], [13.5, 2.6]]){ B.box(.9, 2.6, .9, x, EV + .8, z, WH); B.box(1.15, .25, 1.15, x, EV + 3.4, z, WH2); }
+  // windows: two floors all round, with small cornices over them; doors in the porticos
+  const win2 = (x, z, ry, door) => { const nx = Math.sin(ry), nz = Math.cos(ry), px = Math.cos(ry), pz = -Math.sin(ry);
+    if (door) B.win(x, F1, z, 1.6, 3.2, ry, { frame:WH2, glass:DOOR, edge:.22 }); else B.win(x, F1 + 1.3, z, 1.3, 2.5, ry, W);
+    B.win(x, 6.0, z, 1.3, 2.6, ry, W); B.box(1.9, .18, .35, x + nx*.1, 8.75, z + nz*.1, WH2, ry); B.box(1.9, .18, .35, x + nx*.1, door ? F1 + 3.5 : 4.0, z + nz*.1, WH2, ry); };
+  for (let k=0;k<12;k++){ const x = -17.6 + 3.2*k; if (Math.abs(x) > 15.5 || true) win2(x, -D - .02, Math.PI, false); if (x < ax0 - .8 || x > ax1 + .8) win2(x, D + .02, 0, false); }
+  for (const x of [-6.4, -3.2, 4.8, 8.0]) win2(x, az1 + .02, 0, false); win2(.8, az1 + .02, 0, true);
+  for (const z of [7.4, 10.6]){ win2(ax0 - .02, z, -Math.PI/2, false); win2(ax1 + .02, z, Math.PI/2, false); }
+  for (const s of [-1, 1]){ const ry = -s*Math.PI/2; for (const z of [-3.1, 3.1]) win2(s*(L + .02), z, ry, false); win2(s*(L + .02), 0, ry, true); }
+  // the porticos: four giant Ionic columns, a balcony with balustrade between them, an entablature under the hipped roof end
+  const column = (x, z) => { B.box(1.75, .45, 1.75, x, F1, z, WH2); B.cyl(.8, .68, 7.85, x, F1 + .45, z, 0xfbfaf5, 24); B.cyl(.5, .62, .35, x, F1 + 8.3, z, WH, 12);
+    B.box(1.5, .3, 1.05, x, F1 + 8.55, z, WH); for (const s of [-1, 1]){ const g = new THREE.CylinderGeometry(.24, .24, 1.0, 10); g.rotateX(Math.PI/2); g.translate(x + s*.62, F1 + 8.55, z); B.add(g, WH); } };
+  const portico = (cx, cz, along, outward, w) => { // along: unit vector of the row of columns; outward: unit normal; w: width
+    const [ax, az] = along, [ox, oz] = outward, cxs = [-1.5, -.5, .5, 1.5].map(k => k*w/4.15);
+    for (const u of cxs) column(cx + ax*u + ox*(PD - .75), cz + az*u + oz*(PD - .75));
+    const ry = Math.atan2(ox, oz), ex0 = cx - ax*(w/2 + .2), ez0 = cz - az*(w/2 + .2), ex1 = cx + ax*(w/2 + .2), ez1 = cz + az*(w/2 + .2);
+    // entablature: architrave, frieze and cornice
+    { const g = new THREE.BoxGeometry(w + .4, 1.25, PD + .2); g.translate(0, 9.25 + .625, (PD + .2)/2 - .1); B.put(g, cx, 0, cz, ry, WH);
+      const g2 = new THREE.BoxGeometry(w + .9, .3, PD + .6); g2.translate(0, EV - .15, (PD + .6)/2 - .1); B.put(g2, cx, 0, cz, ry, WH2); }
+    for (let i=0;i<Math.round(w/.55);i++){ const u = -w/2 + .3 + i*.55; B.box(.22, .22, .2, cx + ax*u + ox*(PD + .2), 9.95, cz + az*u + oz*(PD + .2), WH2, ry); }
+    // the wall behind the columns lies in the porch's shade: a slightly darker panel makes the columns read as free-standing
+    { const g = new THREE.BoxGeometry(w - .5, 9.25 - F1, .03); g.translate(0, F1 + (9.25 - F1)/2, .015); B.put(g, cx, 0, cz, ry, 0xcbc6ba);
+      const c = new THREE.BoxGeometry(w + .2, .05, PD + .1); c.translate(0, 9.22, (PD + .1)/2 - .05); B.put(c, cx, 0, cz, ry, 0xcfcabe); }
+    // balcony slab and balustrade
+    { const g = new THREE.BoxGeometry(w - .6, .3, PD - .5); g.translate(0, 5.1, (PD - .5)/2); B.put(g, cx, 0, cz, ry, WH2); }
+    B.balustrade(cx + ax*(w/2 - .5) + ox*(PD - 1.15), cz + az*(w/2 - .5) + oz*(PD - 1.15), cx - ax*(w/2 - .5) + ox*(PD - 1.15), cz - az*(w/2 - .5) + oz*(PD - 1.15), 5.4, WH, 1.0);
+    for (const s of [-1, 1]) B.balustrade(cx + s*ax*(w/2 - .5) + ox*.1, cz + s*az*(w/2 - .5) + oz*.1, cx + s*ax*(w/2 - .5) + ox*(PD - 1.15), cz + s*az*(w/2 - .5) + oz*(PD - 1.15), 5.4, WH, 1.0);
+    // podium steps in front
+    for (let i=0;i<3;i++){ const g = new THREE.BoxGeometry(w - 1 - i*.0, F1 - .22*i, .45); g.translate(0, (F1 - .22*i)/2 - .02, PD + .15 + .45*i); B.put(g, cx, 0, cz, ry, BASE); }
+  };
+  portico(L, 0, [0, 1], [1, 0], 2*D); portico(-L, 0, [0, -1], [-1, 0], 2*D); portico(.8, az1, [1, 0], [0, 1], 11.4);
+  // ---- the tower over the junction of block and wing
+  const tz = D + .1, b0 = 7.4, T0 = 14.0, s1 = 5.0, T1 = 19.4, s2 = 4.6, T2 = 23.6;
+  B.box(b0, T0 - EV + .6, b0, 0, EV - .6, tz, WH); B.box(b0 + .5, .4, b0 + .5, 0, T0 - .4, tz, WH2);
+  { const e = b0/2 + .05; B.balustrade(-e, tz - e, e, tz - e, T0, WH, .95); B.balustrade(e, tz - e, e, tz + e, T0, WH, .95); B.balustrade(e, tz + e, -e, tz + e, T0, WH, .95); B.balustrade(-e, tz + e, -e, tz - e, T0, WH, .95); }
+  B.box(s1, T1 - T0, s1, 0, T0, tz, WH); B.box(s1 + .7, .55, s1 + .7, 0, T1 - .45, tz, WH2); B.box(s1 + .3, .25, s1 + .3, 0, T0 + 2.2, tz, WH2);
+  B.box(s2, T2 - T1, s2, 0, T1, tz, WH); B.box(s2 + .8, .55, s2 + .8, 0, T2 - .2, tz, WH2);
+  for (const [px, pz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]){ B.box(.6, T1 - T0 - .5, .6, px*(s1/2 - .2), T0, tz + pz*(s1/2 - .2), WH2); B.box(.55, T2 - T1 - .2, .55, px*(s2/2 - .2), T1, tz + pz*(s2/2 - .2), WH2); }
+  for (let k=0;k<4;k++){ const ry = k*Math.PI/2, nx = Math.sin(ry), nz = Math.cos(ry);
+    B.win(nx*(b0/2 + .02), EV + .6, tz + nz*(b0/2 + .02), 1.0, 1.4, ry, W);
+    B.win(nx*(s1/2 + .02), T0 + 1.2, tz + nz*(s1/2 + .02), 1.5, 2.8, ry, { ...W, arch:true, edge:.25 });
+    B.disc(1.15, .2, nx*(s2/2 + .04), T1 + 2.1, tz + nz*(s2/2 + .04), ry, WH2);
+    extra.push(clockFace(.95, nx*(s2/2 + .16), T1 + 2.1, tz + nz*(s2/2 + .16), ry)); }
+  // low dark cap, ball and needle with a vane
+  B.cyl(2.75, 2.75, .3, 0, T2 + .3, tz, DK, 24);
+  { const g = new THREE.LatheGeometry([[2.62, 0], [2.6, .45], [2.45, 1.0], [2.1, 1.6], [1.55, 2.15], [.9, 2.55], [.0, 2.75]].map(([r, h]) => new THREE.Vector2(r, h)), 24); g.translate(0, T2 + .6, tz); B.add(g, DK); }
+  B.cyl(.48, .48, .85, 0, T2 + 3.2, tz, DK, 10); B.cyl(.6, .6, .12, 0, T2 + 4.05, tz, DK, 10);
+  for (let i=0;i<6;i++){ const t = (i + .5)*Math.PI/3; B.box(.2, .45, .06, .49*Math.sin(t), T2 + 3.4, tz + .49*Math.cos(t), 0x2a2d30, t); }
+  B.cone(.5, .55, 0, T2 + 4.17, tz, DK, 10); { const g = new THREE.SphereGeometry(.22, 10, 8); g.translate(0, T2 + 4.85, tz); B.add(g, 0xb79a4a); }
+  B.cyl(.09, .03, 3.9, 0, T2 + 5.0, tz, DK, 6); B.box(.06, .5, 1.1, 0, T2 + 7.9, tz + .45, DK);
+  // ---- the one-storey annex along the south side
+  const an = [[-13.7, -D], [-9.0, -11.8], [9.7, -11.8], [14.0, -D]], AH = F1 + 4.1;
+  prism(B, an, -2.5, AH, WH); prism(B, [[-14.0, -D], [-9.15, -12.1], [9.85, -12.1], [14.3, -D]], AH - .4, AH, WH2); prism(B, [[-13.2, -D], [-8.8, -11.3], [9.5, -11.3], [13.5, -D]], AH, AH + .45, WH2);
+  for (let x = -7.6; x <= 8.5; x += 3.2) B.win(x, F1 + 1.0, -11.82, 1.3, 2.2, Math.PI, { ...W, arch:true });
+  for (const s of [-1, 1]){ const [xa, za] = s < 0 ? an[0] : an[3], [xb, zb] = s < 0 ? an[1] : an[2], ry = Math.atan2(-(zb - za), xb - xa) + (s < 0 ? 0 : Math.PI);
+    B.win((xa + xb)/2, F1 + .2, (za + zb)/2, 1.5, 2.9, ry - Math.PI/2*s + (s < 0 ? Math.PI : 0), { frame:WH2, glass:DOOR, arch:true, edge:.2 }); }
+  return { g:B.geometry(), extra };
+}
+
+/* ---------------- The former Church of the Holy Spirit, Freedom Square 23A (now the Upper Town concert hall) ----------------
+   A tall white hall church under a steep red tiled roof, with four tall pointed windows down each side and a polygonal apse
+   at the east end with pointed windows under its own red roof. To the square it turns a baroque front: pilasters and a
+   portal below the cornice, over it a stepped gable of three tiers with curved shoulders, green copper on the ledges, small
+   windows on the axis and a curved crown. The low annexes beside it stay with the map. Rebuilt from panoramas of 2023 and
+   2026 from the square, Herzena and Engelsa streets (cornice 14.5 m, ridge 25 m, gable crown 27 m). Frame: +Z out of the
+   front (west-south-west, to the square), +X to the south. */
+const HSPIRIT = { id:'w156144834', o:[-857.8, -225.25], f:[-.82838, -.56017], parts:[228, 229, 967, 968, 969, 970, 973, 974, 975, 976] };
+function holySpirit(){
+  const B = new Builder(), WH = 0xf2f0ea, WH2 = 0xe5e2da, RED = 0x85524b, GRN = 0x5f9479, GL = 0x3f4d5e, DOOR = 0x5a3e2c, BASE = 0xc8c2b6;
+  const hw = 9.0, L = 29.5, EV = 14.5, RG = 25.0;
+  B.blk(-hw - .2, hw + .2, -L - .2, .2, -2.5, .4, BASE);
+  B.blk(-hw, hw, -L, 0, 0, EV, WH);
+  for (const s of [-1, 1]) B.blk(s*hw, s*(hw + .45), -L - .3, .1, EV - .6, EV, WH2);
+  B.gable(2*hw + 1.3, RG - EV + .3, L - .3, 0, EV - .3, -L/2 - .15, RED);
+  // the long sides: four tall pointed windows between shallow pilasters, a plinth band
+  for (const s of [-1, 1]){ const ry = s*Math.PI/2, x = s*(hw + .02);
+    for (const z of [-2.2, -9.0, -15.4, -21.8, -28.0]) B.box(1.0, EV - .6, .25, x, .4, z, WH2, ry);
+    for (const z of [-5.6, -12.2, -18.6, -24.9]) lancet(B, x, 6.6, z, 1.9, 4.7, ry, { frame:WH2, glass:GL, bars:true });
+    B.box(L, .6, .3, x, .4, -L/2, WH2, ry); }
+  // east gable over the apse roof, with a small chimney at the top
+  B.gable(2*hw + .4, RG - EV - .2, .3, 0, EV - .05, -L - .05, WH); B.box(.9, 1.6, .9, 0, RG - .4, -L + .2, WH);
+  // the apse: five sides with pointed windows, cornice, red polygonal roof
+  const AE = 13.6, ap = [[-7.5, -L], [-6.9, -L - 3.1], [-3.1, -L - 7.1], [3.1, -L - 7.1], [6.9, -L - 3.1], [7.5, -L]];
+  prism(B, ap, -2.5, AE, WH); prism(B, ap.map(([x, z]) => [x*1.05, -L + (z + L)*1.07]), AE - .5, AE, WH2);
+  tent(B, ap.map(([x, z]) => [x*1.1, -L + (z + L)*1.12]), AE, [0, 21.2, -L - .2], RED);
+  for (let i=1;i<5;i++){ const [xa, za] = ap[i-1], [xb, zb] = ap[i], ry = Math.atan2(-(zb - za), xb - xa) + Math.PI, mx = (xa + xb)/2 + .03*Math.sin(ry), mz = (za + zb)/2 + .03*Math.cos(ry);
+    if (i === 2 || i === 4 || i === 3) lancet(B, mx, 6.6, mz, i === 3 ? 1.5 : 1.6, 4.5, ry, { frame:WH2, glass:GL, bars:true }); }
+  for (const [x, z] of ap.slice(1, -1)) B.box(.6, AE - .5, .6, x, 0, z, WH2);
+  // the entrance pavilion in the corner of the front and the annex: dark grey with a glazed front (the pavilion itself is the map's)
+  B.blk(12.5, 19.0, -3.5, -.2, -.5, 5.7, 0x45484b); B.blk(12.4, 19.1, -3.6, -.1, 5.45, 5.75, 0x3c3f42);
+  B.box(5.6, 4.3, .12, 15.75, .3, -.14, 0x2d3640); B.box(.25, 4.8, .2, 13.0, .2, -.1, 0x3d4044); B.box(.25, 4.8, .2, 18.5, .2, -.1, 0x3d4044);
+  // ---- the front: pilasters, portal, windows, cornice
+  const fz = .02;
+  B.blk(-hw - .35, hw + .35, -.5, .65, EV - .85, EV + .2, WH2); B.blk(-hw - .1, hw + .1, -.4, .3, 7.0, 7.4, WH2); B.blk(-hw - .1, hw + .1, -.4, .3, 0, .8, WH2);
+  for (const x of [-hw + .5, -5.2, -2.1, 2.1, 5.2, hw - .5]) B.box(.95, EV - .7, .45, x, 0, .1, WH2);
+  B.win(0, .8, .36, 2.4, 4.0, 0, { frame:WH2, glass:DOOR, arch:true, edge:.35 }); B.box(3.8, .4, .6, 0, 5.75, .4, WH2);
+  B.win(0, 8.8, fz + .3, 1.8, 3.4, 0, { frame:WH2, glass:GL, arch:true, edge:.25 });
+  for (const s of [-1, 1]){ B.win(s*3.65, 2.0, fz + .3, 1.3, 3.0, 0, { frame:WH2, glass:WH2, arch:true, edge:.2 }); B.win(s*3.65, 8.8, fz + .3, 1.3, 3.0, 0, { frame:WH2, glass:GL, arch:true, edge:.2 });
+    B.win(s*7.1, 2.4, fz + .3, 1.0, 2.6, 0, { frame:WH2, glass:WH2, arch:true, edge:.18 }); B.win(s*7.1, 9.0, fz + .3, 1.0, 2.6, 0, { frame:WH2, glass:WH2, arch:true, edge:.18 }); }
+  // ---- the gable over the front: four broad tiers, each closed by a cornice across its whole width, with scrolled
+  // shoulders capped in green copper at the ends of every tier, pilasters, and a small curved pediment on top
+  const T = [[14.95, 17.6, 7.4, 8.9], [17.95, 20.6, 5.4, 7.3], [20.9, 23.3, 3.6, 5.2], [23.6, 25.6, 2.0, 3.4]];
+  const scroll = (sd, xi, xo, y0, h) => { for (const [col, dy, dx, d, z] of [[GRN, .2, .12, .9, -.65], [WH, 0, 0, 1.0, -.7]]){ const sh = new THREE.Shape();
+      sh.moveTo(sd*xi, y0 + dy); sh.lineTo(sd*(xo + dx), y0 + dy); sh.quadraticCurveTo(sd*(xo + dx), y0 + h + dy, sd*xi, y0 + h + dy); sh.lineTo(sd*xi, y0 + dy);
+      const g = new THREE.ExtrudeGeometry(sh, { depth:d, bevelEnabled:false, curveSegments:8 }); g.translate(0, 0, z); B.add(g, col); } };
+  for (const [y0, y1, hw, so] of T){
+    B.blk(-hw, hw, -.75, .3, y0 - .05, y1, WH);
+    for (const sd of [-1, 1]) scroll(sd, hw - .05, so, y0, (y1 - y0)*.62);
+    B.blk(-hw - .25, hw + .25, -.8, .5, y1, y1 + .32, WH2);
+    for (const sd of [-1, 1]) B.blk(sd*(hw - .15), sd*(hw + .3), -.8, .52, y1 + .32, y1 + .42, GRN);
+    for (const x of hw > 4 ? [-hw + .45, -hw*.42, hw*.42, hw - .45] : [-hw + .4, hw - .4]) B.box(.55, y1 - y0 - .1, .25, x, y0, .4, WH2); }
+  { const sh = new THREE.Shape(); sh.moveTo(-1.6, 0); sh.lineTo(1.6, 0); sh.quadraticCurveTo(1.6, 1.6, 0, 1.62); sh.quadraticCurveTo(-1.6, 1.6, -1.6, 0);
+    const g = new THREE.ExtrudeGeometry(sh, { depth:1.0, bevelEnabled:false, curveSegments:10 }); g.translate(0, 25.92, -.7); B.add(g, WH);
+    const c = new THREE.ExtrudeGeometry(sh, { depth:.9, bevelEnabled:false, curveSegments:10 }); c.scale(1.08, 1.08, 1); c.translate(0, 25.88, -.66); B.add(c, GRN); }
+  B.cyl(.12, .04, 1.1, 0, 27.5, -.2, GRN, 6);
+  // windows on the tiers: a tall one in the middle of the lowest, smaller ones above, blind niches beside them
+  B.win(0, 15.4, .32, 1.0, 1.7, 0, { frame:WH2, glass:GL, arch:true, edge:.15 }); B.win(0, 18.5, .32, .9, 1.6, 0, { frame:WH2, glass:GL, arch:true, edge:.14 });
+  B.disc(.5, .2, 0, 22.1, .34, 0, WH2); B.disc(.36, .24, 0, 22.1, .36, 0, GL);
+  for (const sd of [-1, 1]){ B.win(sd*4.6, 15.5, .32, .8, 1.5, 0, { frame:WH2, glass:WH2, arch:true, edge:.1 }); B.win(sd*2.7, 18.6, .32, .7, 1.4, 0, { frame:WH2, glass:WH2, arch:true, edge:.1 }); }
+  return { g:B.geometry() };
+}
+
+/* ---------------- Hotel Europe, Internacyjanalnaja 28: the corner and the gables ----------------
+   The hotel itself is drawn from the map outline (cream walls, six floors, a dark mansard, red awnings). Drawn here: the
+   rounded corner of Lenina and Internacyjanalnaja with a round balcony on each of floors 2 to 6, a door and two windows behind
+   each, and the curved gables that rise over the cornice: one over the corner, three along Lenina street (the middle one wide,
+   with a segmental top) and the wide one over the projecting bay on Internacyjanalnaja. From panoramas of 2026 from both
+   streets (cornice 22 m, side gables to 28.3 m, the wide ones to 30.7 m). Frame: the map's own axes, origin at the old corner. */
+const EUROPE = { id:'w25327595', o:[-855.6, -377.1], f:[0, -1] };
+function europeDecor(){
+  const B = new Builder(), WALL = 0xece2cd, TR = 0xf8f6f0, GL = 0x46586a, IRON = 0x2c2d30, EV = 22.0, [ox, oy] = EUROPE.o;
+  const L = (x, y) => [x - ox, -(y - oy)];                                     // map point to model x, z
+  const cen = L(-849.9, -377.9), R = 4.0;
+  // round balconies and their doors and windows on the rounded corner (angles in map terms, turned into model x/z)
+  const am = Math.atan2(-377.1 + 377.9, -855.6 + 849.9), at = (a, r) => [cen[0] + r*Math.cos(a), cen[1] - r*Math.sin(a)], ryOf = a => Math.atan2(Math.cos(a), -Math.sin(a));
+  for (let k=0;k<5;k++){ const y = 4.5 + 3.44*k + .05;
+    const s = new THREE.Shape(), N = 16;
+    for (let i=0;i<=N;i++){ const a = am - .62 + 1.24*i/N, [x, z] = at(a, R + 1.25); i ? s.lineTo(x, -z) : s.moveTo(x, -z); }
+    for (let i=N;i>=0;i--){ const a = am - .62 + 1.24*i/N, [x, z] = at(a, R - .2); s.lineTo(x, -z); }
+    const g = new THREE.ExtrudeGeometry(s, { depth:.2, bevelEnabled:false }); g.rotateX(-Math.PI/2); g.translate(0, y, 0); B.add(g, TR);
+    for (let i=0;i<=24;i++){ const a = am - .6 + 1.2*i/24, [x, z] = at(a, R + 1.18); B.box(.05, .95, .05, x, y + .2, z, IRON); }
+    for (let i=0;i<24;i++){ const aa = am - .6 + 1.2*i/24, ab = am - .6 + 1.2*(i + 1)/24, [xa, za] = at(aa, R + 1.18), [xb, zb] = at(ab, R + 1.18);
+      B.box(Math.hypot(xb - xa, zb - za) + .02, .06, .07, (xa + xb)/2, y + 1.12, (za + zb)/2, IRON, Math.atan2(-(zb - za), xb - xa)); }
+    for (const da of [-.5, 0, .5]){ const a = am + da, [x, z] = at(a, R + .03);
+      B.win(x, y + (da ? .85 : .2), z, da ? .95 : 1.15, da ? 1.75 : 2.35, ryOf(a), { frame:TR, glass:GL, edge:.14 }); } }
+  // broad, low gables standing on the cornice in the plane of the wall: segmental tops on the wide ones, round tops on the others
+  const gable = (x, z, ry, w, h, kind) => {
+    const s = new THREE.Shape(), hw = w/2;
+    if (kind === 'wide'){ s.moveTo(-hw, 0); s.lineTo(-hw, h*.5); s.quadraticCurveTo(0, h*1.5, hw, h*.5); s.lineTo(hw, 0); s.lineTo(-hw, 0); }
+    else if (kind === 'low'){ s.moveTo(-hw, 0); s.lineTo(-hw, h*.7); s.quadraticCurveTo(0, h*1.3, hw, h*.7); s.lineTo(hw, 0); s.lineTo(-hw, 0); }
+    else { const ys = h*.42; s.moveTo(-hw, 0); s.lineTo(-hw, ys); s.quadraticCurveTo(-hw, h, 0, h); s.quadraticCurveTo(hw, h, hw, ys); s.lineTo(hw, 0); s.lineTo(-hw, 0); }
+    const g = new THREE.ExtrudeGeometry(s, { depth:.75, bevelEnabled:false, curveSegments:12 }); g.translate(0, 0, -.65); B.put(g, x, EV - .3, z, ry, WALL);
+    const t = new THREE.ExtrudeGeometry(s, { depth:.12, bevelEnabled:false, curveSegments:12 }); t.scale(1.04, 1.05, 1); t.translate(0, -.05, -.72); B.put(t, x, EV - .3, z, ry, TR);
+    const nx = Math.sin(ry), nz = Math.cos(ry), px = Math.cos(ry), pz = -Math.sin(ry), wv = (u, y, ww, hh, o) => B.win(x + px*u + nx*.12, EV + y, z + pz*u + nz*.12, ww, hh, ry, { frame:TR, glass:GL, edge:.14, ...o });
+    const n = Math.max(1, Math.round(w/2.7));
+    for (let i=0;i<n;i++) wv(-w/2 + w*(i + .5)/n, .7, .95, Math.min(1.6, h*.36));
+    if (h > 6){ B.disc(.7, .2, x + nx*.15, EV + h*.7, z + nz*.15, ry, TR); B.disc(.5, .24, x + nx*.17, EV + h*.7, z + nz*.17, ry, GL); }
+    B.box(w + .3, .3, .5, x + nx*.05, EV - .45, z + nz*.05, TR, ry); };
+  // the corner: a low round-topped gable about one storey high
+  { const [x, z] = at(am, R + .05); gable(x, z, ryOf(am), 4.8, 3.8, 'round'); }
+  // Lenina street: from the old corner along the wall to the south-east, facing south-west; the middle gable spans four bays
+  { const d = [.612, -.792], n = [-.792, -.612], ry = Math.atan2(n[0], -n[1]);
+    for (const [t, w, h, k] of [[11.2, 6.2, 5.0, 'round'], [20.6, 11.2, 8.0, 'wide'], [30.0, 6.2, 5.0, 'round']]){ const [x, z] = L(-855.6 + d[0]*t + n[0]*.05, -377.1 + d[1]*t + n[1]*.05); gable(x, z, ry, w, h, k); } }
+  // Internacyjanalnaja: a low, gently curved gable over the projecting bay (the hotel's name board), lower than the corner gable
+  { const n = [-.602, .798], ry = Math.atan2(n[0], -n[1]), [x, z] = L(-849.15 + n[0]*.05, -367.55 + n[1]*.05); gable(x, z, ry, 7.4, 3.0, 'low'); }
+  // the hotel's glass canopy on iron posts over the pavement of Internacyjanalnaja, at the north end of the front
+  { const d = [.799, .601], n = [-.601, .799], ry = Math.atan2(n[0], -n[1]), GRN = 0x2e4537, GLS = 0x9db3bf, t0 = 5.5, t1 = 15.0, out = 5.4, y = 4.7;
+    const at2 = (t, o) => L(-844.1 + d[0]*t + n[0]*o, -368.3 + d[1]*t + n[1]*o), [cx, cz] = at2((t0 + t1)/2, out/2);
+    { const g = new THREE.BoxGeometry(t1 - t0, .12, out); g.rotateX(-.06); g.translate(0, y, 0); B.put(g, cx, 0, cz, ry + Math.PI/2*0, GLS); }
+    { const g = new THREE.BoxGeometry(t1 - t0 + .3, .45, .25); g.translate(0, y - .1, out/2); B.put(g, cx, 0, cz, ry, GRN); }
+    for (const sd of [-1, 1]){ const g = new THREE.BoxGeometry(.2, .45, out); g.translate(sd*(t1 - t0)/2, y - .1, 0); B.put(g, cx, 0, cz, ry, GRN); }
+    for (let i=0;i<=4;i++){ const [px, pz] = at2(t0 + (t1 - t0)*i/4, out - .2); B.cyl(.12, .12, y, px, 0, pz, GRN, 8); B.cyl(.22, .16, .5, px, 0, pz, GRN, 8); }
+    for (let i=1;i<6;i++){ const g = new THREE.BoxGeometry(.08, .1, out); g.translate(-(t1 - t0)/2 + (t1 - t0)*i/6, y + .1, 0); B.put(g, cx, 0, cz, ry, GRN); } }
   return { g:B.geometry() };
 }
 
@@ -577,7 +909,9 @@ export function prepLandmarks(D){
   // the houses that are drawn by hand leave the general list, but their ground plans are kept: on foot they are still walls (walk.js)
   const solid = D.walkAround = [], sift = keep => { D.b = D.b.filter(r => { const k = keep(r); if (!k && (r[2] || 0) < 2.4 && idOf(r) !== 'w155145676') solid.push(r[0][0]); return k; }); };
   sift(r => { const id = idOf(r);
-    if (id === KUPALA.id || id === CHURCH.id || id === PALACE.id || id === GATE.id){ pis[id] = r[3]; return false; }
+    if (id === KUPALA.id || id === CHURCH.id || id === PALACE.id || id === GATE.id || id === PPCH.id || id === HALL.id){ pis[id] = r[3]; return false; }
+    if (id === HSPIRIT.id && r[1] >= 11){ pis[id] = r[3]; return false; }        // the church itself; its low annexes stay
+    if (id === EUROPE.id) pis[id] = r[3];                                     // the hotel stays; its corner and gables are added
     if (id === CIRCUS.id){ pis[id] = r[3]; const [x, y] = cen(r), dx = x - CIRCUS.o[0], dy = y - CIRCUS.o[1], d = Math.hypot(dx, dy), along = dx*cf[0] + dy*cf[1];
       return !(d < 31.5 && along > -14) && !(d < 41 && along > 8); }
     if (id === 'w155145676') return false;                               // a kiosk beside the circus that the data turns into a six-storey block
@@ -645,7 +979,12 @@ export function buildLandmarks(ctx){
   place(postOffice(), POST.o, POST.f, pis[POST.id]);
   place(govHouse(), GOV.o, GOV.f, pis[GOV.id]);
   place(bspuTower(), BSPU.o, BSPU.f, pis[BSPU.id]);
+  place(ppChurch(), PPCH.o, PPCH.f, pis[PPCH.id]);
+  place(townHall(), HALL.o, HALL.f, pis[HALL.id]);
+  place(holySpirit(), HSPIRIT.o, HSPIRIT.f, pis[HSPIRIT.id]);
+  place(europeDecor(), EUROPE.o, EUROPE.f, pis[EUROPE.id]);
   const heights = {}; heights[pis[CIRCUS.id]] = 32; heights[pis[KUPALA.id]] = 24; heights[pis[CHURCH.id]] = 50; heights[pis[PALACE.id]] = 26; heights[pis[GATE.id]] = 20;
+  heights[pis[PPCH.id]] = 32; heights[pis[HALL.id]] = 34; heights[pis[HSPIRIT.id]] = 28;
   return { group, meshes, heights, setPlain(on){ for (const m of meshes){ const c = m.geometry.userData.colors; if (c) m.geometry.setAttribute('color', c[on ? 1 : 0]); } } };
 }
 

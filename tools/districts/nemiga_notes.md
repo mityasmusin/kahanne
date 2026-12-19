@@ -139,3 +139,30 @@ beige concrete canopy over the long Nemiga gallery. Rakauskaja west of Nemiga, S
 Suburb lie outside the detailed area (drawn as haze); taking them in would need a new focus outline, as was done for
 Lenina and Kirava. Not modelled yet: the alternating pastel sections and the white corner rotunda of Nemiga 5 on Nemiga
 street, and the dark arcade under the Nemiga gallery canopy.
+
+## Four Upper Town landmarks redone, checked by a separate reviewer (19 December 2026)
+
+Mitya flagged four buildings: the Peter and Paul cathedral ("doesn't even look like a church"), the Town Hall
+("wrong in many ways"), the former Church of the Holy Spirit on Freedom Square 23A and the Europe hotel. About 60
+panoramas were taken round them (rings of nine views plus close views from the gate, Nemiga, Herzena, Engelsa,
+Lenina and Internacyjanalnaja), heights were read off them, and every change was judged by a separate reviewer agent
+that saw only photo and render side by side. It sent the work back twice; after the third round it judged all four
+close enough (scores 8 to 8.5 of 10).
+
+- Peter and Paul (w25387312): now a hand-built model in landmarks.js (ppChurch). Two towers with belfries under dark
+  green bell helmets and crosses, the pediment wall set back between them behind a low porch (the panoramas from the
+  gate showed the towers coming forward), the tall nave (17.5 m cornice, 23 m ridge) under a dull red roof, lower
+  aisles under slate lean-to roofs with eyebrow dormers and one wide round-headed window a bay, a polygonal apse.
+  The two gate chapels got steep dark pyramid roofs (WIN, roof='hip' with the new pitch field).
+- Town Hall (w25387231): hand-built (townHall). White block under a low grey-green hip, the wing to the square with
+  its own pedimented portico, Ionic porticos with balconies on both ends, the tower with a balustraded base, an arched
+  window, a clock stage, a convex dark dome, a lantern and a needle, the one-storey annex along the south side. The
+  old arcade of blue arches is gone.
+- Holy Spirit (w156144834, the parts over 11 m): hand-built (holySpirit). Steep brick-red roof, four lancet windows
+  each side, a polygonal apse under its own red roof, and the four-tier gable with scrolled shoulders capped in green.
+  The low annex keeps its map outline with plain walls; the entrance pavilion is dark with a glass front.
+- Europe hotel (w25327595): the two domed towers were wrong and are gone. The corner is rounded in the outline
+  (radius 4 m, the mansard and shop edges follow) with five round balconies; broad low gables stand on the cornice
+  (europeDecor: one over the corner, three on Lenina, a low one over the bay on Internacyjanalnaja), the glass canopy on
+  green posts, warm cream walls, a darker cream ground floor, bays of 2.65 m. New features in details.js: 'ironrail'
+  (thin see-through iron railings) and 'balmany' (balconies in every other bay on every floor but the top).

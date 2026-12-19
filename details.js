@@ -127,6 +127,12 @@ const balusterTex = () => canvasTex(64, 64, (x, w, h) => {   // classical balust
   for (const cx of [16, 48]){ x.beginPath(); x.moveTo(cx-6, h-7); x.quadraticCurveTo(cx-13, 38, cx-4, 26); x.quadraticCurveTo(cx-7, 16, cx-5, 9);
     x.lineTo(cx+5, 9); x.quadraticCurveTo(cx+7, 16, cx+4, 26); x.quadraticCurveTo(cx+13, 38, cx+6, h-7); x.closePath(); x.fill(); }
 });
+const ironTex = () => canvasTex(64, 64, (x, w, h) => {      // wrought iron: top and bottom rails, a middle bar, thin uprights
+  x.clearRect(0,0,w,h); x.fillStyle = '#fff';
+  x.fillRect(0,0,w,5); x.fillRect(0,h-5,w,4); x.fillRect(0,36,w,3);
+  for (let cx=2; cx<w; cx+=8) x.fillRect(cx,0,2,h);
+  x.strokeStyle = '#fff'; x.lineWidth = 2; for (const cx of [16, 48]){ x.beginPath(); x.arc(cx, 22, 7, 0, 7); x.stroke(); }
+});
 // awning canvas is neutral and takes each house's colour per instance ('awn:rrggbb' in its features; dark green when none is given)
 const awningTex = () => canvasTex(64, 32, (x, w, h) => {
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
@@ -552,12 +558,14 @@ export function buildDetails(ctx){
           }
         }
       } else if (balc && floors >= 3){
-        const pattern = (k) => cls === 'M' ? (k % 2 === 1) : feats.has('loggias') ? (k % 3 === 1) : (k === Math.floor(cnt/2) || (cnt > 6 && (k === 1 || k === cnt-2)) || (cnt > 12 && k % 5 === 2));
+        // 'balmany' = iron balconies in every other bay on every floor but the top one (the Europe hotel, review of 19 December 2026)
+        const many = feats.has('balmany');
+        const pattern = (k) => many ? (k % 2 === 1) : cls === 'M' ? (k % 2 === 1) : feats.has('loggias') ? (k % 3 === 1) : (k === Math.floor(cnt/2) || (cnt > 6 && (k === 1 || k === cnt-2)) || (cnt > 12 && k % 5 === 2));
         for (let k=0;k<cnt;k++){
           if (!pattern(k)) continue;
           const c2 = at((k+.5)*bayW);
           for (let f=1; f<floors-(cls==='M'?0:1); f++){
-            if (cls !== 'M' && !feats.has('loggias') && !feats.has('balconies_all') && f !== 1 && f !== floors-2) continue;
+            if (cls !== 'M' && !many && !feats.has('loggias') && !feats.has('balconies_all') && f !== 1 && f !== floors-2) continue;
             const y = flY(f);
             if (y > eave - 2) continue;
             const w = Math.min(bayW*.8, 2.6);
@@ -1765,8 +1773,12 @@ export function buildDetails(ctx){
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.slice(0, g.attributes.position.count*2), 2)); return g; })();
   // Stalinist houses on the avenue have stone balustrades on their balconies, light like the facades;
   // a dark wrought-iron texture turned into black stripes and bands when seen from afar
+  // 'ironrail' = thin black wrought-iron railings, about a third solid, instead of the light stone balusters (the Europe hotel, review of 19 December 2026)
+  const ironB = bi => (D.b[bi]?.[11] || '').split(',').includes('ironrail');
   const railM = new THREE.MeshLambertMaterial({ color:0xe6dfd1, map:balusterTex(), alphaTest:.45, side:THREE.DoubleSide });
-  mkInst(railG, railM, inst.rail, ([x,y,z,u,n,w]) => placeAlong(x,y,z,u,n,w,1,1), 'rail');
+  mkInst(railG, railM, inst.rail.filter(it => !ironB(it[6])), ([x,y,z,u,n,w]) => placeAlong(x,y,z,u,n,w,1,1), 'rail');
+  const ironM = new THREE.MeshLambertMaterial({ color:0x2b2c2f, map:ironTex(), alphaTest:.45, side:THREE.DoubleSide });
+  mkInst(railG, ironM, inst.rail.filter(it => ironB(it[6])), ([x,y,z,u,n,w]) => placeAlong(x,y,z,u,n,w,1,1), 'railIron');
   // dormers
   mkInst(dormerGeometry(), ctx.snowy(new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.8 }), .9), inst.dormer, ([x,y,z,rot]) => {
     q.setFromAxisAngle(up, rot); M.compose(P(x,y,z), q, s.set(.72,.72,.72)); return M; }, 'dormer');

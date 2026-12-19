@@ -334,7 +334,11 @@ WIN = [
     ('w25327693', dict(wall='#d7bd85', base='#6e4a42', bt=1.0, cls='M')),
     ('w25327627', dict(wall='#b3ad9f', eave=14.0, rows=2, cls='S')),                      # Lenina 20, the Art Museum: grey stone, two tall storeys behind its portico
     ('w25432653', dict(wall='#d9b3a0', base='#8e4a3a')),                                  # Lenina 16 / Karla Marksa 33: salmon beige over a brown-red shop floor
-    ('w25327595', dict(add='drum@-851.5/-376.5:4.2:6:cupola+drum@-833/-404:3.6:5:cupola')),   # the Europe hotel: domed round towers on its corners
+    ('w1217885336', dict(eave=3.6, roof='hip', pitch=62, rc='#5c6064', wall='#f4f2ec', dorm=0)),   # the gate of the Peter and Paul church: two small white chapels
+    ('w1217885337', dict(eave=3.6, roof='hip', pitch=62, rc='#5c6064', wall='#f4f2ec', dorm=0)),   # under steep dark pyramid roofs (panoramas of 2023)
+    ('w25327595', dict(drop='drum', add='ironrail+balmany', wall='#eadfc6', bay=2.65)),   # warm cream, bays of 2.65 m, iron balconies in every other bay
+    ('w156144834@-832.3/-227.3', dict(win=0, wall='#d3d3cc')),                          # Freedom Square 23A: the low annex beside the church has plain walls
+    ('w156144834@-847.5/-237.3', dict(win=0, wall='#4d5054', eave=5.6)),                # and the entrance pavilion in the corner is dark grey with a glass front                                 # the Europe hotel has no domed towers: a rounded corner with balconies and curved gables (landmarks.js); black iron railings
     ('w38809286', dict(add='drum@-1199.5/-596:3.6:4:dome')),                               # Haradski Val 10: the round corner tower with its dome
     # --- Karla Marksa, Kirava, Kamsamolskaja and Revalucyjnaja, 18 December 2026, from 82 new panoramas ---
     ('w25327569', dict(rows=3, cls='S', tarch=1, wall='#c4bba7')),                       # Chyrvonaarmejskaja 3 (the swimming base on Karla Marksa): grey stone, three tall floors, round-headed hall windows
@@ -410,7 +414,7 @@ WIN = [
     ('w482601234', dict(wall='#9b4634', add='brick', drop='smooth', cls='S', shop=2, gh=4.4, eave=16.0, rows=4)),         # Freedom Square 11, beside the cathedral: red brick, not ochre plaster
     ('w478294136', dict(base='#8b3a30', bt=1.4)),                                       # Internacyjanalnaja 24A: a dark red plinth under the buff brick
     ('w25434542', dict(wall='#a65a36', base='#5a4b44')),                                # Lenina 2: deeper terracotta over an arcade of dark grey-brown stone, not red
-    ('w25327595', dict(shop=1, nobase=1, add='awnings+awn:7d2a2e')),                    # the Europe hotel: a white ground floor of tall square windows under dark red awnings, not dark arches
+    ('w25327595', dict(shop=1, base='#d9cdb2', bt=4.5, add='awnings+awn:7d2a2e')),       # the Europe hotel: a slightly darker cream ground floor of tall square windows under dark red awnings, not dark arches
     ('w25327578', dict(wall='#d6c9b2', bt=7.0)),                                        # Internacyjanalnaja 32: beige stone over two storeys of dark granite
     ('w25432661', dict(wall='#e2c29a', base='#c9a58c')),                               # Lenina 3: pale ochre with terracotta friezes (sunlit 2026 panorama), the arcade storey pinkish stone, not orange
     ('w25434624', dict(shop=2, gh=4.2, add='balconies')),                               # Freedom Square 5 on Lenina: round-arched windows on the ground floor, little balconies above
@@ -530,7 +534,7 @@ def windows(D):
                     else: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
                     if 'mans' not in (r[11] or ''): r[11] = ','.join([t for t in (r[11] or '').split(',') if t] + ['mans'])
             if w.get('roof') == 'hip' and 'hip' not in (r[11] or '').split(','):    # a hipped roof all round, for outlines too ragged for one gable
-                m = hipped(r[0][0])
+                m = hipped(r[0][0], pitch=w.get('pitch', 35))
                 if m:
                     if m in D['roofs']: r[7] = D['roofs'].index(m)
                     else: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
@@ -646,6 +650,29 @@ def main():
             if m == 4: D['roofs'][r[7]] = low_hip(v) if r[7] >= 0 else D['roofs'][r[7]]          # a low hipped roof in place of OpenStreetMap's steep gables
             if 120 < A < 200: r[11] = 'nodormers,nochim,colporch@-900/-267.5:11:9.3:4'
             else: r[11] = 'nodormers,nochim,colporch@-876.5/-270.5:9.5:9.3:4,colporch@-911.5/-287:9.5:9.3:4'
+    # the Europe hotel: the corner of Lenina and Internacyjanalnaja is rounded (a stack of round balconies, a curved gable on top), not a
+    # sharp edge; the walls, the shop-window edges and the mansard follow the new outline (panoramas of 2026 from both streets)
+    for r in parts(D, 'w25327595'):
+        v = r[0][0]; P = [(v[i], v[i + 1]) for i in range(0, len(v), 2)]; n = len(P)
+        k = next((i for i, p in enumerate(P) if abs(p[0] + 855.6) < .25 and abs(p[1] + 377.1) < .25), None)
+        if k is None: continue
+        C, A, Bn = P[k], P[k - 1], P[(k + 1) % n]; R = 4.0
+        d1 = ((C[0] - A[0])/math.dist(A, C), (C[1] - A[1])/math.dist(A, C)); d2 = ((Bn[0] - C[0])/math.dist(C, Bn), (Bn[1] - C[1])/math.dist(C, Bn))
+        th = math.acos(max(-1, min(1, d1[0]*d2[0] + d1[1]*d2[1]))); tl = R*math.tan(th/2)
+        P1 = (C[0] - d1[0]*tl, C[1] - d1[1]*tl); P2 = (C[0] + d2[0]*tl, C[1] + d2[1]*tl)
+        cr = 1 if d1[0]*d2[1] - d1[1]*d2[0] < 0 else -1                                   # clockwise ring: the centre lies to the right of d1
+        cen = (P1[0] + cr*d1[1]*R, P1[1] - cr*d1[0]*R)
+        a0 = math.atan2(P1[1] - cen[1], P1[0] - cen[0]); a1 = math.atan2(P2[1] - cen[1], P2[0] - cen[0])
+        while a1 - a0 > math.pi: a1 -= 2*math.pi
+        while a0 - a1 > math.pi: a1 += 2*math.pi
+        arc = [(cen[0] + R*math.cos(a0 + (a1 - a0)*j/6), cen[1] + R*math.sin(a0 + (a1 - a0)*j/6)) for j in range(7)]
+        P = P[:k] + arc + P[k + 1:]
+        r[0] = [[round(q, 2) for p in P for q in p]] + r[0][1:]
+        sh = lambda e: e if e < k else e + 6
+        r[12] = sorted(set([sh(e) for e in r[12]] + ([k + j for j in range(6)] if k in r[12] or k - 1 in r[12] else [])))
+        if isinstance(r[15], int) and r[15] >= 0: r[15] = sh(r[15])
+        m = mansard(r[0][0], h=3.2, d=1.4)
+        if m: D['roofs'].append(m); r[7] = len(D['roofs']) - 1
     nemiga3(D)
     streetfix(D)
     windows(D)
