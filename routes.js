@@ -91,7 +91,8 @@ function trace(out, way){
   // the polyline: the first line from its snap point, the last up to its snap point; lane offset to the right as the traffic drives
   const pts = [];
   best.nodes.forEach(([li, dr], n) => { const l = lines[li], from = n === 0 ? best.s0 : (dr > 0 ? 0 : l.L), to = n === best.nodes.length - 1 ? best.s1 : (dr > 0 ? l.L : 0);
-    const off = out.laneOff(l, dr, 0), lo = Math.min(from, to), hi = Math.max(from, to), seq = [];
+    // lane 99: laneOff keeps it to the kerb lane, where buses drive and stop
+    const off = out.laneOff(l, dr, 99), lo = Math.min(from, to), hi = Math.max(from, to), seq = [];
     const at = s => { let j = 1; while (j < l.cum.length - 1 && l.cum[j] < s) j++; const a = l.pts[j-1], b = l.pts[j], seg = l.cum[j] - l.cum[j-1] || 1, t = (s - l.cum[j-1])/seg, ux = (b[0]-a[0])/seg, uy = (b[1]-a[1])/seg;
       return [a[0] + (b[0]-a[0])*t + uy*dr*off, a[1] + (b[1]-a[1])*t - ux*dr*off]; };
     seq.push(at(lo)); l.cum.forEach((c, j) => { if (c > lo + .5 && c < hi - .5) seq.push(at(c)); }); seq.push(at(hi));
@@ -139,23 +140,24 @@ function signTexture(id, dest){
 }
 
 /* ctx: { trf (the traffic built by traffic.js, whose street graph and stops are reused), D, P, lang } */
-/* the round number badge that floats over each vehicle, so the timetabled ones can be told from the rest of the traffic */
-function badgeTexture(id, color){
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
-  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(64, 68, 54, 0, Math.PI*2); c.fill();
-  c.fillStyle = '#' + color.toString(16).padStart(6, '0'); c.beginPath(); c.arc(64, 62, 54, 0, Math.PI*2); c.fill();
-  c.lineWidth = 7; c.strokeStyle = '#fff'; c.stroke();
-  c.fillStyle = '#1a1c1e'; c.font = `bold ${id.length > 2 ? 46 : 58}px "Unbounded", "Arial Narrow", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(id, 64, 66);
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 /* InstancedMesh tests a click against a bounding sphere computed once; these vehicles move, so it is set to cover the map */
 const ALL = new THREE.Sphere(new THREE.Vector3(), 1e6);
 export function pickable(im){ im.boundingSphere = ALL; return im; }
 
-export function buildRoutes({ trf, D, P, camera, lang = 'be' }){
+/* style: the map's own marker look, the same pin, ring, bob and pulse as the writers', residents' and music markers
+   (index.html passes its pin and ring textures, its house check and whether motion is reduced) */
+const PIN = .75;      // the vehicles' pins are drawn at this share of the people's pins (about half the old round badge)
+export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
   const group = new THREE.Group(), list = [], pick = [], out = { group, list, pick, riding:null };
   const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), far = new THREE.Matrix4().makeScale(0, 0, 0);
-  const geo = { bus:cityVehicle([.95,.77,.1], false), trolley:cityVehicle([.62,.8,.27], true) };
+  /* a trolleybus raises its poles only under the wires; Independence Avenue has had none since 2002, so the 22 runs it on its
+     batteries with the poles lowered onto the roof. Two meshes: one with the poles up, one with them down */
+  const geo = { bus:cityVehicle([.95,.77,.1], false), trolley:cityVehicle([.62,.8,.27], true), trolleyDown:cityVehicle([.62,.8,.27], true, 12, false, true) };
+  const wg = new Map(), wk = (x, y) => Math.floor(x/12) + ',' + Math.floor(y/12);
+  for (const tw of (D.twires || [])){ const c = tw[2]; for (let i=0;i+3<c.length;i+=2){ const n = Math.max(1, Math.ceil(Math.hypot(c[i+2]-c[i], c[i+3]-c[i+1])/4));
+    for (let j=0;j<=n;j++){ const x = c[i] + (c[i+2]-c[i])*j/n, y = c[i+1] + (c[i+3]-c[i+1])*j/n, k = wk(x, y); if (!wg.has(k)) wg.set(k, []); wg.get(k).push(x, y); } } }
+  const underWire = (x, y) => { const gx = Math.floor(x/12), gy = Math.floor(y/12);
+    for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++){ const arr = wg.get((gx+a) + ',' + (gy+b)); if (arr) for (let i=0;i<arr.length;i+=2) if ((arr[i]-x)**2 + (arr[i+1]-y)**2 < 144) return true; } return false; };
   const stops = (D.stops || []).map(s => [s[0], s[1]]);
   for (const R of ROUTES) R.ways.forEach((way, di) => {
     const path = trace(trf, way); if (!path || path.L < 300) return;
@@ -164,22 +166,29 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be' }){
     const mat = tintWhiteOnly(new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.5, metalness:.05, envMapIntensity:.4 }));
     const im = pickable(new THREE.InstancedMesh(geo[R.kind], mat, n)); im.castShadow = false; im.frustumCulled = false; im.userData.anim = true; im.userData.line = line;
     const col = new THREE.Color(R.color); for (let i=0;i<n;i++){ im.setColorAt(i, col); im.setMatrixAt(i, far); }
+    if (R.kind === 'trolley'){ const dn = pickable(new THREE.InstancedMesh(geo.trolleyDown, mat, n)); dn.castShadow = false; dn.frustumCulled = false; dn.userData.anim = true; dn.userData.line = line;
+      for (let i=0;i<n;i++){ dn.setColorAt(i, col); dn.setMatrixAt(i, far); } line.dn = dn; group.add(dn); pick.push(dn);
+      // where along the way the wires are: one flag every 5 m
+      line.wired = []; for (let s0 = 0; s0 <= path.L; s0 += 5){ let j = 1; while (j < path.cum.length - 1 && path.cum[j] < s0) j++; const a = path.pts[j-1], b = path.pts[j], t = (s0 - path.cum[j-1])/((path.cum[j] - path.cum[j-1]) || 1); line.wired.push(underWire(a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t)); } }
     // the route number over the windscreen and on the back, as the display shows it
     const tex = signTexture(R.id, R.ends[di][lang] || R.ends[di].be), sg = new THREE.PlaneGeometry(2.0, .3), sm = new THREE.MeshBasicMaterial({ map:tex, toneMapped:false });
     const front = new THREE.InstancedMesh(sg, sm, n), back = new THREE.InstancedMesh(sg, sm, n); front.frustumCulled = back.frustumCulled = false;
     line.im = im; line.front = front; line.back = back; line.tex = tex; line.vs = [];
-    const bm = new THREE.SpriteMaterial({ map:badgeTexture(R.id, R.color), fog:false, depthTest:false, sizeAttenuation:false, toneMapped:false, transparent:true });
-    for (let i=0;i<n;i++){ const v = { line, i, on:false, x:0, y:0, h:0, s:0, stop:-1, next:0 };
-      const sp = new THREE.Sprite(bm); sp.scale.setScalar(.042); sp.visible = false; sp.renderOrder = 10; sp.userData.veh = v; v.badge = sp; group.add(sp); pick.push(sp);
+    const dark = R.kind === 'bus' ? '#b58a12' : '#5f8a1e';      // the pin a shade darker than the vehicle, so the white number reads
+    const pinMap = style.pin(dark, R.id, R.id.length > 2 ? 50 : 66, 64), ringMap = style.ring(dark);
+    for (let i=0;i<n;i++){ const v = { line, i, on:false, x:0, y:0, h:0, s:0, stop:-1, next:0, ph:Math.random()*6.28, a:0 };
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:pinMap, depthTest:false, transparent:true, fog:false })); sp.center.set(.5, 0); sp.visible = false; sp.renderOrder = 5; sp.userData.veh = v;
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:ringMap, depthTest:false, transparent:true, fog:false })); halo.renderOrder = 4; halo.visible = false;
+      v.badge = sp; v.halo = halo; group.add(sp, halo); pick.push(sp);
       line.vs.push(v); }
     group.add(im, front, back); pick.push(im); list.push(line); });
   out.setLang = l => { for (const line of list){ line.tex.dispose(); line.tex = signTexture(line.R.id, line.to[l] || line.to.be); line.front.material.map = line.tex; line.front.material.needsUpdate = true; } };
   let FRONT = new THREE.Matrix4().makeTranslation(0, 2.86, 6.07), BACK = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -6.07), toy = false;
   // the cartoon look draws stubby toy buses, as traffic.js does; the route vehicles follow suit
   out.setToy = on => { on = !!on; if (on === toy) return; toy = on;
-    if (on && !geo.busToy){ geo.busToy = cityVehicle([.95,.77,.1], false, 8.6, true); geo.trolleyToy = cityVehicle([.62,.8,.27], true, 8.6, true); }
+    if (on && !geo.busToy){ geo.busToy = cityVehicle([.95,.77,.1], false, 8.6, true); geo.trolleyToy = cityVehicle([.62,.8,.27], true, 8.6, true); geo.trolleyDownToy = cityVehicle([.62,.8,.27], true, 8.6, true, true); }
     const h = on ? 4.37 : 6.07; FRONT = new THREE.Matrix4().makeTranslation(0, 2.86, h); BACK = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -h);
-    for (const line of list) line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; };
+    for (const line of list){ line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; if (line.dn) line.dn.geometry = geo['trolleyDown' + (on ? 'Toy' : '')]; } };
   /* place every vehicle for this moment; dt is only used to smooth the heading */
   out.shift = 0; out.badges = true;      // milliseconds added to the clock (for trying the lines at another hour)
   out.tick = (date = new Date(), dt = .016) => {
@@ -190,20 +199,31 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be' }){
         // vehicle is on, chosen so that the n vehicles of the line cover the running cycle between them
         const slotNow = Math.floor(now/R.headway), slot = slotNow - ((slotNow - i) % n + n) % n, dep = slot*R.headway, tau = now - dep;
         const depDay = ((dep % 86400) + 86400) % 86400, inService = depDay >= FIRST || depDay <= LAST - 86400;
-        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = false; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
+        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = v.halo.visible = false; v.a = 0; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.dn?.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
         const a = along(path, st, R.speed, tau); v.s = a.s; v.stop = a.stop; v.next = a.next;
         let j = 1; while (j < path.cum.length - 1 && path.cum[j] < a.s) j++;
         const p0 = path.pts[j-1], p1 = path.pts[j], seg = path.cum[j] - path.cum[j-1] || 1, t = (a.s - path.cum[j-1])/seg;
         const x = p0[0] + (p1[0]-p0[0])*t, y = p0[1] + (p1[1]-p0[1])*t, head = Math.atan2(p1[0]-p0[0], -(p1[1]-p0[1]));
         if (!v.on){ v.h = head; v.on = true; } else { let dh = head - v.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); v.h += dh*Math.min(1, dt*4); }
         v.x = x; v.y = y; v.tau = tau;
-        // the badge: a few metres over the roof, shown from street level up to a high overview, never over the vehicle being ridden
-        v.badge.position.copy(P(x, y, 6.5)); const cd = camera ? camera.position.distanceTo(v.badge.position) : 100;
-        v.badge.visible = out.badges && out.riding !== v && cd > 25 && cd < 2600;
+        // the pin over the roof, as the people's pins: it bobs, beats and sends out a ring, and fades behind a house
+        const sp = v.badge, halo = v.halo, sec = performance.now()/1000, roof = toy ? 4.6 : 4.2; sp.position.copy(P(x, y, roof));
+        const cd = camera.position.distanceTo(sp.position), k = THREE.MathUtils.clamp(cd*.036, 1.3, 12)*PIN, calm = style.calm;
+        if (!(v.occT > sec)){ v.hid = style.hidden(x, sp.position.y, y); v.occT = sec + .25 + Math.random()*.1; }      // the house check, four times a second
+        const want = out.badges && out.riding !== v && cd > 20 && cd < 2600 && !v.hid;
+        v.a = THREE.MathUtils.clamp(v.a + (want ? .14 : -.14), 0, 1);
+        sp.material.opacity = v.a; sp.visible = v.a > .02;
+        const beat = calm ? 1 : 1 + .05*Math.sin(sec*4.4 + v.ph);
+        sp.position.y += calm ? 0 : .35 + Math.sin(sec*2.2 + v.ph)*.05*k/PIN;
+        sp.scale.set(k*.8*beat, k*beat, 1);
+        const u = (sec*.7 + v.ph) % 1; halo.visible = sp.visible && !calm;
+        halo.position.set(sp.position.x, sp.position.y + k*.625, sp.position.z); halo.scale.setScalar(k*.78*(.95 + u*.9)); halo.material.opacity = (1 - u)*.75*v.a;
         q.setFromAxisAngle(Y, v.h); M.compose(P(x, y, .05), q, toy ? one.setScalar(1.12) : one.setScalar(1));
-        line.im.setMatrixAt(i, M); line.front.setMatrixAt(i, M2.multiplyMatrices(M, FRONT)); line.back.setMatrixAt(i, M2.multiplyMatrices(M, BACK)); any = true; }
-      if (any){ line.im.instanceMatrix.needsUpdate = true; line.front.instanceMatrix.needsUpdate = true; line.back.instanceMatrix.needsUpdate = true; } }
+        const up = !line.dn || line.wired[Math.min(line.wired.length - 1, Math.round(a.s/5))];
+        (up ? line.im : line.dn).setMatrixAt(i, M); if (line.dn) (up ? line.dn : line.im).setMatrixAt(i, far); line.front.setMatrixAt(i, M2.multiplyMatrices(M, FRONT)); line.back.setMatrixAt(i, M2.multiplyMatrices(M, BACK)); any = true; }
+      if (any){ line.im.instanceMatrix.needsUpdate = true; if (line.dn) line.dn.instanceMatrix.needsUpdate = true; line.front.instanceMatrix.needsUpdate = true; line.back.instanceMatrix.needsUpdate = true; } }
   };
+  out.blockers = () => { const b = []; for (const line of list) for (const v of line.vs) if (v.on) b.push(v); return b; };      // for traffic.js: cars keep out of their way
   out.vehicleAt = (mesh, i) => mesh.userData.line ? mesh.userData.line.vs[i] : null;
   out.nextStop = v => { const st = v.line.stops; for (let k = Math.max(0, v.next); k < st.length; k++) if (st[k].name) return { ...st[k], here:v.stop === k }; return null; };
   out.atStop = v => v.stop >= 0 ? v.line.stops[v.stop] : null;

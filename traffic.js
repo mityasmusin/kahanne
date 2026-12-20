@@ -90,7 +90,7 @@ function carGeometry(){
 // three doors on the right, raked windscreen; trolleybuses carry a roof fairing and two poles to the wires.
 function rrect(x0, y0, x1, y1, r){ const s = new THREE.Shape(); s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r);
   s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; }
-export function cityVehicle(body, trolley, L = 12, toy = false){
+export function cityVehicle(body, trolley, L = 12, toy = false, polesDown = false){
   const H = L/2, Wd = toy ? 2.6 : 2.5, WR = toy ? .64 : .5, DARK = [.16,.17,.19], SKIRT = [.3,.31,.33], WHITE = [.95,.95,.93], DOOR = [.18,.2,.24];
   // side profile: rounded rear, gently raked and rounded front, rounded roof edges
   const sh = new THREE.Shape();
@@ -112,7 +112,11 @@ export function cityVehicle(body, trolley, L = 12, toy = false){
     const c = new THREE.CylinderGeometry(WR*.5, WR*.5, .02, 10); c.rotateZ(Math.PI/2); c.translate(x + Math.sign(x)*.175, WR, z); parts.push([c.toNonIndexed(), toy ? [.92,.92,.88] : [.7,.72,.74]]); }
   if (trolley){
     parts.push([sideExtrude(rrect(Math.max(-3.6, -H + .7), 3.2, Math.min(3.0, H - 1.2), 3.72, .22), Wd - .5, .12), WHITE]);                 // roof equipment fairing
-    for (const x of [.32, -.32]){ const g = new THREE.CylinderGeometry(.035, .035, 6.2, 5, 1, true); g.rotateX(-Math.PI/2 + .32); g.translate(x, 4.85, -H + 1.4); parts.push([g.toNonIndexed(), DARK]); }
+    // the poles: raised to the wires, or (on batteries, off the wires) lowered back along the roof into their hooks at the rear
+    if (!polesDown) for (const x of [.32, -.32]){ const g = new THREE.CylinderGeometry(.035, .035, 6.2, 5, 1, true); g.rotateX(-Math.PI/2 + .32); g.translate(x, 4.85, -H + 1.4); parts.push([g.toNonIndexed(), DARK]); }
+    else { const bz = -H + 4.35, len = 5.4, tilt = .035;
+      for (const x of [.32, -.32]){ const g = new THREE.CylinderGeometry(.035, .035, len, 5, 1, true); g.rotateX(-Math.PI/2 + tilt); g.translate(x, 3.86 + len/2*Math.sin(tilt), bz - len/2*Math.cos(tilt)); parts.push([g.toNonIndexed(), DARK]);
+        parts.push([boxG(.1, .28, .08, x, 3.5, -H + .12), DARK]); } }      // the retaining hooks on the back
   } else parts.push([sideExtrude(rrect(-H + 1.1, 3.2, -H + 3.3, 3.55, .15), Wd - .6, .1), WHITE]);  // air-conditioning pod
   return paint(parts);
 }
@@ -333,20 +337,35 @@ function place(v, P, k = 1){
   _M.compose(P(hx, hy, .05), _q, _s.setScalar(k));
   return _M;
 }
+/* the timetabled trolleybuses and buses (routes.js) keep to their own timetable and to the kerb lane, and do not see the
+   traffic, so the traffic keeps out of their way: a car in their lane behind one (or just ahead of it, being caught up)
+   moves over a lane and waits behind until it is clear; where the street has only the one lane, it waits behind */
+function giveWay(out, v){
+  const B = out.blockers; if (!B || !B.length || v.px === undefined || v.h === undefined) return true;
+  const fx = Math.sin(v.h), fy = -Math.cos(v.h);
+  for (const b of B){ const dx = v.px - b.x, dy = v.py - b.y; if (dx*dx + dy*dy > 1600) continue;
+    const bx = Math.sin(b.h), by = -Math.cos(b.h); if (fx*bx + fy*by < .7) continue;      // only traffic going the same way
+    const along = dx*bx + dy*by, lat = dx*by - dy*bx;
+    if (Math.abs(lat) > 2.4 || along < -32 || along > 14) continue;
+    const lanes = Math.max(1, Math.round(v.l.w/3.3/(v.l.oneway ? 1 : 2)));
+    if (lanes > 1 && v.lane >= lanes - 1){ v.lane = Math.floor(hash2(v.ci*7 + 3)*(lanes - 1)); v.off = out.laneOff(v.l, v.dir, v.lane); }      // the kerb lane is theirs: any other lane will do
+    if (along < -6.5 && (lanes === 1 || Math.abs((v.oc ?? v.off) - v.off) > 1.2)) return false; }      // still in the way (or nowhere to go): wait behind
+  return true;
+}
 const CAR_NEAR = 220;
 export function animateTraffic(out, dt, P, moving=true, cam=null){
   if (!out || !out.carIM) return;
   const kc = out.toy ? 1.25 : 1, kb = out.toy ? 1.12 : 1;
-  const step = (list, im) => { for (let i=0;i<list.length;i++){ const v = list[i]; if (moving) advance(out, v, v.speed * dt);
-      v.maxStep = (moving ? v.speed*dt : 0)*1.25 + .02;
+  const step = (list, im) => { for (let i=0;i<list.length;i++){ const v = list[i], go = moving && giveWay(out, v); if (go) advance(out, v, v.speed * dt);
+      v.maxStep = (go ? v.speed*dt : 0)*1.25 + .02;
       // lane changes and U-turns: slide sideways at up to 3.5 m/s instead of jumping
       if (v.oc === undefined) v.oc = v.off; else { const d = v.off - v.oc, mx = 3.5*Math.max(dt, .016); v.oc += Math.max(-mx, Math.min(mx, d)); } im.setMatrixAt(i, place(v, P, kb)); }
     im.instanceMatrix.needsUpdate = true; };
   step(out.buses, out.busIM); step(out.trolleys, out.trolIM);
   const list = out.cars, hi = out.carIM, lo = out.carLowIM, ca = out.carCol, hc = hi.instanceColor.array, lc = lo.instanceColor.array;
   let nh = 0, nl = 0;
-  for (let i=0;i<list.length;i++){ const v = list[i]; if (moving) advance(out, v, v.speed * dt);
-    v.maxStep = (moving ? v.speed*dt : 0)*1.25 + .02;
+  for (let i=0;i<list.length;i++){ const v = list[i], go = moving && giveWay(out, v); if (go) advance(out, v, v.speed * dt);
+    v.maxStep = (go ? v.speed*dt : 0)*1.25 + .02;
     if (v.oc === undefined) v.oc = v.off; else { const d = v.off - v.oc, mx = 3.5*Math.max(dt, .016); v.oc += Math.max(-mx, Math.min(mx, d)); }
     const m = place(v, P, kc), e = m.elements;
     const near = !cam || Math.hypot(e[12] - cam.x, e[13] - cam.y, e[14] - cam.z) < CAR_NEAR;

@@ -1885,11 +1885,11 @@ function showResident(i, noFly){
 /* markers over people and music: one pin design in three colours, with a pulsing ring and a gentle bob,
    so they read as things to tap. Gold star = famous resident, red quote = writer, blue note = music. */
 let markers = null;
-function pinTex(color, glyph, gy){ const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+function pinTex(color, glyph, gy, size = 72, font = 'Georgia, "Times New Roman", serif'){ const c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
   x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
   x.beginPath(); x.moveTo(64, 152); x.lineTo(38, 98); x.arc(64, 60, 50, Math.PI*.78, Math.PI*.22); x.closePath();
   x.fillStyle = color; x.fill(); x.shadowColor = 'transparent'; x.lineWidth = 7; x.strokeStyle = '#ffffff'; x.stroke();
-  x.fillStyle = '#ffffff'; x.font = 'bold 72px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, 64, gy);
+  x.fillStyle = '#ffffff'; x.font = `bold ${size}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(glyph, 64, gy);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 function ringTex(color){ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.strokeStyle = color; x.lineWidth = 9; x.beginPath(); x.arc(64, 64, 56, 0, 7); x.stroke();
@@ -2158,7 +2158,9 @@ async function load(){
   life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
   pickable(trf.trolIM); pickable(trf.busIM);      // the ordinary trolleybuses and buses answer a click too: it boards the nearest timetabled one
-  try { rts = buildRoutes({ trf, D, P, camera, lang:LANG }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
+  try { rts = buildRoutes({ trf, D, P, camera, lang:LANG, style:{      // the vehicles' pins share the look of every other clickable thing
+      pin:(color, glyph, size, gy) => pinTex(color, glyph, gy, size, 'Manrope, "Arial Narrow", Arial, sans-serif'), ring:ringTex,
+      hidden:(x, h, y) => { if (!OCC) return false; return hiddenByHouse(x, h, y); }, calm:matchMedia('(prefers-reduced-motion: reduce)').matches } }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
   { // a few people out on their balconies, looking at the street
     const hb = i => ((i*2654435761)>>>0)/4294967296, list = (det.balconies || []).filter((b, i) => hb(i*5 + 2) < .11);
     if (list.length){ const coats = [0xb8322a, 0xe0b23a, 0x2f5fa8, 0x6b4a36, 0x2f6b4a, 0x8a5aa0, 0xd8d0c0, 0xc46a3a, 0x5a7fa8, 0x9a3550];
@@ -3090,7 +3092,7 @@ function frame(t){
   if (walk?.on && tour) walk.quit();
   navFrame(t);
   // the timetabled lines move first, so that a ride's camera follows this frame's position of its vehicle, not the last one's
-  if (rts){ const vis = state.layers.traffic && camera.position.distanceTo(controls.target) < 2600; rts.group.visible = vis; if (vis || RIDE) rts.tick(liveNow(), Math.min(.1, (t - lastT)/1000)); }
+  if (rts){ const vis = state.layers.traffic && camera.position.distanceTo(controls.target) < 2600; rts.group.visible = vis; if (vis || RIDE) rts.tick(liveNow(), Math.min(.1, (t - lastT)/1000)); if (trf) trf.blockers = rts.blockers(); }
   if (RIDE) rideBefore(t);
   if (!walk?.on){ controls.update();
     if (D) clampToCorridor(controls.target);
