@@ -1009,6 +1009,15 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); let k = 0;
         for (let yy = z0 + .9; yy + bh <= top; yy += bh + gap, k++) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, d/2), s.u, s.n, k % 2 ? W*.62 : W, bh, d);
         B.end(); }
+      // 'archhood@x/y:F' = a round-headed hood (tympanum and archivolt) over the one window of floor F nearest the point, snapped to the
+      // window grid of that wall, as 'archhoods' draws over whole rows (Chycherina 3, review of 20 December 2026)
+      for (const [pt, f0] of all('archhood')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 2));
+        const nbh = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bwh = s.L/nbh, kh = Math.min(nbh - 1, Math.max(0, Math.floor(s.t/bwh))), dt = (kh + .5)*bwh - s.t;
+        const yA = flY(F - 1), fh = (F < floors ? flY(F) : eave - .75) - yA, yT = yA + fh*.8, r = Math.min(bwh*.24 + .2, fh*.36);
+        const cc = P(s.c.x, s.c.y, yT).addScaledVector(s.u, dt).addScaledVector(s.n, .05);
+        B.begin(0, bi, id); archFace(cc, s.u, s.n, r, 0, 10); B.end();
+        B.begin(1, bi, id); archBand(cc.clone().addScaledVector(s.n, .02), s.u, s.n, r, r + .2, 10);
+          B.box(cc.clone().addScaledVector(s.n, -.03), s.u, s.n, 2*r + .5, .14, .12); B.end(); }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
       for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
