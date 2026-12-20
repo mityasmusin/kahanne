@@ -1393,8 +1393,13 @@ export function buildDetails(ctx){
           B.box(Q(0, z0 + .2, .08), s.u, s.n, W, .15, .08); B.end(); } }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
-      for (const [pt, w0, h0] of all('shopglass')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hs = +h0 || 3.2;
-        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), np = Math.max(1, Math.round(W/4.5));
+      //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
+      for (const [pt, w0, h0, d0] of all('shopglass')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hs = +h0 || 3.2;
+        if (d0 === 'l' || d0 === 'r'){ const np0 = Math.max(2, Math.round(W/4.5)), dx = (d0 === 'r' ? 1 : -1)*(W/2 - W/np0/2), Qd = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, dx + sx).addScaledVector(s.n, d);
+          B.begin(4, bi, id); B.box(Qd(0, .35, .12), s.u, s.n, 1.25, 2.35, .06); B.end();
+          B.begin(6, bi, id); B.box(Qd(0, .45, .16), s.u, s.n, 1.0, 2.1, .03); B.end();
+          B.begin(4, bi, id); B.box(Qd(0, 1.35, .19), s.u, s.n, .8, .06, .04); B.end(); }
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), np = Math.max(d0 === 'l' || d0 === 'r' ? 2 : 1, Math.round(W/4.5));
         B.begin(2, bi, id); B.box(Q(0, Hs, .06), s.u, s.n, W, .5, .12); B.box(Q(0, 0, .06), s.u, s.n, W, .35, .12);
           for (let k=0;k<=np;k++) B.box(Q(-W/2 + k*W/np, .35, .08), s.u, s.n, .45, Hs - .35, .16); B.end();
         B.begin(6, bi, id); B.box(Q(0, .35, .03), s.u, s.n, W, Hs - .35, .04); B.end();
