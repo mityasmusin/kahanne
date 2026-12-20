@@ -922,12 +922,15 @@ export function buildDetails(ctx){
       const all = (name) => [...feats].filter(f => f.startsWith(name + ':') || f.startsWith(name + '@')).map(f => f.slice(name.length + 1).split(':'));
       const xy = (s) => s.split('/').map(Number);
       const z0 = Math.max(mh, 0), topY = eave + (feats.has('attic') ? 1.4 : 0);
-      // 'archat:x/y:w:h[:w]' = a dark arched gateway with a pale stone surround; a fourth value 'w' draws the surround in the wall's own
+      // 'archat:x/y:w:h[:w][g]' = an arched gateway with a pale stone surround (g: shut by a wooden gate); a fourth value 'w' draws the surround in the wall's own
       // colour (the base storeys' colour on a two-tone house) instead, as an arch cut into a rendered wall (Chycherina 2, review of 20 December 2026)
       for (const [pt, w0, h0, k0] of all('archat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4.4, ah = +h0 || 6.5, r = aw/2, rise = ah - r;
         const c0 = P(s.c.x, s.c.y, z0), Pt = (sx, yy, d) => c0.clone().addScaledVector(s.u, sx).add(new THREE.Vector3(0, yy, 0)).addScaledVector(s.n, d);
         B.begin((k0 || '').includes('w') ? 14 : 1, bi, id); B.box(Pt(0, 0, .24), s.u, s.n, aw + 1.5, ah + .75, .1); B.end();
-        passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
+        if ((k0 || '').includes('g')){ B.begin(8, bi, id); archFace(Pt(0, 0, .31), s.u, s.n, r, rise); B.end();   // g: shut by a wooden gate (Karla Marksa 1, review of 21 December 2026)
+          B.begin(10, bi, id); archFace(Pt(0, 0, .34), s.u, s.n, r - .18, rise); B.end();
+          B.begin(8, bi, id); B.box(Pt(0, 0, .37), s.u, s.n, .08, rise + r - .25, .02); for (const yy of [rise*.35, rise*.75]) B.box(Pt(0, yy, .37), s.u, s.n, 2*r - .5, .08, .02); B.end(); }
+        else passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
       // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows;
