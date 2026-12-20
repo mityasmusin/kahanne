@@ -900,10 +900,11 @@ export function buildDetails(ctx){
       const all = (name) => [...feats].filter(f => f.startsWith(name + ':') || f.startsWith(name + '@')).map(f => f.slice(name.length + 1).split(':'));
       const xy = (s) => s.split('/').map(Number);
       const z0 = Math.max(mh, 0), topY = eave + (feats.has('attic') ? 1.4 : 0);
-      // 'archat:x/y:w:h' = a dark arched gateway with a pale stone surround
-      for (const [pt, w0, h0] of all('archat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4.4, ah = +h0 || 6.5, r = aw/2, rise = ah - r;
+      // 'archat:x/y:w:h[:w]' = a dark arched gateway with a pale stone surround; a fourth value 'w' draws the surround in the wall's own
+      // colour (the base storeys' colour on a two-tone house) instead, as an arch cut into a rendered wall (Chycherina 2, review of 20 December 2026)
+      for (const [pt, w0, h0, k0] of all('archat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4.4, ah = +h0 || 6.5, r = aw/2, rise = ah - r;
         const c0 = P(s.c.x, s.c.y, z0), Pt = (sx, yy, d) => c0.clone().addScaledVector(s.u, sx).add(new THREE.Vector3(0, yy, 0)).addScaledVector(s.n, d);
-        B.begin(1, bi, id); B.box(Pt(0, 0, .24), s.u, s.n, aw + 1.5, ah + .75, .1); B.end();
+        B.begin((k0 || '').includes('w') ? 14 : 1, bi, id); B.box(Pt(0, 0, .24), s.u, s.n, aw + 1.5, ah + .75, .1); B.end();
         passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
