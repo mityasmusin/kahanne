@@ -901,6 +901,14 @@ export function buildDetails(ctx){
       B.end();
     }
 
+    // 'topband[:H]' = a deep cornice band H metres high (default 1.1) under the eaves all round, in the base storeys' colour (wc2), for
+    // houses whose cornice and ground floor share one trim colour (Kamsamolskaya 34, review of 20 December 2026)
+    { const tbF = [...feats].find(f => f === 'topband' || f.startsWith('topband:'));
+      if (tbF){ const tbH = +tbF.split(':')[1] || 1.1; B.begin(14, bi, id);
+        for (const ed of edges){ if (ed.L < 1) continue; const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
+          B.box(P(mid.x, mid.y, eave - tbH).addScaledVector(ed.n, .2), ed.u, ed.n, ed.L + .4, tbH, .4); }
+        B.end(); } }
+
     /* --- from the building review of 15 December 2026: features placed at a data point 'name@x/y' or 'name:x/y:…' on the nearest wall --- */
     {
       const insideR = (x, y) => { let c = false; for (let i=0, j=n-1; i<n; j=i++){ const a1 = outer[i], b1 = outer[j];
