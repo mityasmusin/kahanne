@@ -161,11 +161,30 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #nav button[data-a^=z],#nav .gap.z{display:none}
 @media (hover:none){#nav button[data-a^=r],#nav button[data-a^=t],#nav .gap{display:none}}
 #nav button svg{pointer-events:none}
+#sound[aria-pressed="false"] .w{opacity:.3}
 #places{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:1;display:flex;gap:6px;max-width:calc(100vw - 24px);overflow-x:auto;padding:4px;scrollbar-width:none}
 #places::-webkit-scrollbar{display:none}
 #places button{flex:none;font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;backdrop-filter:blur(8px)}
 #places button:hover{border-color:var(--acc)}
 #places #tmOpen{display:flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#places #newsBtn{display:flex;align-items:center;gap:6px;border-color:var(--acc);color:var(--acc)}
+#places #newsBtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px}
+#news{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:3;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+#news[hidden]{display:none}
+#news h3{font:600 16px/1.2 Unbounded,sans-serif;margin:0 40px 2px 0}
+#news .bld{font-size:13px;color:var(--mute);margin:0 0 8px}
+#news .bld button{font:inherit;font-weight:600;color:var(--acc);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#news ol{list-style:none;margin:0;padding:0}
+#news li{padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+#news li .d{grid-column:1;font-size:11.5px;color:var(--mute);letter-spacing:.02em}
+#news li .d i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+#news li .t{grid-column:1;font-weight:600;font-size:14px}
+#news li .n{grid-column:1;font-size:13px;color:var(--mute);line-height:1.35}
+#news li button{grid-column:2;grid-row:1/4;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--ink);white-space:nowrap}
+#news li button:hover{border-color:var(--acc)}
+#news .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:20px;cursor:pointer;border-radius:8px;color:var(--mute)}
+body.newsOpen #places{display:none}
+@media(max-width:700px){#news{bottom:12px}}
 /* the time machine's bar: the year, the avenue's name in that year, a slider */
 #tm{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:2;width:min(600px,calc(100vw - 24px));padding:12px 14px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
 #tm[hidden]{display:none}
@@ -180,10 +199,30 @@ body.tm #places{display:none}body.tm #tourCap{bottom:200px}
 #tmRange{display:block;width:100%;height:30px;margin:6px 0 0;accent-color:var(--acc);cursor:pointer}
 #tmNote{margin:2px 0 0;font-size:11.5px;line-height:1.35;color:var(--mute)}
 @media(max-width:700px){#tm{bottom:12px}#tmYear{font-size:26px}}
+#ride{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:2;width:min(520px,calc(100vw - 24px));padding:10px 12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px}
+#ride[hidden]{display:none}
+body.riding #places,body.riding #help{display:none}
+#ride .no{flex:none;min-width:52px;height:46px;padding:0 10px;border-radius:12px;display:grid;place-items:center;font:600 24px/1 Unbounded,sans-serif;color:#1a1c1e;letter-spacing:-.02em}
+#ride .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#ride .to{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ride .nx{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ride .nx b{color:var(--ink);font-weight:600}
+#rideOff{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;cursor:pointer;border-radius:10px;color:var(--ink)}
+@media(max-width:700px){#ride{bottom:12px}}
+#pc{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.55);backdrop-filter:blur(6px);padding:16px}
+#pc[hidden]{display:none}
+#pc .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:12px;max-width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+#pc img{display:block;max-width:100%;max-height:calc(100vh - 120px);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.3);object-fit:contain}
+#pc .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pc .row .sp{flex:1}
+#pc .row button{font:inherit;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink)}
+#pc .row #pcSave{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pc .row #pcClose{width:40px;height:40px;padding:0;border:0;background:none;font-size:18px;color:var(--mute)}
 /* on a touch screen the year bar takes the room of the turn and tilt buttons (two fingers do the same) */
 @media (pointer:coarse){body.tm #nav button[data-a^=r],body.tm #nav button[data-a^=t]{display:none}}
 #toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-size:14px;display:none;max-width:calc(100vw - 32px)}
 #toast.on{display:block}
+#toast .lnk{font:inherit;font-weight:600;color:var(--acc);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 #tips{position:fixed;left:50%;bottom:96px;width:max-content;transform:translate(-50%,8px);z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.22);font-size:14px;line-height:1.35;max-width:min(380px,calc(100vw - 84px));opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
 #tips.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#tips ul{margin:0;padding:0;list-style:none}#tips li{padding:2px 0 2px 16px;position:relative}#tips li::before{content:'';position:absolute;left:3px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--acc,#c9a24a)}
 body.touring #tips{display:none}body.touring #places{display:none}
@@ -210,6 +249,8 @@ body.touring #tips{display:none}body.touring #places{display:none}
   <button id="over" title="Overview (O)" aria-label="Back to the overview"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   <button id="tourBtn" title="Play the tour (T)" aria-label="Play the flyover tour"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M7 4.5v13l11-6.5z" fill="currentColor"/></svg></button>
   <button id="music" title="Music" aria-label="Music" aria-pressed="false" hidden><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 16.500V5.300l9-2v11.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.700" cy="16.500" r="2.400" fill="currentColor"/><circle cx="14.700" cy="14.500" r="2.400" fill="currentColor"/></svg></button>
+  <button id="sound" title="City sounds" aria-label="City sounds" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3.5 8.5h3.6L12 4.8v12.4l-4.9-3.7H3.5z" fill="currentColor"/><path class="w" d="M14.8 8.2a4 4 0 0 1 0 5.6M17.3 5.7a7.5 7.5 0 0 1 0 10.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button id="postcard" title="Postcard (P)" aria-label="Make a postcard of this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2.5" y="5" width="17" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 5V3.5M8.5 3.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="11.3" r="3.3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   <button id="share" title="Share this view (C)" aria-label="Share this view"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 14V3.500M7 7.300l4-4 4 4M5.500 11v6.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <nav id="places" aria-label="Jump to a place"></nav>
@@ -222,6 +263,9 @@ body.touring #tips{display:none}body.touring #places{display:none}
   <input id="tmRange" type="range" step="1">
   <p id="tmNote"></p>
 </div>
+<div id="ride" hidden><div class="no"></div><div class="txt"><div class="to"></div><div class="nx"></div></div><button id="rideOff" type="button">Get off</button></div>
+<div id="news" hidden role="dialog" aria-label="New on the map"></div>
+<div id="pc" hidden role="dialog" aria-modal="true"><div class="box"><img alt=""><div class="row"><button id="pcSave" type="button"></button><button id="pcShare" type="button" hidden></button><button id="pcLink" type="button"></button><span class="sp"></span><button id="pcClose" type="button" aria-label="Close">✕</button></div></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tips" role="status" aria-live="polite"><ul></ul></div>
 <div id="tourCap" aria-live="polite"><b></b><span></span></div><button id="tourSkip" type="button">Skip intro ✕</button>
@@ -246,6 +290,9 @@ import { buildDetails, colourDetails, CLS } from './details.js';
 import { buildMonuments, animateMonuments, fenceTex } from './monuments.js';
 import { buildRiver, styleRiver } from './river.js';
 import { buildTraffic, animateTraffic, personGeometry, tintWhiteOnly } from './traffic.js';
+import { buildRoutes } from './routes.js';
+import { buildSound } from './sound.js';
+import { NEWS, BUILDING, buildCranes } from './news.js';
 import { prepLandmarks, buildLandmarks } from './landmarks.js';
 import { buildParks } from './parks.js';
 import { buildWinter } from './winter.js';
@@ -254,6 +301,7 @@ import { buildPlaces } from './places.js';
 import { buildWalk } from './walk.js';
 import { buildCritters } from './critters.js';
 var walk = null;      // the walker (walk.js): the map on foot, once the data is loaded
+var rts = null, RIDE = null, crn = null;      // the timetabled lines (routes.js) and, while aboard one of them, the ride
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
@@ -1474,7 +1522,7 @@ function applyStyle(){
   if (lmk) lmk.setPlain(!!(S.paper || S.building));
   U.paint.value = S.paint ? 1 : 0; postMat.uniforms.uToon.value = S.cartoon ? 1 : 0;
   U.toon.value = S.cartoon ? 1 : 0; skyU.brush.value = S.cartoon ? 1 : 0;
-  setCrowns(!!S.cartoon); if (trf) trf.setToy(!!S.cartoon);
+  setCrowns(!!S.cartoon); if (trf) trf.setToy(!!S.cartoon); if (rts) rts.setToy(!!S.cartoon);
   setRamp(S.cartoon ? [176,212,240,255] : [120,190,235,255]);
   bMesh.material = S.paint ? bMesh.userData.mats.toon : bMesh.userData.mats.std;
   if (det) det.mesh.material = S.paint ? det.mesh.userData.mats.toon : det.mesh.userData.mats.std;
@@ -1968,10 +2016,11 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
-  const objs = [bMesh, det.mesh]; if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
+  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
+  if (hit.object.userData.line){ const v = rts.vehicleAt(hit.object, hit.instanceId); if (v && v.on) startRide(v); return; }
   if (hit.object.userData.attendant !== undefined){ zoomFromWalk(); return showAttendant(); }
   if (hit.object.userData.song !== undefined) return showSong();
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
@@ -1986,7 +2035,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
 { let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
     ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
-    const objs = []; if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
+    const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
     const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
     let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id] && built(pi)) sid = id; }
@@ -2004,6 +2053,7 @@ function backToWalk(){ const w = walkBack; walkBack = null; if (!w || !walk || w
   if (!fly && !(w.cam && camera.position.distanceTo(w.cam) < 3)) return;
   fly = null; walk.enter(w); }
 function flyTo(x, y, dist=320){
+  if (RIDE) endRide(false);
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
   walkBack = null;
   const t = P(x,y,0), dir = camera.position.clone().sub(controls.target);
@@ -2101,6 +2151,7 @@ async function load(){
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
   life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
+  try { rts = buildRoutes({ trf, D, P, lang:LANG }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
   { // a few people out on their balconies, looking at the street
     const hb = i => ((i*2654435761)>>>0)/4294967296, list = (det.balconies || []).filter((b, i) => hb(i*5 + 2) < .11);
     if (list.length){ const coats = [0xb8322a, 0xe0b23a, 0x2f5fa8, 0x6b4a36, 0x2f6b4a, 0x8a5aa0, 0xd8d0c0, 0xc46a3a, 0x5a7fa8, 0x9a3550];
@@ -2135,6 +2186,7 @@ async function load(){
     setNear:n => { camera.near = n; camera.updateProjectionMatrix(); postMat.uniforms.uNear.value = n; },
     flyBack:(x, y, b) => { controls.target.copy(P(x, y, 0)); flyView(x, y, 170, b, 34, 950); },
     onMode:on => { if (on) walkBack = null; walkUi(on, true); }, onMoved:() => syncHash(), blocks:plc?.blocks });
+  try { crn = buildCranes({ P, free:(x, y) => !walk.blocked(x, y) }); scene.add(crn.group); window.__crn = crn; } catch (e){ console.error('cranes', e); }      // the district under construction (news.js)
   // cats on window sills, pigeons, birds on the eaves and in the sky, dogs out for a walk (critters.js); built after the walker, whose map of solid things keeps them out of walls and water
   crit = buildCritters({ P, P0, G, D, BASE, CLS, personGeometry, tint:tintWhiteOnly, camera, blocked:(x, y) => walk.blocked(x, y) }); scene.add(crit.group); liftPeople(crit.group); window.__crit = crit;
   // start at Independence Square, looking north-east up the avenue
@@ -2153,7 +2205,7 @@ async function load(){
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
   controls.addEventListener('change', syncHash);
-  window.MinskMap = { get walk(){ return walk; }, get bInfo(){ return bInfo; }, get bMesh(){ return bMesh; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  window.MinskMap = { get walk(){ return walk; }, get bInfo(){ return bInfo; }, get rts(){ return rts; }, get ride(){ return RIDE; }, startRide, endRide, get snd(){ return SND; }, soundEnv, get bMesh(){ return bMesh; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
     setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
@@ -2166,6 +2218,7 @@ async function load(){
 
 /* fly to a full view: centre (x, y), distance, compass bearing the camera looks along, and tilt above the horizon */
 function flyView(x, y, dist, bearing, elev, ms=900, h=0){
+  if (RIDE) endRide(false);
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
   walkBack = null;
   const t = P(x, y, h), b = bearing*Math.PI/180, e = THREE.MathUtils.clamp(elev, 3, 88)*Math.PI/180;
@@ -2175,6 +2228,7 @@ function flyView(x, y, dist, bearing, elev, ms=900, h=0){
 }
 // fly so that a point is seen from the given bearing (direction looked along, degrees) at a distance and tilt
 function flyAt(t, dist, bearing, elev, ms=1100){
+  if (RIDE) endRide(false);
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
   const b = bearing*Math.PI/180, e = elev*Math.PI/180;
   const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
@@ -2338,7 +2392,7 @@ function tourStops(){
    takes to read (longer captions, longer stays); between sights it simply flies, at an unhurried pace. The speed never
    jumps: each flight leaves at the drift speed of the stop behind it and arrives at the drift speed of the next. */
 function startTour(){
-  if (!D || REDUCED) return; if (TM.on) tmClose();
+  if (!D || REDUCED) return; if (TM.on) tmClose(); if (RIDE) endRide(false);
   walkBack = null; select(null); fly = null;
   const S = tourStops(), n = S.length, pt = ([x, y, h]) => P(x, y, h), cams = S.map(s => pt(s.c));
   const stay = S.map((s, i) => s.cap && i ? THREE.MathUtils.clamp(1.8 + ((s.cap || '').length + (s.sub || '').length)*.025, 2.8, 4.4) : 0);       // seconds at each sight; none at the start: it moves the moment Play is pressed
@@ -2398,7 +2452,7 @@ function staticUI(){
   $('#map').setAttribute('aria-label', tr('maplabel')); $('#hTitle').textContent = tr('title'); $('#tog').setAttribute('aria-label', tr('togpanel'));
   $('#lFind').textContent = tr('find'); $('#q').placeholder = tr('findph');
   $('#lStyle').textContent = tr('style'); $('#lSeason').textContent = tr('season'); $('#lShow').textContent = tr('show');
-  for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
+  for (const [sel, k] of [['#north','north'],['#street','street'],['#over','over'],['#tourBtn','tour'],['#share','share'],['#postcard','postcard']]){ const b = $(sel); if (b){ b.title = tr('nav.' + k); b.setAttribute('aria-label', tr('nav.' + k)); } }
   document.querySelectorAll('#nav button[data-a]').forEach(b => { b.title = tr('nav.' + b.dataset.a); b.setAttribute('aria-label', tr('nav.' + b.dataset.a)); });
   $('#places').setAttribute('aria-label', tr('places')); $('#tourSkip').textContent = tr('skip');
   const hp = $('#help'); if (hp) hp.textContent = tr('help'); const at = $('#attr'); if (at) at.innerHTML = tr('attr'); walkUi(); musicUi(); tipsLang();
@@ -2407,7 +2461,7 @@ function staticUI(){
 }
 function setLang(l){
   if (l === LANG) return; LANG = l; try { localStorage.setItem('lang', l); } catch (_){ }
-  staticUI(); placesUI(); layersUI();
+  staticUI(); placesUI(); layersUI(); if (rts) rts.setLang(l); if (RIDE) rideUi(true); soundUi();
   seg($('#styles'), Object.fromEntries(Object.entries(STYLES).filter(([k]) => k !== 'map' && k !== 'paper' && k !== 'nightOld')), 'style', pickStyle);
   seg($('#seasons'), SEASONS, 'season', pickSeason);
   if (D) buildIndex?.();
@@ -2417,12 +2471,83 @@ $('#langs').addEventListener('click', e => { const b = e.target.closest('button'
   if (b.dataset.k !== LANG) setLang(b.dataset.k); });      // all three languages always show: one tap switches
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#langs')) $('#langs').classList.remove('open'); });
 staticUI();
+/* ---------- what is new on the map (news.js) ----------
+   A list of the districts and features as they arrived, each with a view to fly to. The browser remembers the newest entry
+   seen; a returning visitor gets a word about what came since, and the button carries the count until they look. */
+const MONTHS = { be:'студзеня лютага сакавіка красавіка мая чэрвеня ліпеня жніўня верасня кастрычніка лістапада снежня', ru:'января февраля марта апреля мая июня июля августа сентября октября ноября декабря', en:'January February March April May June July August September October November December' };
+const fmtDay = (y, m, d, year = false) => LANG === 'en' ? `${d} ${MONTHS.en.split(' ')[m - 1]}${year ? ' ' + y : ''}` : `${d} ${MONTHS[LANG].split(' ')[m - 1]}${year ? ' ' + y : ''}`;
+const fmtIso = (iso, year = false) => { const [y, m, d] = iso.split('-').map(Number); return fmtDay(y, m, d, year); };
+let newsSeen = ''; try { newsSeen = localStorage.getItem('newsSeen') || ''; } catch (_){ }
+const newsUnseen = () => newsSeen ? NEWS.filter(e => e.date > newsSeen) : [];
+function newsOpen(){
+  const el = $('#news'), un = new Set(newsUnseen().map(e => e.date + e.t.be)), y0 = new Date().getFullYear();
+  el.innerHTML = `<button class="x" aria-label="${esc(tr('close'))}">×</button><h3>${esc(tr('news.title'))}</h3>` +
+    (BUILDING ? `<p class="bld">${esc(tr('news.building'))}: <button type="button" data-site>${esc(BUILDING.t[LANG] || BUILDING.t.be)}</button> · ${esc(tr('news.since', { d:fmtIso(BUILDING.since) }))}</p>` : '') +
+    '<ol>' + NEWS.map((e, i) => `<li><span class="d">${un.has(e.date + e.t.be) ? '<i></i>' : ''}${esc(fmtIso(e.date, !e.date.startsWith(y0)))}</span><span class="t">${esc(e.t[LANG] || e.t.be)}</span><span class="n">${esc(e.n[LANG] || e.n.be)}</span><button type="button" data-i="${i}">${esc(tr('news.go'))}</button></li>`).join('') + '</ol>';
+  el.hidden = false; document.body.classList.add('newsOpen'); if (TM.on) tmClose();
+  el.querySelector('.x').onclick = newsClose;
+  el.querySelector('[data-site]')?.addEventListener('click', () => { newsClose(); flyView(BUILDING.x, BUILDING.y, 640, 50, 36, 1400); });
+  el.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { const v = NEWS[+b.dataset.i].view; newsClose(); flyView(v[0], v[1], v[2], v[3], v[4], 1400); }));
+  newsMark();
+}
+function newsClose(){ $('#news').hidden = true; document.body.classList.remove('newsOpen'); }
+function newsMark(){ const latest = NEWS.reduce((a, e) => e.date > a ? e.date : a, ''); if (latest !== newsSeen){ newsSeen = latest; try { localStorage.setItem('newsSeen', latest); } catch (_){ } placesUI(); } }
+// on arrival: a first visit just remembers today's state; a later one is told what came since
+function newsGreet(){ const un = newsUnseen(); if (!newsSeen){ newsMark(); return; } if (!un.length) return;
+  const el = toast(`${esc(tr('news.toast', { t:un.map(e => e.t[LANG] || e.t.be).slice(0, 2).join(' · ') }))} <button type="button" class="lnk">${esc(tr('news.go'))}</button>`, 9000);
+  el.querySelector('.lnk').addEventListener('click', () => { el.classList.remove('on'); newsOpen(); }); }
 function placesUI(){ $('#places').innerHTML = '';
+  { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'newsBtn'; const unseen = newsUnseen().length;
+    bt.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l1.9 5.1 5.1 1.9-5.1 1.9L9 15.5l-1.9-5.1L2 8.5l5.1-1.9z" fill="currentColor"/></svg>' + esc(tr('news.btn')) + (unseen ? `<b>${unseen}</b>` : '');
+    bt.title = tr('news.title'); bt.addEventListener('click', () => newsOpen()); $('#places').append(bt); }
   if (TM_OFFERED){ const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'tmOpen';
     bt.innerHTML = '<svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.200 5.400A7 7 0 1 1 2 9.300M3.200 2v3.600h3.600M9 5.200V9l2.700 1.800" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(tr('tm.open'));
     bt.addEventListener('click', () => tmOpen()); $('#places').append(bt); }
   for (const [n, x, y, d, b, e] of PLACES){ const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = tr('place.' + n); bt.addEventListener('click', () => flyView(x, y, d, b, e, 1300)); $('#places').append(bt); } }
 placesUI();
+/* --- the sounds of the street (sound.js): off until switched on with the speaker button; the choice is kept for the next visit,
+   and then the sound starts with the visitor's first touch, click or key press, as the music does. --- */
+var SND = { s:null, want:false, lastTick:0, nearT:0, env:null, wp:null };
+try { SND.want = localStorage.getItem('ambient') === '1'; } catch (_){ }
+function soundUi(){ const b = $('#sound'); if (!b) return; const on = SND.want; b.setAttribute('aria-pressed', on); b.title = tr(on ? 'nav.soundoff' : 'nav.sound'); b.setAttribute('aria-label', b.title); }
+async function soundStart(){ if (!SND.s) SND.s = buildSound(); try { await SND.s.start(); } catch (_){ } }
+function soundToggle(){ SND.want = !SND.want; try { localStorage.setItem('ambient', SND.want ? '1' : '0'); } catch (_){ }
+  if (SND.want){ soundStart(); let seen = false; try { seen = localStorage.getItem('soundHint') === '1'; localStorage.setItem('soundHint', '1'); } catch (_){ } if (!seen) toast(tr('sound.hint'), 7000); }
+  else SND.s?.stop(); soundUi(); }
+$('#sound').addEventListener('click', soundToggle); soundUi();
+{ const kick = e => { if (e.target?.closest?.('#sound')) return; if (SND.want && !document.hidden && !SND.s?.on) soundStart(); };
+  for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, kick, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) SND.s?.pause(); else if (SND.want) SND.s?.resume(); }); }
+/* what the map sounds like from where the camera is; the slow parts (distances to streets, trees, water) are refreshed five times a second */
+let sndGrids = null;
+function soundEnv(t){
+  if (!D || !trf) return null;
+  if (!sndGrids){ const cell = (pts, c) => { const m = new Map(); for (const p of pts){ const k = Math.floor(p[0]/c) + ',' + Math.floor(p[1]/c); m.set(k, (m.get(k) || 0) + 1); } return { m, c }; };
+    const around = (gd, x, y) => { let n = 0; const gx = Math.floor(x/gd.c), gy = Math.floor(y/gd.c); for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) n += gd.m.get((gx+a) + ',' + (gy+b)) || 0; return n; };
+    const wv = []; for (const poly of (D.flat.water || [])) for (const ring of poly) for (let i=0;i<ring.length;i+=6) wv.push([ring[i], ring[i+1]]);
+    sndGrids = { trees:cell(D.trees, 40), people:cell(D.people, 20), around, water:wv, fount:D.fountains.map(f => { const v = f[0]; let x = 0, y = 0; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; } return [x/(v.length/2), y/(v.length/2)]; }),
+      // the town hall's clock, the Holy Spirit cathedral and St Joseph's in the upper town, the Red Church on Independence Square, the Golden Hill church, St Alexander Nevsky's
+      bells:[[-893, -265, 'town'], [-849, -219, 262], [-838, -150, 330], [-1470, -1070, 294], [669, 547, 349], [1153, 284, 392]],
+      roads:trf.lines.filter(l => l.cls === 0) }; }
+  const c = camera.position, gx = c.x, gy = -c.z, h = c.y - G(gx, gy);
+  const dir = camera.getWorldDirection(new THREE.Vector3()), rx = -dir.z, rz = dir.x;      // the ear's right-hand side, on the ground
+  const rel = (x, y) => { const wx = x - gx, wz = -y - c.z; return { dx:wx*rx + wz*rz, d:Math.hypot(wx, wz) }; };
+  if (t - SND.nearT > .2 || !SND.env){ SND.nearT = t; const gd = sndGrids;
+    let road = 1e9; for (const l of gd.roads){ for (let i=1;i<l.pts.length;i++){ const a = l.pts[i-1], b = l.pts[i]; if (Math.min(a[0], b[0]) > gx + road || Math.max(a[0], b[0]) < gx - road || Math.min(a[1], b[1]) > gy + road || Math.max(a[1], b[1]) < gy - road) continue;
+        const dx = b[0]-a[0], dy = b[1]-a[1], L2 = dx*dx + dy*dy || 1, u = THREE.MathUtils.clamp(((gx-a[0])*dx + (gy-a[1])*dy)/L2, 0, 1), d = Math.hypot(a[0] + dx*u - gx, a[1] + dy*u - gy); if (d < road) road = d; } }
+    let cars = 0; for (const v of trf.cars){ if (v.px !== undefined && (v.px-gx)**2 + (v.py-gy)**2 < 120*120) cars++; }
+    let water = 1e9; for (const w of gd.water){ const d = (w[0]-gx)**2 + (w[1]-gy)**2; if (d < water) water = d; }
+    let fountain = 1e9; for (const f of gd.fount){ const d = (f[0]-gx)**2 + (f[1]-gy)**2; if (d < fountain) fountain = d; }
+    SND.env = { road, cars:Math.min(1, cars/14), trees:Math.min(1, gd.around(gd.trees, gx, gy)/55), people:Math.min(1, gd.around(gd.people, gx, gy)/22), water:Math.sqrt(water), fountain:Math.sqrt(fountain),
+      bells:gd.bells.map(([x, y, f]) => { const r = rel(x, y); return r.d < 600 ? { d:r.d, pan:THREE.MathUtils.clamp(r.dx/Math.max(30, r.d), -1, 1), town:f === 'town', f:f === 'town' ? 0 : f } : null; }).filter(Boolean) }; }
+  const e = SND.env, tl = [];
+  for (const v of trf.trolleys){ if (v.px === undefined) continue; const r = rel(v.px, v.py); if (r.d < 90) tl.push({ dx:r.dx, d:r.d, speed:v.speed }); }
+  if (rts) for (const line of rts.list) for (const v of line.vs){ if (!v.on) continue; const r = rel(v.x, v.y); if (r.d < 90) tl.push({ dx:r.dx, d:r.d, speed:v.stop >= 0 ? 0 : line.R.speed }); }
+  tl.sort((a, b) => a.d - b.d);
+  const ck = minskClock(liveNow()), live = LIVE.on, hour = live ? ck.h : (STYLES[state.style].night ? 23 : 13);
+  let moving = false; if (walk?.on){ const w = walk.state(); if (SND.wp) moving = Math.hypot(w.x - SND.wp[0], w.y - SND.wp[1]) > .02; SND.wp = [w.x, w.y]; } else SND.wp = null;
+  return { ...e, h, trolleys:tl, season:state.season, hour, minute:live ? ck.m : 30, wx:live ? LIVE.wx?.kind : '', wind:live ? LIVE.wx?.wind : 2, walking:!!walk?.on, moving, running:!!walk?.run };
+}
 /* --- background music: one track, kahanne.mp3 next to the page, looping quietly. Where the file is missing the button never shows.
    The music is on at every visit; the button switches it off until the page is closed. It starts by itself where the browser allows
    that; most browsers only let sound begin after a touch, a click or a key press, and then it begins with the visitor's first
@@ -2449,7 +2574,7 @@ $('#tmPlay').addEventListener('click', () => tmPlay(!TM.playing)); $('#tmClose')
 { const r = $('#tmRange'); r.addEventListener('input', () => { TM.playing = false; TM.playAt = 0; TM.year = +r.value; tmUI(); syncHash(); });
   r.addEventListener('pointerdown', () => { TM.drag = true; }); for (const ev of ['pointerup', 'pointercancel', 'change', 'blur']) r.addEventListener(ev, () => { TM.drag = false; }); }
 $('#nowLive').addEventListener('click', () => setHour('now')); $('#nowDay').addEventListener('click', () => setHour('day')); $('#nowNight').addEventListener('click', () => setHour('night'));
-function streetLevel(){ if (!walk){ const v = viewNow(); return flyView(v.x, v.y, 55, v.b, 6, 700); } walk.on ? walk.exit() : walk.enter(); }      // down to walk the street, or back up to the map
+function streetLevel(){ if (RIDE){ const v = RIDE.v; endRide(false); walk?.enter({ x:v.x + Math.cos(v.h)*5, y:v.y + Math.sin(v.h)*5, b:rideBearing(v)*Math.PI/180, pitch:0 }); return; } if (!walk){ const v = viewNow(); return flyView(v.x, v.y, 55, v.b, 6, 700); } walk.on ? walk.exit() : walk.enter(); }      // down to walk the street, or back up to the map
 function overview(){ if (walk?.on) walk.quit(); const v = viewNow(); flyView(v.x, v.y, Math.max(v.d, 700), v.b, 42, 800); }
 // on foot the view may wander a short way past the focus area, like the map's centre
 function walkKeep(x, y){ let best = null, bd = 1e18; const cl = THREE.MathUtils.clamp;
@@ -2459,6 +2584,116 @@ function walkUi(on = !!walk?.on, hint = false){ document.body.classList.toggle('
   const rb = $('#run'); if (rb){ rb.setAttribute('aria-pressed', !!walk?.run); rb.title = tr('nav.run').replace(matchMedia('(hover: none)').matches ? ' (Shift)' : '', ''); rb.setAttribute('aria-label', rb.title); }
   const hp = $('#help'); if (hp) hp.textContent = tr(on ? 'walk.hint.mouse' : 'help');
   if (on && hint) showTips(touchOnly ? 'tips.walk.touch' : 'tips.walk.mouse', 9000); else if (!on && $('#tips')?.dataset.k?.startsWith('tips.walk')) hideTips(); }
+/* ---------- aboard a trolleybus or a bus ----------
+   A click on one of the timetabled vehicles (routes.js) puts the camera behind it; it rides along until the visitor gets off
+   (the button, Esc, a flight anywhere else) or the vehicle reaches the edge of the map. Dragging turns the view around the
+   vehicle, the wheel brings it closer or further; the offset is kept in the vehicle's own frame, so the view turns with it. */
+const rideBearing = v => (Math.atan2(Math.sin(v.h), -Math.cos(v.h))*180/Math.PI + 360) % 360;
+const RIDE_OFF = () => new THREE.Vector3(1.6, 4.2, -13.5);      // behind the vehicle, a little up and to the left of its line
+function startRide(v){
+  if (!rts || !v?.on) return; if (tour) endTour(); if (TM.on) tmClose();
+  if (walk?.on) walk.quit(); walkBack = null; fly = null; select(null); hideTips();
+  if (!RIDE){ RIDE = { mouse:controls.mouseButtons.LEFT, touch:controls.touches.ONE, pan:controls.enablePan, minD:controls.minDistance };
+    controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE; controls.touches.ONE = THREE.TOUCH.ROTATE; controls.enablePan = false; controls.minDistance = 6; }
+  RIDE.v = v; RIDE.off = RIDE_OFF(); RIDE.k = 0; RIDE.t0 = performance.now(); RIDE.from = [controls.target.clone(), camera.position.clone()]; RIDE.last = null;
+  rts.riding = v; document.body.classList.add('riding'); rideUi(true); syncHash();
+}
+function endRide(fly){
+  if (!RIDE) return; const v = RIDE.v, R = RIDE; RIDE = null; rts.riding = null;
+  controls.mouseButtons.LEFT = R.mouse; controls.touches.ONE = R.touch; controls.enablePan = R.pan; controls.minDistance = R.minD;
+  document.body.classList.remove('riding'); $('#ride').hidden = true;
+  if (fly) flyView(v.x, v.y, 150, rideBearing(v), 32, 900);
+}
+const rideQ = new THREE.Quaternion(), rideV = new THREE.Vector3(), rideY = new THREE.Vector3(0, 1, 0);
+function rideBefore(t){
+  const v = RIDE.v; if (!v.on){ const e = tr('ride.end'); endRide(true); toast(e, 5000); return; }
+  const tgt = P(v.x, v.y, 2.4); rideQ.setFromAxisAngle(rideY, v.h); rideV.copy(RIDE.off).applyQuaternion(rideQ).add(tgt);
+  const k = THREE.MathUtils.clamp((t - RIDE.t0)/900, 0, 1), e = k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2;      // the first second: a glide from where the view was
+  if (k < 1){ controls.target.lerpVectors(RIDE.from[0], tgt, e); camera.position.lerpVectors(RIDE.from[1], rideV, e); } else { controls.target.copy(tgt); camera.position.copy(rideV); }
+  RIDE.k = k;
+}
+function rideAfter(){
+  const v = RIDE?.v; if (!v || RIDE.k < 1) return;
+  // whatever the visitor did with the view this frame (turned it, zoomed), keep as the new offset in the vehicle's frame
+  rideQ.setFromAxisAngle(rideY, -v.h); rideV.copy(camera.position).sub(controls.target).applyQuaternion(rideQ);
+  const d = rideV.length(); if (d > 60) rideV.multiplyScalar(60/d); else if (d < 6) rideV.multiplyScalar(6/d);
+  if (rideV.y < 1.6) rideV.y = 1.6; RIDE.off.copy(rideV);
+  const gc = G(camera.position.x, -camera.position.z) + 1.5; if (camera.position.y < gc) camera.position.y = gc;
+  rideUi();
+}
+function rideUi(force){
+  const v = RIDE?.v; if (!v) return; const el = $('#ride'), ns = rts.nextStop(v), at = rts.atStop(v);
+  const key = [v.line.R.id, v.line.di, ns?.name?.be || '', !!at, LANG].join('|'); if (!force && key === RIDE.last) return; RIDE.last = key;
+  el.hidden = false; el.querySelector('.no').textContent = v.line.R.id; el.querySelector('.no').style.background = '#' + v.line.R.color.toString(16).padStart(6, '0');
+  el.querySelector('.to').textContent = `${tr('ride.' + v.line.R.kind)} ${v.line.R.id} → ${v.line.to[LANG] || v.line.to.be}`;
+  const nm = ns ? (ns.name[LANG] || ns.name.be) : '';
+  el.querySelector('.nx').innerHTML = ns ? `${esc(tr(ns.here ? 'ride.stop' : 'ride.next'))}: <b>${esc(nm)}</b>` : esc(tr('ride.go'));
+  $('#rideOff').textContent = tr('ride.off'); $('#rideOff').title = tr('ride.off');
+}
+$('#rideOff').addEventListener('click', () => endRide(true));
+// a hint about the vehicles, once, the first time the view comes close enough to see one
+let rideHinted = false; try { rideHinted = localStorage.getItem('rideHint') === '1'; } catch (_){ }
+function rideHint(){ if (rideHinted || !rts?.list.some(l => l.vs.some(v => v.on)) || tour || walk?.on) return; rideHinted = true; try { localStorage.setItem('rideHint', '1'); } catch (_){ } toast(tr('ride.hint'), 8000); }
+/* ---------- a postcard of this view ----------
+   The picture is read from the map's own canvas right after a frame is drawn, cropped to 3:2, and set on a cream card with
+   a caption: the place, the date in Minsk and, in the live mode, the weather, and the site's name in the corner. On a phone
+   the card goes to the system share sheet as a picture; everywhere it can be saved, and its view link copied. */
+var SHOT = { pending:null, blob:null, url:'' };
+function placeName(){
+  const t = controls.target, tx = t.x, ty = -t.z; let best = null, bd = 1e9;
+  D.b.forEach(r => { const p = D.bp[r[3]]; if (!p || !(p.n || p.a) || !built(r[3])) return; const v = r[0][0]; let x = 0, y = 0; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; } x /= v.length/2; y /= v.length/2;
+    const d = (x-tx)**2 + (y-ty)**2; if (d < bd){ bd = d; best = p; } });
+  if (best && bd < 90*90) return (LANG === 'en' && best.ne) || best.n || best.a;
+  let st = null, sd = 1e9; for (const s of D.streets){ const d = (s.x-tx)**2 + (s.y-ty)**2; if (d < sd){ sd = d; st = s; } }
+  return st ? st.n : '';
+}
+function makePostcard(){
+  if (!D || SHOT.pending) return; if (tour) endTour();
+  try { document.fonts?.load('600 40px Unbounded'); document.fonts?.load('600 24px Manrope'); } catch (_){ }
+  SHOT.pending = () => { try { composePostcard(renderer.domElement); } catch (e){ console.error(e); toast(tr('pc.fail'), 4000); } };
+}
+function composePostcard(src){
+  const W = Math.min(1800, Math.max(1200, src.width)), H = Math.round(W*2/3), pad = Math.round(W*.028), capH = Math.round(W*.085);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H + capH; const c = cv.getContext('2d');
+  // the card: cream paper with a faint grain
+  c.fillStyle = '#f6efe1'; c.fillRect(0, 0, cv.width, cv.height);
+  c.globalAlpha = .07; for (let i=0;i<1400;i++){ c.fillStyle = i % 2 ? '#8a7a5a' : '#fff'; c.fillRect(Math.random()*W, Math.random()*cv.height, 1 + Math.random()*2, 1); } c.globalAlpha = 1;
+  // the picture, cropped to 3:2 from the middle of the view
+  const iw = W - 2*pad, ih = H - 2*pad, sa = src.width/src.height, ta = iw/ih; let sw = src.width, sh = src.height, sx = 0, sy = 0;
+  if (sa > ta){ sw = Math.round(src.height*ta); sx = Math.round((src.width - sw)/2); } else { sh = Math.round(src.width/ta); sy = Math.round((src.height - sh)/2); }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = pad*.6; c.shadowOffsetY = pad*.15; c.fillStyle = '#fff'; c.fillRect(pad, pad, iw, ih); c.restore();
+  c.drawImage(src, sx, sy, sw, sh, pad, pad, iw, ih);
+  // a soft vignette, as a photograph printed on a card has
+  const vg = c.createRadialGradient(W/2, H/2, Math.min(iw, ih)*.42, W/2, H/2, Math.max(iw, ih)*.72); vg.addColorStop(0, 'rgba(40,30,10,0)'); vg.addColorStop(1, 'rgba(40,30,10,.22)');
+  c.fillStyle = vg; c.fillRect(pad, pad, iw, ih);
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.strokeRect(pad + 1, pad + 1, iw - 2, ih - 2);
+  // the caption: the place, then the date and the weather in Minsk
+  const place = placeName(), ck = minskClock(liveNow());
+  const when = fmtDay(new Date(liveNow().getTime() + 3*3600e3).getUTCFullYear(), ck.month, ck.day, true);      // the date in Minsk
+  const wx = LIVE.on && LIVE.wx ? ` · ${Math.round(LIVE.wx.t) > 0 ? '+' : Math.round(LIVE.wx.t) < 0 ? '−' : ''}${Math.abs(Math.round(LIVE.wx.t))}°, ${tr('wx.' + LIVE.wx.kind).toLowerCase()}` : '';
+  const line2 = `${tr('pc.city')}, ${when}${LIVE.on ? ', ' + ck.text : ''}${wx}`;
+  const fs = Math.round(W*.027), fs2 = Math.round(W*.0175), y0 = H + Math.round(capH*.42);
+  c.fillStyle = '#2a241a'; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.font = `600 ${fs}px Unbounded, Manrope, sans-serif`; const maxW = W*.66; let title = place || tr('pc.city');
+  while (c.measureText(title).width > maxW && title.length > 8) title = title.slice(0, -2).trimEnd() + '…';
+  c.fillText(title, pad, y0);
+  c.fillStyle = '#6d6252'; c.font = `500 ${fs2}px Manrope, sans-serif`; c.fillText(line2, pad, y0 + fs2*1.55);
+  // the mark in the corner, as a stamp's cancellation
+  c.textAlign = 'right'; c.fillStyle = '#2a241a'; c.font = `600 ${Math.round(W*.02)}px Unbounded, Manrope, sans-serif`; c.fillText('kahanne.one', W - pad, y0 + fs2*.3);
+  c.fillStyle = '#9a8f7c'; c.font = `500 ${Math.round(W*.0135)}px Manrope, sans-serif`; c.fillText(tr('pc.sub'), W - pad, y0 + fs2*1.7);
+  cv.toBlob(b => { if (!b) return toast(tr('pc.fail'), 4000); if (SHOT.url) URL.revokeObjectURL(SHOT.url); SHOT.blob = b; SHOT.url = URL.createObjectURL(b); pcOpen(); }, 'image/jpeg', .92);
+}
+function pcName(){ const d = liveNow(); return `minsk-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jpg`; }
+function pcOpen(){ const el = $('#pc'); el.querySelector('img').src = SHOT.url; el.querySelector('img').alt = tr('pc.alt');
+  $('#pcSave').textContent = tr('pc.save'); $('#pcLink').textContent = tr('pc.link'); $('#pcClose').setAttribute('aria-label', tr('close'));
+  const f = new File([SHOT.blob], pcName(), { type:'image/jpeg' }), can = !!(navigator.canShare && navigator.canShare({ files:[f] }));
+  $('#pcShare').hidden = !can; $('#pcShare').textContent = tr('pc.share'); el.hidden = false; $('#pcSave').focus(); }
+function pcClose(){ $('#pc').hidden = true; }
+$('#pcClose').addEventListener('click', pcClose); $('#pc').addEventListener('click', e => { if (e.target === $('#pc')) pcClose(); });
+$('#pcSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = SHOT.url; a.download = pcName(); document.body.append(a); a.click(); a.remove(); });
+$('#pcShare').addEventListener('click', async () => { try { await navigator.share({ files:[new File([SHOT.blob], pcName(), { type:'image/jpeg' })], title:tr('title'), text:tr('sharetext'), url:(ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink() }); } catch (_){ } });
+$('#pcLink').addEventListener('click', async () => { const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink(); let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_){ } toast(esc(tr(ok ? 'copied' : 'copyit')) + (ok ? '' : `<br><input readonly value="${esc(url)}">`), 5000); });
+$('#postcard').addEventListener('click', makePostcard);
 async function shareView(){
   const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
   // on a phone: the system's own sheet (Telegram, WhatsApp, Messages...); elsewhere the link is copied and shown
@@ -2513,7 +2748,10 @@ const keysDown = new Set();
 addEventListener('keydown', e => { if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey) return;
   if (e.key === 'Escape' && $('#card').classList.contains('on')) return select(null);      // Esc closes the card first (and, after a close-up from the pavement, puts you back on it)
   if (e.key === 'Escape' && walk?.on) return walk.exit();
-  const k = e.key.toLowerCase(); moveFast = e.shiftKey; if (k==='n') return resetNorth(); if (k==='v') return streetLevel(); if (k==='o') return overview(); if (k==='c') return shareView();
+  if (e.key === 'Escape' && !$('#pc').hidden) return pcClose();
+  if (e.key === 'Escape' && !$('#news').hidden) return newsClose();
+  if (e.key === 'Escape' && RIDE) return endRide(true);
+  const k = e.key.toLowerCase(); moveFast = e.shiftKey; if (k==='n') return resetNorth(); if (k==='v') return streetLevel(); if (k==='o') return overview(); if (k==='c') return shareView(); if (k==='p') return makePostcard();
   if (MOVE[k]){ moveDown.add(k); e.preventDefault(); return; }
   if (KEYS[k]) { keysDown.add(KEYS[k]); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); moveFast = e.shiftKey; keysDown.delete(KEYS[k]); moveDown.delete(k); });
@@ -2815,7 +3053,7 @@ ${state.style}/${state.season} · shadows ${renderer.shadowMap.enabled ? 'on' : 
 function frame(t){
   requestAnimationFrame(frame);
   const tmBusy = tmFrame(t, Math.min(.1, (t - (TM.ft || t))/1000)); TM.ft = t;
-  const moving = tour || fly || held || tmBusy || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
+  const moving = tour || fly || held || tmBusy || !!SHOT.pending || !camera.position.equals(camPrev) || !controls.target.equals(tgtPrev);
   if (moving) lastMoveT = t;
   if (paceSkip(t, moving)) return;
   // when the view rests, cars, snow and water keep moving at an even 60 pictures a second (30 on phones and tablets, to spare the battery)
@@ -2829,6 +3067,9 @@ function frame(t){
   }
   if (walk?.on && tour) walk.quit();
   navFrame(t);
+  // the timetabled lines move first, so that a ride's camera follows this frame's position of its vehicle, not the last one's
+  if (rts){ const vis = state.layers.traffic && camera.position.distanceTo(controls.target) < 2600; rts.group.visible = vis; if (vis || RIDE) rts.tick(liveNow(), Math.min(.1, (t - lastT)/1000)); }
+  if (RIDE) rideBefore(t);
   if (!walk?.on){ controls.update();
     if (D) clampToCorridor(controls.target);
     if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; } }   // never below the hillside
@@ -2844,6 +3085,9 @@ function frame(t){
   if (mon) hourly ? animateMonuments(mon, t/1000, false, 0, LIVE.lampK || 0) : animateMonuments(mon, t/1000, STYLES[state.style].night, U.tale.value);
   const camD = camera.position.distanceTo(controls.target);
   if (trf){ trf.group.visible = state.layers.traffic && camD < 2600; if (trf.group.visible) animateTraffic(trf, dt, P, !REDUCED, camera.position); }
+  if (rts){ if (RIDE) rideAfter(); else if (!rideHinted && camD < 700 && !moving && t - lastMoveT > 2500) rideHint(); }
+  if (crn){ crn.group.visible = camD < 3500; if (crn.group.visible) crn.tick(t/1000, hourly ? (LIVE.nightK || 0) : (STYLES[state.style].night ? 1 : 0)); }
+  if (SND.s?.on && t - SND.lastTick > 90){ SND.lastTick = t; const e = soundEnv(t/1000); if (e) SND.s.tick(e, t/1000); }
   updateTiles();
   if (fam && fam.group.visible) fam.tick();
   if (figs && figs.group.visible) figs.tick();
@@ -2878,13 +3122,14 @@ function frame(t){
     timed('outline pass', () => { renderer.setRenderTarget(null); renderer.render(postScene, postCam); });
   } else { const sh = renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate; timed(sh ? 'scene+shadow map' : 'scene', () => renderer.render(scene, camera)); }
   if (STAT.on) statFrame(t, statGap, statJ0, moving);
+  if (SHOT.pending){ const cb = SHOT.pending; SHOT.pending = null; cb(); }      // a postcard reads the picture straight after it is drawn, before the browser clears it
 }
 addEventListener('resize', () => { PACE.wait = 6000; PACE.tryAt = 0; camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizePost(); labelsDirty = true; });
 load().then(() => { requestAnimationFrame(frame);
   // the quote stays up until the first picture has really been drawn (that first frame also sends the whole city to the graphics card)
   const reveal = () => { const q = $('#loadq'); if (q){ q.classList.add('out'); setTimeout(() => q.remove(), 1400); } };
   const afterReveal = () => { if (LINKED){ if (LINKED.open) setTimeout(() => openCard(LINKED.open), 300); if (LINKED.yr && TM_OFFERED) setTimeout(() => tmOpen(LINKED.yr, false), 400); return; }      // a link shows its own view; the flyover waits for another visit
-    let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 500); else setTimeout(mapTips, 1800); };
+    let seen = false; try { seen = localStorage.getItem(TOUR_SEEN) === '1'; } catch (_){ } if (!seen) setTimeout(startTour, 500); else { setTimeout(mapTips, 1800); setTimeout(newsGreet, 2600); } };
   requestAnimationFrame(() => requestAnimationFrame(reveal));
   afterReveal(); }).catch(err => { $('#loadq')?.remove(); status(tr('load.fail') + err.message); console.error(err); });
 }

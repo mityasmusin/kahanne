@@ -90,7 +90,7 @@ function carGeometry(){
 // three doors on the right, raked windscreen; trolleybuses carry a roof fairing and two poles to the wires.
 function rrect(x0, y0, x1, y1, r){ const s = new THREE.Shape(); s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r);
   s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1); s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r); s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0); return s; }
-function cityVehicle(body, trolley, L = 12, toy = false){
+export function cityVehicle(body, trolley, L = 12, toy = false){
   const H = L/2, Wd = toy ? 2.6 : 2.5, WR = toy ? .64 : .5, DARK = [.16,.17,.19], SKIRT = [.3,.31,.33], WHITE = [.95,.95,.93], DOOR = [.18,.2,.24];
   // side profile: rounded rear, gently raked and rounded front, rounded roof edges
   const sh = new THREE.Shape();
@@ -214,7 +214,7 @@ export function buildTraffic(ctx){
   lines.forEach((l, li) => { for (const st of (l.oneway ? [true] : [true, false])){
     const into = (out.next.get(li*2 + (st ? 0 : 1)) || []).some(([lj, s2]) => !s2 || !lines[lj].oneway);
     if (!into) out.entries.push([li, st]); } });
-  out.headAt = headAt; out.lines = lines;
+  out.headAt = headAt; out.lines = lines; out.ends = ends;      // ends: also used by routes.js to find the way for the timetabled lines
   const laneOff = (l, dir, lane) => { const lanes = Math.max(1, Math.round(l.w / 3.3 / (l.oneway ? 1 : 2))); lane = Math.min(lane, lanes - 1);
     return l.oneway ? (-l.w/2 + 1.65 + lane*3.3) : (1.65 + lane*3.3); };
   out.laneOff = laneOff;
