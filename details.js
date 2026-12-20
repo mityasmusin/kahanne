@@ -1391,6 +1391,19 @@ export function buildDetails(ctx){
         const gh0 = y0 - fb - z0 - .35; if (gh0 > 1.5){ B.begin(6, bi, id); B.box(Q(0, z0 + .35, .05), s.u, s.n, W, gh0, .04); B.end();   // ground floor glazing under the box
           B.begin(4, bi, id); const ng = Math.max(2, Math.round(W/2.2)); for (let k=0;k<=ng;k++) B.box(Q(-W/2 + k*W/ng, z0 + .35, .08), s.u, s.n, .1, gh0, .05);
           B.box(Q(0, z0 + .2, .08), s.u, s.n, W, .15, .08); B.end(); } }
+      // 'gableend@x/y:W[:H[:p]]' = a pedimented front W metres wide on the nearest wall: pilaster strips at both ends from the plinth to the
+      // eaves and a triangular stone pediment H metres high (default W/5, at most 3.6) over the cornice, with a raking cornice round a plain
+      // tympanum; p = pointed stone finials on the two lower corners and the apex (Maksima Bahdanovicha 29, review of 21 December 2026)
+      for (const [pt, w0, h0, k0] of all('gableend')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 12, Hp = +h0 || Math.min(3.6, W/5), Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .4), z0 + .9, .1), s.u, s.n, .8, eave - .75 - z0 - .9, .2);
+          B.box(Q(0, eave - .05, -.3), s.u, s.n, W + .5, .35, 1.0);                                       // the cornice under the pediment
+          B.pediment(Q(0, eave + .3, -1.4), s.u, s.n, W + .5, Hp, 1.75); B.end();
+        B.begin(0, bi, id); B.pediment(Q(0, eave + .62, .37), s.u, s.n, W - 1.1, Math.max(.3, Hp*(W - 1.1)/(W + .5) - .45), .02); B.end();
+        if (k0 === 'p'){ B.begin(1, bi, id);
+          for (const [sx, yy] of [[-(W/2 + .05), eave + .3], [W/2 + .05, eave + .3], [0, eave + .3 + Hp]]){
+            B.box(Q(sx, yy, .05), s.u, s.n, .6, .4, .6); B.cylinder(Q(sx, yy + .4, .05), .26, 1.9, 8, .04); }
+          B.end(); } }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
