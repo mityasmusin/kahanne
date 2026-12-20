@@ -887,6 +887,20 @@ export function buildDetails(ctx){
       B.end();
     }
 
+    // 'medallions' = a small white medallion on the panel between the floors in every window column of the facing walls, a disc, a
+    // diamond and a square in turn (the panels themselves are the wall between the windows; Kamsamolskaya 21, review of 20 December 2026)
+    if (feats.has('medallions') && floors >= 2){
+      B.begin(1, bi, id);
+      for (const ed of edges){ if (!ed.facing || ed.L < 10) continue; const nbM = Math.max(1, Math.round(ed.L/(bayWs || 3.3)));
+        for (let k=0;k<nbM;k++){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/nbM);
+          for (let f=1; f<floors; f++){ const cc = P(c2.x, c2.y, flY(f) - .05).addScaledVector(ed.n, .06), kind = (k + f) % 3;
+            if (kind === 0) B.disc(cc, ed.u, ed.n, .36, 14);
+            else if (kind === 1){ const a = .46, U = ed.u.clone().multiplyScalar(a), V = up.clone().multiplyScalar(a);
+              B.quad(cc.clone().sub(V), cc.clone().add(U), cc.clone().add(V), cc.clone().sub(U), ed.n.clone()); }
+            else B.box(cc.clone().addScaledVector(up, -.3).addScaledVector(ed.n, -.03), ed.u, ed.n, .6, .6, .06); } } }
+      B.end();
+    }
+
     /* --- from the building review of 15 December 2026: features placed at a data point 'name@x/y' or 'name:x/y:…' on the nearest wall --- */
     {
       const insideR = (x, y) => { let c = false; for (let i=0, j=n-1; i<n; j=i++){ const a1 = outer[i], b1 = outer[j];
@@ -1303,10 +1317,11 @@ export function buildDetails(ctx){
       // plinth to the cornice in the wall colour and hiding the painted windows there; r = with horizontal rustication grooves
       // (Palace of Culture of Veterans, review of 19 December 2026)
       for (const [pt, w0, k0] of all('endpier')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, y0 = z0 + .9, y1 = eave - .75;
-        // on a two-tone house (base storeys in their own colour up to bt) the pier takes both colours, split where the wall's are (20 December 2026)
+        // on a two-tone house (base storeys in their own colour up to bt) the pier takes both colours, split where the wall's are; with c the
+        // upper part is in the paler trim colour (Kamsamolskaya 21, 20 December 2026)
         const ySp = wc2 && bt ? Math.min(y1, Math.max(y0, bt + Math.max(mh,0))) : y0;
         if (ySp > y0){ B.begin(14, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .14), s.u, s.n, W, ySp - y0, .28); B.end(); }
-        if (y1 > ySp){ B.begin(0, bi, id); B.box(P(s.c.x, s.c.y, ySp).addScaledVector(s.n, .14), s.u, s.n, W, y1 - ySp, .28); B.end(); }
+        if (y1 > ySp){ B.begin((k0 || '').includes('c') ? 1 : 0, bi, id); B.box(P(s.c.x, s.c.y, ySp).addScaledVector(s.n, .14), s.u, s.n, W, y1 - ySp, .28); B.end(); }
         if ((k0 || '').includes('r')){ B.begin(2, bi, id); for (let yy = y0 + .62; yy < y1 - .3; yy += .62) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .29), s.u, s.n, W, .07, .02); B.end(); } }
       // 'blankwall@x/y:W:A[:R[:d]]' = the nearest wall is blank over a stretch W metres wide from floor A up to the cornice, standing a
       // little forward and rising R metres above the eaves under its own cornice; d = a diamond lattice in relief on it
