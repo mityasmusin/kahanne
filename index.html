@@ -2019,14 +2019,12 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
-  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick, trf.trolIM, trf.busIM); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
+  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick);      // only the timetabled vehicles, the ones with a pin: the rest of the traffic is not clickable if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
   if (hit.object.userData.line){ const v = rts.vehicleAt(hit.object, hit.instanceId); if (v && v.on) startRide(v); return; }
   if (hit.object.userData.veh){ const v = hit.object.userData.veh; if (v.on) startRide(v); return; }
-  if (rts && (hit.object === trf.trolIM || hit.object === trf.busIM)){ const tv = (hit.object === trf.trolIM ? trf.trolleys : trf.buses)[hit.instanceId];      // an ordinary one: off to the nearest one that runs to the timetable
-    return catchRide(tv?.px ?? hit.point.x, tv?.py ?? -hit.point.z, hit.object === trf.trolIM ? 'trolley' : 'bus'); }
   if (hit.object.userData.attendant !== undefined){ zoomFromWalk(); return showAttendant(); }
   if (hit.object.userData.song !== undefined) return showSong();
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
@@ -2041,7 +2039,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
 { let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
     ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
-    const objs = []; if (rts?.group.visible) objs.push(...rts.pick, trf.trolIM, trf.busIM); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
+    const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
     const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
     let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id] && built(pi)) sid = id; }
@@ -2157,7 +2155,6 @@ async function load(){
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
   life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
-  pickable(trf.trolIM); pickable(trf.busIM);      // the ordinary trolleybuses and buses answer a click too: it boards the nearest timetabled one
   try { rts = buildRoutes({ trf, D, P, camera, lang:LANG, style:{      // the vehicles' pins share the look of every other clickable thing
       pin:(color, glyph, size, gy) => pinTex(color, glyph, gy, size, 'Manrope, "Arial Narrow", Arial, sans-serif'), ring:ringTex,
       hidden:(x, h, y) => { if (!OCC) return false; return hiddenByHouse(x, h, y); }, calm:matchMedia('(prefers-reduced-motion: reduce)').matches } }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
