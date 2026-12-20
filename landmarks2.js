@@ -250,11 +250,8 @@ function postPrep(D, idOf){ for (const r of D.b) if (idOf(r) === POST2.id){ r[5]
 const MINSK2 = { id:'w25387608', o:[-1233.4, -1020.9], f:[.6691, -.7431] };
 function minsk2(){
   const B = new Builder(), LT = 0xf1ecdd, SAND = 0xd9bd84, planes = [];
-  cornice(B, -55.4, 55.5, 0, 28.95, { h:.9, d:1.05, c:LT, dent:.7, back:.1 });
-  B.blk(-55.5, 55.6, 0, .3, 26.0, 26.3, LT);
+  cornice(B, -54.3, 54.4, 0, 28.95, { h:.9, d:1.05, c:LT, dent:.7, back:.1 });
   cornice(B, -55.4, 55.5, 0, 9.95, { h:.5, d:.45, c:LT, back:.1 });
-  planes.push(lettering('РЕСТОРАН', 8.6, 1.25, 3.4, 6.9, .22, { ink:'#a8822e', track:26, cw:1024, ch:150, metal:.3 }));
-  planes.push(lettering('МИНСК', 5.6, 1.25, 11.6, 6.9, .22, { ink:'#a8822e', track:30, cw:768, ch:150, metal:.3 }));
   // the hotel's arched entrance: a two-storey glazed arch in a stone surround, its name either side, a canopy and flags
   { const x = -38.8, r = 2.9, sp = 6.3; B.blk(x - 4.1, x + 4.1, 0, .35, 0, 10.2, SAND); B.blk(x - r, x + r, .35, .42, .4, sp, 0x4e6278);
     { const g = new THREE.CylinderGeometry(r, r, .08, 20, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, sp, .39); B.add(g, 0x4e6278); }
@@ -262,9 +259,8 @@ function minsk2(){
     for (let i=1;i<6;i++){ const a = Math.PI*i/6, g = new THREE.BoxGeometry(.08, r - .1, .06); g.translate(0, (r - .1)/2, 0); g.rotateZ(a - Math.PI/2); g.translate(x, sp, .45); B.add(g, LT); }
     for (const u of [-1.45, 0, 1.45]) B.blk(x + u - .05, x + u + .05, .42, .48, .4, sp, LT); B.blk(x - r, x + r, .42, .48, 3.3, 3.42, LT); B.blk(x - r, x + r, .42, .48, sp - .06, sp + .06, LT);
     B.blk(x - 3.4, x + 3.4, .35, 2.6, 3.42, 3.62, 0x6b5a3a); B.blk(x - 3.4, x + 3.4, 2.45, 2.62, 3.2, 3.62, 0xb48a2c);
-    planes.push(lettering('ГАСЦІНІЦА', 3.0, .5, x - 5.9, 5.4, .22, { ink:'#a8822e', track:6, cw:512, ch:96, metal:.3 })); planes.push(lettering('HOTEL', 2.0, .5, x + 5.4, 5.4, .22, { ink:'#a8822e', track:10, cw:384, ch:96, metal:.3 }));
     for (const s of [-1, 1]) flag(B, x + s*3.7, 10.2, .5, 4.4, { w:2.2, ry:s > 0 ? 0 : Math.PI }); }
-  for (let k=0;k<=33;k++){ const x = -55.4 + k*110.9/34; if (Math.abs(x + 38.8) < 4.5) continue; B.disc(.55, .16, x, 7.4, .22, 0, LT, 14); B.disc(.36, .2, x, 7.4, .24, 0, SAND, 12); }
+  for (let k=0;k<=33;k++){ const x = -55.4 + k*110.9/34; if (Math.abs(x + 38.8) < 4.5) continue; B.disc(.55, .16, x, 7.1, .22, 0, LT, 14); B.disc(.36, .2, x, 7.1, .24, 0, SAND, 12); }
   for (const x of [-42, -22, 22, 42]){ B.blk(x - 1.9, x + 1.9, -.4, .3, 29.85, 30.5, LT); const g = new THREE.CylinderGeometry(1.5, 1.5, .6, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 30.5, -.05); B.add(g, LT);
     const g2 = new THREE.CylinderGeometry(.85, .85, .66, 12, 1, false, Math.PI/2, Math.PI); g2.rotateX(Math.PI/2); g2.translate(x, 30.5, -.05); B.add(g2, 0xd9bd84); }
   return { g:B.geometry(), extra:planes };
@@ -295,15 +291,27 @@ function kgb2(){
    Added: the belt over the shop floor, the cornice under the top floor and the main cornice, the store's gold letters
    over the three entrance arches with a lantern on each pier, and the flags beside them. */
 const GUM2 = { id:'w27422412', o:[-761.84, -626.85], f:[.6377, -.7701] };
-function gumPrep(D, idOf){ for (const r of D.b) if (idOf(r) === GUM2.id){ r[5] = '#978a74'; r[21] = 1; } }
+function gumPrep(D, idOf){ for (const r of D.b) if (idOf(r) === GUM2.id){ r[5] = '#978a74'; r[21] = 1; r[11] = (r[11] || '').split(',').filter(t => t !== 'crests').join(','); } }
 function gum2(){
-  const B = new Builder(), LT = 0xe9e4d6, planes = [], x0 = -41.1, x1 = 41.1, ax = -7.3;
-  cornice(B, x0, x1, 0, 5.75, { h:.5, d:.5, c:LT, back:.05 });
-  cornice(B, x0, x1, 0, 16.1, { h:.75, d:.85, c:LT, dent:.7, back:.05 });
-  cornice(B, x0, x1, 0, 21.3, { h:.8, d:1.0, c:LT, dent:.7, back:.05 });
-  B.blk(x0, x1, 0, .2, 0, 1.0, 0x6d655c);
-  for (const u of [-7.5, -2.5, 2.5, 7.5]){ const x = ax + u; B.box(.12, .12, .7, x, 4.9, .4, 0x2f2c2a); const g = new THREE.SphereGeometry(.3, 8, 6); g.translate(x, 4.75, .8); B.add(g, 0xf7f1dc); }
-  for (const s of [-1, 1]){ const x = ax + s*9.4; flag(B, x, 5.3, .5, 4.2, { w:2.4, ry:-s*Math.PI/4 + (s < 0 ? Math.PI : 0) }); B.box(.3, .3, .5, x, 5.3, .25, 0x5a5650); }
+  const B = new Builder(), LT = 0xeee9dc, LT2 = 0xf6f2e8, SH = 0x7f766a, BZ = 0x4a3a26, planes = [], x0 = -41.1, x1 = 41.1, ax = -7.3, nb = 13, sb = (x1 - x0)/nb;
+  // the giant order made readable: pilasters standing out from the wall between the bays, with bases and capitals
+  for (let k=1;k<nb;k++){ const x = x0 + k*sb;
+    B.blk(x - .8, x + .8, .2, 1.0, 6.2, 6.65, LT); B.blk(x - .55, x + .55, .2, .85, 6.65, 15.75, LT2); B.blk(x - .85, x + .85, .2, 1.1, 15.75, 16.3, LT);
+    for (let q=0;q<3;q++) B.box(.3, .4, .15, x - .45 + q*.45, 15.85, 1.12, LT2); }
+  // a pediment over each bay of the second floor with a shadow under it
+  for (let k=0;k<nb;k++){ const xc = x0 + (k + .5)*sb; B.blk(xc - 2.3, xc + 2.3, .2, 1.0, 16.3, 16.5, SH); B.blk(xc - 2.45, xc + 2.45, .2, 1.1, 16.5, 16.75, LT); B.gable(4.9, .85, .6, xc, 16.75, .75, LT2); }
+  // a heavy cornice under the attic, its shadowed soffit and dentils
+  B.blk(x0 - .4, x1 + .4, .2, 1.25, 21.55, 21.8, SH); B.blk(x0 - .7, x1 + .7, 0, 1.6, 21.8, 22.35, LT);
+  for (let i=0;i<120;i++) B.box(.26, .22, .22, x0 + .3 + i*(x1 - x0 - .6)/119, 21.58, 1.3, LT);
+  // urns on pedestals along the parapet, over every pilaster
+  for (let k=0;k<=nb;k++){ const x = x0 + k*sb; B.box(1.0, 1.0, 1.0, x, 23.4, .2, LT); vase(B, x, 24.4, .2, 1.5, LT2); }
+  // the entrance: three arches framed in dark bronze, a grid of glazing in each, the name over them, flags at the doors
+  for (const u of [-5, 0, 5]){ const x = ax + u; archivolt(B, x, 3.0, .35, 1.55, .22, BZ, { n:12, t:.14 });
+    B.blk(x - 1.55, x + 1.55, .38, .44, 0, 3.0, 0x3c4a56); { const g = new THREE.CylinderGeometry(1.55, 1.55, .06, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 3.0, .41); B.add(g, 0x3c4a56); }
+    for (const v of [-.78, 0, .78]) B.blk(x + v - .05, x + v + .05, .44, .5, 0, 3.0 + Math.sqrt(Math.max(0, 1.55*1.55 - v*v)) - .1, BZ); for (const y of [1.2, 2.3]) B.blk(x - 1.55, x + 1.55, .44, .5, y - .05, y + .05, BZ); }
+  for (const s of [-1, 1]){ const x = ax + s*7.6; flag(B, x, 2.3, .6, 2.6, { w:1.9, ry:-s*Math.PI/4 + (s < 0 ? Math.PI : 0) }); B.box(.3, .3, .5, x, 2.3, .4, 0x5a5650); }
+  for (const u of [-7.5, -2.5, 2.5, 7.5]){ const x = ax + u; B.box(.12, .12, .7, x, 4.9, .6, 0x2f2c2a); const g = new THREE.SphereGeometry(.3, 8, 6); g.translate(x, 4.75, 1.0); B.add(g, 0xf7f1dc); }
+  B.blk(x0, x1, .35, .7, 0, .9, 0x5e574f);
   return { g:B.geometry(), extra:planes };
 }
 
@@ -390,11 +398,12 @@ function kup2(){
    Added what the panoramas show there: the five tall arched windows with white archivolts and balustraded sills,
    the pediment and pilasters of the gabled block at the right, the main cornice, the terrace wall with its balusters. */
 const OFF2 = { id:'w25327569', o:[-277, -449.7], f:[.6293, -.7771] };
+function offPrep(D, idOf){ for (const r of D.b) if (idOf(r) === OFF2.id){ r[5] = '#cdbf9f'; r[21] = 1; } }
 function off2(){
-  const B = new Builder(), LT = 0xc9c3b6, ST = 0xb8b1a5, GL = 0x55687c;
-  cornice(B, -8.2, 21.6, 0, 18.9, { h:.8, d:.9, c:LT, dent:.7, back:.05 });
-  for (let i=0;i<5;i++){ const x = -3.6 + i*5.0; B.blk(x - 1.75, x + 1.75, 0, .14, 9.6, 14.6, ST); B.win(x, 9.9, .14, 2.7, 4.4, 0, { frame:LT, glass:GL, arch:true, edge:.3, t:.2 });
-    B.blk(x - 2.0, x + 2.0, .1, .75, 9.3, 9.55, LT); B.balustrade(x - 1.8, .65, x + 1.8, .65, 9.55, LT, .85); for (const s of [-1, 1]) B.box(.5, 1.3, .5, x + s*1.9, 8.1, .3, LT); }
+  const B = new Builder(), LT = 0xcfc6b2, ST = 0xc2b79f, GL = 0x55687c;
+  B.blk(-8.2, 21.6, 0, .32, 5.6, 19.4, ST);
+  for (let i=0;i<5;i++){ const x = -3.6 + i*5.0; B.win(x, 9.9, .32, 2.7, 4.4, 0, { frame:LT, glass:GL, arch:true, edge:.3, t:.2 });
+    B.blk(x - 2.0, x + 2.0, .3, .95, 9.3, 9.55, LT); B.balustrade(x - 1.8, .85, x + 1.8, .85, 9.55, LT, .85); for (const s of [-1, 1]) B.box(.5, 1.3, .5, x + s*1.9, 8.1, .5, LT); }
   // the gabled block
   B.blk(22.0, 37.6, 0, .3, 0, 19.6, ST); for (const x of [22.6, 27.4, 32.2, 37.0]) pilaster(B, x, .3, 1.2, 17.6, 1.0, LT, { d:.3 });
   B.blk(21.8, 37.8, -.2, .75, 18.8, 19.7, LT); pediment(B, 21.8, 37.8, .7, 19.7, 3.6, { c:LT, tymp:ST, d:.5, back:1.2, base:false }); B.disc(.9, .2, 29.8, 20.9, .75, 0, LT);
@@ -411,11 +420,11 @@ function off2(){
    Added: leaf capitals on the ten columns, the crown of the lantern, lamps on the steps, playbills between the pilasters. */
 const CIR2 = { id:'w1118730334', o:[-126.3, -222.2], f:[Math.sin(-40.5*D2R), Math.cos(-40.5*D2R)] };
 function cir2(){
-  const B = new Builder(), LT = 0xe6e0d2, GOLD = 0xc9a24a, step = 7.2*D2R, rc = 32.8, planes = [];
+  const B = new Builder(), LT = 0xe6e0d2, GOLD = 0xc9a24a, SILV = 0xdcdcd4, step = 7.2*D2R, rc = 32.8, planes = [];
   for (let i=0;i<10;i++){ const t = (i - 4.5)*step, x = rc*Math.sin(t), z = rc*Math.cos(t); B.cyl(.62, .98, 1.1, x, 10.85, z, LT, 12); for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.box(.34, .66, .2, x + Math.sin(a)*.82, 10.9, z + Math.cos(a)*.82, LT, a + t); } }
-  for (let i=0;i<20;i++){ const t = i*Math.PI/10; B.box(.16, 2.4, .16, 3.9*Math.sin(t), 30.6, 3.9*Math.cos(t), GOLD, t); const g = new THREE.SphereGeometry(.22, 6, 5); g.translate(3.9*Math.sin(t), 33.1, 3.9*Math.cos(t)); B.add(g, GOLD); }
-  for (const yy of [31.1, 32.6]){ const g = new THREE.TorusGeometry(3.9, .1, 5, 32); g.rotateX(Math.PI/2); g.translate(0, yy, 0); B.add(g, GOLD); }
-  B.cyl(.18, .05, 3.4, 0, 31.9, 0, GOLD, 6);
+  for (let i=0;i<20;i++){ const t = i*Math.PI/10; B.box(.16, 2.4, .16, 3.9*Math.sin(t), 30.6, 3.9*Math.cos(t), SILV, t); const g = new THREE.SphereGeometry(.22, 6, 5); g.translate(3.9*Math.sin(t), 33.1, 3.9*Math.cos(t)); B.add(g, SILV); }
+  for (const yy of [31.1, 32.6]){ const g = new THREE.TorusGeometry(3.9, .1, 5, 32); g.rotateX(Math.PI/2); g.translate(0, yy, 0); B.add(g, SILV); }
+  B.cyl(.18, .05, 3.4, 0, 31.9, 0, SILV, 6);
   for (const a of [-115, -65, 65, 115]){ const t = a*D2R, r = 26.6, x = r*Math.sin(t), z = r*Math.cos(t);
     B.cyl(1.0, 1.0, 1.5, x, 18.4, z, LT, 12); B.cyl(1.2, 1.2, .2, x, 19.9, z, LT, 12); B.dome(1.05, 1.1, x, 20.1, z, 0x5d646a, 12);
     B.cyl(.06, .06, .8, x, 21.1, z, 0x3a3632, 5); const g = new THREE.SphereGeometry(.28, 8, 6); g.translate(x, 22.0, z); B.add(g, 0xe9e3d4); }
@@ -438,7 +447,7 @@ function opera2(){
   const BZ = 0x3f4238, zg = 63.9;
   B.box(6.8, .9, 2.6, -.36, 11.5, zg, 0x9a958a);
   statue(B, -.36, 12.4, zg, 4.6, BZ, { arms:[2.5, 2.5] }); statue(B, -2.7, 12.4, zg + .2, 3.4, BZ, { lean:.32, arms:[1.6, .5] }); statue(B, 2.0, 12.4, zg + .2, 3.4, BZ, { lean:-.32, arms:[.5, 1.6] });
-  for (const sx of [-16.5, -11, 11, 16.5]){ B.box(1.9, 1.4, 1.7, sx - .36, 8.8, 63.0, 0xd9d5cb); statue(B, sx - .36, 10.2, 63.0, 3.3, BZ, { arms:sx < 0 ? [.3, 1.3] : [1.3, .3], lean:sx < 0 ? -.06 : .06 }); }
+  for (const sx of [-16.5, -11, 11, 16.5]){ B.box(1.9, 1.4, 1.7, sx - .36, 8.8, 63.0, 0xd9d5cb); const pose = { '-16.5':[.15, .6], '-11':[.9, .2], '11':[.2, .9], '16.5':[.6, .15] }[sx]; statue(B, sx - .36, 10.2, 63.0, 3.3, BZ, { arms:pose, lean:sx < 0 ? -.05 : .05 }); }
   for (const s of [-1, 1]){ const x = s*4.02 - .36, z = 67.05;
     B.blk(x - .05, x + .05, z, z + .1, 6.2, 7.6, 0x77736b); B.blk(x - .7, x + .7, z + .05, z + .1, 6.9, 7.35, 0xc8312b);
     B.blk(x - .6, x + .6, z + .05, z + .1, 3.6, 6.9, 0xc8312b); B.blk(x - .6, x + .6, z + .05, z + .1, 2.4, 3.6, 0x3f8f4a); B.blk(x - .6, x - .38, z + .1, z + .13, 2.4, 6.9, 0xf1ede2); }
@@ -482,10 +491,28 @@ function arc2(){
    pediment, lamps at the foot of the steps. */
 const HALL2 = { id:'w25387231', o:[-893.7, -278.8], f:[-.4338, .9011] };
 function hall2(){
-  const B = new Builder(), WH = 0xf3f1ea, planes = [], cx = .8, zc = 16.35;
-  planes.push(canvasPlane(128, 128, (c, w) => { c.clearRect(0, 0, w, w); c.fillStyle = '#d9b24c'; c.beginPath(); c.moveTo(14, 8); c.lineTo(114, 8); c.lineTo(114, 70); c.quadraticCurveTo(114, 114, 64, 126); c.quadraticCurveTo(14, 114, 14, 70); c.fill(); c.fillStyle = '#2f62a8'; c.beginPath(); c.moveTo(20, 14); c.lineTo(108, 14); c.lineTo(108, 70); c.quadraticCurveTo(108, 108, 64, 120); c.quadraticCurveTo(20, 108, 20, 70); c.fill();
-    c.strokeStyle = '#d9b24c'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#f3ead2'; c.beginPath(); c.arc(64, 44, 11, 0, 7); c.fill(); c.beginPath(); c.moveTo(48, 100); c.lineTo(56, 58); c.lineTo(72, 58); c.lineTo(80, 100); c.fill();
-    c.strokeStyle = '#d9b24c'; c.lineWidth = 4; c.beginPath(); c.arc(64, 44, 17, 0, 7); c.stroke(); }, 2.3, 2.3, cx, 11.75, 16.95, 0, { cut:true }));
+  const B = new Builder(), WH = 0xf3f1ea, WH2 = 0xd8d3c6, planes = [], cx = .8, zc = 15.6;
+  for (const k of [-1.5, -.5, .5, 1.5]){ const x = cx + k*11.4/4.15;
+    for (const s of [-1, 1]){ const vx = x + s*.92; B.disc(.56, .5, vx, 9.15, zc + .4, 0, WH, 18);
+      const t = new THREE.TorusGeometry(.36, .07, 5, 16, Math.PI*1.6); t.rotateZ(s > 0 ? .4 : 2.6); t.translate(vx, 9.15, zc + .68); B.add(t, 0x8f8a7e);
+      const t2 = new THREE.TorusGeometry(.18, .05, 5, 12, Math.PI*1.5); t2.rotateZ(s > 0 ? 1.4 : 3.6); t2.translate(vx, 9.15, zc + .7); B.add(t2, 0x8f8a7e); B.disc(.07, .1, vx, 9.15, zc + .7, 0, 0x8f8a7e, 8); }
+    B.box(2.4, .3, 1.2, x, 9.5, zc, WH);
+    B.box(1.9, .22, 1.3, x, 9.66, zc, WH);
+    // shading down both flanks of the round shaft, so the column reads as round and free-standing
+    for (const sd of [-1, 1]){ const g = new THREE.CylinderGeometry(.73, .85, 7.6, 12, 1, true, sd > 0 ? Math.PI*.28 : Math.PI*1.22, Math.PI*.5); g.translate(x, 1.3 + 3.8, zc); B.add(g, 0xbfb9ad); } }
+  // the wall behind the colonnade in the porch's shade
+  B.blk(cx - 5.4, cx + 5.4, 12.78, 12.86, .7, 9.25, 0xb9b3a6);
+  planes.push(canvasPlane(512, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f6f4ee';
+    c.fillRect(0, 0, w, 9); c.fillRect(0, h - 8, w, 8);
+    for (let i=0;i<22;i++){ const x = 12 + i*(w - 24)/21; c.beginPath(); c.moveTo(x - 4, 9); c.quadraticCurveTo(x - 11, 30, x - 5, h - 14); c.lineTo(x - 7, h - 8); c.lineTo(x + 7, h - 8); c.lineTo(x + 5, h - 14); c.quadraticCurveTo(x + 11, 30, x + 4, 9); c.fill(); } },
+    10.2, 1.05, cx, 5.95, zc - .02, 0, { cut:true }));
+  planes.push(canvasPlane(256, 256, (c, w) => { c.clearRect(0, 0, w, w);
+    const sh = () => { c.beginPath(); c.moveTo(24, 16); c.lineTo(232, 16); c.lineTo(232, 140); c.quadraticCurveTo(232, 226, 128, 248); c.quadraticCurveTo(24, 226, 24, 140); c.closePath(); };
+    c.fillStyle = '#d9b24c'; sh(); c.fill(); c.save(); c.translate(128, 132); c.scale(.9, .9); c.translate(-128, -132); c.fillStyle = '#2f5fa8'; sh(); c.fill(); c.restore();
+    c.fillStyle = '#e9c45a'; c.beginPath(); c.arc(128, 66, 17, 0, 7); c.fill(); c.strokeStyle = '#f3dc8a'; c.lineWidth = 5; c.beginPath(); c.arc(128, 66, 27, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(108, 88); c.quadraticCurveTo(128, 80, 148, 88); c.lineTo(162, 200); c.quadraticCurveTo(128, 214, 94, 200); c.closePath(); c.fill();
+    c.fillStyle = '#f3ead2'; for (const sx of [-1, 1]){ c.beginPath(); c.arc(128 + sx*62, 150, 10, 0, 7); c.fill(); c.beginPath(); c.ellipse(128 + sx*72, 140, 16, 7, sx*.6, 0, 7); c.fill(); c.beginPath(); c.arc(128 + sx*58, 96, 8, 0, 7); c.fill(); c.beginPath(); c.ellipse(128 + sx*67, 88, 13, 6, sx*.6, 0, 7); c.fill(); } },
+    2.5, 2.5, cx, 11.75, 16.95, 0, { cut:true }));
   for (const s of [-1, 1]) lamp(B, cx + s*7.4, 18.6, 3.6, { n:3, y:.2 });
   return { g:B.geometry(), extra:planes };
 }
@@ -504,12 +531,22 @@ function pp2(){
   for (const s of [-1, 1]){ for (const x of [s*6.75, s*10.3]) B.blk(x - .5, x + .5, -2.5, -1.95, .45, 17.6, WH);
     for (const y of [9.1, 17.4]) B.blk(s*6.0, s*11.0, -2.6, -1.8, y, y + .6, WH);
     for (const [y, h] of [[2.8, 2.4], [10.6, 2.1]]){ archivolt(B, s*8.5, y + h, -2.48, .48, .26, WH, { n:8, t:.12, key:true }); B.blk(s*8.5 - .75, s*8.5 + .75, -2.5, -2.2, y - .35, y - .15, WH); } }
-  B.blk(-6.6, 6.6, -6.4, -6.1, 9.2, 9.65, WH); B.blk(-6.6, 6.6, -6.4, -5.9, 16.9, 17.5, WH);
+  B.blk(-6.6, 6.6, -6.4, -5.9, 16.9, 17.5, WH);
   archivolt(B, 0, 11.4, -6.32, .95, .34, WH, { n:10, t:.14, key:true });
-  // the icon in its gabled case above the door
-  B.blk(-1.3, 1.3, -.5, .3, 4.6, 7.2, WH); B.gable(3.0, 1.1, 1.0, 0, 7.2, -.1, 0x704139); crossOn(B, 0, 8.25, -.1, .45, GOLD, { orth:true });
-  const planes = [canvasPlane(96, 128, (c, w, h) => { c.fillStyle = '#d9b24c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f7f3e6'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h);
-    for (const [x, col] of [[w*.34, '#7a2f2a'], [w*.66, '#2f4f7a']]){ c.fillStyle = col; c.beginPath(); c.moveTo(x - 13, h - 12); c.lineTo(x - 9, h*.42); c.lineTo(x + 9, h*.42); c.lineTo(x + 13, h - 12); c.fill(); c.fillStyle = '#e8c9a0'; c.beginPath(); c.arc(x, h*.32, 8, 0, 7); c.fill(); c.strokeStyle = '#f7e9a8'; c.lineWidth = 3; c.beginPath(); c.arc(x, h*.32, 12, 0, 7); c.stroke(); } }, 2.1, 2.3, 0, 5.85, .33)];
+  // the towers: cornices that stand out and cast a shadow between the tiers, white surrounds on the belfry arches
+  for (const s of [-1, 1]){ const cx = s*8.5, cz = -4.6;
+    for (const [y, e] of [[9.15, .8], [17.45, .95], [23.95, .7]]){ B.box(4.2 + 2*e - .3, .2, 4.2 + 2*e - .3, cx, y - .2, cz, 0x9d968a); B.box(4.2 + 2*e, .6, 4.2 + 2*e, cx, y, cz, WH); }
+    for (const [y, h, w] of [[2.8, 2.4, .9], [10.6, 2.1, .85]]){ const fz = cz + 2.16; for (const sx of [-1, 1]) B.box(.22, h, .2, cx + sx*(w/2 + .2), y, fz, WH); B.box(w + .7, .2, .26, cx, y - .25, fz, WH);
+      const t = new THREE.TorusGeometry(w/2 + .2, .12, 5, 10, Math.PI); t.translate(cx, y + h, fz); B.add(t, WH); }
+    for (let k=0;k<4;k++){ const ry = k*Math.PI/2, nx = Math.sin(ry), nz = Math.cos(ry), f = 2.14;
+      const g = new THREE.TorusGeometry(.72, .16, 5, 12, Math.PI); g.translate(0, 22.2, 0); g.rotateY(ry); g.translate(cx + nx*f, 0, cz + nz*f); B.add(g, WH); } }
+  // the long side to Nemiga: white surrounds round each pair of tall windows and a deeper cornice under the roof
+  for (const sd of [-1, 1]){ const x = sd*5.52;
+    for (const zc of [-10.3, -15.6, -20.9, -26.2]){ for (const dz of [-1.45, 0, 1.45]) B.box(.3, 2.55, dz ? .3 : .22, x + sd*.15, 13.3, zc + dz, WH);
+      B.box(.32, .25, 3.5, x + sd*.16, 13.15, zc, WH);
+      const t = new THREE.TorusGeometry(1.45, .16, 5, 14, Math.PI); t.rotateY(Math.PI/2); t.translate(x + sd*.15, 15.85, zc); B.add(t, WH); }
+    B.box(.9, .55, 25.4, sd*(5.5 + .35), 16.95, -19.15, WH); }
+  const planes = [];
   return { g:B.geometry(), extra:planes };
 }
 
@@ -522,10 +559,7 @@ function eur2(){
   { const s = new THREE.Shape(), N = 14; for (let i=0;i<=N;i++){ const a = am - .7 + 1.4*i/N, [x, z] = at(a, R + 2.6); i ? s.lineTo(x, -z) : s.moveTo(x, -z); } for (let i=N;i>=0;i--){ const a = am - .7 + 1.4*i/N, [x, z] = at(a, R - .1); s.lineTo(x, -z); }
     const g = new THREE.ExtrudeGeometry(s, { depth:.14, bevelEnabled:false }); g.rotateX(-Math.PI/2); g.translate(0, 3.55, 0); B.add(g, 0x9fc2cf);
     const g2 = new THREE.ExtrudeGeometry(s, { depth:.1, bevelEnabled:false }); g2.rotateX(-Math.PI/2); g2.translate(0, 3.45, 0); B.add(g2, 0x2f2c2a); }
-  const cols = [0xc8312b, 0x2f5fa8, 0xf1ede2, 0xd9a93a, 0x3f8f4a];
-  for (let i=0;i<5;i++){ const a = am - .5 + i*.25, [x, z] = at(a, R + .2), [x2, z2] = at(a, R + 2.4), ry = Math.atan2(x2 - x, z2 - z);
-    const g = new THREE.CylinderGeometry(.04, .04, 3.0, 5); g.translate(0, 1.5, 0); g.rotateX(.75); g.rotateY(ry); g.translate(x, 4.6, z); B.add(g, 0x77736b);
-    const fl = new THREE.BoxGeometry(.05, 1.3, 2.2); fl.translate(0, -.7, 1.1); fl.rotateX(.75); fl.translate(0, 3.0*Math.cos(.75), 3.0*Math.sin(.75) - 1.5); fl.rotateY(ry); fl.translate(x, 4.6, z); B.add(fl, cols[i]); }
+  for (let i=0;i<3;i++){ const a = am - .45 + i*.45, [x, z] = at(a, R + 2.45); flag(B, x, 3.69, z, 3.3, { w:1.6, ry:a }); }
   for (const da of [-.75, .75]){ const [x, z] = at(am + da, R + 2.9); lamp(B, x, z, 3.6, { n:3 }); }
   const WH = 0xf4f0e6, run = (pts, fn) => { for (let i=0;i<pts.length - 1;i++){ const [xa, za] = pts[i], [xb, zb] = pts[i + 1], L = Math.hypot(xb - xa, zb - za); fn((xa + xb)/2, (za + zb)/2, L, Math.atan2(-(zb - za), xb - xa), xa, za, xb, zb); } };
   const lenina = [[2.5, 3.2], [23.5, 30.4]];
@@ -534,9 +568,9 @@ function eur2(){
   // the terrace: a low stone deck, a brick base with a cast-iron fence along the street, white umbrellas over the tables
   { const [xa, za] = lenina[0], [xb, zb] = lenina[1], L = Math.hypot(xb - xa, zb - za), ux = (xb - xa)/L, uz = (zb - za)/L, nx = -uz, nz = ux, ry = Math.atan2(-uz, ux);
     const at2 = (t, d) => [xa + ux*t + nx*d, za + uz*t + nz*d];
-    { const [x, z] = at2(18, 3.6); B.box(24, .25, 6.4, x, 0, z, 0xbfb6a6, ry); const [fx, fz] = at2(18, 6.8); B.box(24, .6, .45, fx, 0, fz, 0x8e4b3a, ry); B.box(24, .08, .08, fx, 1.45, fz, 0x2a2827, ry); }
-    for (let t = 6.2; t <= 29.9; t += .5){ const [x, z] = at2(t, 6.8); B.box(.05, .9, .05, x, .6, z, 0x2a2827); }
-    for (let t = 6; t <= 30.1; t += 4){ const [x, z] = at2(t, 6.8); B.box(.55, 1.6, .55, x, 0, z, 0x8e4b3a); }
+    { const [x, z] = at2(18, 3.6); B.box(24, .25, 6.4, x, 0, z, 0xbfb6a6, ry); const [fx, fz] = at2(18, 6.8); B.box(24, .6, .45, fx, 0, fz, 0x5a3229, ry); B.box(24, .1, .12, fx, 1.45, fz, 0x1d1b1a, ry); B.box(24, .08, .1, fx, .7, fz, 0x1d1b1a, ry); }
+    for (let t = 6.2; t <= 29.9; t += .35){ const [x, z] = at2(t, 6.8); B.box(.06, .9, .06, x, .6, z, 0x1d1b1a); }
+    for (let t = 6; t <= 30.1; t += 4){ const [x, z] = at2(t, 6.8); B.box(.6, 1.7, .6, x, 0, z, 0x5a3229); B.box(.72, .12, .72, x, 1.7, z, 0x4a2a22); }
     for (let t = 9; t <= 28; t += 4.7){ const [x, z] = at2(t, 3.6); B.cyl(.06, .06, 2.5, x, .25, z, 0x6b655d, 5); B.cone(1.6, .7, x, 2.5, z, 0xefe9dc, 10); B.cyl(.5, .5, .08, x, .95, z, 0x7a5a3c, 10); B.cyl(.06, .06, .7, x, .25, z, 0x3a3632, 5); } }
   return done(B);
 }
@@ -588,7 +622,7 @@ const VIC_OUT = [[1, 0], [0, 1]];
 const EXTRAS = [
   { ...BOOTH, model:booth, replace:true, h:5 },
   { ...GOV2, model:gov2 }, { ...CHURCH2, model:church2 }, { ...POST2, model:post2, prep:postPrep }, { ...MINSK2, model:minsk2 }, { ...KGB2, model:kgb2 },
-  { ...GUM2, model:gum2, prep:gumPrep }, { ...BANK2, model:bank2, prep:bankPrep }, { ...REP2, model:rep2, prep:repPrep }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2 },
+  { ...GUM2, model:gum2, prep:gumPrep }, { ...BANK2, model:bank2, prep:bankPrep }, { ...REP2, model:rep2, prep:repPrep }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2, prep:offPrep },
   { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2, prep:operaPrep }, { ...HSC2, model:hsc2 }, { ...ARC2, model:arc2 }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
   { ...EUR2, model:eur2 }, { ...ART2, model:art2, prep:artPrep }, { ...VIC2, model:vic2 },
 ];
