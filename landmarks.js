@@ -87,7 +87,7 @@ class Builder {
    a low ribbed dark-grey dome with a glazed lantern. */
 const CIRCUS = { id:'w1118730334', o:[-126.3, -222.2], bearing:-40.5, R:28.5 };
 function circus(){
-  const B = new Builder(), R = CIRCUS.R, STONE = 0xd6cfbe, STONE2 = 0xc4bcaa, LIGHT = 0xe6e0d2, DARK = 0x4a5560, DOME = 0x5d646a, DOME2 = 0x6b7379, GL = 0x3b4a58;
+  const B = new Builder(), R = CIRCUS.R, STONE = 0xcbc2ad, STONE2 = 0xbbb29d, LIGHT = 0xe9e3d4, DARK = 0x4a5560, DOME = 0x5d646a, DOME2 = 0x6b7379, GL = 0x3b4a58;
   B.cyl(R + .4, R + .4, 3.6, 0, -3, 0, 0xa59d8d, 64);                       // plinth, sunk so the slope never shows a gap
   B.cyl(R, R, 15.4, 0, .6, 0, STONE, 72);
   // podium and steps across the front
@@ -119,7 +119,7 @@ function circus(){
   B.cyl(3.6, 3.6, .5, 0, 27.6, 0, DARK, 20); B.cyl(3.2, 3.2, 2.3, 0, 28.1, 0, 0x8ea2ad, 20);
   for (let i=0;i<10;i++){ const t = i*Math.PI/5; B.box(.3, 2.3, .3, 3.2*Math.sin(t), 28.1, 3.2*Math.cos(t), LIGHT, t); }
   B.cyl(3.7, 3.7, .3, 0, 30.4, 0, LIGHT, 20); B.dome(3.5, 1.5, 0, 30.7, 0, DARK, 20); B.cyl(.1, .06, 1.6, 0, 32.2, 0, DARK, 6);
-  return { g:B.geometry(), text:{ s:'БЕЛАРУСКІ ДЗЯРЖАЎНЫ ЦЫРК', r:34.36, y:colTop + .4, h:2.1, arc:74*D2R, ink:0x4b443a } };
+  return { g:B.geometry(), text:{ s:'БЕЛАРУСКІ ДЗЯРЖАЎНЫ ЦЫРК', r:34.36, y:colTop + .12, h:2.75, arc:86*D2R, ink:0x4b443a } };
 }
 
 /* ---------------- Yanka Kupala National Theatre (1890, rebuilt) ----------------
@@ -247,11 +247,10 @@ function church(){
       at(0, 3, 1.1, 3.4, W); at(0, 9, 1.1, 3, W);
       for (const u of [-1.1, 1.1]) at(u, 15.6, .8, 4.2, W);
       for (const u of [-1.7, 0, 1.7]) at(u, 24, .8, 4, { ...W, glass:0x221f24 });
-      for (const u of [-1.7, 0, 1.7]) at(u, 31.6, .9, 4.4, { ...W, glass:0x221f24 });
+      for (const u of [-2.5, -1.5, -.5, .5, 1.5, 2.5]) at(u, 32.4, .5, 3.0, { ...W, glass:0x221f24, edge:.1 });
       for (let u = -2.8; u <= 2.8; u += .8) at(u, 20.4, .36, 1, { frame:false, glass:BR2, arch:true });
-      B.gable(s + .3, 3.6, .5, tx + nx*(s/2 - .2), h + .25, tzc + nz*(s/2 - .2), BR, ry);
-      B.disc(.8, .3, tx + nx*(s/2 + .06), h + 1.5, tzc + nz*(s/2 + .06), ry, TRIM); }
-    B.pyramid(s + .5, 11.5, tx, h + .25, tzc, TILE); cross(tx, h + 11.6, tzc, 1.1); }
+      B.box(s + .4, 1.1, .45, tx + nx*(s/2 - .05), h + .25, tzc + nz*(s/2 - .05), BR, ry); B.box(s + .6, .2, .6, tx + nx*(s/2 - .05), h + 1.35, tzc + nz*(s/2 - .05), TRIM, ry); }
+    B.pyramid(s - .4, 3.0, tx, h + .3, tzc, TILE); }   // a low tiled roof behind the parapet, the corner pinnacles in landmarks2.js (panorama of 2023)
   // --- two slim towers flanking the apse
   for (const sx of [-1, 1]){ const tx = sx*5.4, tzc = -35.4, s = 3.3, h = 27.5, f = s/2 + .02;
     B.box(s, h + 2.5, s, tx, -2.5, tzc, BR);
@@ -439,7 +438,7 @@ function townHall(){
   for (const s of [-1, 1]){ const ry = -s*Math.PI/2; for (const z of [-3.1, 3.1]) win2(s*(L + .02), z, ry, false); win2(s*(L + .02), 0, ry, true); }
   // the porticos: four giant Ionic columns, a balcony with balustrade between them, an entablature under the hipped roof end
   const column = (x, z) => { B.box(1.75, .45, 1.75, x, F1, z, WH2); B.cyl(.8, .68, 7.85, x, F1 + .45, z, 0xfbfaf5, 24); B.cyl(.5, .62, .35, x, F1 + 8.3, z, WH, 12);
-    B.box(1.5, .3, 1.05, x, F1 + 8.55, z, WH); for (const s of [-1, 1]){ const g = new THREE.CylinderGeometry(.24, .24, 1.0, 10); g.rotateX(Math.PI/2); g.translate(x + s*.62, F1 + 8.55, z); B.add(g, WH); } };
+    B.box(1.5, .3, 1.05, x, F1 + 8.55, z, WH); for (const s of [-1, 1]){ const g = new THREE.CylinderGeometry(.34, .34, 1.15, 12); g.rotateX(Math.PI/2); g.translate(x + s*.72, F1 + 8.5, z); B.add(g, WH); const e = new THREE.CylinderGeometry(.16, .16, 1.2, 8); e.rotateX(Math.PI/2); e.translate(x + s*.72, F1 + 8.5, z); B.add(e, 0xd9d5ca); } };
   const portico = (cx, cz, along, outward, w) => { // along: unit vector of the row of columns; outward: unit normal; w: width
     const [ax, az] = along, [ox, oz] = outward, cxs = [-1.5, -.5, .5, 1.5].map(k => k*w/4.15);
     for (const u of cxs) column(cx + ax*u + ox*(PD - .75), cz + az*u + oz*(PD - .75));
@@ -615,16 +614,19 @@ function kgbPortico(){
   for (let i=0;i<7;i++) B.blk(-11.5 - i*.5, 11.5 + i*.5, -8, 1.5 + i*.55, -3, pod - .37*(i + 1) + .37, STEP);
   B.blk(-9.2, 9.2, -8.2, .6, -3, pod, STEP);
   // back wall of the porch with the entrance, flanked by yellow wall
-  B.blk(-7.75, 7.75, -8.2, -7.2, pod, top, YEL); B.win(0, pod, -7.18, 2.4, 4.4, 0, { frame:WH, glass:DOOR, edge:.35 });
+  B.blk(-7.75, 7.75, -8.2, -7.2, pod, top, 0x9d8550); B.win(0, pod, -7.18, 2.4, 4.4, 0, { frame:WH, glass:DOOR, edge:.35 });
   for (const s of [-1, 1]){ B.win(s*4.8, pod + .6, -7.18, 1.3, 2.6, 0, { frame:WH }); B.win(s*4.8, pod + 6, -7.18, 1.3, 2.6, 0, { frame:WH }); B.win(0, pod + 6.6, -7.18, 1.5, 2.6, 0, { frame:WH });
     B.win(s*4.8, pod + 10.6, -7.18, 1.3, 2, 0, { frame:WH }); }
   B.win(0, pod + 10.6, -7.18, 1.5, 2, 0, { frame:WH });
   // four columns in front and two pilaster piers against the wall on each side
-  const col = (x, z) => { B.box(2.3, .6, 2.3, x, pod, z, WH); B.cyl(.98, .84, ch - 1.9, x, pod + .6, z, WH, 18); B.cyl(.86, 1.2, .9, x, pod + ch - 1.3, z, WH, 12); B.box(2.4, .4, 2.4, x, pod + ch - .4, z, WH); };
+  const col = (x, z) => { B.box(2.3, .6, 2.3, x, pod, z, WH); B.cyl(1.12, 1.0, .35, x, pod + .6, z, WH, 18); B.cyl(.98, .84, ch - 2.25, x, pod + .95, z, WH, 18); B.cyl(.86, 1.25, 1.1, x, pod + ch - 1.5, z, WH, 12);
+    for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.box(.42, .8, .26, x + Math.sin(a)*1.02, pod + ch - 1.45, z + Math.cos(a)*1.02, 0xe2dccb, a); }
+    B.box(2.6, .45, 2.6, x, pod + ch - .45, z, WH); };
   for (const x of [-6.6, -2.3, 2.3, 6.6]) col(x, -.6);
   for (const s of [-1, 1]) B.blk(s*5.9, s*7.4, -7.3, -6.4, pod, pod + ch, WH);
   // entablature, pediment with raking cornice and emblem
-  B.blk(-8, 8, -8.2, .5, pod + ch, pod + ch + 2.2, WH); B.blk(-8.6, 8.6, -8.2, 1.1, pod + ch + 2.2, pod + ch + 2.7, WH);
+  B.blk(-8, 8, -8.2, .5, pod + ch, pod + ch + 2.2, WH); B.blk(-8.1, 8.1, -8.2, .62, pod + ch + .9, pod + ch + 1.05, 0xe2dccb); B.blk(-8.6, 8.6, -8.2, 1.1, pod + ch + 2.2, pod + ch + 2.7, WH);
+  for (let i=0;i<30;i++) B.box(.28, .3, .3, -7.8 + i*15.6/29, pod + ch + 1.9, .62, WH);
   const py = pod + ch + 2.7;
   B.gable(17.2, 4, 9.3, 0, py, -3.55, WH); B.gable(15.4, 3.4, .2, 0, py + .15, 1.12, 0xe6dfcf);
   B.disc(1.15, .3, 0, py + 1.5, 1.2, 0, WH); B.disc(.85, .36, 0, py + 1.5, 1.2, 0, 0xb08a3c);
@@ -663,7 +665,7 @@ function kgbTower(){
    a pediment with a relief and sculpture groups on the roof line. */
 const PALACE = { id:'w25327558', o:[-449.5, -327], f:[-.787, -.617] };
 function palace(){
-  const B = new Builder(), ST = 0xe7e0cd, LT = 0xf1ecdd, BASE = 0xb9b2a4, ROOF = 0x9b9d99, DOOR = 0x4c3a2c, GL = 0x55697d, SC = 0xd8d0bc;
+  const B = new Builder(), ST = 0xdccfae, LT = 0xf4efe0, BASE = 0xb9b2a4, ROOF = 0x9b9d99, DOOR = 0x4c3a2c, GL = 0x55697d, SC = 0xd8d0bc;
   const hw = 20.15, L = 82.6, pod = 2.4, ch = 12.2, cw = 16.4;
   B.blk(-hw, hw, -L, 0, -2.5, pod, BASE);
   for (let i=0;i<7;i++) B.blk(-hw - .0, hw + .0, 0, .5 + i*.55, -2.5, pod - .34*(i + 1) + .34, BASE);       // front steps

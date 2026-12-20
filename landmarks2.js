@@ -56,6 +56,19 @@ function figure(B, x, y, z, h, c, o={}){
   { const g = new THREE.SphereGeometry(s*.15, 8, 6); g.translate(x, y0 + s*1.58, z); B.add(g, c); }
   if (o.arm){ const g = new THREE.CylinderGeometry(s*.06, s*.07, s*.75, 6); g.translate(0, s*.37, 0); g.rotateZ(-o.arm); g.rotateY(ry); g.translate(x, y0 + s*1.25, z); B.add(g, c); }
 }
+// sculpted figure h tall: legs in a robe, torso, head and two arms at the given angles from hanging (radians, + outward),
+// leaning sideways by o.lean; built round its own feet and then turned (o.ry) and placed at (x, y, z)
+function statue(B, x, y, z, h, c, o={}){
+  const G = [], s = h/2, add = g => G.push(g);
+  const cy = (r0, r1, hh, yy) => { const g = new THREE.CylinderGeometry(r1, r0, hh, 9); g.translate(0, yy + hh/2, 0); add(g); };
+  cy(s*.3, s*.2, s*.95, 0); cy(s*.21, s*.27, s*.5, s*.93);
+  { const g = new THREE.SphereGeometry(s*.15, 9, 7); g.translate(0, s*1.58, 0); add(g); }
+  for (const [side, a] of [[-1, o.arms?.[0] ?? .15], [1, o.arms?.[1] ?? .15]]){ const g = new THREE.CylinderGeometry(s*.065, s*.075, s*.8, 6); g.translate(0, -s*.4, 0); g.rotateZ(side*a); g.translate(side*s*.27, s*1.36, 0); add(g);
+    if (o.hold && side === o.hold.side){ const L = s*o.hold.len, k = new THREE.CylinderGeometry(s*.03, s*.03, L, 5); k.translate(0, L*.25, 0); k.rotateZ(side*a - side*(o.hold.tilt ?? 0)); k.translate(side*(s*.27 + Math.sin(a)*s*.8), s*1.36 - Math.cos(a)*s*.8, 0); add(k); } }
+  if (o.wings){ for (const side of [-1, 1]){ const g = new THREE.BoxGeometry(s*.5, s*.9, s*.05); g.translate(side*s*.25, s*.45, 0); g.rotateZ(-side*.35); g.translate(side*s*.12, s*1.0, -s*.18); add(g); } }
+  const m = new THREE.Matrix4().makeRotationZ(o.lean || 0).premultiply(new THREE.Matrix4().makeRotationY(o.ry || 0)).premultiply(new THREE.Matrix4().makeTranslation(x, y, z));
+  for (const g of G){ g.applyMatrix4(m); B.add(g, c); }
+}
 function vase(B, x, y, z, h, c){ B.box(h*.34, h*.12, h*.34, x, y, z, c); B.cyl(h*.08, h*.1, h*.14, x, y + h*.12, z, c, 8); B.cyl(h*.12, h*.24, h*.34, x, y + h*.26, z, c, 10); B.cyl(h*.24, h*.14, h*.2, x, y + h*.6, z, c, 10); B.cyl(h*.16, h*.18, h*.08, x, y + h*.8, z, c, 10); }
 function crossOn(B, x, y, z, s, c, o={}){ const ry = o.ry || 0; B.cyl(.1*s, .1*s, .3*s, x, y, z, c, 8); { const g = new THREE.SphereGeometry(.22*s, 10, 8); g.translate(x, y + .45*s, z); B.add(g, c); }
   B.box(.12*s, 2*s, .12*s, x, y + .6*s, z, c, ry); B.box(1.05*s, .12*s, .12*s, x, y + 1.85*s, z, c, ry); if (o.orth){ B.box(.55*s, .1*s, .12*s, x, y + 2.25*s, z, c, ry); const g = new THREE.BoxGeometry(.7*s, .1*s, .12*s); g.rotateZ(.35); g.rotateY(ry); g.translate(x, y + 1.25*s, z); B.add(g, c); } }
@@ -140,11 +153,11 @@ function emblem(c, w){ const m = w/2, R = w*.47;
 }
 // stained glass for a rose window: petals of coloured glass between dark leads
 function roseGlass(c, w){ const m = w/2, R = w*.5; c.clearRect(0, 0, w, w);
-  const cols = ['#27406e', '#6e2a2c', '#8a6a2e', '#2c5546', '#46305e', '#7a4a26'];
+  const cols = ['#2b3648', '#323f54', '#283244', '#3a3550', '#2f3a4c', '#3c3346'];
   for (let ring = 0; ring < 2; ring++) for (let i=0;i<16;i++){ const a0 = i*Math.PI/8, a1 = a0 + Math.PI/8, r0 = ring ? R*.56 : R*.2, r1 = ring ? R*.98 : R*.56;
     c.fillStyle = cols[(i*(ring + 1) + ring*2) % cols.length]; c.beginPath(); c.arc(m, m, r1, a0, a1); c.arc(m, m, r0, a1, a0, true); c.closePath(); c.fill(); }
-  c.fillStyle = '#a98a3e'; c.beginPath(); c.arc(m, m, R*.2, 0, 7); c.fill();
-  c.strokeStyle = '#2a2024'; c.lineWidth = w*.014; for (let i=0;i<16;i++){ const a = i*Math.PI/8; c.beginPath(); c.moveTo(m + Math.cos(a)*R*.2, m + Math.sin(a)*R*.2); c.lineTo(m + Math.cos(a)*R, m + Math.sin(a)*R); c.stroke(); }
+  c.fillStyle = '#3e3a44'; c.beginPath(); c.arc(m, m, R*.2, 0, 7); c.fill();
+  c.strokeStyle = '#e8dcc6'; c.lineWidth = w*.03; for (let i=0;i<16;i++){ const a = i*Math.PI/8; c.beginPath(); c.moveTo(m + Math.cos(a)*R*.2, m + Math.sin(a)*R*.2); c.lineTo(m + Math.cos(a)*R, m + Math.sin(a)*R); c.stroke(); }
   for (const r of [.2, .56, .98]){ c.beginPath(); c.arc(m, m, R*r, 0, 7); c.stroke(); }
 }
 
@@ -186,7 +199,7 @@ function church2(){
   for (let i=0;i<8;i++){ const a = i*Math.PI/4, g = new THREE.BoxGeometry(.16, 1.9, .1); g.translate(0, 1.65, 0); g.rotateZ(a); g.translate(0, 11.6, .28); B.add(g, TRIM); } B.disc(.7, .12, 0, 11.6, .28, 0, TRIM);
   // pinnacles
   const pin = (x, z, y, s) => { B.box(s, s*2.1, s, x, y, z, BR); B.box(s*1.25, s*.22, s*1.25, x, y + s*2.1, z, TRIM); B.pyramid(s*1.2, s*3, x, y + s*2.3, z, TILE); { const g = new THREE.SphereGeometry(s*.2, 6, 5); g.translate(x, y + s*5.35, z); B.add(g, GOLD); } };
-  for (const [sx, sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ pin(9.6 + sx*3.25, -7.8 + sz*3.25, 38.2, 1.0); for (const tx of [-5.4, 5.4]) pin(tx + sx*1.5, -35.4 + sz*1.5, 27.6, .55); }
+  for (const [sx, sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ pin(9.6 + sx*3.3, -7.8 + sz*3.3, 39.4, 1.0); for (const tx of [-5.4, 5.4]) pin(tx + sx*1.5, -35.4 + sz*1.5, 27.6, .55); }
   // buttresses stepping back as they rise, at the corners of the front and beside the porch
   for (const x of [-6.75, 6.75]){ B.blk(x - .55, x + .55, -1.0, .95, 0, 9.2, BR); B.shed(1.1, 1.3, .95, x, 9.2, 0, STONE); B.blk(x - .45, x + .45, -1.0, .5, 9.2, 14.2, BR); B.shed(.9, 1.1, .5, x, 14.2, 0, STONE); }
   // arcaded brick frieze under the eaves of the nave and along the front gable base
@@ -201,6 +214,11 @@ function church2(){
   for (const s of [-1, 1]){ B.blk(s*6.2, s*7.3, 3.6, 7.0, -2.5, 1.15, BR); B.blk(s*6.1, s*7.4, 3.5, 7.1, 1.15, 1.4, STONE); lamp(B, s*6.75, 6.4, 3.3, { y:1.4, n:3 }); }
   B.blk(-6.2, 6.2, 6.2, 7.0, -2.5, .06, STONE);
   crossOn(B, 0, 7.2, 3.3, .55, GOLD);
+  // the Archangel Michael spearing the dragon, bronze on a granite block at the left front corner of the churchyard
+  { const x = -13.5, z = 9.5, BZ = 0x4b4a3f; B.box(3.2, 1.6, 3.2, x, 0, z, 0x6f5a52); B.box(3.6, .3, 3.6, x, 1.6, z, 0x7d6a60);
+    statue(B, x + .3, 1.9, z, 3.6, BZ, { ry:.5, lean:.12, wings:true, arms:[.3, 2.3], hold:{ side:1, len:2.4, tilt:2.6 } });
+    const d = new THREE.TorusGeometry(.9, .32, 6, 14, Math.PI*1.4); d.rotateX(Math.PI/2); d.translate(x - .4, 2.2, z + .4); B.add(d, BZ);
+    const hd = new THREE.ConeGeometry(.35, 1.1, 6); hd.rotateZ(1.2); hd.translate(x - 1.5, 2.4, z + .2); B.add(hd, BZ); }
   return { g:B.geometry(), extra:planes };
 }
 
@@ -209,12 +227,19 @@ function church2(){
    and the roof balustrade with vases on its pedestals. */
 const POST2 = { id:'w25387549', o:[-1206.15, -1057.25], f:[-.6253, .7805] };
 function post2(){
-  const B = new Builder(), ST = 0xd9c49b, LT = 0xe8dabb;
-  for (const [x0, x1, z] of [[-56.2, -11.3, -3.45], [11.3, 52.9, -3.7]]){
-    cornice(B, x0, x1, z, 19.25, { h:.85, d:.95, c:LT, dent:.62, back:.1 });
-    const n = Math.round((x1 - x0)/7.0), st = (x1 - x0)/n;
-    for (let i=0;i<=n;i++){ const xp = x0 + i*st; B.box(1.0, 1.35, .8, xp, 20.1, z + .25, ST); B.box(1.2, .2, 1.0, xp, 21.45, z + .25, LT); vase(B, xp, 21.65, z + .25, 1.25, LT);
-      if (i < n) B.balustrade(xp + .55, z + .25, xp + st - .55, z + .25, 20.1, LT, 1.15); } }
+  const B = new Builder(), ST = 0xd9c49b, LT = 0xe8dabb, SH = 0xc8b388;
+  for (const [x0, x1, z] of [[-56.2, -11.3, -3.3], [11.3, 52.9, -3.7]]){
+    const n = Math.round((x1 - x0)/2.35), st = (x1 - x0)/n;
+    // giant half-columns between each pair of windows, from the belt over the ground floor to the cornice
+    for (let k=0;k<=n;k+=2){ const x = x0 + k*st; if (x < x0 + .5 || x > x1 - .5) continue;
+      B.box(1.25, .5, .7, x, 6.0, z + .2, LT); B.cyl(.5, .44, 11.5, x, 6.5, z + .12, LT, 12); B.cyl(.44, .66, .85, x, 18.0, z + .12, LT, 10);
+      for (let q=0;q<5;q++){ const a = -Math.PI/2 + q*Math.PI/4; B.box(.24, .5, .16, x + Math.sin(a)*.55, 18.05, z + .12 + Math.cos(a)*.55, LT, a); } B.box(1.45, .25, .85, x, 18.85, z + .2, LT); }
+    B.blk(x0, x1, z, z + .25, 5.6, 6.0, LT);
+    cornice(B, x0, x1, z, 19.1, { h:.85, d:.95, c:LT, dent:.62, back:.1 });
+    // attic: a solid band with a raised block over each column, a sunk panel in each bay and a round medallion between
+    B.blk(x0, x1, z - .3, z + .25, 19.95, 22.4, ST); B.blk(x0 - .2, x1 + .2, z - .3, z + .5, 22.4, 22.8, LT);
+    for (let k=0;k<=n;k+=2){ const x = x0 + k*st; B.blk(x - .7, x + .7, z, z + .45, 19.95, 22.4, LT); }
+    for (let k=1;k<n;k+=2){ const x = x0 + k*st; B.blk(x - 1.6, x + 1.6, z + .2, z + .3, 20.4, 21.95, SH); B.disc(.5, .18, x, 21.2, z + .38, 0, LT, 14); } }
   return done(B);
 }
 function postPrep(D, idOf){ for (const r of D.b) if (idOf(r) === POST2.id){ r[5] = '#dcc79a'; if (r[13]) r[13] = '#bea878'; r[21] = 1; } }
@@ -239,7 +264,8 @@ function minsk2(){
     B.blk(x - 3.4, x + 3.4, .35, 2.6, 3.42, 3.62, 0x6b5a3a); B.blk(x - 3.4, x + 3.4, 2.45, 2.62, 3.2, 3.62, 0xb48a2c);
     planes.push(lettering('ГАСЦІНІЦА', 3.0, .5, x - 5.9, 5.4, .22, { ink:'#a8822e', track:6, cw:512, ch:96, metal:.3 })); planes.push(lettering('HOTEL', 2.0, .5, x + 5.4, 5.4, .22, { ink:'#a8822e', track:10, cw:384, ch:96, metal:.3 }));
     for (const s of [-1, 1]) flag(B, x + s*3.7, 10.2, .5, 4.4, { w:2.2, ry:s > 0 ? 0 : Math.PI }); }
-  for (const x of [-32.7, -10.9, 10.9, 32.7]){ B.blk(x - 1.9, x + 1.9, -.4, .3, 29.85, 30.5, LT); const g = new THREE.CylinderGeometry(1.5, 1.5, .6, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 30.5, -.05); B.add(g, LT);
+  for (let k=0;k<=33;k++){ const x = -55.4 + k*110.9/34; if (Math.abs(x + 38.8) < 4.5) continue; B.disc(.55, .16, x, 7.4, .22, 0, LT, 14); B.disc(.36, .2, x, 7.4, .24, 0, SAND, 12); }
+  for (const x of [-42, -22, 22, 42]){ B.blk(x - 1.9, x + 1.9, -.4, .3, 29.85, 30.5, LT); const g = new THREE.CylinderGeometry(1.5, 1.5, .6, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 30.5, -.05); B.add(g, LT);
     const g2 = new THREE.CylinderGeometry(.85, .85, .66, 12, 1, false, Math.PI/2, Math.PI); g2.rotateX(Math.PI/2); g2.translate(x, 30.5, -.05); B.add(g2, 0xd9bd84); }
   return { g:B.geometry(), extra:planes };
 }
@@ -261,23 +287,23 @@ function kgb2(){
       B.blk(x - 1.45, x + 1.45, z, z + .45, 14.6, 14.85, WH); B.blk(x - 1.2, x + 1.2, z, z + .34, 11.45, 11.7, WH); B.blk(x - 1.1, x + 1.1, z, z + .3, 17.0, 17.22, WH); } }
   // portico: lanterns on the cheeks of the steps, flags either side of the door
   for (const s of [-1, 1]){ lamp(B, s*9.6, 1.6, 3.4, { y:2.6, n:3 }); flag(B, s*2.9, 2.6, -6.9, 5.2, { w:2.6, ry:s > 0 ? 0 : Math.PI }); }
-  return done(B);
+  B.disc(1.5, .14, 0, 23.15, 1.3, 0, 0x8a7440, 24);
+  return { g:B.geometry(), extra:[canvasPlane(256, 256, (c, w) => emblem(c, w), 2.75, 2.75, 0, 23.15, 1.4, 0, { cut:true })] };
 }
 
 /* ---------------- GUM ----------------
    Added: the belt over the shop floor, the cornice under the top floor and the main cornice, the store's gold letters
    over the three entrance arches with a lantern on each pier, and the flags beside them. */
 const GUM2 = { id:'w27422412', o:[-761.84, -626.85], f:[.6377, -.7701] };
+function gumPrep(D, idOf){ for (const r of D.b) if (idOf(r) === GUM2.id){ r[5] = '#978a74'; r[21] = 1; } }
 function gum2(){
   const B = new Builder(), LT = 0xe9e4d6, planes = [], x0 = -41.1, x1 = 41.1, ax = -7.3;
   cornice(B, x0, x1, 0, 5.75, { h:.5, d:.5, c:LT, back:.05 });
   cornice(B, x0, x1, 0, 16.1, { h:.75, d:.85, c:LT, dent:.7, back:.05 });
   cornice(B, x0, x1, 0, 21.3, { h:.8, d:1.0, c:LT, dent:.7, back:.05 });
-  B.blk(ax - 6.1, ax + 6.1, .05, .3, 6.45, 8.75, 0xd8d0bd); B.blk(ax - 6.3, ax + 6.3, .05, .36, 8.75, 8.95, LT); B.blk(ax - 6.3, ax + 6.3, .05, .36, 6.25, 6.45, LT);
-  planes.push(lettering('Г У М', 9.6, 2.0, ax, 7.6, .33, { ink:'#b48a2c', track:40, cw:768, ch:160, size:.86, metal:.35 }));
+  B.blk(x0, x1, 0, .2, 0, 1.0, 0x6d655c);
   for (const u of [-7.5, -2.5, 2.5, 7.5]){ const x = ax + u; B.box(.12, .12, .7, x, 4.9, .4, 0x2f2c2a); const g = new THREE.SphereGeometry(.3, 8, 6); g.translate(x, 4.75, .8); B.add(g, 0xf7f1dc); }
-  for (const s of [-1, 1]){ const x = ax + s*9.2, g = new THREE.CylinderGeometry(.05, .05, 3.6, 6); g.translate(0, 1.8, 0); g.rotateX(.55); g.translate(x, 6.7, .3); B.add(g, 0x77736b);
-    for (const [c, v0, v1] of [[0xc8312b, .35, 1.1], [0x3f8f4a, 0, .35]]){ const fl = new THREE.BoxGeometry(.05, v1 - v0, 2.0); fl.translate(0, -(v0 + v1)/2, 1.0); fl.rotateX(.55); fl.translate(x, 6.7 + 3.6*Math.cos(.55), .3 + 3.6*Math.sin(.55) - 2.0); B.add(fl, c); } }
+  for (const s of [-1, 1]){ const x = ax + s*9.4; flag(B, x, 5.3, .5, 4.2, { w:2.4, ry:-s*Math.PI/4 + (s < 0 ? Math.PI : 0) }); B.box(.3, .3, .5, x, 5.3, .25, 0x5a5650); }
   return { g:B.geometry(), extra:planes };
 }
 
@@ -285,6 +311,7 @@ function gum2(){
    Added: the entrance portal with its pediment, bronze doors, lanterns and flags; the main cornice with dentils;
    the attic over the middle with the state emblem; the dark granite plinth. */
 const BANK2 = { id:'w35995662', o:[-731.8, -662.35], f:[-.6221, .7829] };
+function bankPrep(D, idOf){ for (const r of D.b) if (idOf(r) === BANK2.id){ r[5] = '#958b7c'; r[21] = 1; r[11] = (r[11] || '').split(',').filter(t => t && !t.startsWith('doorway@')).join(','); } }
 function bank2(){
   const B = new Builder(), ST = 0xb9b2a2, LT = 0xd6d0c2, DK = 0x4a3a2c, planes = [], hw = 40.7;
   B.blk(-hw, hw, 0, .16, 0, 1.25, 0x6e6660);
@@ -293,7 +320,7 @@ function bank2(){
   B.disc(1.75, .2, 0, 24.95, .3, 0, 0x7d6a3e, 24); planes.push(canvasPlane(256, 256, (c, w) => emblem(c, w), 3.3, 3.3, 0, 24.95, .43, 0, { cut:true }));
   for (const s of [-1, 1]) flag(B, s*7.6, 26.85, -.6, 6.5, { w:3.2, ry:s > 0 ? 0 : Math.PI });
   // portal
-  const px = 1.6;
+  const px = 0;
   B.blk(px - 3.3, px + 3.3, 0, .55, 0, 7.9, ST); for (const s of [-1, 1]) pilaster(B, px + s*2.6, .55, .3, 7.3, .9, LT, { d:.35 });
   B.blk(px - 3.5, px + 3.5, 0, 1.0, 7.6, 8.3, LT); pediment(B, px - 3.5, px + 3.5, .95, 8.3, 1.7, { c:LT, tymp:ST, d:.35, back:.9, t:.3, base:false });
   B.blk(px - 1.7, px + 1.7, .55, .62, .3, 6.2, DK); for (const x of [-.85, 0, .85]) B.blk(px + x - .04, px + x + .04, .62, .68, .3, 6.2, 0xb48a2c); for (const y of [1.9, 3.5, 5.1]) B.blk(px - 1.7, px + 1.7, .62, .68, y - .04, y + .04, 0xb48a2c);
@@ -308,17 +335,14 @@ function bank2(){
 const REP2 = { id:'w25327560', o:[-581.7, -341.45], f:[.6046, -.7966] };
 function rep2(){
   const B = new Builder(), planes = [];
-  planes.push(canvasPlane(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6d7f8c'); g.addColorStop(.35, '#3f4b55'); g.addColorStop(1, '#2c333b'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.fillStyle = 'rgba(214,170,96,.22)'; for (let i=0;i<9;i++) c.fillRect(w*(i + .12)/9, h*.08, w*.76/9, h*.9);
-    c.fillStyle = 'rgba(255,255,255,.10)'; c.beginPath(); c.moveTo(0, h*.5); c.lineTo(w*.4, 0); c.lineTo(w*.62, 0); c.lineTo(0, h*.82); c.fill();
-    c.strokeStyle = '#c9a868'; c.lineWidth = 3; for (let i=0;i<=36;i++){ c.beginPath(); c.moveTo(w*i/36, 0); c.lineTo(w*i/36, h); c.stroke(); } for (let j=0;j<=9;j++){ c.beginPath(); c.moveTo(0, h*j/9); c.lineTo(w, h*j/9); c.stroke(); } },
+  planes.push(canvasPlane(1024, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4f5a63'); g.addColorStop(.4, '#2f363d'); g.addColorStop(1, '#22272c'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.moveTo(0, h*.55); c.lineTo(w*.4, 0); c.lineTo(w*.6, 0); c.lineTo(0, h*.85); c.fill();
+    c.strokeStyle = '#5a4a36'; c.lineWidth = 4; for (let i=0;i<=36;i++){ c.beginPath(); c.moveTo(w*i/36, 0); c.lineTo(w*i/36, h); c.stroke(); } for (let j=0;j<=9;j++){ c.beginPath(); c.moveTo(0, h*j/9); c.lineTo(w, h*j/9); c.stroke(); } },
     66.8, 26.6, -.2, 16.6, .35));
-  // doors under a long canopy between the middle pylons
-  B.blk(-22.5, 22.5, .35, 4.2, 6.3, 6.75, 0xefeae0); B.blk(-22.5, 22.5, 4.0, 4.3, 6.1, 6.9, 0xc9a868);
-  for (let i=0;i<6;i++){ const x = -18.75 + i*7.5; B.blk(x - 2.6, x + 2.6, .35, .5, 3.0, 6.3, 0x7f9fb6); for (const u of [-1.3, 0, 1.3]) B.blk(x + u - .05, x + u + .05, .5, .56, 3.0, 6.3, 0xc9a868); B.blk(x - 2.6, x + 2.6, .5, .56, 5.2, 5.3, 0xc9a868); }
-  for (const [x, z] of [[-50, 20], [50, 20], [-50, -4], [50, -4]]){ lamp(B, x, z, 9.5, { y:1, n:5 }); }
+  for (const [x, z] of [[-50, 20], [50, 20], [-50, -4], [50, -4]]) lamp(B, x, z, 9.5, { y:1, n:5 });
   return { g:B.geometry(), extra:planes };
 }
+function repPrep(D, idOf){ for (const r of D.b) if (idOf(r) === REP2.id && r[5] === '#faf4ef'){ r[5] = '#dcd8ce'; r[6] = '#dcd8ce'; r[21] = 1; } }
 
 /* ---------------- Palace of Culture of the Trade Unions ----------------
    The figures along the roof and in the pediment were posts and blocks; now sculpture: the group over the apex,
@@ -335,8 +359,9 @@ function tu2(){
     const man = (x, s, k) => { for (const [dx, col] of [[4, '#8f8468'], [0, '#fbf7ea']]){ c.fillStyle = col; c.beginPath(); c.arc(x + dx, h - s*1.0 + dx, s*.11, 0, 7); c.fill();
       c.beginPath(); c.moveTo(x + dx - s*.16, h - s*.86 + dx); c.lineTo(x + dx + s*.16, h - s*.86 + dx); c.lineTo(x + dx + s*.24, h); c.lineTo(x + dx - s*.24, h); c.fill();
       c.save(); c.translate(x + dx, h - s*.78 + dx); c.rotate(k); c.fillRect(-s*.04, -s*.5, s*.08, s*.5); c.restore(); } };
-    for (let i=-7;i<=7;i++){ const t = Math.abs(i)/7.6; man(w/2 + i*w*.058, h*(1 - t)*.95 + 14, (i % 2 ? .5 : -.5)*(i < 0 ? 1 : -1)); } },
-    2*hw - 6.2, 4.6, 0, ry0 + .35 + 2.3, .82, 0, { cut:true }));
+    c.save(); c.beginPath(); c.moveTo(18, h); c.lineTo(w/2, 8); c.lineTo(w - 18, h); c.closePath(); c.clip();
+    for (let i=-7;i<=7;i++){ const t = Math.abs(i)/7.6; man(w/2 + i*w*.058, h*(1 - t)*.82, (i % 2 ? .5 : -.5)*(i < 0 ? 1 : -1)); } c.restore(); },
+    2*hw - 6.2, 4.3, 0, ry0 + .3 + 2.15, .82, 0, { cut:true }));
   const cap = (x, z) => { B.cyl(.68, 1.02, 1.15, x, pod + ch - 1.45, z, LT, 12); for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.box(.36, .7, .22, x + Math.sin(a)*.86, pod + ch - 1.4, z + Math.cos(a)*.86, LT, a); } };
   for (const x of [-17.6, -12.6, -7.55, -2.5, 2.5, 7.55, 12.6, 17.6]) cap(x, -1.7);
   for (const s of [-1, 1]) for (const z of [1.2, 4.6]) lamp(B, s*(hw + .8), z, 4.2, { y:.9, n:3 });
@@ -366,7 +391,7 @@ function kup2(){
    the pediment and pilasters of the gabled block at the right, the main cornice, the terrace wall with its balusters. */
 const OFF2 = { id:'w25327569', o:[-277, -449.7], f:[.6293, -.7771] };
 function off2(){
-  const B = new Builder(), LT = 0xe6dfcc, ST = 0xc4bba7, GL = 0x55687c;
+  const B = new Builder(), LT = 0xc9c3b6, ST = 0xb8b1a5, GL = 0x55687c;
   cornice(B, -8.2, 21.6, 0, 18.9, { h:.8, d:.9, c:LT, dent:.7, back:.05 });
   for (let i=0;i<5;i++){ const x = -3.6 + i*5.0; B.blk(x - 1.75, x + 1.75, 0, .14, 9.6, 14.6, ST); B.win(x, 9.9, .14, 2.7, 4.4, 0, { frame:LT, glass:GL, arch:true, edge:.3, t:.2 });
     B.blk(x - 2.0, x + 2.0, .1, .75, 9.3, 9.55, LT); B.balustrade(x - 1.8, .65, x + 1.8, .65, 9.55, LT, .85); for (const s of [-1, 1]) B.box(.5, 1.3, .5, x + s*1.9, 8.1, .3, LT); }
@@ -375,6 +400,10 @@ function off2(){
   B.blk(21.8, 37.8, -.2, .75, 18.8, 19.7, LT); pediment(B, 21.8, 37.8, .7, 19.7, 3.6, { c:LT, tymp:ST, d:.5, back:1.2, base:false }); B.disc(.9, .2, 29.8, 20.9, .75, 0, LT);
   for (const x of [25.0, 29.8, 34.6]){ B.win(x, 2.2, .3, 1.5, 2.6, 0, { frame:LT, glass:GL }); B.win(x, 7.0, .3, 1.5, 3.0, 0, { frame:LT, glass:GL }); B.win(x, 12.2, .3, 1.5, 3.4, 0, { frame:LT, glass:GL, arch:true }); }
   B.blk(21.9, 37.7, 0, .42, 0, 1.2, 0x9a9184);
+  // the low annex along the street in front of the hall: plain stone, a row of narrow slit windows, a cornice, steps at its end
+  B.blk(-8.2, 15.5, 0, 6.5, 0, 5.2, ST); B.blk(-8.4, 15.7, -.1, 6.8, 5.2, 5.6, LT); B.blk(-8.3, 15.6, 6.5, 6.6, 0, .9, 0x9a9184);
+  for (let i=0;i<9;i++) B.blk(-5.8 + i*2.2 - .3, -5.8 + i*2.2 + .3, 6.5, 6.58, 1.4, 4.4, GL);
+  for (let i=0;i<4;i++) B.blk(15.5 + i*.0, 20.5, 2.2 + i*.6, 6.5, 0, 1.2 - i*.3, 0x9a9184);
   return done(B);
 }
 
@@ -384,8 +413,12 @@ const CIR2 = { id:'w1118730334', o:[-126.3, -222.2], f:[Math.sin(-40.5*D2R), Mat
 function cir2(){
   const B = new Builder(), LT = 0xe6e0d2, GOLD = 0xc9a24a, step = 7.2*D2R, rc = 32.8, planes = [];
   for (let i=0;i<10;i++){ const t = (i - 4.5)*step, x = rc*Math.sin(t), z = rc*Math.cos(t); B.cyl(.62, .98, 1.1, x, 10.85, z, LT, 12); for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.box(.34, .66, .2, x + Math.sin(a)*.82, 10.9, z + Math.cos(a)*.82, LT, a + t); } }
-  for (let i=0;i<14;i++){ const t = i*Math.PI/7; B.box(.1, 1.3, .1, 3.5*Math.sin(t), 30.7, 3.5*Math.cos(t), GOLD); const g = new THREE.SphereGeometry(.16, 6, 5); g.translate(3.5*Math.sin(t), 32.1, 3.5*Math.cos(t)); B.add(g, GOLD); }
-  { const g = new THREE.TorusGeometry(3.5, .06, 5, 28); g.rotateX(Math.PI/2); g.translate(0, 31.6, 0); B.add(g, GOLD); }
+  for (let i=0;i<20;i++){ const t = i*Math.PI/10; B.box(.16, 2.4, .16, 3.9*Math.sin(t), 30.6, 3.9*Math.cos(t), GOLD, t); const g = new THREE.SphereGeometry(.22, 6, 5); g.translate(3.9*Math.sin(t), 33.1, 3.9*Math.cos(t)); B.add(g, GOLD); }
+  for (const yy of [31.1, 32.6]){ const g = new THREE.TorusGeometry(3.9, .1, 5, 32); g.rotateX(Math.PI/2); g.translate(0, yy, 0); B.add(g, GOLD); }
+  B.cyl(.18, .05, 3.4, 0, 31.9, 0, GOLD, 6);
+  for (const a of [-115, -65, 65, 115]){ const t = a*D2R, r = 26.6, x = r*Math.sin(t), z = r*Math.cos(t);
+    B.cyl(1.0, 1.0, 1.5, x, 18.4, z, LT, 12); B.cyl(1.2, 1.2, .2, x, 19.9, z, LT, 12); B.dome(1.05, 1.1, x, 20.1, z, 0x5d646a, 12);
+    B.cyl(.06, .06, .8, x, 21.1, z, 0x3a3632, 5); const g = new THREE.SphereGeometry(.28, 8, 6); g.translate(x, 22.0, z); B.add(g, 0xe9e3d4); }
   for (const s of [-1, 1]) for (const a of [26, 40]){ const t = s*a*D2R; lamp(B, 37.6*Math.sin(t), 37.6*Math.cos(t), 4.6, { n:3 }); }
   const bills = ['#b5362c', '#2f5fa8', '#d9a93a', '#3d7f5a'];
   for (const [i, k] of [[0, 0], [1, 1], [8, 2], [9, 3]]){ const t = (i - 4.5)*step, r = 28.62; planes.push(canvasPlane(96, 160, (c, w, h) => { c.fillStyle = bills[k]; c.fillRect(0, 0, w, h); c.fillStyle = '#f6efd8'; c.fillRect(8, 8, w - 16, h*.42);
@@ -397,11 +430,20 @@ function cir2(){
    Added: the theatre's name on the entrance, lamp standards with globes on the stair parapets, the flags over the
    entrance, granite cheek walls along the stairs. */
 const OPERA2 = { id:'w25327478', o:[-530, 485], f:[-.5299, -.848] };
+function operaPrep(D, idOf){ for (const r of D.b) if (idOf(r) === OPERA2.id) r[11] = (r[11] || '').replace(':gfs', ':s'); }
 function opera2(){
   const B = new Builder(), LT = 0xf3f1ea, ST = 0xe2dfd6, planes = [], cx = .35, cz = -1.0;
-  planes.push(lettering('ВЯЛІКІ ТЭАТР ОПЕРЫ І БАЛЕТА', 13.6, 1.0, -.36, 8.1, 68.25, { ink:'#5b4a2c', track:10, cw:1536, ch:112, bg:'#eeece4' }));
+  planes.push(lettering('НАЦЫЯНАЛЬНЫ АКАДЭМІЧНЫ', 9.4, .55, -.36, 10.05, 67.32, { ink:'#4b3d26', track:8, cw:1280, ch:80, bg:'#ecebe4' }));
+  planes.push(lettering('ВЯЛІКІ ТЭАТР ОПЕРЫ І БАЛЕТА', 12.2, .62, -.36, 9.45, 67.32, { ink:'#4b3d26', track:8, cw:1536, ch:80, bg:'#ecebe4' }));
+  const BZ = 0x3f4238, zg = 63.9;
+  B.box(6.8, .9, 2.6, -.36, 11.5, zg, 0x9a958a);
+  statue(B, -.36, 12.4, zg, 4.6, BZ, { arms:[2.5, 2.5] }); statue(B, -2.7, 12.4, zg + .2, 3.4, BZ, { lean:.32, arms:[1.6, .5] }); statue(B, 2.0, 12.4, zg + .2, 3.4, BZ, { lean:-.32, arms:[.5, 1.6] });
+  for (const sx of [-16.5, -11, 11, 16.5]){ B.box(1.9, 1.4, 1.7, sx - .36, 8.8, 63.0, 0xd9d5cb); statue(B, sx - .36, 10.2, 63.0, 3.3, BZ, { arms:sx < 0 ? [.3, 1.3] : [1.3, .3], lean:sx < 0 ? -.06 : .06 }); }
+  for (const s of [-1, 1]){ const x = s*4.02 - .36, z = 67.05;
+    B.blk(x - .05, x + .05, z, z + .1, 6.2, 7.6, 0x77736b); B.blk(x - .7, x + .7, z + .05, z + .1, 6.9, 7.35, 0xc8312b);
+    B.blk(x - .6, x + .6, z + .05, z + .1, 3.6, 6.9, 0xc8312b); B.blk(x - .6, x + .6, z + .05, z + .1, 2.4, 3.6, 0x3f8f4a); B.blk(x - .6, x - .38, z + .1, z + .13, 2.4, 6.9, 0xf1ede2); }
   for (const s of [-1, 1]) for (const z of [71, 78]){ B.box(1.6, 2.2, 1.6, s*11.5 - .36, 0, z, ST); lamp(B, s*11.5 - .36, z, 4.4, { y:2.2, n:5, c:0x3a3632 }); }
-  for (const s of [-1, 1]){ flag(B, s*6.2 - .36, 9.3, 66.5, 5.5, { w:2.6, ry:s > 0 ? 0 : Math.PI }); B.blk(s*10.6 - .36 - .5, s*10.6 - .36 + .5, 69, 79, 0, 1.5, ST); B.blk(s*10.6 - .36 - .65, s*10.6 - .36 + .65, 68.9, 79.1, 1.5, 1.75, LT); }
+  for (const s of [-1, 1]){ B.blk(s*10.6 - .36 - .5, s*10.6 - .36 + .5, 69, 79, 0, 1.5, ST); B.blk(s*10.6 - .36 - .65, s*10.6 - .36 + .65, 68.9, 79.1, 1.5, 1.75, LT); }
   return { g:B.geometry(), extra:planes };
 }
 
@@ -441,10 +483,9 @@ function arc2(){
 const HALL2 = { id:'w25387231', o:[-893.7, -278.8], f:[-.4338, .9011] };
 function hall2(){
   const B = new Builder(), WH = 0xf3f1ea, planes = [], cx = .8, zc = 16.35;
-  B.blk(cx - 5.9, cx + 5.9, 12.9, zc + .25, 5.2, 5.45, WH); B.balustrade(cx - 5.7, zc + .1, cx + 5.7, zc + .1, 5.45, WH, .95);
-  planes.push(canvasPlane(128, 128, (c, w) => { c.clearRect(0, 0, w, w); c.fillStyle = '#2f62a8'; c.beginPath(); c.moveTo(20, 14); c.lineTo(108, 14); c.lineTo(108, 70); c.quadraticCurveTo(108, 108, 64, 120); c.quadraticCurveTo(20, 108, 20, 70); c.fill();
+  planes.push(canvasPlane(128, 128, (c, w) => { c.clearRect(0, 0, w, w); c.fillStyle = '#d9b24c'; c.beginPath(); c.moveTo(14, 8); c.lineTo(114, 8); c.lineTo(114, 70); c.quadraticCurveTo(114, 114, 64, 126); c.quadraticCurveTo(14, 114, 14, 70); c.fill(); c.fillStyle = '#2f62a8'; c.beginPath(); c.moveTo(20, 14); c.lineTo(108, 14); c.lineTo(108, 70); c.quadraticCurveTo(108, 108, 64, 120); c.quadraticCurveTo(20, 108, 20, 70); c.fill();
     c.strokeStyle = '#d9b24c'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#f3ead2'; c.beginPath(); c.arc(64, 44, 11, 0, 7); c.fill(); c.beginPath(); c.moveTo(48, 100); c.lineTo(56, 58); c.lineTo(72, 58); c.lineTo(80, 100); c.fill();
-    c.strokeStyle = '#d9b24c'; c.lineWidth = 4; c.beginPath(); c.arc(64, 44, 17, 0, 7); c.stroke(); }, 1.5, 1.5, cx, 11.55, 16.95, 0, { cut:true }));
+    c.strokeStyle = '#d9b24c'; c.lineWidth = 4; c.beginPath(); c.arc(64, 44, 17, 0, 7); c.stroke(); }, 2.3, 2.3, cx, 11.75, 16.95, 0, { cut:true }));
   for (const s of [-1, 1]) lamp(B, cx + s*7.4, 18.6, 3.6, { n:3, y:.2 });
   return { g:B.geometry(), extra:planes };
 }
@@ -459,10 +500,16 @@ function pp2(){
     { const g = new THREE.SphereGeometry(.34, 10, 8); g.translate(cx, 24.3 + 3.75, cz); B.add(g, GOLD); }
     lamp(B, s*4.4, 2.2, 3.4, { n:3, y:.3 }); }
   B.blk(-3.2, 3.2, 0, 1.6, -2.5, .3, BASE); B.blk(-3.8, 3.8, 1.6, 2.6, -2.5, .15, BASE);
+  const WH = 0xf7f3e6;
+  for (const s of [-1, 1]){ for (const x of [s*6.75, s*10.3]) B.blk(x - .5, x + .5, -2.5, -1.95, .45, 17.6, WH);
+    for (const y of [9.1, 17.4]) B.blk(s*6.0, s*11.0, -2.6, -1.8, y, y + .6, WH);
+    for (const [y, h] of [[2.8, 2.4], [10.6, 2.1]]){ archivolt(B, s*8.5, y + h, -2.48, .48, .26, WH, { n:8, t:.12, key:true }); B.blk(s*8.5 - .75, s*8.5 + .75, -2.5, -2.2, y - .35, y - .15, WH); } }
+  B.blk(-6.6, 6.6, -6.4, -6.1, 9.2, 9.65, WH); B.blk(-6.6, 6.6, -6.4, -5.9, 16.9, 17.5, WH);
+  archivolt(B, 0, 11.4, -6.32, .95, .34, WH, { n:10, t:.14, key:true });
   // the icon in its gabled case above the door
-  B.blk(-1.0, 1.0, -.5, .3, 4.6, 6.5, 0xf7f3e6); B.gable(2.4, .9, 1.0, 0, 6.5, -.1, 0x704139); crossOn(B, 0, 7.35, -.1, .4, GOLD, { orth:true });
+  B.blk(-1.3, 1.3, -.5, .3, 4.6, 7.2, WH); B.gable(3.0, 1.1, 1.0, 0, 7.2, -.1, 0x704139); crossOn(B, 0, 8.25, -.1, .45, GOLD, { orth:true });
   const planes = [canvasPlane(96, 128, (c, w, h) => { c.fillStyle = '#d9b24c'; c.fillRect(0, 0, w, h); c.fillStyle = '#f7f3e6'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h);
-    for (const [x, col] of [[w*.34, '#7a2f2a'], [w*.66, '#2f4f7a']]){ c.fillStyle = col; c.beginPath(); c.moveTo(x - 13, h - 12); c.lineTo(x - 9, h*.42); c.lineTo(x + 9, h*.42); c.lineTo(x + 13, h - 12); c.fill(); c.fillStyle = '#e8c9a0'; c.beginPath(); c.arc(x, h*.32, 8, 0, 7); c.fill(); c.strokeStyle = '#f7e9a8'; c.lineWidth = 3; c.beginPath(); c.arc(x, h*.32, 12, 0, 7); c.stroke(); } }, 1.5, 1.6, 0, 5.5, .33)];
+    for (const [x, col] of [[w*.34, '#7a2f2a'], [w*.66, '#2f4f7a']]){ c.fillStyle = col; c.beginPath(); c.moveTo(x - 13, h - 12); c.lineTo(x - 9, h*.42); c.lineTo(x + 9, h*.42); c.lineTo(x + 13, h - 12); c.fill(); c.fillStyle = '#e8c9a0'; c.beginPath(); c.arc(x, h*.32, 8, 0, 7); c.fill(); c.strokeStyle = '#f7e9a8'; c.lineWidth = 3; c.beginPath(); c.arc(x, h*.32, 12, 0, 7); c.stroke(); } }, 2.1, 2.3, 0, 5.85, .33)];
   return { g:B.geometry(), extra:planes };
 }
 
@@ -478,8 +525,19 @@ function eur2(){
   const cols = [0xc8312b, 0x2f5fa8, 0xf1ede2, 0xd9a93a, 0x3f8f4a];
   for (let i=0;i<5;i++){ const a = am - .5 + i*.25, [x, z] = at(a, R + .2), [x2, z2] = at(a, R + 2.4), ry = Math.atan2(x2 - x, z2 - z);
     const g = new THREE.CylinderGeometry(.04, .04, 3.0, 5); g.translate(0, 1.5, 0); g.rotateX(.75); g.rotateY(ry); g.translate(x, 4.6, z); B.add(g, 0x77736b);
-    const fl = new THREE.BoxGeometry(.05, .9, 1.5); fl.translate(0, -.5, .75); fl.rotateX(.75); fl.translate(0, 3.0*Math.cos(.75), 3.0*Math.sin(.75) - 1.5); fl.rotateY(ry); fl.translate(x, 4.6, z); B.add(fl, cols[i]); }
+    const fl = new THREE.BoxGeometry(.05, 1.3, 2.2); fl.translate(0, -.7, 1.1); fl.rotateX(.75); fl.translate(0, 3.0*Math.cos(.75), 3.0*Math.sin(.75) - 1.5); fl.rotateY(ry); fl.translate(x, 4.6, z); B.add(fl, cols[i]); }
   for (const da of [-.75, .75]){ const [x, z] = at(am + da, R + 2.9); lamp(B, x, z, 3.6, { n:3 }); }
+  const WH = 0xf4f0e6, run = (pts, fn) => { for (let i=0;i<pts.length - 1;i++){ const [xa, za] = pts[i], [xb, zb] = pts[i + 1], L = Math.hypot(xb - xa, zb - za); fn((xa + xb)/2, (za + zb)/2, L, Math.atan2(-(zb - za), xb - xa), xa, za, xb, zb); } };
+  const lenina = [[2.5, 3.2], [23.5, 30.4]];
+  for (const pts of [lenina]) run(pts, (mx, mz, L, ry, xa, za, xb, zb) => { const nx = -(zb - za)/L, nz = (xb - xa)/L, o = (d) => [mx + nx*d, mz + nz*d];
+    let [x, z] = o(.25); B.box(L + .3, .35, .5, x, 4.5, z, WH, ry); [x, z] = o(.4); B.box(L + .6, .55, .8, x, 21.5, z, WH, ry); [x, z] = o(.2); B.box(L, .9, .4, x, 0, z, 0x8f8578, ry); });
+  // the terrace: a low stone deck, a brick base with a cast-iron fence along the street, white umbrellas over the tables
+  { const [xa, za] = lenina[0], [xb, zb] = lenina[1], L = Math.hypot(xb - xa, zb - za), ux = (xb - xa)/L, uz = (zb - za)/L, nx = -uz, nz = ux, ry = Math.atan2(-uz, ux);
+    const at2 = (t, d) => [xa + ux*t + nx*d, za + uz*t + nz*d];
+    { const [x, z] = at2(18, 3.6); B.box(24, .25, 6.4, x, 0, z, 0xbfb6a6, ry); const [fx, fz] = at2(18, 6.8); B.box(24, .6, .45, fx, 0, fz, 0x8e4b3a, ry); B.box(24, .08, .08, fx, 1.45, fz, 0x2a2827, ry); }
+    for (let t = 6.2; t <= 29.9; t += .5){ const [x, z] = at2(t, 6.8); B.box(.05, .9, .05, x, .6, z, 0x2a2827); }
+    for (let t = 6; t <= 30.1; t += 4){ const [x, z] = at2(t, 6.8); B.box(.55, 1.6, .55, x, 0, z, 0x8e4b3a); }
+    for (let t = 9; t <= 28; t += 4.7){ const [x, z] = at2(t, 3.6); B.cyl(.06, .06, 2.5, x, .25, z, 0x6b655d, 5); B.cone(1.6, .7, x, 2.5, z, 0xefe9dc, 10); B.cyl(.5, .5, .08, x, .95, z, 0x7a5a3c, 10); B.cyl(.06, .06, .7, x, .25, z, 0x3a3632, 5); } }
   return done(B);
 }
 
@@ -487,19 +545,22 @@ function eur2(){
    Added: the sculpture group over the middle of the attic, the wreaths on the attic's ends, the white statues in
    their niches on the side bays, the painted banners hung between the columns, the wide steps. */
 const ART2 = { id:'w25327627', o:[-567, -831], f:[.7986, .6018] };
+function artPrep(D, idOf){ for (const r of D.b) if (idOf(r) === ART2.id){ r[5] = '#9f998c'; r[21] = 1; } }
 function art2(){
-  const B = new Builder(), ST = 0xb3ad9f, LT = 0xcfc9bb, WHT = 0xece8dc, planes = [];
+  const B = new Builder(), ST = 0x9f998c, LT = 0xcbc5b7, WHT = 0xece8dc, planes = [];
   B.blk(-13.5, 13.5, -1, .9, 14.0, 16.4, ST); B.blk(-13.8, 13.8, -1.1, 1.2, 16.4, 16.85, LT); B.blk(-4.5, 4.5, -.8, .9, 16.85, 17.6, ST); B.blk(-2.2, 2.2, -.6, .8, 17.6, 18.1, LT);
   figure(B, 0, 18.1, .1, 3.0, WHT, { plinth:false, arm:.8 }); for (const s of [-1, 1]){ B.box(1.3, .9, .9, s*1.5, 18.1, .1, WHT); figure(B, s*1.5, 18.6, .1, 1.7, WHT, { plinth:false }); }
   for (const s of [-1, 1]){ B.disc(.95, .16, s*10.2, 15.2, .95, 0, LT, 16); B.disc(.6, .2, s*10.2, 15.2, .95, 0, ST, 16); }
-  for (const s of [-1, 1]){ const x = s*20.2; B.blk(x - 2.1, x + 2.1, .3, .55, 3.0, 9.2, LT); B.blk(x - 1.4, x + 1.4, .5, .6, 3.4, 8.0, 0x8f897c);
-    { const g = new THREE.CylinderGeometry(1.4, 1.4, .1, 14, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 8.0, .55); B.add(g, 0x8f897c); }
-    pediment(B, x - 2.3, x + 2.3, .55, 9.9, 1.1, { c:LT, tymp:ST, d:.3, back:.3, t:.24, base:false }); B.blk(x - 2.3, x + 2.3, .3, .85, 9.6, 9.9, LT);
-    B.box(1.5, 1.6, 1.1, x, 1.6, .95, LT); figure(B, x, 3.2, .95, 3.6, WHT, { plinth:false, arm:s*.6 }); }
+  for (const s of [-1, 1]){ const x = s*20.2; B.blk(x - 3.0, x + 3.0, .3, .62, 0, 13.6, ST); B.blk(x - 2.1, x + 2.1, .62, .85, 3.0, 9.2, LT); B.blk(x - 1.4, x + 1.4, .85, .92, 3.4, 8.0, 0x6f6a60);
+    { const g = new THREE.CylinderGeometry(1.4, 1.4, .1, 14, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 8.0, .88); B.add(g, 0x6f6a60); }
+    pediment(B, x - 2.3, x + 2.3, .9, 9.9, 1.1, { c:LT, tymp:ST, d:.3, back:.3, t:.24, base:false }); B.blk(x - 2.3, x + 2.3, .6, 1.15, 9.6, 9.9, LT);
+    B.box(1.5, 1.6, 1.1, x, 1.6, 1.25, LT); statue(B, x, 3.2, 1.25, 3.6, WHT, { arms:[.2, 1.1] }); }
   const pics = [['#8a3b2e', '#d9b27a'], ['#3d5f4a', '#c9c08a'], ['#2f4f7a', '#d8c7a0'], ['#6a4a2e', '#b8c2a0'], ['#7a2f3a', '#e0c890']];
   for (let i=0;i<5;i++) planes.push(canvasPlane(96, 64, (c, w, h) => { c.fillStyle = pics[i][0]; c.fillRect(0, 0, w, h); c.fillStyle = pics[i][1]; c.beginPath(); c.ellipse(w*(.3 + .1*i), h*.55, w*.28, h*.3, 0, 0, 7); c.fill(); c.fillStyle = pics[(i + 2) % 5][0]; c.fillRect(w*.6, h*.2, w*.25, h*.5); c.strokeStyle = '#c9a24a'; c.lineWidth = 5; c.strokeRect(2, 2, w - 4, h - 4); },
-    3.0, 2.0, -9.2 + i*4.6, 9.4, -.6));
-  for (let i=0;i<4;i++) B.blk(-13.5 - i*.5, 13.5 + i*.5, 1.5, 3.6 + i*.5, 0, 1.6 - i*.4, 0x9a9488);
+    2.4, 1.7, -9.4 + i*4.7, 9.2, .56));
+  B.blk(-11.7, 11.7, .38, .5, 1.6, 12.9, 0x77706a);
+  for (let i=0;i<4;i++){ const x = -7.05 + i*4.7; B.blk(x - .8, x + .8, .5, .56, 1.6, 4.9, 0x5a3e2c); }
+  for (let i=0;i<4;i++) B.blk(-11.5 - i*.4, 11.5 + i*.4, 1.5, 3.6 + i*.5, 0, 1.6 - i*.4, 0x9a9488);
   return { g:B.geometry(), extra:planes };
 }
 
@@ -518,8 +579,7 @@ function vic2(){
       const out = VIC_OUT[pts === VIC_FRONTS[0][1] ? 0 : 1]; if (nx*out[0] + nz*out[1] < 0){ nx = -nx; nz = -nz; }
       B.box(L + .6, .45, 1.5, mx + nx*.4, h - 1.0, mz + nz*.4, LT, ry); B.box(L + .9, .3, 2.0, mx + nx*.55, h - .55, mz + nz*.55, LT, ry);
       const n = Math.max(1, Math.round(L/6)); for (let k=0;k<=n;k++){ const t = k/n, x = xa + (xb - xa)*t + nx*.25, z = za + (zb - za)*t + nz*.25; if (k === n && i < pts.length - 2) continue; B.box(.8, 1.5, .8, x, h - .25, z, LT, ry); vase(B, x, h + 1.25, z, 1.2, LT); }
-      if (i > 0 && i < pts.length - 2){ B.box(L, .1, .1, mx - nx*1.2, h + 1.0, mz - nz*1.2, IR, ry); B.box(L, .1, .1, mx - nx*1.2, h + 3.6, mz - nz*1.2, IR, ry);
-        for (let k=0;k<=2;k++){ const t = k/2; B.box(.1, 3.6, .1, xa + (xb - xa)*t - nx*1.2, h + .2, za + (zb - za)*t - nz*1.2, IR, ry); const g = new THREE.BoxGeometry(.08, 4.2, .08); g.translate(0, 2.1, 0); g.rotateX(-.5); g.rotateY(ry); g.translate(xa + (xb - xa)*t - nx*1.2, h + .2, za + (zb - za)*t - nz*1.2); B.add(g, IR); } } } }
+    } }
   return done(B);
 }
 const VIC_OUT = [[1, 0], [0, 1]];
@@ -528,9 +588,9 @@ const VIC_OUT = [[1, 0], [0, 1]];
 const EXTRAS = [
   { ...BOOTH, model:booth, replace:true, h:5 },
   { ...GOV2, model:gov2 }, { ...CHURCH2, model:church2 }, { ...POST2, model:post2, prep:postPrep }, { ...MINSK2, model:minsk2 }, { ...KGB2, model:kgb2 },
-  { ...GUM2, model:gum2 }, { ...BANK2, model:bank2 }, { ...REP2, model:rep2 }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2 },
-  { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2 }, { ...HSC2, model:hsc2 }, { ...ARC2, model:arc2 }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
-  { ...EUR2, model:eur2 }, { ...ART2, model:art2 }, { ...VIC2, model:vic2 },
+  { ...GUM2, model:gum2, prep:gumPrep }, { ...BANK2, model:bank2, prep:bankPrep }, { ...REP2, model:rep2, prep:repPrep }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2 },
+  { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2, prep:operaPrep }, { ...HSC2, model:hsc2 }, { ...ARC2, model:arc2 }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
+  { ...EUR2, model:eur2 }, { ...ART2, model:art2, prep:artPrep }, { ...VIC2, model:vic2 },
 ];
 // rows that a model replaces leave the general list (their ground plans stay as walls for walking)
 export function prepExtras(D, pis){

@@ -172,7 +172,7 @@ export const fenceTex = () => { const c = document.createElement('canvas'); c.wi
 
 // shop and building signs, checked on panoramas: p = point on the facade, n = its outward normal (data coords), z = letter centre height, h = letter height
 const SIGNS = [
-  { text:'УНІВЕРМАГ', p:[-767.5, -631.5], n:[.637, -.771], z:6.75, h:.85, ink:0xc9a24a, font:'600 {S}px Georgia, serif', track:.18, off:.9 },   // GUM, over the triple-arched entrance
+  { text:'УНІВЕРМАГ', p:[-767.5, -631.5], n:[.637, -.771], z:6.9, h:1.25, ink:0xd4a640, font:'600 {S}px Georgia, serif', track:.18, off:.9 },   // GUM, over the triple-arched entrance
   { text:'КАРАВАЙ', p:[396.6, 208.9], n:[.773, .634], z:4.95, h:.6, ink:0xc9a24a, font:'600 {S}px Georgia, serif', track:.12, door:[2.6, 4.1] },        // Karavai bakery, Victory Square corner of Zakharova St
   { text:'ЦЕНТРАЛЬНЫЙ', p:[-649.2, -534.2], n:[.628, -.778], z:6.45, h:.8, ink:0xb3262e, font:'700 {S}px Arial, sans-serif', track:2.3, off:.35 },   // Universam Tsentralny: red letters spread one per pier over the arched shop windows
 ];
@@ -187,7 +187,7 @@ function textTexture(text, font, track){
 }
 const FRIEZES = [
   // u: along the front; n: outward front normal (data coords); c: band centre; la x ls: band size; z0..z1: height
-  { text:'ПАЛАЦ РЭСПУБЛІКІ', u:[.8,.6], n:[.6,-.8], c:[-610.8, -303.5], la:85.4, ls:113.5, z0:28.5, z1:35.2, color:0xeee9e0, ink:0x4a3c2e, tw:34, since:2001 },
+  { text:'ПАЛАЦ РЭСПУБЛІКІ', u:[.8,.6], n:[.6,-.8], c:[-610.8, -303.5], la:85.4, ls:113.5, z0:28.5, z1:35.2, color:0xeee9e0, ink:0x3e3228, tw:52, since:2001 },
 ];
 export function buildMonuments(ctx){
   const { D, P, snowy, U } = ctx;

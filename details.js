@@ -974,7 +974,8 @@ export function buildDetails(ctx){
         const W = +w0 || 20, Hp = +h0 || 9, N = Math.max(2, +n0 || 6), dP = 5, fl = fl0 || '', U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         B.begin(1, bi, id);
-        for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - 1.6), .4, dP - .8), s.u, s.n, 1.6, Hp - .4, 1.6);
+        const pw = Math.min(1.6, (W - 1.6)/(N - 1)*.45);                                           // piers never fill more than about half the bay
+        for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - 1.6), .4, dP - .8), s.u, s.n, pw, Hp - .4, pw);
         B.box(Q(0, Hp, dP/2), s.u, s.n, W + .5, 1.5, dP + .5); B.box(Q(0, Hp + 1.5, dP/2), s.u, s.n, W - .6, 1.0, dP - .4); B.end();
         B.begin(2, bi, id); B.box(Q(0, 0, dP/2), s.u, s.n, W + .8, .4, dP + .8);
         if (fl.includes('s')) for (let k=1;k<=4;k++) B.box(Q(0, -.45*k, dP/2 + 1.3*k), s.u, s.n, W + 6 + 2.2*k, .45, dP + .8); B.end();
@@ -1890,9 +1891,10 @@ export function buildDetails(ctx){
   for (const L of letters){
     // a single word stays together as one word in the middle of the front; slogans are spread along it
     const chars = [...L.text], total = L.run.reduce((a, e) => a + e.L, 0), word = !L.text.includes(' ');
-    const h = word ? Math.min(3.4, total/(chars.length + 1)*1.3) : Math.min(3.4, total/(chars.length + 1)*1.3);
+    const big = /ПОДВИГ|БЕССМЕРТЕН/.test(L.text), cap = big ? 5.2 : 3.4, lift = big ? 2.7 : .5;   // Victory Square: tall red letters standing over the parapet (review of 20 December 2026)
+    const h = word ? Math.min(cap, total/(chars.length + 1)*1.3) : Math.min(cap, total/(chars.length + 1)*1.3);
     const step = word ? Math.min(total/(chars.length + 1), h*.82) : total/(chars.length + 1);
-    const ink = L.text === 'ВИТЯЗЬ' ? 0x1d4fb0 : 0xc0392b;           // the Vitiaz sign is blue
+    const ink = L.text === 'ВИТЯЗЬ' ? 0x1d4fb0 : big ? 0xe0291c : 0xc0392b;           // the Vitiaz sign is blue
     let acc = word ? total/2 - step*(chars.length - 1)/2 : step, ei = 0, base = 0;
     chars.forEach(ch => {
       while (ei < L.run.length - 1 && acc > base + L.run[ei].L){ base += L.run[ei].L; ei++; }
@@ -1901,9 +1903,11 @@ export function buildDetails(ctx){
       if (ch === ' ') return;
       const tex = canvasTex(128, 128, (x, w, hh) => { x.clearRect(0,0,w,hh); x.fillStyle = '#fff'; x.font = 'bold 112px "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, w/2, hh/2 + 6); }, false);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(h*.8, h), new THREE.MeshBasicMaterial({ map:tex, transparent:true, color:ink, side:THREE.DoubleSide, toneMapped:false, alphaTest:.3 }));
-      m.position.copy(P(p.x, p.y, L.z + h/2 + .5)).addScaledVector(e.n, -1.2);
+      m.position.copy(P(p.x, p.y, L.z + h/2 + lift)).addScaledVector(e.n, -1.2);
       m.lookAt(m.position.clone().add(e.n));
       out.group.add(m); out.letters.push(m);
+      if (big){ const post = new THREE.Mesh(new THREE.BoxGeometry(.14, lift + .2, .14), new THREE.MeshStandardMaterial({ color:0x3b3936, roughness:.7 }));   // the thin steel post each letter stands on
+        post.position.copy(P(p.x, p.y, L.z + (lift + .2)/2)).addScaledVector(e.n, -1.3); out.group.add(post); }
     });
   }
   // one-line facade lettering (cinema sign over the arcade of No. 13)
