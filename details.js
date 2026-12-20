@@ -1032,6 +1032,11 @@ export function buildDetails(ctx){
         B.begin(0, bi, id); archFace(cc, s.u, s.n, r, 0, 10); B.end();
         B.begin(1, bi, id); archBand(cc.clone().addScaledVector(s.n, .02), s.u, s.n, r, r + .2, 10);
           B.box(cc.clone().addScaledVector(s.n, -.03), s.u, s.n, 2*r + .5, .14, .12); B.end(); }
+      // 'strip@x/y[:W[:A]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
+      // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
+      for (const [pt, w0, a0] of all('strip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || .8, y0 = Math.max(z0 + .3, flY(Math.max(1, +a0 || 1) - 1)), y1 = eave - .75;
+        B.begin(2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end(); }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
       for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
