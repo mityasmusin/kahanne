@@ -942,7 +942,8 @@ export function buildDetails(ctx){
         B.end();
       }
       // 'emblem@x/y:dy:flag' = a round emblem on a block above the parapet (dy metres higher when it stands on an 'upper' block), with an optional flagpole
-      for (const [pt, dy0, flag] of all('emblem')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const dy = +dy0 || 0, back = dy ? -2.2 : .15;
+      // no emblems or flagpoles on buildings (owner's wish, 20 December 2026): the tokens stay in the data but draw nothing
+      for (const [pt, dy0, flag] of all('emblem').filter(() => false)){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const dy = +dy0 || 0, back = dy ? -2.2 : .15;
         const c0 = P(s.c.x, s.c.y, topY + dy).addScaledVector(s.n, back);
         B.begin(1, bi, id); B.box(c0, s.u, s.n, 4.2, .7, .7); B.disc(c0.clone().add(new THREE.Vector3(0, 2.3, 0)).addScaledVector(s.n, .3), s.u, s.n, 1.7, 18); B.box(c0.clone().addScaledVector(s.n, -.1), s.u, s.n, .8, 2.4, .3); B.end();
         B.begin(4, bi, id); B.disc(c0.clone().add(new THREE.Vector3(0, 2.3, 0)).addScaledVector(s.n, .34), s.u, s.n, 1.25, 18);

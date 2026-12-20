@@ -72,12 +72,6 @@ function statue(B, x, y, z, h, c, o={}){
 function vase(B, x, y, z, h, c){ B.box(h*.34, h*.12, h*.34, x, y, z, c); B.cyl(h*.08, h*.1, h*.14, x, y + h*.12, z, c, 8); B.cyl(h*.12, h*.24, h*.34, x, y + h*.26, z, c, 10); B.cyl(h*.24, h*.14, h*.2, x, y + h*.6, z, c, 10); B.cyl(h*.16, h*.18, h*.08, x, y + h*.8, z, c, 10); }
 function crossOn(B, x, y, z, s, c, o={}){ const ry = o.ry || 0; B.cyl(.1*s, .1*s, .3*s, x, y, z, c, 8); { const g = new THREE.SphereGeometry(.22*s, 10, 8); g.translate(x, y + .45*s, z); B.add(g, c); }
   B.box(.12*s, 2*s, .12*s, x, y + .6*s, z, c, ry); B.box(1.05*s, .12*s, .12*s, x, y + 1.85*s, z, c, ry); if (o.orth){ B.box(.55*s, .1*s, .12*s, x, y + 2.25*s, z, c, ry); const g = new THREE.BoxGeometry(.7*s, .1*s, .12*s); g.rotateZ(.35); g.rotateY(ry); g.translate(x, y + 1.25*s, z); B.add(g, c); } }
-// flag on a pole: the red and green state flag with its ornament strip, or one plain colour
-function flag(B, x, y, z, h, o={}){ const w = o.w ?? h*.42, fh = w*.5, ry = o.ry || 0, cx = Math.cos(ry), sz = -Math.sin(ry);
-  B.cyl(.06, .04, h, x, y, z, 0x77736b, 6); { const g = new THREE.SphereGeometry(.1, 6, 5); g.translate(x, y + h, z); B.add(g, 0xd8b04a); }
-  const put = (u0, u1, v0, v1, c) => { const g = new THREE.BoxGeometry(u1 - u0, v1 - v0, .05); g.translate((u0 + u1)/2, (v0 + v1)/2, 0); g.rotateY(ry); g.translate(x, y + h - fh - .1, z); B.add(g, c); };
-  if (o.c != null) put(.05, w, 0, fh, o.c); else { put(.05, w*.12, 0, fh, 0xf1ede2); put(w*.12, w, fh/3, fh, 0xc8312b); put(w*.12, w, 0, fh/3, 0x3f8f4a); }
-}
 // lamp post with a globe or a cluster of globes
 function lamp(B, x, z, h, o={}){ const c = o.c ?? 0x2f2c2a, n = o.n || 1, y = o.y || 0;
   B.cyl(.2, .14, .5, x, y, z, c, 8); B.cyl(.08, .06, h - .5, x, y + .5, z, c, 6);
@@ -136,21 +130,6 @@ function booth(){
   return done(B);
 }
 
-// the state emblem as a painted roundel: wheat wreath, rising sun over the globe, red star, red and green ribbon
-function emblem(c, w){ const m = w/2, R = w*.47;
-  c.clearRect(0, 0, w, w); c.fillStyle = '#6f5a2e'; c.beginPath(); c.arc(m, m, R, 0, 7); c.fill();
-  const g = c.createLinearGradient(0, m - R, 0, m + R); g.addColorStop(0, '#cfe3ea'); g.addColorStop(1, '#f1e6b8'); c.fillStyle = g; c.beginPath(); c.arc(m, m, R*.8, 0, 7); c.fill();
-  c.save(); c.beginPath(); c.arc(m, m, R*.8, 0, 7); c.clip();
-  c.strokeStyle = '#e3b23a'; c.lineWidth = w*.022; for (let i=0;i<13;i++){ const a = Math.PI + i*Math.PI/12; c.beginPath(); c.moveTo(m, m + R*.5); c.lineTo(m + Math.cos(a)*R*1.2, m + R*.5 + Math.sin(a)*R*1.2); c.stroke(); }
-  c.fillStyle = '#e8b93c'; c.beginPath(); c.arc(m, m + R*.5, R*.3, 0, 7); c.fill();
-  c.fillStyle = '#4f8f6a'; c.beginPath(); c.arc(m, m + R*1.15, R*.72, 0, 7); c.fill(); c.strokeStyle = '#d9c27a'; c.lineWidth = w*.012; c.beginPath(); c.arc(m, m + R*1.15, R*.72, 0, 7); c.stroke();
-  c.fillStyle = '#3f7a50'; c.beginPath(); c.ellipse(m, m + R*.02, R*.3, R*.2, -.2, 0, 7); c.fill(); c.restore();
-  for (const sd of [-1, 1]) for (let i=0;i<11;i++){ const a = Math.PI/2 + sd*(.42 + i*.22), px = m + Math.cos(a)*R*.9, py = m + Math.sin(a)*R*.9;
-    c.save(); c.translate(px, py); c.rotate(a + sd*Math.PI/2 + sd*.5); c.fillStyle = '#e0b74a'; c.beginPath(); c.ellipse(0, 0, R*.075, R*.17, 0, 0, 7); c.fill(); c.restore(); }
-  c.fillStyle = '#c8312b'; c.beginPath(); c.moveTo(m - R*.62, m + R*.6); c.quadraticCurveTo(m, m + R*1.02, m + R*.62, m + R*.6); c.lineTo(m + R*.5, m + R*.86); c.quadraticCurveTo(m, m + R*1.2, m - R*.5, m + R*.86); c.fill();
-  c.fillStyle = '#3f8f4a'; c.beginPath(); c.moveTo(m - R*.5, m + R*.84); c.quadraticCurveTo(m, m + R*1.2, m + R*.5, m + R*.84); c.lineTo(m + R*.4, m + R*.96); c.quadraticCurveTo(m, m + R*1.26, m - R*.4, m + R*.96); c.fill();
-  c.fillStyle = '#c8312b'; c.beginPath(); for (let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, q = i % 2 ? R*.075 : R*.19; c.lineTo(m + Math.cos(a)*q, m - R*.74 + Math.sin(a)*q); } c.fill();
-}
 // stained glass for a rose window: petals of coloured glass between dark leads
 function roseGlass(c, w){ const m = w/2, R = w*.5; c.clearRect(0, 0, w, w);
   const cols = ['#2b3648', '#323f54', '#283244', '#3a3550', '#2f3a4c', '#3c3346'];
@@ -163,7 +142,7 @@ function roseGlass(c, w){ const m = w/2, R = w*.5; c.clearRect(0, 0, w, w);
 
 /* ---------------- House of Government ----------------
    Added to the generic blocks and the glazed stair bays of landmarks.js: the crowns of the two stair towers with their
-   row of small windows, the state emblem over the middle with the flag behind it, white piers between the window
+   row of small windows, white piers between the window
    columns of the main front and white cap bands on the blocks. */
 const GOV2 = { id:'w100041810', o:[-1619.76, -1108.67], f:[.4932, -.8699] };
 function gov2(){
@@ -178,11 +157,6 @@ function gov2(){
   for (const [x0, x1, z, n, y0, y1] of [[-12.4, 12.0, -1.4, 11, 3.95, 27.3], [-33.2, -18.9, 3.3, 6, .3, 30.7], [19.2, 33.3, 3.2, 6, .3, 30.7]])
     for (let i=0;i<=n;i++){ const x = x0 + i*(x1 - x0)/n; B.blk(x - .17, x + .17, z, z + .3, y0, y1, WH); }
   B.blk(-12.5, 12.1, -1.6, -.95, 27.3, 27.8, WH); B.blk(-33.4, -18.9, 3.0, 3.75, 30.6, 31.1, WH); B.blk(19.2, 33.5, 2.9, 3.65, 30.6, 31.1, WH);
-  // the emblem on its stand above the middle, the flag behind it
-  B.blk(-3.4, 3.4, -2.4, -1.2, 27.8, 28.5, WH); B.blk(-1.6, 1.6, -2.2, -1.4, 28.5, 29.0, WH);
-  B.disc(2.95, .3, 0, 31.9, -1.85, 0, 0x7d6a3e, 28);
-  planes.push(canvasPlane(256, 256, (c, w) => emblem(c, w), 5.6, 5.6, 0, 31.9, -1.68, 0, { cut:true }));
-  flag(B, 0, 27.6, -6.5, 13.5, { w:6.4 });
   return { g:B.geometry(), extra:planes };
 }
 
@@ -246,20 +220,20 @@ function postPrep(D, idOf){ for (const r of D.b) if (idOf(r) === POST2.id){ r[5]
 
 /* ---------------- Hotel Minsk ----------------
    Added: the main cornice, the belt over the stone base, the restaurant's gold lettering beside the entrance and
-   the flags over the door. */
+   its arched entrance. */
 const MINSK2 = { id:'w25387608', o:[-1233.4, -1020.9], f:[.6691, -.7431] };
 function minsk2(){
   const B = new Builder(), LT = 0xf1ecdd, SAND = 0xd9bd84, planes = [];
   cornice(B, -54.3, 54.4, 0, 28.95, { h:.9, d:1.05, c:LT, dent:.7, back:.1 });
   cornice(B, -55.4, 55.5, 0, 9.95, { h:.5, d:.45, c:LT, back:.1 });
-  // the hotel's arched entrance: a two-storey glazed arch in a stone surround, its name either side, a canopy and flags
+  // the hotel's arched entrance: a two-storey glazed arch in a stone surround and a canopy
   { const x = -38.8, r = 2.9, sp = 6.3; B.blk(x - 4.1, x + 4.1, 0, .35, 0, 10.2, SAND); B.blk(x - r, x + r, .35, .42, .4, sp, 0x4e6278);
     { const g = new THREE.CylinderGeometry(r, r, .08, 20, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, sp, .39); B.add(g, 0x4e6278); }
     archivolt(B, x, sp, .35, r, .5, LT, { n:14, t:.16, key:true }); for (const s of [-1, 1]) B.blk(x + s*(r + .25) - .25, x + s*(r + .25) + .25, .35, .5, .4, sp, LT);
     for (let i=1;i<6;i++){ const a = Math.PI*i/6, g = new THREE.BoxGeometry(.08, r - .1, .06); g.translate(0, (r - .1)/2, 0); g.rotateZ(a - Math.PI/2); g.translate(x, sp, .45); B.add(g, LT); }
     for (const u of [-1.45, 0, 1.45]) B.blk(x + u - .05, x + u + .05, .42, .48, .4, sp, LT); B.blk(x - r, x + r, .42, .48, 3.3, 3.42, LT); B.blk(x - r, x + r, .42, .48, sp - .06, sp + .06, LT);
     B.blk(x - 3.4, x + 3.4, .35, 2.6, 3.42, 3.62, 0x6b5a3a); B.blk(x - 3.4, x + 3.4, 2.45, 2.62, 3.2, 3.62, 0xb48a2c);
-    for (const s of [-1, 1]) flag(B, x + s*3.7, 10.2, .5, 4.4, { w:2.2, ry:s > 0 ? 0 : Math.PI }); }
+  }
   for (let k=0;k<=33;k++){ const x = -55.4 + k*110.9/34; if (Math.abs(x + 38.8) < 4.5) continue; B.disc(.55, .16, x, 7.1, .22, 0, LT, 14); B.disc(.36, .2, x, 7.1, .24, 0, SAND, 12); }
   for (const x of [-42, -22, 22, 42]){ B.blk(x - 1.9, x + 1.9, -.4, .3, 29.85, 30.5, LT); const g = new THREE.CylinderGeometry(1.5, 1.5, .6, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 30.5, -.05); B.add(g, LT);
     const g2 = new THREE.CylinderGeometry(.85, .85, .66, 12, 1, false, Math.PI/2, Math.PI); g2.rotateX(Math.PI/2); g2.translate(x, 30.5, -.05); B.add(g2, 0xd9bd84); }
@@ -268,7 +242,7 @@ function minsk2(){
 
 /* ---------------- Independence Avenue 17 ----------------
    Added on the wings either side of the portico: white window hoods (pointed on the first floor up, round above),
-   the belt over the ground floor, the cornice with dentils; on the portico lanterns, flags and bronze doors. */
+   the belt over the ground floor, the cornice with dentils; on the portico lanterns. */
 const KGB2 = { id:'w35995634', o:[-975.85, -794.7], f:[.643, -.766] };
 function kgb2(){
   const B = new Builder(), WH = 0xf1ecdf, YEL = 0xd2b673, PL = 0x8a4f43;
@@ -281,15 +255,14 @@ function kgb2(){
       for (const s of [-1, 1]) B.blk(x + s*1.25 - .14, x + s*1.25 + .14, z, z + .22, 6.1, 9.2, WH);
       { const g = new THREE.CylinderGeometry(1.35, 1.35, .4, 12, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.scale(1, .6, 1); g.translate(x, 14.85, z + .2); B.add(g, WH); }
       B.blk(x - 1.45, x + 1.45, z, z + .45, 14.6, 14.85, WH); B.blk(x - 1.2, x + 1.2, z, z + .34, 11.45, 11.7, WH); B.blk(x - 1.1, x + 1.1, z, z + .3, 17.0, 17.22, WH); } }
-  // portico: lanterns on the cheeks of the steps, flags either side of the door
-  for (const s of [-1, 1]){ lamp(B, s*9.6, 1.6, 3.4, { y:2.6, n:3 }); flag(B, s*2.9, 2.6, -6.9, 5.2, { w:2.6, ry:s > 0 ? 0 : Math.PI }); }
-  B.disc(1.5, .14, 0, 23.15, 1.3, 0, 0x8a7440, 24);
-  return { g:B.geometry(), extra:[canvasPlane(256, 256, (c, w) => emblem(c, w), 2.75, 2.75, 0, 23.15, 1.4, 0, { cut:true })] };
+  // portico: lanterns on the cheeks of the steps
+  for (const s of [-1, 1]) lamp(B, s*9.6, 1.6, 3.4, { y:2.6, n:3 });
+  return done(B);
 }
 
 /* ---------------- GUM ----------------
    Added: the belt over the shop floor, the cornice under the top floor and the main cornice, the store's gold letters
-   over the three entrance arches with a lantern on each pier, and the flags beside them. */
+   over the three entrance arches with a lantern on each pier. */
 const GUM2 = { id:'w27422412', o:[-761.84, -626.85], f:[.6377, -.7701] };
 function gumPrep(D, idOf){ for (const r of D.b) if (idOf(r) === GUM2.id){ r[5] = '#978a74'; r[21] = 1; r[11] = (r[11] || '').split(',').filter(t => t !== 'crests').join(','); } }
 function gum2(){
@@ -305,19 +278,18 @@ function gum2(){
   for (let i=0;i<120;i++) B.box(.26, .22, .22, x0 + .3 + i*(x1 - x0 - .6)/119, 21.58, 1.3, LT);
   // urns on pedestals along the parapet, over every pilaster
   for (let k=0;k<=nb;k++){ const x = x0 + k*sb; B.box(1.0, 1.0, 1.0, x, 23.4, .2, LT); vase(B, x, 24.4, .2, 1.5, LT2); }
-  // the entrance: three arches framed in dark bronze, a grid of glazing in each, the name over them, flags at the doors
+  // the entrance: three arches framed in dark bronze, a grid of glazing in each, the name over them
   for (const u of [-5, 0, 5]){ const x = ax + u; archivolt(B, x, 3.0, .35, 1.55, .22, BZ, { n:12, t:.14 });
     B.blk(x - 1.55, x + 1.55, .38, .44, 0, 3.0, 0x3c4a56); { const g = new THREE.CylinderGeometry(1.55, 1.55, .06, 16, 1, false, Math.PI/2, Math.PI); g.rotateX(Math.PI/2); g.translate(x, 3.0, .41); B.add(g, 0x3c4a56); }
     for (const v of [-.78, 0, .78]) B.blk(x + v - .05, x + v + .05, .44, .5, 0, 3.0 + Math.sqrt(Math.max(0, 1.55*1.55 - v*v)) - .1, BZ); for (const y of [1.2, 2.3]) B.blk(x - 1.55, x + 1.55, .44, .5, y - .05, y + .05, BZ); }
-  for (const s of [-1, 1]){ const x = ax + s*7.6; flag(B, x, 2.3, .6, 2.6, { w:1.9, ry:-s*Math.PI/4 + (s < 0 ? Math.PI : 0) }); B.box(.3, .3, .5, x, 2.3, .4, 0x5a5650); }
   for (const u of [-7.5, -2.5, 2.5, 7.5]){ const x = ax + u; B.box(.12, .12, .7, x, 4.9, .6, 0x2f2c2a); const g = new THREE.SphereGeometry(.3, 8, 6); g.translate(x, 4.75, 1.0); B.add(g, 0xf7f1dc); }
   B.blk(x0, x1, .35, .7, 0, .9, 0x5e574f);
   return { g:B.geometry(), extra:planes };
 }
 
 /* ---------------- National Bank ----------------
-   Added: the entrance portal with its pediment, bronze doors, lanterns and flags; the main cornice with dentils;
-   the attic over the middle with the state emblem; the dark granite plinth. */
+   Added: the entrance portal with its pediment, bronze doors and lanterns; the main cornice with dentils;
+   the plain attic over the middle; the dark granite plinth. */
 const BANK2 = { id:'w35995662', o:[-731.8, -662.35], f:[-.6221, .7829] };
 function bankPrep(D, idOf){ for (const r of D.b) if (idOf(r) === BANK2.id){ r[5] = '#958b7c'; r[21] = 1; r[11] = (r[11] || '').split(',').filter(t => t && !t.startsWith('doorway@')).join(','); } }
 function bank2(){
@@ -325,15 +297,13 @@ function bank2(){
   B.blk(-hw, hw, 0, .16, 0, 1.25, 0x6e6660);
   cornice(B, -hw, hw, 0, 22.3, { h:1.0, d:1.15, c:LT, dent:.75, back:.05 });
   B.blk(-9, 9, -1.2, .25, 23.3, 26.4, ST); B.blk(-9.3, 9.3, -1.3, .5, 26.4, 26.85, LT); B.blk(-9.2, 9.2, -1.2, .4, 23.3, 23.7, LT);
-  B.disc(1.75, .2, 0, 24.95, .3, 0, 0x7d6a3e, 24); planes.push(canvasPlane(256, 256, (c, w) => emblem(c, w), 3.3, 3.3, 0, 24.95, .43, 0, { cut:true }));
-  for (const s of [-1, 1]) flag(B, s*7.6, 26.85, -.6, 6.5, { w:3.2, ry:s > 0 ? 0 : Math.PI });
   // portal
   const px = 0;
   B.blk(px - 3.3, px + 3.3, 0, .55, 0, 7.9, ST); for (const s of [-1, 1]) pilaster(B, px + s*2.6, .55, .3, 7.3, .9, LT, { d:.35 });
   B.blk(px - 3.5, px + 3.5, 0, 1.0, 7.6, 8.3, LT); pediment(B, px - 3.5, px + 3.5, .95, 8.3, 1.7, { c:LT, tymp:ST, d:.35, back:.9, t:.3, base:false });
   B.blk(px - 1.7, px + 1.7, .55, .62, .3, 6.2, DK); for (const x of [-.85, 0, .85]) B.blk(px + x - .04, px + x + .04, .62, .68, .3, 6.2, 0xb48a2c); for (const y of [1.9, 3.5, 5.1]) B.blk(px - 1.7, px + 1.7, .62, .68, y - .04, y + .04, 0xb48a2c);
   B.blk(px - 4.2, px + 4.2, 0, 2.2, 0, .3, 0x6e6660); B.blk(px - 3.8, px + 3.8, 2.2, 3.0, 0, .15, 0x6e6660);
-  for (const s of [-1, 1]){ lamp(B, px + s*4.6, 2.6, 4.0, { n:3 }); flag(B, px + s*3.9, 3.2, .8, 4.6, { w:2.2, ry:s > 0 ? 0 : Math.PI }); }
+  for (const s of [-1, 1]) lamp(B, px + s*4.6, 2.6, 4.0, { n:3 });
   return { g:B.geometry(), extra:planes };
 }
 
@@ -377,13 +347,11 @@ function tu2(){
 }
 
 /* ---------------- Yanka Kupala Theatre ----------------
-   Added: the two flags over the entrance, lamps along the steps, glazing in the tall first-floor windows (they read
+   Added: lamps along the steps, glazing in the tall first-floor windows (they read
    as brown boards), a lyre on the attic and the playbill stands beside the doors. */
 const KUP2 = { id:'w25327619', o:[-461.8, -596.45], f:[-.197, -.980] };
 function kup2(){
   const B = new Builder(), WH = 0xf5f1e4, GL = 0x5f7389, GOLD = 0xc9a24a, cx = 4.35, zf = 10.8, G = 5.5, planes = [];
-  for (const s of [-1, 1]){ const x = cx + s*2.9, g = new THREE.CylinderGeometry(.05, .05, 3.4, 6); g.translate(0, 1.7, 0); g.rotateX(.6); g.translate(x, G + 1.0, zf + 4.4); B.add(g, 0x77736b);
-    for (const [c, v0, v1] of [[0xc8312b, .32, 1.0], [0x3f8f4a, 0, .32]]){ const fl = new THREE.BoxGeometry(.05, v1 - v0, 1.9); fl.translate(0, -(v0 + v1)/2, .95); fl.rotateX(.6); fl.translate(x, G + 1.0 + 3.4*Math.cos(.6), zf + 4.4 + 3.4*Math.sin(.6) - 1.9); B.add(fl, c); } }
   for (const dx of [-8.4, -4.2, 0, 4.2, 8.4]) B.win(cx + dx, 7.0, zf + .06, 1.5, 3.0, 0, { frame:WH, glass:GL, t:.2 });
   for (const s of [-1, 1]){ lamp(B, cx + s*7.6, zf + 6.2, 3.6, { n:3 }); lamp(B, cx + s*12.5, zf + 2.2, 3.6, { n:3 });
     B.box(1.3, 1.9, .16, cx + s*5.6, 1.1, zf + 4.52, 0x5a3b2a); B.box(1.1, 1.6, .18, cx + s*5.6, 1.25, zf + 4.54, s > 0 ? 0xd8c9a0 : 0xb9c7d3); }
@@ -436,8 +404,8 @@ function cir2(){
 }
 
 /* ---------------- Bolshoi Opera and Ballet Theatre ----------------
-   Added: the theatre's name on the entrance, lamp standards with globes on the stair parapets, the flags over the
-   entrance, granite cheek walls along the stairs. */
+   Added: the theatre's name on the entrance, lamp standards with globes on the stair parapets,
+   granite cheek walls along the stairs. */
 const OPERA2 = { id:'w25327478', o:[-530, 485], f:[-.5299, -.848] };
 function operaPrep(D, idOf){ for (const r of D.b) if (idOf(r) === OPERA2.id) r[11] = (r[11] || '').replace(':gfs', ':s'); }
 function opera2(){
@@ -448,47 +416,64 @@ function opera2(){
   B.box(6.8, .9, 2.6, -.36, 11.5, zg, 0x9a958a);
   statue(B, -.36, 12.4, zg, 4.6, BZ, { arms:[2.5, 2.5] }); statue(B, -2.7, 12.4, zg + .2, 3.4, BZ, { lean:.32, arms:[1.6, .5] }); statue(B, 2.0, 12.4, zg + .2, 3.4, BZ, { lean:-.32, arms:[.5, 1.6] });
   for (const sx of [-16.5, -11, 11, 16.5]){ B.box(1.9, 1.4, 1.7, sx - .36, 8.8, 63.0, 0xd9d5cb); const pose = { '-16.5':[.15, .6], '-11':[.9, .2], '11':[.2, .9], '16.5':[.6, .15] }[sx]; statue(B, sx - .36, 10.2, 63.0, 3.3, BZ, { arms:pose, lean:sx < 0 ? -.05 : .05 }); }
-  for (const s of [-1, 1]){ const x = s*4.02 - .36, z = 67.05;
-    B.blk(x - .05, x + .05, z, z + .1, 6.2, 7.6, 0x77736b); B.blk(x - .7, x + .7, z + .05, z + .1, 6.9, 7.35, 0xc8312b);
-    B.blk(x - .6, x + .6, z + .05, z + .1, 3.6, 6.9, 0xc8312b); B.blk(x - .6, x + .6, z + .05, z + .1, 2.4, 3.6, 0x3f8f4a); B.blk(x - .6, x - .38, z + .1, z + .13, 2.4, 6.9, 0xf1ede2); }
   for (const s of [-1, 1]) for (const z of [71, 78]){ B.box(1.6, 2.2, 1.6, s*11.5 - .36, 0, z, ST); lamp(B, s*11.5 - .36, z, 4.4, { y:2.2, n:5, c:0x3a3632 }); }
   for (const s of [-1, 1]){ B.blk(s*10.6 - .36 - .5, s*10.6 - .36 + .5, 69, 79, 0, 1.5, ST); B.blk(s*10.6 - .36 - .65, s*10.6 - .36 + .65, 68.9, 79.1, 1.5, 1.75, LT); }
   return { g:B.geometry(), extra:planes };
 }
 
 /* ---------------- Holy Spirit Cathedral ----------------
-   Its two bell towers ended in bare posts: now each carries its tiered baroque helmet with a lantern, a gilded ball and
-   an Orthodox cross; the middle gable gets its cross too. */
+   A baroque front of a former Bernardine church: each tower ends, over its two square stages, in an octagonal stage
+   with arched openings under a low dark bell-shaped cap, a small white lantern and a slender pointed spire with a cross.
+   No bulbs. Redrawn on 20 December 2026 from the 2026 panorama from the square; the map's own octagon and the posts that
+   stood for the spires give way to it. */
 const HSC2 = { id:'w538208752', o:[-900.1, -113.5], f:[-.952, .306] };
+function hscPrep(D, idOf){ D.b = D.b.filter(r => !(idOf(r) === HSC2.id && (r[2] || 0) >= 23.4)); }
+function bell(B, x, y, z, r0, r1, h, c){                      // a concave bell-shaped cap, wide at its foot
+  const pts = []; for (let i=0;i<=8;i++){ const t = i/8; pts.push(new THREE.Vector2(r1 + (r0 - r1)*(1 - t)*(1 - t), t*h)); }
+  const g = new THREE.LatheGeometry(pts, 16); g.translate(x, y, z); B.add(g, c); }
 function hsc2(){
-  const B = new Builder(), CAP = 0x3f4a48, WH = 0xf4f1e8, GOLD = 0xd8b04a;
-  for (const s of [-1, 1]){ const x = s*7.24;
-    B.box(3.5, .3, 3.5, x, 25.4, 0, WH); { const g = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI*2, 0, Math.PI/2); g.scale(2.35, 2.0, 2.35); g.translate(x, 25.6, 0); B.add(g, CAP); }
-    B.cyl(1.0, 1.0, 2.6, x, 27.3, 0, WH, 8); for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.win(x + Math.sin(a)*1.0, 27.7, Math.cos(a)*1.0, .36, 1.3, a, { frame:false, glass:0x4a5568, arch:true, t:.1 }); }
-    B.cyl(1.25, 1.25, .25, x, 29.9, 0, WH, 12); { const g = new THREE.SphereGeometry(1, 14, 8); g.scale(1.25, 1.5, 1.25); g.translate(x, 31.3, 0); B.add(g, CAP); }
-    B.cone(.5, 1.3, x, 32.4, 0, CAP, 10); { const g = new THREE.SphereGeometry(.3, 8, 6); g.translate(x, 33.8, 0); B.add(g, GOLD); } crossOn(B, x, 33.9, 0, .95, GOLD, { orth:true }); }
+  const B = new Builder(), CAP = 0x404a48, WH = 0xf4f1e8, WH2 = 0xe2ded4, GOLD = 0xd8b04a, GL = 0x3d4652;
+  for (const s of [-1, 1]){ const x = s*7.24, y0 = 23.5;
+    B.box(4.4, .3, 4.4, x, y0, 0, WH2);
+    B.cyl(1.62, 1.62, 2.9, x, y0 + .3, 0, WH, 8);
+    for (let k=0;k<8;k++){ const a = k*Math.PI/4 + Math.PI/8; B.box(.28, 2.9, .28, x + Math.sin(a - Math.PI/8)*1.62, y0 + .3, Math.cos(a - Math.PI/8)*1.62, WH2, a); }
+    for (let k=0;k<4;k++){ const a = k*Math.PI/2; B.win(x + Math.sin(a)*1.5, y0 + .9, Math.cos(a)*1.5, .62, 1.6, a, { frame:false, glass:GL, arch:true, t:.1 }); }
+    B.cyl(1.95, 1.95, .28, x, y0 + 3.2, 0, WH2, 8);
+    bell(B, x, y0 + 3.48, 0, 1.85, .62, 1.35, CAP);
+    B.cyl(.6, .6, 1.15, x, y0 + 4.83, 0, WH, 8); for (let k=0;k<4;k++){ const a = k*Math.PI/2; B.win(x + Math.sin(a)*.56, y0 + 5.0, Math.cos(a)*.56, .22, .62, a, { frame:false, glass:GL, arch:true, t:.06 }); }
+    B.cyl(.72, .72, .16, x, y0 + 5.98, 0, WH2, 8);
+    bell(B, x, y0 + 6.14, 0, .62, .2, .7, CAP);
+    B.cone(.22, 2.6, x, y0 + 6.84, 0, CAP, 8);
+    { const g = new THREE.SphereGeometry(.17, 8, 6); g.translate(x, y0 + 9.4, 0); B.add(g, GOLD); }
+    crossOn(B, x, y0 + 9.45, 0, .7, GOLD, { orth:true }); }
   crossOn(B, 0, 21.4, 2.2, .8, GOLD, { orth:true });
   return done(B);
 }
 
 /* ---------------- Archcathedral of the Virgin Mary ----------------
-   The towers carried small red caps: now the dark baroque helmets with their lanterns, gilded balls and crosses,
-   and a cross over the middle gable. */
+   Each tower ends, over its upper stage, in a cornice with small finials at the corners, a short attic with a round
+   window on each face, and one low dark dome with a little lantern and a cross. No bulbs. Redrawn on 20 December 2026
+   from the 2026 panorama from Lenina Street; the map's own small red caps and posts give way to it. */
 const ARC2 = { id:'w482601336', o:[-980, -322], f:[.7771, .6293] };
+function arcPrep(D, idOf){ D.b = D.b.filter(r => { if (idOf(r) !== ARC2.id) return true; return !((r[1] >= 31.4 && (r[2] || 0) < 1 && Math.abs(r[1] - 32) < .6) || r[1] >= 34.4); }); }
 function arc2(){
-  const B = new Builder(), CAP = 0x3b4046, WH = 0xf1e6c6, GOLD = 0xd8b04a;
-  for (const x of [9.4, -7.9]){ const z = 4.2;
-    B.box(3.7, .35, 3.7, x, 31.9, z, WH); { const g = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI*2, 0, Math.PI/2); g.scale(2.3, 2.3, 2.3); g.translate(x, 32.2, z); B.add(g, CAP); }
-    B.cyl(.95, .95, 2.0, x, 34.2, z, WH, 8); for (let k=0;k<8;k++){ const a = k*Math.PI/4; B.win(x + Math.sin(a)*.95, 34.5, z + Math.cos(a)*.95, .34, 1.1, a, { frame:false, glass:0x4a5568, arch:true, t:.1 }); }
-    B.cyl(1.2, 1.2, .22, x, 36.2, z, WH, 12); { const g = new THREE.SphereGeometry(1, 14, 8); g.scale(1.15, 1.35, 1.15); g.translate(x, 37.5, z); B.add(g, CAP); }
-    { const g = new THREE.SphereGeometry(.28, 8, 6); g.translate(x, 39.0, z); B.add(g, GOLD); } crossOn(B, x, 39.1, z, .9, GOLD); }
+  const B = new Builder(), CAP = 0x3d4248, WH = 0xf6efda, YW = 0xefdfbb, GOLD = 0xd8b04a, GL = 0x3d4652;
+  for (const [x, z] of [[9.45, 4.25], [-7.9, 4.05]]){ const y0 = 29.5;
+    B.box(4.1, .35, 4.1, x, y0, z, WH);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]){ const fx = x + sx*1.75, fz = z + sz*1.75; B.box(.42, .3, .42, fx, y0 + .35, fz, WH); B.cyl(.12, .2, .45, fx, y0 + .65, fz, WH, 8); const g = new THREE.SphereGeometry(.17, 8, 6); g.translate(fx, y0 + 1.22, fz); B.add(g, CAP); }
+    B.box(2.9, 1.55, 2.9, x, y0 + .35, z, YW);
+    for (let k=0;k<4;k++){ const a = k*Math.PI/2, nx = Math.sin(a), nz = Math.cos(a); B.disc(.42, .12, x + nx*1.46, y0 + 1.12, z + nz*1.46, a, WH, 14); B.disc(.3, .14, x + nx*1.47, y0 + 1.12, z + nz*1.47, a, GL, 12); }
+    B.box(3.2, .25, 3.2, x, y0 + 1.9, z, WH);
+    { const g = new THREE.SphereGeometry(1.45, 18, 8, 0, Math.PI*2, 0, Math.PI/2); g.scale(1, .72, 1); g.translate(x, y0 + 2.15, z); B.add(g, CAP); }
+    B.cyl(.26, .3, .5, x, y0 + 3.15, z, CAP, 8); { const g = new THREE.SphereGeometry(.17, 8, 6); g.translate(x, y0 + 3.75, z); B.add(g, GOLD); }
+    crossOn(B, x, y0 + 3.8, z, .75, GOLD); }
   crossOn(B, .8, 28.0, 6.0, .75, GOLD);
   return done(B);
 }
 
 /* ---------------- Town Hall ----------------
-   Added: the balcony with its balustrade between the columns of the entrance portico, the city's arms in the
-   pediment, lamps at the foot of the steps. */
+   Added: big Ionic scrolls on the portico capitals, shading down the round shafts, a white baluster balustrade on the
+   balcony, lamps at the foot of the steps. */
 const HALL2 = { id:'w25387231', o:[-893.7, -278.8], f:[-.4338, .9011] };
 function hall2(){
   const B = new Builder(), WH = 0xf3f1ea, WH2 = 0xd8d3c6, planes = [], cx = .8, zc = 15.6;
@@ -506,13 +491,6 @@ function hall2(){
     c.fillRect(0, 0, w, 9); c.fillRect(0, h - 8, w, 8);
     for (let i=0;i<22;i++){ const x = 12 + i*(w - 24)/21; c.beginPath(); c.moveTo(x - 4, 9); c.quadraticCurveTo(x - 11, 30, x - 5, h - 14); c.lineTo(x - 7, h - 8); c.lineTo(x + 7, h - 8); c.lineTo(x + 5, h - 14); c.quadraticCurveTo(x + 11, 30, x + 4, 9); c.fill(); } },
     10.2, 1.05, cx, 5.95, zc - .02, 0, { cut:true }));
-  planes.push(canvasPlane(256, 256, (c, w) => { c.clearRect(0, 0, w, w);
-    const sh = () => { c.beginPath(); c.moveTo(24, 16); c.lineTo(232, 16); c.lineTo(232, 140); c.quadraticCurveTo(232, 226, 128, 248); c.quadraticCurveTo(24, 226, 24, 140); c.closePath(); };
-    c.fillStyle = '#d9b24c'; sh(); c.fill(); c.save(); c.translate(128, 132); c.scale(.9, .9); c.translate(-128, -132); c.fillStyle = '#2f5fa8'; sh(); c.fill(); c.restore();
-    c.fillStyle = '#e9c45a'; c.beginPath(); c.arc(128, 66, 17, 0, 7); c.fill(); c.strokeStyle = '#f3dc8a'; c.lineWidth = 5; c.beginPath(); c.arc(128, 66, 27, 0, 7); c.stroke();
-    c.beginPath(); c.moveTo(108, 88); c.quadraticCurveTo(128, 80, 148, 88); c.lineTo(162, 200); c.quadraticCurveTo(128, 214, 94, 200); c.closePath(); c.fill();
-    c.fillStyle = '#f3ead2'; for (const sx of [-1, 1]){ c.beginPath(); c.arc(128 + sx*62, 150, 10, 0, 7); c.fill(); c.beginPath(); c.ellipse(128 + sx*72, 140, 16, 7, sx*.6, 0, 7); c.fill(); c.beginPath(); c.arc(128 + sx*58, 96, 8, 0, 7); c.fill(); c.beginPath(); c.ellipse(128 + sx*67, 88, 13, 6, sx*.6, 0, 7); c.fill(); } },
-    2.5, 2.5, cx, 11.75, 16.95, 0, { cut:true }));
   for (const s of [-1, 1]) lamp(B, cx + s*7.4, 18.6, 3.6, { n:3, y:.2 });
   return { g:B.geometry(), extra:planes };
 }
@@ -551,7 +529,7 @@ function pp2(){
 }
 
 /* ---------------- Hotel Europe ----------------
-   Added at the rounded corner: the glass canopy over the entrance, the row of flags above it, the lanterns. */
+   Added at the rounded corner: the glass canopy over the entrance and the lanterns; the terrace on Lenina Street. */
 const EUR2 = { id:'w25327595', o:[-855.6, -377.1], f:[0, -1] };
 function eur2(){
   const B = new Builder(), cxx = 5.7, czz = .8, R = 4.0, am = Math.atan2(.8, -5.7);
@@ -559,7 +537,6 @@ function eur2(){
   { const s = new THREE.Shape(), N = 14; for (let i=0;i<=N;i++){ const a = am - .7 + 1.4*i/N, [x, z] = at(a, R + 2.6); i ? s.lineTo(x, -z) : s.moveTo(x, -z); } for (let i=N;i>=0;i--){ const a = am - .7 + 1.4*i/N, [x, z] = at(a, R - .1); s.lineTo(x, -z); }
     const g = new THREE.ExtrudeGeometry(s, { depth:.14, bevelEnabled:false }); g.rotateX(-Math.PI/2); g.translate(0, 3.55, 0); B.add(g, 0x9fc2cf);
     const g2 = new THREE.ExtrudeGeometry(s, { depth:.1, bevelEnabled:false }); g2.rotateX(-Math.PI/2); g2.translate(0, 3.45, 0); B.add(g2, 0x2f2c2a); }
-  for (let i=0;i<3;i++){ const a = am - .45 + i*.45, [x, z] = at(a, R + 2.45); flag(B, x, 3.69, z, 3.3, { w:1.6, ry:a }); }
   for (const da of [-.75, .75]){ const [x, z] = at(am + da, R + 2.9); lamp(B, x, z, 3.6, { n:3 }); }
   const WH = 0xf4f0e6, run = (pts, fn) => { for (let i=0;i<pts.length - 1;i++){ const [xa, za] = pts[i], [xb, zb] = pts[i + 1], L = Math.hypot(xb - xa, zb - za); fn((xa + xb)/2, (za + zb)/2, L, Math.atan2(-(zb - za), xb - xa), xa, za, xb, zb); } };
   const lenina = [[2.5, 3.2], [23.5, 30.4]];
@@ -623,7 +600,7 @@ const EXTRAS = [
   { ...BOOTH, model:booth, replace:true, h:5 },
   { ...GOV2, model:gov2 }, { ...CHURCH2, model:church2 }, { ...POST2, model:post2, prep:postPrep }, { ...MINSK2, model:minsk2 }, { ...KGB2, model:kgb2 },
   { ...GUM2, model:gum2, prep:gumPrep }, { ...BANK2, model:bank2, prep:bankPrep }, { ...REP2, model:rep2, prep:repPrep }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2, prep:offPrep },
-  { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2, prep:operaPrep }, { ...HSC2, model:hsc2 }, { ...ARC2, model:arc2 }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
+  { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2, prep:operaPrep }, { ...HSC2, model:hsc2, prep:hscPrep }, { ...ARC2, model:arc2, prep:arcPrep }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
   { ...EUR2, model:eur2 }, { ...ART2, model:art2, prep:artPrep }, { ...VIC2, model:vic2 },
 ];
 // rows that a model replaces leave the general list (their ground plans stay as walls for walking)

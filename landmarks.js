@@ -604,7 +604,7 @@ function europeDecor(){
 }
 
 /* ---------------- Independence Avenue 17: portico and corner tower ----------------
-   Four giant white columns on a broad flight of steps carry a pediment with an emblem; on the corner block a square
+   Four giant white columns on a broad flight of steps carry a pediment; on the corner block a square
    belvedere with arched openings, a balustrade and a small dome with a spire. */
 const KGB = { id:'w35995634', portico:{ o:[-975.85, -794.7], f:[.643, -.766] }, tower:{ o:[-936.5, -766.1], f:[.495, -.869] }, eave:21.6, wingEave:19.6 };
 function kgbPortico(){
@@ -624,12 +624,11 @@ function kgbPortico(){
     B.box(2.6, .45, 2.6, x, pod + ch - .45, z, WH); };
   for (const x of [-6.6, -2.3, 2.3, 6.6]) col(x, -.6);
   for (const s of [-1, 1]) B.blk(s*5.9, s*7.4, -7.3, -6.4, pod, pod + ch, WH);
-  // entablature, pediment with raking cornice and emblem
+  // entablature, pediment with raking cornice (plain tympanum: no emblem, by the owner's wish of 20 December 2026)
   B.blk(-8, 8, -8.2, .5, pod + ch, pod + ch + 2.2, WH); B.blk(-8.1, 8.1, -8.2, .62, pod + ch + .9, pod + ch + 1.05, 0xe2dccb); B.blk(-8.6, 8.6, -8.2, 1.1, pod + ch + 2.2, pod + ch + 2.7, WH);
   for (let i=0;i<30;i++) B.box(.28, .3, .3, -7.8 + i*15.6/29, pod + ch + 1.9, .62, WH);
   const py = pod + ch + 2.7;
   B.gable(17.2, 4, 9.3, 0, py, -3.55, WH); B.gable(15.4, 3.4, .2, 0, py + .15, 1.12, 0xe6dfcf);
-  B.disc(1.15, .3, 0, py + 1.5, 1.2, 0, WH); B.disc(.85, .36, 0, py + 1.5, 1.2, 0, 0xb08a3c);
   return { g:B.geometry() };
 }
 function kgbTower(){
@@ -801,21 +800,7 @@ function postOffice(){
   for (const sd of [-1, 1]){ B.blk(sd*7.6, sd*11.2, back, .3, 20.1, 23.6, ST); B.blk(sd*7.4, sd*11.4, back, .55, 23.6, 24.0, LT); }
   const stone = '#e9dcbd', shade = '#a8936b', planes = [];
   B.blk(-5.6, 5.6, .3, .45, 20.9, 25.0, 0xe8dabb); B.blk(-5.1, 5.1, .45, .5, 21.4, 24.5, 0xd9c49b);       // plain framed panel on the attic
-  for (const sd of [-1, 1]) planes.push(canvasPlane(256, 220, (x, w, h) => { x.fillStyle = '#d9c49b'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = shade; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20); wreath(x, w/2, 112, 70, stone, shade);
-    x.fillStyle = shade; star5(x, w/2 + 3, 115, 46, 19); x.fill(); x.fillStyle = stone; star5(x, w/2, 112, 46, 19); x.fill(); },
-    3.2, 2.75, sd*9.4, 21.85, .32));
-  // review fix (Dec 2026): the attic panel carries a carved emblem between draped banners, and two flagpoles stand on the attic
-  planes.push(canvasPlane(640, 200, (x, w, h) => { x.fillStyle = '#d9c49b'; x.fillRect(0, 0, w, h);
-    for (const sd of [-1, 1]) for (let i=0;i<4;i++){ const bx = w/2 + sd*(92 + i*52), tilt = sd*(.18 + i*.1);   // banners fanning out either side
-      x.save(); x.translate(bx, 150); x.rotate(tilt); x.fillStyle = shade; x.fillRect(-3 + 2, -128 + 2, 6, 150); x.fillStyle = stone; x.fillRect(-3, -128, 6, 150);
-      x.fillStyle = shade; x.beginPath(); x.moveTo(3, -122); x.quadraticCurveTo(sd*40 + 3, -112, sd*30 + 3, -62); x.lineTo(3, -70); x.fill();
-      x.fillStyle = stone; x.beginPath(); x.moveTo(0, -125); x.quadraticCurveTo(sd*40, -115, sd*30, -65); x.lineTo(0, -73); x.fill(); x.restore(); }
-    wreath(x, w/2, 104, 66, stone, shade);
-    x.fillStyle = shade; x.beginPath(); x.arc(w/2 + 3, 107, 40, 0, 7); x.fill(); x.fillStyle = stone; x.beginPath(); x.arc(w/2, 104, 40, 0, 7); x.fill();
-    x.fillStyle = shade; star5(x, w/2 + 2, 106, 24, 10); x.fill(); x.fillStyle = '#d9c49b'; star5(x, w/2, 104, 24, 10); x.fill(); },
-    9.8, 3.06, 0, 22.95, .52));
-  for (const sd of [-1, 1]){ B.cyl(.07, .05, 5.2, sd*4.6, 26.1, -.8, 0x6a665e, 8); B.box(1.7, 1.0, .05, sd*4.6 + .9, 30.1, -.8, 0xb3261e); }
+  // the attic panels stay plain: no emblem, wreaths or flagpoles (owner's wish, 20 December 2026)
   planes.push(canvasPlane(1024, 128, (x, w, h) => { x.fillStyle = '#e8dabb'; x.fillRect(0, 0, w, h); x.fillStyle = '#6b4e22';
     x.font = '700 92px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; try { x.letterSpacing = '48px'; } catch(e){}
     x.fillText('ПАШТАМТ', w/2 + 24, h/2 + 4); }, 8.6, .85, 0, 6.75, ib + .27, 0, { metal:.2 }));
