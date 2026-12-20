@@ -4,6 +4,7 @@
    and in the Upper Town the Cathedral of Saints Peter and Paul, the Town Hall and the former Church of the Holy Spirit.
    Each model is built in its own frame: +Z points out of the main front, +X to the right as seen from the front, Y up. */
 import * as THREE from 'three';
+import { prepExtras, extraLandmarks } from './landmarks2.js';
 
 const D2R = Math.PI/180;
 
@@ -693,11 +694,7 @@ function palace(){
   for (const s of [-1, 1]){ const ry = s*Math.PI/2;
     for (let i=1;i<nSide;i++) B.win(s*(hw - .38), ey + 1.2, z0 + dz*(i - .5), 1.0, .85, ry, { frame:LT, glass:GL });
     for (const z of [-L/2 - 20, -L/2, -L/2 + 20]){ B.gable(13, 3.0, 3.0, s*(hw - 1.0), ry0, z, LT, ry); B.disc(.8, .2, s*(hw + .55), ry0 + 1.1, z, ry, GL); } }
-  // relief figures in the front pediment
-  for (const [x, h] of [[0, 2.9], [-2.2, 2.4], [2.2, 2.4], [-4.6, 1.9], [4.6, 1.9], [-7.2, 1.4], [7.2, 1.4], [-10, .9], [10, .9]]){ B.box(.9, h, .35, x, ry0 + .4, .8, LT); B.cyl(.3, .3, .5, x, ry0 + .4 + h, .8, LT, 8); }
-  // sculpture groups on the roof line, front and back
-  const fig = (x, y, z, k=1) => { B.box(1.3*k, .7*k, 1.3*k, x, y, z, LT); B.cyl(.42*k, .3*k, 2.2*k, x, y + .7*k, z, SC, 8); const h = new THREE.SphereGeometry(.3*k, 8, 6); h.translate(x, y + 3.15*k, z); B.add(h, SC); };
-  for (const z of [.2, -L - .3]){ fig(0, ry0 + ph - .1, z, 1.25); fig(-1.9, ry0 + ph - 1, z, 1); fig(1.9, ry0 + ph - 1, z, 1); for (const s of [-1, 1]) fig(s*(hw - .4), ry0 - .1, z, 1.05); }
+  // the pediment relief and the sculpture on the roof line are drawn in landmarks2.js (second pass, 20 December 2026)
   return { g:B.geometry() };
 }
 
@@ -933,6 +930,7 @@ export function prepLandmarks(D){
   for (const r of D.b) if (idOf(r) === KGB.id){ pis[KGB.id] = r[3]; const v = r[0][0];
     for (let i=0;i<v.length;i+=2) for (const [px, py] of [[-969.9, -789.7], [-981.8, -799.7]])
       if (Math.hypot(v[i] - px, v[i+1] - py) < .6){ v[i] -= n[0]*8.2; v[i+1] -= n[1]*8.2; } }
+  prepExtras(D, pis);                                                    // the second pass of 20 December 2026 (landmarks2.js)
   D.landmarkPi = pis;
 }
 
@@ -983,8 +981,11 @@ export function buildLandmarks(ctx){
   place(townHall(), HALL.o, HALL.f, pis[HALL.id]);
   place(holySpirit(), HSPIRIT.o, HSPIRIT.f, pis[HSPIRIT.id]);
   place(europeDecor(), EUROPE.o, EUROPE.f, pis[EUROPE.id]);
+  const extraH = {};
+  for (const e of extraLandmarks({ Builder, canvasPlane })){ place(e.model(), e.o, e.f, pis[e.id]); if (e.h) extraH[pis[e.id]] = e.h; }
   const heights = {}; heights[pis[CIRCUS.id]] = 32; heights[pis[KUPALA.id]] = 24; heights[pis[CHURCH.id]] = 50; heights[pis[PALACE.id]] = 26; heights[pis[GATE.id]] = 20;
   heights[pis[PPCH.id]] = 32; heights[pis[HALL.id]] = 34; heights[pis[HSPIRIT.id]] = 28;
+  for (const pi in extraH) heights[pi] = Math.max(heights[pi] || 0, extraH[pi]);
   return { group, meshes, heights, setPlain(on){ for (const m of meshes){ const c = m.geometry.userData.colors; if (c) m.geometry.setAttribute('color', c[on ? 1 : 0]); } } };
 }
 
