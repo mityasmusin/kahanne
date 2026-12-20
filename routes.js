@@ -139,7 +139,20 @@ function signTexture(id, dest){
 }
 
 /* ctx: { trf (the traffic built by traffic.js, whose street graph and stops are reused), D, P, lang } */
-export function buildRoutes({ trf, D, P, lang = 'be' }){
+/* the round number badge that floats over each vehicle, so the timetabled ones can be told from the rest of the traffic */
+function badgeTexture(id, color){
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d');
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.arc(64, 68, 54, 0, Math.PI*2); c.fill();
+  c.fillStyle = '#' + color.toString(16).padStart(6, '0'); c.beginPath(); c.arc(64, 62, 54, 0, Math.PI*2); c.fill();
+  c.lineWidth = 7; c.strokeStyle = '#fff'; c.stroke();
+  c.fillStyle = '#1a1c1e'; c.font = `bold ${id.length > 2 ? 46 : 58}px "Unbounded", "Arial Narrow", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(id, 64, 66);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/* InstancedMesh tests a click against a bounding sphere computed once; these vehicles move, so it is set to cover the map */
+const ALL = new THREE.Sphere(new THREE.Vector3(), 1e6);
+export function pickable(im){ im.boundingSphere = ALL; return im; }
+
+export function buildRoutes({ trf, D, P, camera, lang = 'be' }){
   const group = new THREE.Group(), list = [], pick = [], out = { group, list, pick, riding:null };
   const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), far = new THREE.Matrix4().makeScale(0, 0, 0);
   const geo = { bus:cityVehicle([.95,.77,.1], false), trolley:cityVehicle([.62,.8,.27], true) };
@@ -149,13 +162,16 @@ export function buildRoutes({ trf, D, P, lang = 'be' }){
     const st = stopsAlong(path, stops), cycle = path.L/R.speed + st.length*DWELL, n = Math.max(1, Math.ceil(cycle/R.headway) + 1);
     const line = { R, di, path, stops:st, cycle, n, to:R.ends[di] };
     const mat = tintWhiteOnly(new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.5, metalness:.05, envMapIntensity:.4 }));
-    const im = new THREE.InstancedMesh(geo[R.kind], mat, n); im.castShadow = false; im.frustumCulled = false; im.userData.anim = true; im.userData.line = line;
+    const im = pickable(new THREE.InstancedMesh(geo[R.kind], mat, n)); im.castShadow = false; im.frustumCulled = false; im.userData.anim = true; im.userData.line = line;
     const col = new THREE.Color(R.color); for (let i=0;i<n;i++){ im.setColorAt(i, col); im.setMatrixAt(i, far); }
     // the route number over the windscreen and on the back, as the display shows it
     const tex = signTexture(R.id, R.ends[di][lang] || R.ends[di].be), sg = new THREE.PlaneGeometry(2.0, .3), sm = new THREE.MeshBasicMaterial({ map:tex, toneMapped:false });
     const front = new THREE.InstancedMesh(sg, sm, n), back = new THREE.InstancedMesh(sg, sm, n); front.frustumCulled = back.frustumCulled = false;
     line.im = im; line.front = front; line.back = back; line.tex = tex; line.vs = [];
-    for (let i=0;i<n;i++) line.vs.push({ line, i, on:false, x:0, y:0, h:0, s:0, stop:-1, next:0 });
+    const bm = new THREE.SpriteMaterial({ map:badgeTexture(R.id, R.color), fog:false, depthTest:false, sizeAttenuation:false, toneMapped:false, transparent:true });
+    for (let i=0;i<n;i++){ const v = { line, i, on:false, x:0, y:0, h:0, s:0, stop:-1, next:0 };
+      const sp = new THREE.Sprite(bm); sp.scale.setScalar(.042); sp.visible = false; sp.renderOrder = 10; sp.userData.veh = v; v.badge = sp; group.add(sp); pick.push(sp);
+      line.vs.push(v); }
     group.add(im, front, back); pick.push(im); list.push(line); });
   out.setLang = l => { for (const line of list){ line.tex.dispose(); line.tex = signTexture(line.R.id, line.to[l] || line.to.be); line.front.material.map = line.tex; line.front.material.needsUpdate = true; } };
   let FRONT = new THREE.Matrix4().makeTranslation(0, 2.86, 6.07), BACK = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -6.07), toy = false;
@@ -165,7 +181,7 @@ export function buildRoutes({ trf, D, P, lang = 'be' }){
     const h = on ? 4.37 : 6.07; FRONT = new THREE.Matrix4().makeTranslation(0, 2.86, h); BACK = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -h);
     for (const line of list) line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; };
   /* place every vehicle for this moment; dt is only used to smooth the heading */
-  out.shift = 0;      // milliseconds added to the clock (for trying the lines at another hour)
+  out.shift = 0; out.badges = true;      // milliseconds added to the clock (for trying the lines at another hour)
   out.tick = (date = new Date(), dt = .016) => {
     const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date);
     for (const line of list){ const { R, path, stops:st, cycle, n } = line; let any = false;
@@ -174,13 +190,16 @@ export function buildRoutes({ trf, D, P, lang = 'be' }){
         // vehicle is on, chosen so that the n vehicles of the line cover the running cycle between them
         const slotNow = Math.floor(now/R.headway), slot = slotNow - ((slotNow - i) % n + n) % n, dep = slot*R.headway, tau = now - dep;
         const depDay = ((dep % 86400) + 86400) % 86400, inService = depDay >= FIRST || depDay <= LAST - 86400;
-        if (!inService || tau < 0 || tau >= cycle){ if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
+        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = false; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
         const a = along(path, st, R.speed, tau); v.s = a.s; v.stop = a.stop; v.next = a.next;
         let j = 1; while (j < path.cum.length - 1 && path.cum[j] < a.s) j++;
         const p0 = path.pts[j-1], p1 = path.pts[j], seg = path.cum[j] - path.cum[j-1] || 1, t = (a.s - path.cum[j-1])/seg;
         const x = p0[0] + (p1[0]-p0[0])*t, y = p0[1] + (p1[1]-p0[1])*t, head = Math.atan2(p1[0]-p0[0], -(p1[1]-p0[1]));
         if (!v.on){ v.h = head; v.on = true; } else { let dh = head - v.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); v.h += dh*Math.min(1, dt*4); }
         v.x = x; v.y = y; v.tau = tau;
+        // the badge: a few metres over the roof, shown from street level up to a high overview, never over the vehicle being ridden
+        v.badge.position.copy(P(x, y, 6.5)); const cd = camera ? camera.position.distanceTo(v.badge.position) : 100;
+        v.badge.visible = out.badges && out.riding !== v && cd > 25 && cd < 2600;
         q.setFromAxisAngle(Y, v.h); M.compose(P(x, y, .05), q, toy ? one.setScalar(1.12) : one.setScalar(1));
         line.im.setMatrixAt(i, M); line.front.setMatrixAt(i, M2.multiplyMatrices(M, FRONT)); line.back.setMatrixAt(i, M2.multiplyMatrices(M, BACK)); any = true; }
       if (any){ line.im.instanceMatrix.needsUpdate = true; line.front.instanceMatrix.needsUpdate = true; line.back.instanceMatrix.needsUpdate = true; } }
@@ -188,5 +207,14 @@ export function buildRoutes({ trf, D, P, lang = 'be' }){
   out.vehicleAt = (mesh, i) => mesh.userData.line ? mesh.userData.line.vs[i] : null;
   out.nextStop = v => { const st = v.line.stops; for (let k = Math.max(0, v.next); k < st.length; k++) if (st[k].name) return { ...st[k], here:v.stop === k }; return null; };
   out.atStop = v => v.stop >= 0 ? v.line.stops[v.stop] : null;
+  /* the vehicle in service nearest a point (of a kind, if given); when none runs now, the seconds until the next one starts */
+  out.nearest = (x, y, kind) => { let best = null, bd = 1e18;
+    for (const line of list){ if (kind && line.R.kind !== kind) continue; for (const v of line.vs){ if (!v.on) continue; const d = (v.x - x)**2 + (v.y - y)**2; if (d < bd){ bd = d; best = v; } } }
+    return best; };
+  out.wait = (date = new Date()) => { const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date); let w = 1e9;
+    for (const line of list){ const t = Math.ceil(now/line.R.headway)*line.R.headway, d = ((t % 86400) + 86400) % 86400;
+      const start = (d >= FIRST || d <= LAST - 86400) ? t : Math.ceil(now/86400)*86400 + FIRST - (now >= FIRST ? 0 : 86400);
+      w = Math.min(w, start - now); }
+    return w; };
   return out;
 }

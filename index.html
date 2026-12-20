@@ -168,6 +168,7 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #places button:hover{border-color:var(--acc)}
 #places #tmOpen{display:flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #places #newsBtn{display:flex;align-items:center;gap:6px;border-color:var(--acc);color:var(--acc)}
+#places #rideBtn{display:flex;align-items:center;gap:6px;background:#a3cf4a;border-color:#8fb83e;color:#1a1c1e}
 #places #newsBtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px}
 #news{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:3;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
 #news[hidden]{display:none}
@@ -217,6 +218,8 @@ body.riding #places,body.riding #help{display:none}
 #pc .row .sp{flex:1}
 #pc .row button{font:inherit;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink)}
 #pc .row #pcSave{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pc .row button.done{border-color:#5a9a3a;color:#3f7a24}
+#pc .row .pcurl{font:inherit;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;flex:1;min-width:180px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c1f26);color:inherit}
 #pc .row #pcClose{width:40px;height:40px;padding:0;border:0;background:none;font-size:18px;color:var(--mute)}
 /* on a touch screen the year bar takes the room of the turn and tilt buttons (two fingers do the same) */
 @media (pointer:coarse){body.tm #nav button[data-a^=r],body.tm #nav button[data-a^=t]{display:none}}
@@ -290,7 +293,7 @@ import { buildDetails, colourDetails, CLS } from './details.js';
 import { buildMonuments, animateMonuments, fenceTex } from './monuments.js';
 import { buildRiver, styleRiver } from './river.js';
 import { buildTraffic, animateTraffic, personGeometry, tintWhiteOnly } from './traffic.js';
-import { buildRoutes } from './routes.js';
+import { buildRoutes, pickable } from './routes.js';
 import { buildSound } from './sound.js';
 import { NEWS, BUILDING, buildCranes } from './news.js';
 import { prepLandmarks, buildLandmarks } from './landmarks.js';
@@ -2016,11 +2019,14 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
-  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
+  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick, trf.trolIM, trf.busIM); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
   if (hit.object.userData.line){ const v = rts.vehicleAt(hit.object, hit.instanceId); if (v && v.on) startRide(v); return; }
+  if (hit.object.userData.veh){ const v = hit.object.userData.veh; if (v.on) startRide(v); return; }
+  if (rts && (hit.object === trf.trolIM || hit.object === trf.busIM)){ const tv = (hit.object === trf.trolIM ? trf.trolleys : trf.buses)[hit.instanceId];      // an ordinary one: off to the nearest one that runs to the timetable
+    return catchRide(tv?.px ?? hit.point.x, tv?.py ?? -hit.point.z, hit.object === trf.trolIM ? 'trolley' : 'bus'); }
   if (hit.object.userData.attendant !== undefined){ zoomFromWalk(); return showAttendant(); }
   if (hit.object.userData.song !== undefined) return showSong();
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
@@ -2035,7 +2041,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
 { let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
     ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
-    const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
+    const objs = []; if (rts?.group.visible) objs.push(...rts.pick, trf.trolIM, trf.busIM); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
     const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
     let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id] && built(pi)) sid = id; }
@@ -2151,7 +2157,8 @@ async function load(){
   riv = buildRiver({ D, P, G, snowy, U, fenceTex: fenceTex() }); scene.add(riv.group); window.__riv = riv;
   life = buildLife({ P, personGeometry, tint:tintWhiteOnly, camera, water:riv.water }); scene.add(life.group); liftPeople(life.group); window.__life = life;
   trf = buildTraffic({ D: { ...D, roadlines: D.trafficLines }, P, snowy }); scene.add(trf.group); window.__trf = trf;
-  try { rts = buildRoutes({ trf, D, P, lang:LANG }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
+  pickable(trf.trolIM); pickable(trf.busIM);      // the ordinary trolleybuses and buses answer a click too: it boards the nearest timetabled one
+  try { rts = buildRoutes({ trf, D, P, camera, lang:LANG }); scene.add(rts.group); window.__rts = rts; } catch (e){ console.error('routes', e); rts = null; }      // trolleybus 22 and bus 100 to their timetable
   { // a few people out on their balconies, looking at the street
     const hb = i => ((i*2654435761)>>>0)/4294967296, list = (det.balconies || []).filter((b, i) => hb(i*5 + 2) < .11);
     if (list.length){ const coats = [0xb8322a, 0xe0b23a, 0x2f5fa8, 0x6b4a36, 0x2f6b4a, 0x8a5aa0, 0xd8d0c0, 0xc46a3a, 0x5a7fa8, 0x9a3550];
@@ -2497,6 +2504,9 @@ function newsGreet(){ const un = newsUnseen(); if (!newsSeen){ newsMark(); retur
   const el = toast(`${esc(tr('news.toast', { t:un.map(e => e.t[LANG] || e.t.be).slice(0, 2).join(' · ') }))} <button type="button" class="lnk">${esc(tr('news.go'))}</button>`, 9000);
   el.querySelector('.lnk').addEventListener('click', () => { el.classList.remove('on'); newsOpen(); }); }
 function placesUI(){ $('#places').innerHTML = '';
+  { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'rideBtn';
+    bt.innerHTML = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4" width="13" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9h13M6 4 4.5 1M12 4l1.5-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12.5" cy="15.5" r="1.3" fill="currentColor"/></svg>' + esc(tr('ride.btn'));
+    bt.title = tr('ride.btntitle'); bt.addEventListener('click', () => catchRide()); $('#places').append(bt); }
   { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'newsBtn'; const unseen = newsUnseen().length;
     bt.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l1.9 5.1 5.1 1.9-5.1 1.9L9 15.5l-1.9-5.1L2 8.5l5.1-1.9z" fill="currentColor"/></svg>' + esc(tr('news.btn')) + (unseen ? `<b>${unseen}</b>` : '');
     bt.title = tr('news.title'); bt.addEventListener('click', () => newsOpen()); $('#places').append(bt); }
@@ -2598,6 +2608,13 @@ function startRide(v){
   RIDE.v = v; RIDE.off = RIDE_OFF(); RIDE.k = 0; RIDE.t0 = performance.now(); RIDE.from = [controls.target.clone(), camera.position.clone()]; RIDE.last = null;
   rts.riding = v; document.body.classList.add('riding'); rideUi(true); syncHash();
 }
+/* board the timetabled vehicle nearest a point (the view's centre, by default); at night, say when the first one leaves */
+function catchRide(x, y, kind){
+  if (!rts) return; if (x === undefined){ const v = viewNow(); x = v.x; y = v.y; }
+  const v = rts.nearest(x, y, kind) || rts.nearest(x, y);
+  if (v) return startRide(v);
+  const w = rts.wait(liveNow()); toast(esc(tr('ride.none', { m:Math.max(1, Math.round(w/60)) })), 6000);
+}
 function endRide(fly){
   if (!RIDE) return; const v = RIDE.v, R = RIDE; RIDE = null; rts.riding = null;
   controls.mouseButtons.LEFT = R.mouse; controls.touches.ONE = R.touch; controls.enablePan = R.pan; controls.minDistance = R.minD;
@@ -2644,7 +2661,7 @@ function placeName(){
   D.b.forEach(r => { const p = D.bp[r[3]]; if (!p || !(p.n || p.a) || !built(r[3])) return; const v = r[0][0]; let x = 0, y = 0; for (let i=0;i<v.length;i+=2){ x += v[i]; y += v[i+1]; } x /= v.length/2; y /= v.length/2;
     const d = (x-tx)**2 + (y-ty)**2; if (d < bd){ bd = d; best = p; } });
   if (best && bd < 90*90) return (LANG === 'en' && best.ne) || best.n || best.a;
-  let st = null, sd = 1e9; for (const s of D.streets){ const d = (s.x-tx)**2 + (s.y-ty)**2; if (d < sd){ sd = d; st = s; } }
+  let st = null, sd = 1e9; for (const s of D.streets){ const ux = Math.cos(s.a || 0), uy = Math.sin(s.a || 0), h = (s.L || 200)/2, u = THREE.MathUtils.clamp((tx-s.x)*ux + (ty-s.y)*uy, -h, h), d = (s.x + ux*u - tx)**2 + (s.y + uy*u - ty)**2; if (d < sd){ sd = d; st = s; } }      // the street whose line passes nearest
   return st ? st.n : '';
 }
 function makePostcard(){
@@ -2684,7 +2701,7 @@ function composePostcard(src){
   cv.toBlob(b => { if (!b) return toast(tr('pc.fail'), 4000); if (SHOT.url) URL.revokeObjectURL(SHOT.url); SHOT.blob = b; SHOT.url = URL.createObjectURL(b); pcOpen(); }, 'image/jpeg', .92);
 }
 function pcName(){ const d = liveNow(); return `minsk-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.jpg`; }
-function pcOpen(){ const el = $('#pc'); el.querySelector('img').src = SHOT.url; el.querySelector('img').alt = tr('pc.alt');
+function pcOpen(){ const el = $('#pc'); el.querySelector('img').src = SHOT.url; el.querySelectorAll('.pcurl').forEach(i => i.remove()); $('#pcLink').hidden = false; $('#pcLink').classList.remove('done'); el.querySelector('img').alt = tr('pc.alt');
   $('#pcSave').textContent = tr('pc.save'); $('#pcLink').textContent = tr('pc.link'); $('#pcClose').setAttribute('aria-label', tr('close'));
   const f = new File([SHOT.blob], pcName(), { type:'image/jpeg' }), can = !!(navigator.canShare && navigator.canShare({ files:[f] }));
   $('#pcShare').hidden = !can; $('#pcShare').textContent = tr('pc.share'); el.hidden = false; $('#pcSave').focus(); }
@@ -2692,7 +2709,12 @@ function pcClose(){ $('#pc').hidden = true; }
 $('#pcClose').addEventListener('click', pcClose); $('#pc').addEventListener('click', e => { if (e.target === $('#pc')) pcClose(); });
 $('#pcSave').addEventListener('click', () => { const a = document.createElement('a'); a.href = SHOT.url; a.download = pcName(); document.body.append(a); a.click(); a.remove(); });
 $('#pcShare').addEventListener('click', async () => { try { await navigator.share({ files:[new File([SHOT.blob], pcName(), { type:'image/jpeg' })], title:tr('title'), text:tr('sharetext'), url:(ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink() }); } catch (_){ } });
-$('#pcLink').addEventListener('click', async () => { const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink(); let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (_){ } toast(esc(tr(ok ? 'copied' : 'copyit')) + (ok ? '' : `<br><input readonly value="${esc(url)}">`), 5000); });
+// the feedback shows on the button itself: a toast would sit under the card
+$('#pcLink').addEventListener('click', async () => { const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink(), b = $('#pcLink'); let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (_){ }
+  if (!ok){ try { const ta = document.createElement('textarea'); ta.value = url; ta.style.cssText = 'position:fixed;opacity:0'; b.after(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (_){ } }
+  if (ok){ b.textContent = '✓ ' + tr('pc.copied'); b.classList.add('done'); clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = tr('pc.link'); b.classList.remove('done'); }, 2200); }
+  else { b.hidden = true; const i = document.createElement('input'); i.readOnly = true; i.value = url; i.className = 'pcurl'; b.after(i); i.focus(); i.select(); } });
 $('#postcard').addEventListener('click', makePostcard);
 async function shareView(){
   const url = (ownSite ? location.origin + location.pathname : SITE) + '#' + viewLink();
