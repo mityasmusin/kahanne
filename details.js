@@ -1045,6 +1045,20 @@ export function buildDetails(ctx){
       for (const [pt, w0, a0] of all('strip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || .8, y0 = Math.max(z0 + .3, flY(Math.max(1, +a0 || 1) - 1)), y1 = eave - .75;
         B.begin(2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end(); }
+      // 'winped@x/y:F' = a small triangular pediment on a cornice ledge over the one window of floor F nearest the point, snapped to the
+      // window grid of that wall; 'spandrel@x/y:W' = dark grey panels between the floors in every window column over a stretch W metres
+      // wide centred on the point, set in recessed bays between the piers (Chycherina 5, Academy of Music, review of 20 December 2026)
+      const snapW = (s) => { const nbw = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bww = s.L/nbw; return { nbw, bww, k: Math.min(nbw - 1, Math.max(0, Math.floor(s.t/bww))) }; };
+      for (const [pt, f0] of all('winped')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 2));
+        const { bww, k } = snapW(s), dt = (k + .5)*bww - s.t, yA = flY(F - 1), fh = (F < floors ? flY(F) : eave - .75) - yA, yT = yA + fh*.82, w = Math.min(bww*.72, 2.2);
+        const cc = P(s.c.x, s.c.y, yT).addScaledVector(s.u, dt);
+        B.begin(1, bi, id); B.box(cc.clone().addScaledVector(s.n, .12), s.u, s.n, w + .3, .16, .24); B.pediment(cc.clone().add(new THREE.Vector3(0, .16, 0)).addScaledVector(s.n, .02), s.u, s.n, w + .3, .55, .22); B.end(); }
+      for (const [pt, w0] of all('spandrel')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || floors < 3) continue; const W = +w0 || 10;
+        const { nbw, bww } = snapW(s), lo = s.t - W/2, hi = s.t + W/2;
+        B.begin(8, bi, id);
+        for (let k=0;k<nbw;k++){ const tc = (k + .5)*bww; if (tc < lo || tc > hi) continue; const dt = tc - s.t;
+          for (let f=2; f<floors; f++){ const yS = flY(f) - .95; B.box(P(s.c.x, s.c.y, yS).addScaledVector(s.u, dt).addScaledVector(s.n, .03), s.u, s.n, bww*.62, .9, .04); } }
+        B.end(); }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
       for (const [pt, w0, h0] of all('gate')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const gw = +w0 || 3, gh2 = +h0 || 4.2;
