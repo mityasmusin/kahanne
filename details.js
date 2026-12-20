@@ -1377,6 +1377,28 @@ export function buildDetails(ctx){
           for (let yy = y0 + fl; yy < y1 - .5; yy += fl) B.box(Q(0, yy, .17), s.u, s.n, W, .08, .03); B.end();
         B.begin(4, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .18), y0 - .2, .25), s.u, s.n, .36, y1 - y0 + .7, .5);
           B.box(Q(0, y1, .25), s.u, s.n, W + .72, .5, .5); B.end(); }
+      // 'glassbox@x/y:W[:A[:D]]' = a glazed box W metres wide standing D metres (default .8) out from the nearest wall, from floor A
+      // (default 2) to the eaves: a glass curtain wall with grey mullions and transoms in a solid grey frame with grey side returns, over
+      // a deep plain grey fascia band, the ground floor under it glazed and set back (Kisialiova 12, review of 21 December 2026)
+      for (const [pt, w0, a0, d0] of all('glassbox')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 8, Dp = +d0 || .8, y0 = flY(Math.max(1, +a0 || 2) - 1), y1 = eave + .3, fb = 1.1, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(2, bi, id); B.box(Q(0, y0 - fb, Dp/2), s.u, s.n, W + .5, fb, Dp);                                 // fascia band
+          for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .15), y0, Dp/2), s.u, s.n, .3, y1 - y0, Dp + .04);      // side returns
+          B.box(Q(0, y1 - .5, Dp/2), s.u, s.n, W + .6, .5, Dp + .04); B.end();                                // top frame
+        B.begin(6, bi, id); B.box(Q(0, y0, Dp - .06), s.u, s.n, W, y1 - .5 - y0, .04); B.end();
+        B.begin(2, bi, id); const nv = Math.max(2, Math.round(W/1.6)); for (let k=1;k<nv;k++) B.box(Q(-W/2 + k*W/nv, y0, Dp - .02), s.u, s.n, .1, y1 - .5 - y0, .05);
+          for (let yy = y0 + fl; yy < y1 - 1; yy += fl) B.box(Q(0, yy - .1, Dp - .02), s.u, s.n, W, .12, .05); B.end();
+        const gh0 = y0 - fb - z0 - .35; if (gh0 > 1.5){ B.begin(6, bi, id); B.box(Q(0, z0 + .35, .05), s.u, s.n, W, gh0, .04); B.end();   // ground floor glazing under the box
+          B.begin(4, bi, id); const ng = Math.max(2, Math.round(W/2.2)); for (let k=0;k<=ng;k++) B.box(Q(-W/2 + k*W/ng, z0 + .35, .08), s.u, s.n, .1, gh0, .05);
+          B.box(Q(0, z0 + .2, .08), s.u, s.n, W, .15, .08); B.end(); } }
+      // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
+      // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
+      for (const [pt, w0, h0] of all('shopglass')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hs = +h0 || 3.2;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), np = Math.max(1, Math.round(W/4.5));
+        B.begin(2, bi, id); B.box(Q(0, Hs, .06), s.u, s.n, W, .5, .12); B.box(Q(0, 0, .06), s.u, s.n, W, .35, .12);
+          for (let k=0;k<=np;k++) B.box(Q(-W/2 + k*W/np, .35, .08), s.u, s.n, .45, Hs - .35, .16); B.end();
+        B.begin(6, bi, id); B.box(Q(0, .35, .03), s.u, s.n, W, Hs - .35, .04); B.end();
+        B.begin(4, bi, id); for (let k=0;k<np;k++){ const cx = -W/2 + (k + .5)*W/np; B.box(Q(cx, .35, .07), s.u, s.n, .08, Hs - .35, .04); B.box(Q(cx, Hs - .9, .07), s.u, s.n, W/np - .45, .08, .04); } B.end(); }
       // 'steps@x/y:W[:H]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point
       for (const [pt, w0, h0] of all('steps')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 10, H = +h0 || .9, N = Math.max(2, Math.round(H/.16));
         B.begin(2, bi, id); for (let i=0;i<N;i++) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, .1 + (N - i - .5)*.36), s.u, s.n, W, (i + 1)*H/N, .36); B.end(); }
