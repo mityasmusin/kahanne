@@ -1430,6 +1430,20 @@ export function buildDetails(ctx){
             B.box(Q(sx*(W/2 - .1), yB + .16, Dp - .1), s.u, s.n, .22, .9, .22); }                                    // end piers
           const nb = Math.max(3, Math.round((W - .4)/.28)); for (let k=0;k<nb;k++) B.box(Q(-W/2 + .3 + (k + .5)*(W - .6)/nb, yB + .3, Dp - .1), s.u, s.n, .11, .62, .11);
         B.end(); }
+      // 'aprons:F' = the windows of floor F on every street front sit in raised stone surrounds: a strip each side, a cornice hood over
+      // the window and a balustered apron panel under the sill, so that floor reads as the formal one (Karla Marksa 4, review of 21 December 2026)
+      const apF = all('aprons')[0];
+      if (apF){ const F = Math.max(1, Math.min(floors, +apF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y;
+        B.begin(1, bi, id);
+        for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt, w = Math.min(bw*.5, 1.7);
+          for (let k=0;k<cnt;k++){ const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/cnt), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            const y0 = y + hh*.2, y1 = y + hh*.82;
+            for (const sx of [-1, 1]) B.box(Q(sx*(w/2 + .2), y0 - .1, .06), ed.u, ed.n, .26, y1 - y0 + .2, .12);
+            B.box(Q(0, y1 + .08, .1), ed.u, ed.n, w + .8, .2, .22);                                         // cornice hood
+            B.box(Q(0, y0 - .12, .08), ed.u, ed.n, w + .6, .12, .18);                                       // sill
+            B.end(); B.begin(8, bi, id); B.box(Q(0, y + .12, .03), ed.u, ed.n, w + .4, y0 - y - .28, .05); B.end(); B.begin(1, bi, id);   // apron panel, in shade behind its balusters
+            const nb = Math.max(3, Math.round(w/.26)); for (let j=0;j<nb;j++) B.box(Q(-w/2 + (j + .5)*w/nb, y + .2, .07), ed.u, ed.n, .12, Math.max(.2, y0 - y - .44), .08); } }
+        B.end(); }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
