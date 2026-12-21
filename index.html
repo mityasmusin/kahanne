@@ -2019,7 +2019,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
-  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick);      // only the timetabled vehicles, the ones with a pin: the rest of the traffic is not clickable if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);
+  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);      // only the timetabled vehicles (the ones with a pin) among the traffic; everything else that opens a card follows
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
