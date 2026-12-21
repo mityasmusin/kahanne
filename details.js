@@ -933,6 +933,16 @@ export function buildDetails(ctx){
         else passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
+      // 'archdoor@x/y:W:H[:t]' = a tall arched main entrance W metres wide and H high at the point: a deep stone surround with jambs
+      // in the base storeys' colour (t = in the pale trim colour) with a darker outer ring and a keystone, a wooden door at the foot and the rest of the arch glazed
+      // with glazing bars, as on the granite bases of post-war office fronts (Lenina 14, review of 22 December 2026)
+      for (const [pt, w0, h0, k0] of all('archdoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4, ah = +h0 || 7, r = aw/2, rise = Math.max(1, ah - r);
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin((k0 || '').includes('t') ? 1 : 14, bi, id); archBand(Q(0, rise, .3), s.u, s.n, r, r + .8, 14);
+          for (const sx of [-1, 1]) B.box(Q(sx*(r + .4), 0, .15), s.u, s.n, .8, rise, .3); B.end();
+        B.begin(2, bi, id); archBand(Q(0, rise, .34), s.u, s.n, r + .8, r + 1.0, 14); B.box(Q(0, rise + r - .1, .36), s.u, s.n, .7, 1.0, .3);   // a darker outer ring and the keystone
+          for (const sx of [-1, 1]) B.box(Q(sx*(r + .9), 0, .2), s.u, s.n, .2, rise, .35); B.end();
+        doorArch(Q(0, 0, .1), s.u, s.n, r - .1, rise - .1, bi, id); }
       // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows;
       // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026)
       for (const [pt, w0, d0, h0, k0] of all('upper')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0, Dp = +d0, Hh = +h0, blank = (k0 || '').includes('b'), back = (k0 || '').includes('f') ? -(Dp/2) + .05 : -(Dp/2 + 1.6);
@@ -1448,11 +1458,15 @@ export function buildDetails(ctx){
         B.end(); }
       // 'archwins:F' = every window of floor F on the street fronts is a tall round-arched window: glazed up into its semicircular head,
       // with glazing bars, in a pale moulded surround with a keystone; it covers the painted window there (Karla Marksa 12, 21 December 2026)
+      //   'archwins:F:2' = one wider arched window under every pair of bays, centred between them, the pair's painted windows walled over
+      //   (ground floors under paired upper windows, Lenina 14, review of 22 December 2026)
       const awF = all('archwins')[0];
-      if (awF){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y;
+      if (awF){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y, pair = +awF[1] === 2;
         for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt;
-          const w = Math.min(bw*.48, 1.6), r = w/2, y0 = y + hh*.16, rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*.62));
-          for (let k=0;k<cnt;k++){ const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/cnt), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+          const w = pair ? Math.min(bw*1.15, 3.2) : Math.min(bw*.48, 1.6), r = w/2, y0 = y + hh*(pair ? .08 : .16), rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*(pair ? .7 : .62)));
+          for (let k=0;k<cnt;k++){ if (pair && (k % 2 || k + 1 >= cnt)) continue;
+            const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, pair ? (k + 1)/cnt : (k + .5)/cnt), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            if (pair){ B.begin(bt && y < bt ? 14 : 0, bi, id); B.box(Q(0, y + .05, .015), ed.u, ed.n, 2*bw - .05, hh - .1, .02); B.end(); }
             B.begin(1, bi, id); archFace(Q(0, y0 - .2, .03), ed.u, ed.n, r + .24, rise + .2); B.box(Q(0, y0 + rise + r + .02, .07), ed.u, ed.n, .3, .36, .1); B.end();
             B.begin(6, bi, id); archFace(Q(0, y0, .06), ed.u, ed.n, r, rise); B.end();
             B.begin(1, bi, id); B.box(Q(0, y0, .08), ed.u, ed.n, .08, rise + r*.95, .03); B.box(Q(0, y0 + rise, .08), ed.u, ed.n, w, .08, .03); B.box(Q(0, y0 + rise*.5, .08), ed.u, ed.n, w, .07, .03); B.end(); } } }
