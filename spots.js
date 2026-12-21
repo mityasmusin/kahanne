@@ -86,7 +86,7 @@ export const SPOTS = {
     ru:{ h:'Молодожёны у Ратуши', sub:'Площадь Свободы', p:[
       'Верхний город – то место, куда Минск приходит фотографироваться в день свадьбы. Летней субботой пары ждут своей очереди у Ратуши и соборов, а фотографы знают каждый хороший уголок площади.'] } },
 
-  ballerina: { at:[-566.3, 423.5], char:'ballerina', pin:[...CHAR, '\u273F', 66], dist:9, dir:30, elev:10,
+  ballerina: { at:[-570.2, 425.8], char:'ballerina', pin:[...CHAR, '\u273F', 66], dist:13, dir:30, elev:20,
     en:{ h:'A dancer from the Bolshoi', sub:'Opera and Ballet Theatre', p:[
       'The theatre on the hill has its own ballet company, and its first Belarusian ballet, Mikhail Kroshner\u2019s \u201cThe Nightingale\u201d, was staged here in 1939\u20131940. This dancer has slipped out to warm up in the fresh air before the evening performance.'] },
     be:{ h:'Танцоўшчыца з Вялікага', sub:'Тэатр оперы і балета', p:[
@@ -165,8 +165,8 @@ export function buildSpots({ P, camera }){
       const tutu = k.cyl(.48, .48, .05, TUTU, 0, .86, 0); tutu.scale.set(1, 1, .95); k.cyl(.36, .36, .07, 0xffffff, 0, .9, 0);
       k.cap(.15, .32, PINK, 0, 1.12, 0); k.cyl(.05, .05, .12, SKIN, 0, 1.36, 0);
       // arms raised in a soft arch over the head
-      k.cap(.04, .32, SKIN, -.22, 1.55, 0, 0, -.55); k.cap(.04, .3, SKIN, -.18, 1.86, 0, 0, .6);
-      k.cap(.04, .32, SKIN, .22, 1.55, 0, 0, .55); k.cap(.04, .3, SKIN, .18, 1.86, 0, 0, -.6);
+      for (const sd of [-1, 1]){      // fifth position: upper arms out and up, forearms curving in so the hands almost meet above the bun
+        k.cap(.04, .26, SKIN, sd*.27, 1.56, 0, 0, sd*.28); k.cap(.038, .22, SKIN, sd*.22, 1.84, 0, 0, -sd*.55); k.cap(.036, .14, SKIN, sd*.09, 1.98, 0, 0, -sd*1.25); }
       k.face(1.52, 0x3a2416, true); k.sph(.08, 0x3a2416, 0, 1.6, -.17);       // the bun
       // a warm wrap thrown over her shoulders: it is cold outside
       const wrap = k.add(new THREE.TorusGeometry(.16, .05, 6, 16), 0xb7c4d6, 0, 1.3, 0, Math.PI/2); wrap.scale.set(1, 1.1, 1);

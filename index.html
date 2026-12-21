@@ -2251,8 +2251,12 @@ function flyView(x, y, dist, bearing, elev, ms=900, h=0){
 function flyAt(t, dist, bearing, elev, ms=1100){
   if (RIDE) endRide(false);
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
-  const b = bearing*Math.PI/180, e = elev*Math.PI/180;
-  const c = t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
+  const b = bearing*Math.PI/180; let e = elev*Math.PI/180;
+  const at = () => t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
+  let c = at();
+  // on a slope the end of a flight could sink into the hillside, and the ground clamp would then fight the controls every frame
+  // (the view slid away on its own): look down a little more steeply until the camera clears the ground
+  if (D) for (let k = 0; k < 12 && c.y < G(c.x, -c.z) + 3; k++){ e = Math.min(e + .1, 1.3); c = at(); }
   fly = { t0:performance.now(), from:[controls.target.clone(), camera.position.clone()], to:[t.clone(), c], ms }; if (walkBack) walkBack.cam = c.clone();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
 }
@@ -3006,6 +3010,8 @@ function tileScene(){
 const _q = new THREE.Vector2();
 function clampToCorridor(t){   // the view centre stays within a short walk of the focus area
   const x = t.x, y = -t.z; let best = null, bd = 1e18;
+  if (focusDist(x, y) <= 219.5) return;      // already within reach: touch nothing. (The areas are not all true rectangles, and projecting a point that is
+                                             // inside a skewed one onto its sides moved it a little every frame, so the view crept away on its own.)
   for (const r of FOC){ const px = x-r.cx, py = y-r.cy;
     const a = THREE.MathUtils.clamp(px*r.ux+py*r.uy, -r.hl-220, r.hl+220), b = THREE.MathUtils.clamp(px*r.wx+py*r.wy, -r.hw-220, r.hw+220);
     const qx = r.cx + a*r.ux + b*r.wx, qy = r.cy + a*r.uy + b*r.wy, d = (qx-x)**2 + (qy-y)**2;
