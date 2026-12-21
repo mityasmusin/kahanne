@@ -1417,6 +1417,19 @@ export function buildDetails(ctx){
           B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
           for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } B.end();
         B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); }
+      // 'stonebal@x/y:F[:W[:D]]' = a heavy stone balcony on floor F of the nearest wall that reads from across the street: a slab W metres
+      // wide (default 2.6) standing D metres out (default 1.0) on two consoles, a balustrade of pale balusters between a plinth and a
+      // handrail on the front and both sides, and a glazed balcony door behind it (Lenina 9 and Kamunistychnaya 18 needed one, 21 December 2026)
+      for (const [pt, f0, w0, d0] of all('stonebal')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const F = Math.max(2, +f0 || 2), W = +w0 || 2.6, Dp = +d0 || 1.0, yB = flY(F - 1), Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        frameWin(Q(0, yB + .12, .05), s.u, s.n, Math.min(1.1, W*.42), Math.min(2.4, fl - .75), bi, id);
+        B.begin(1, bi, id); B.box(Q(0, yB - .1, Dp/2), s.u, s.n, W, .26, Dp);                                       // slab
+          for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .35), yB - .75, .3), s.u, s.n, .3, .65, .6);                 // consoles
+          B.box(Q(0, yB + .16, Dp - .1), s.u, s.n, W, .14, .2); B.box(Q(0, yB + .92, Dp - .1), s.u, s.n, W + .1, .14, .24);   // plinth and handrail
+          for (const sx of [-1, 1]){ B.box(Q(sx*(W/2 - .1), yB + .16, Dp/2), s.u, s.n, .2, .14, Dp); B.box(Q(sx*(W/2 - .1), yB + .92, Dp/2), s.u, s.n, .24, .14, Dp);
+            B.box(Q(sx*(W/2 - .1), yB + .16, Dp - .1), s.u, s.n, .22, .9, .22); }                                    // end piers
+          const nb = Math.max(3, Math.round((W - .4)/.28)); for (let k=0;k<nb;k++) B.box(Q(-W/2 + .3 + (k + .5)*(W - .6)/nb, yB + .3, Dp - .1), s.u, s.n, .11, .62, .11);
+        B.end(); }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
