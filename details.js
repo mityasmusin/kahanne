@@ -1256,6 +1256,7 @@ export function buildDetails(ctx){
       // pediment with a round glazed oculus over the stretch, standing on a cornice (l = a low one); g = the columns stand on the nearest lines between window bays (Minsk Regional Court, night review of 17 December 2026)
       // w = the pilasters and their entablature in the wall colour rather than the paler trim (Kupala Museum, review of 19 December 2026)
       // e = a deep plain frieze from the capitals up to the cornice over the whole stretch (Palace of Culture of Veterans, review of 19 December 2026)
+      // n = with p: the pediment only as wide as the columns, with a plain tympanum and no oculus
       for (const [pt, w0, n0, rng, o0] of all('colbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 8, N = Math.max(2, +n0 || 4), [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .75), op = o0 || '';
         const Pt = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
@@ -1270,10 +1271,11 @@ export function buildDetails(ctx){
           B.box(Pt(sx, y1 - .8, .22), s.u, s.n, 1.1, .45, .48); }
         B.box(Pt(mx, y1 - .35, .2), s.u, s.n, Wd + 1.4, .4, .4);
         if (op.includes('e') && eave - .45 > y1) B.box(Pt(mx, y1 - .35, .16), s.u, s.n, Wd + 1.4, (eave - .45) - (y1 - .35), .32);
-        if (op.includes('p')){ const pw = Wd + 2.4, ph = op.includes('l') ? Math.min(2.2, pw*.11) : Math.min(3.2, pw*.2), pc = Pt(mx, eave + .3, .1);
+        if (op.includes('p')){ const pw = Wd + (op.includes('n') ? 1.0 : 2.4), ph = op.includes('l') ? Math.min(2.2, pw*.11) : Math.min(3.2, pw*.2), pc = Pt(mx, eave + .3, .1);
           B.box(Pt(mx, eave - .2, .55), s.u, s.n, pw + .6, .5, 1.1);   // the cornice the pediment stands on
           B.pediment(pc, s.u, s.n, pw, ph, .7); B.end();
-          B.begin(6, bi, id); B.disc(Pt(mx, eave + .3 + ph*.36, .83), s.u, s.n, Math.min(.7, ph*.24), 16); }   // its oculus, glazed
+          // n = a narrow pediment, only as wide as the columns, with a plain tympanum (Valadarskaha 8, review of 22 December 2026)
+          if (!op.includes('n')){ B.begin(6, bi, id); B.disc(Pt(mx, eave + .3 + ph*.36, .83), s.u, s.n, Math.min(.7, ph*.24), 16); } }   // its oculus, glazed
         B.end(); }
       // 'oriel@x/y:W:D:A-B[:l|g]' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
       // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
