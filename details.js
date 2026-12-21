@@ -1407,6 +1407,16 @@ export function buildDetails(ctx){
           for (const [sx, yy] of [[-(W/2 + .05), eave + .3], [W/2 + .05, eave + .3], [0, eave + .3 + Hp]]){
             B.box(Q(sx, yy, .05), s.u, s.n, .6, .4, .6); B.cylinder(Q(sx, yy + .4, .05), .26, 1.9, 8, .04); }
           B.end(); } }
+      // 'crest@x/y:W' = a half-round attic gable W metres wide (default 4) standing on the cornice of the nearest wall, in the wall colour
+      // with a moulded rim, a glazed round window (oculus) in a stone ring and a small pedestal with an urn at each foot; it rises out of
+      // the balustrade like the crests of the Stalin-era houses on Lenina Street (Lenina 9, review of 21 December 2026)
+      for (const [pt, w0] of all('crest')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 4, r = W/2, y0 = eave + .05;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), H0 = 1.0;
+        B.begin(0, bi, id); B.box(Q(0, y0, .05), s.u, s.n, W, H0, .3); archFace(Q(0, y0 + H0, .2), s.u, s.n, r, 0); archFace(Q(0, y0 + H0, -.1), s.u, s.n.clone().negate(), r, 0); B.end();
+        B.begin(1, bi, id); archBand(Q(0, y0 + H0, .22), s.u, s.n, r - .05, r + .22, 14); B.box(Q(0, y0 + H0 - .12, .1), s.u, s.n, W + .3, .16, .4);
+          B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
+          for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } B.end();
+        B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
