@@ -1444,6 +1444,16 @@ export function buildDetails(ctx){
             B.end(); B.begin(8, bi, id); B.box(Q(0, y + .12, .03), ed.u, ed.n, w + .4, y0 - y - .28, .05); B.end(); B.begin(1, bi, id);   // apron panel, in shade behind its balusters
             const nb = Math.max(3, Math.round(w/.26)); for (let j=0;j<nb;j++) B.box(Q(-w/2 + (j + .5)*w/nb, y + .2, .07), ed.u, ed.n, .12, Math.max(.2, y0 - y - .44), .08); } }
         B.end(); }
+      // 'archwins:F' = every window of floor F on the street fronts is a tall round-arched window: glazed up into its semicircular head,
+      // with glazing bars, in a pale moulded surround with a keystone; it covers the painted window there (Karla Marksa 12, 21 December 2026)
+      const awF = all('archwins')[0];
+      if (awF){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y;
+        for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt;
+          const w = Math.min(bw*.48, 1.6), r = w/2, y0 = y + hh*.16, rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*.62));
+          for (let k=0;k<cnt;k++){ const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/cnt), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            B.begin(1, bi, id); archFace(Q(0, y0 - .2, .03), ed.u, ed.n, r + .24, rise + .2); B.box(Q(0, y0 + rise + r + .02, .07), ed.u, ed.n, .3, .36, .1); B.end();
+            B.begin(6, bi, id); archFace(Q(0, y0, .06), ed.u, ed.n, r, rise); B.end();
+            B.begin(1, bi, id); B.box(Q(0, y0, .08), ed.u, ed.n, .08, rise + r*.95, .03); B.box(Q(0, y0 + rise, .08), ed.u, ed.n, w, .08, .03); B.box(Q(0, y0 + rise*.5, .08), ed.u, ed.n, w, .07, .03); B.end(); } } }
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
