@@ -1429,7 +1429,9 @@ export function buildDetails(ctx){
           for (const sx of [-1, 1]){ B.box(Q(sx*(W/2 - .1), yB + .16, Dp/2), s.u, s.n, .2, .14, Dp); B.box(Q(sx*(W/2 - .1), yB + .92, Dp/2), s.u, s.n, .24, .14, Dp);
             B.box(Q(sx*(W/2 - .1), yB + .16, Dp - .1), s.u, s.n, .22, .9, .22); }                                    // end piers
           const nb = Math.max(3, Math.round((W - .4)/.28)); for (let k=0;k<nb;k++) B.box(Q(-W/2 + .3 + (k + .5)*(W - .6)/nb, yB + .3, Dp - .1), s.u, s.n, .11, .62, .11);
-        B.end(); }
+        B.end();
+        // the balcony floor in shade behind the balusters, so the pale balusters read against it from across the street (22 December 2026)
+        B.begin(8, bi, id); B.box(Q(0, yB + .3, Dp - .3), s.u, s.n, W - .5, .62, .04); B.end(); }
       // 'aprons:F' = the windows of floor F on every street front sit in raised stone surrounds: a strip each side, a cornice hood over
       // the window and a balustered apron panel under the sill, so that floor reads as the formal one (Karla Marksa 4, review of 21 December 2026)
       const apF = all('aprons')[0];
