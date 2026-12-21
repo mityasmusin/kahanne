@@ -10,6 +10,12 @@
 import * as THREE from 'three';
 
 export const NEWS = [
+  { date:'2026-12-21', kind:'feature',
+    t:{ be:'Гісторыі і людзі новых раёнаў', ru:'Истории и люди новых районов', en:'Stories and people in the new districts' },
+    n:{ be:'Ратуша, саборы, опера, Асмалоўка і іншыя будынкі адкрываюць свае гісторыі; новыя жыхары на балконах, Змітрок Бядуля на лаўцы, ліхтаршчык, маладыя, танцоўшчыца і гарманіст, а пад вуліцай Няміга зноў бачна раку. Будынкі, якія можна адкрыць, цяпер ціха свецяцца',
+        ru:'Ратуша, соборы, опера, Осмоловка и другие здания открывают свои истории; новые жители на балконах, Змитрок Бядуля на скамейке, фонарщик, молодожёны, танцовщица и аккордеонист, а под улицей Немига снова видна река. Здания, которые можно открыть, теперь тихо светятся',
+        en:'The Town Hall, the cathedrals, the opera, Asmolovka and more now open their stories; new residents on their balconies, Zmitrok Biadulia on a bench, a lamplighter, newlyweds, a dancer and an accordion player, and the river shows again under Nemiga Street. Buildings that open a card now glow softly' },
+    view:[-950, -230, 330, 200, 40] },
   { date:'2026-12-20', kind:'feature',
     t:{ be:'Тралейбус 22 і аўтобус 100, гукі горада, паштоўкі', ru:'Троллейбус 22 и автобус 100, звуки города, открытки', en:'Trolleybus 22 and bus 100, city sounds, postcards' },
     n:{ be:'Транспарт ходзіць па сапраўдным раскладзе: націсніце на машыну, каб праехацца. Кнопка з дынамікам уключае гукі вуліцы, кнопка з камерай робіць паштоўку з віду',

@@ -143,5 +143,136 @@ export const STORIES = {
     ],
     t: ['1853 first circus show in Minsk', '1941 the old circus burns', '1954 building begins', '1959 opens', '2011 reopens after a refit'],
     src: []
+  },
+  // Nemiga and the Upper Town, the opera, Asmolovka (December 2026)
+  'w25387231': {
+    n: "Town Hall", be: "Ратуша", y: "rebuilt 2002–2004", ar: "after Feodor Kramer’s design of the 1790s",
+    p: [
+      "Minsk received Magdeburg rights, the right to govern itself, in 1499, and its council met in the town hall on the Upper Market. The first one is recorded around 1600 and had the only public clock in town. In the 1790s the governorate architect Feodor Kramer rebuilt it in classical style.",
+      "The building also kept the town’s standard weights and measures, its court and archive. After the Russian Empire abolished the Magdeburg law in 1795 it housed a music school and, in 1844–1851, a theatre: Gogol’s “The Government Inspector” was first staged in Belarus here in 1848.",
+      "In 1857 it was pulled down on an order bearing the signature of Nicholas I. The official reason was that it cramped the square; people at the time believed the real one was that it reminded the town of its old liberties. It was rebuilt from old drawings in 2002–2004."
+    ],
+    t: ["1499 Magdeburg rights", "about 1600 first town hall", "1790s rebuilt by Kramer", "1857 demolished", "2002–2004 rebuilt"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Минская_ратуша"]]
+  },
+  'w538208752': {
+    n: "Holy Spirit Cathedral", be: "Свята-Духаў кафедральны сабор", y: "1633–1642",
+    p: [
+      "It was built in 1633–1642 as the church of a convent of Bernardine nuns, at the initiative of Aleksander Słuszka, voivode of Trakai, and consecrated in 1687. The convent buildings closed a courtyard to the north, and old descriptions speak of underground passages, one of them leading towards the Svislach.",
+      "The convent was closed in 1852. In the 1860s the church became Orthodox, and in 1870 a monastery moved here from Slutsk with its library and treasures, and the church was consecrated to the Descent of the Holy Spirit.",
+      "Today it is the cathedral of the Belarusian Orthodox Church and one of the landmarks of the Upper Town, its two towers standing over the slope down to Nemiga."
+    ],
+    t: ["1633–1642 built for Bernardine nuns", "1687 consecrated", "1852 convent closed", "1870 Holy Spirit monastery", "Today the Orthodox cathedral"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Свято-Духов_собор_(Минск)"]]
+  },
+  'w482601336': {
+    n: "Cathedral of the Holy Name of Mary", be: "Архікафедральны касцёл Імя Найсвяцейшай Панны Марыі", y: "1710",
+    p: [
+      "Built in 1710 as the church of the Jesuit college, in the style known as Vilnius baroque. When the Pope dissolved the Jesuit order in 1773 it became a parish church, and after the Minsk diocese was created at the end of the 18th century, its cathedral. It was badly burnt in 1797 and restored.",
+      "Soviet authorities closed it in 1934. The Germans let it open again during the war, but afterwards it was closed once more; in 1951 its towers were knocked down and the building was handed to the Spartak sports society as a gym.",
+      "It was returned to the Catholic Church in 1993 and restored by 1997, towers and all. The 18th-century frescoes hidden under Soviet plaster are being uncovered, and in 2005 a new organ from Austria was installed."
+    ],
+    t: ["1710 Jesuit church", "1773 Jesuit order dissolved", "1934 closed", "1951 towers knocked down, a gym", "1993 returned to Catholics"],
+    src: [["Wikipedia", "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Virgin_Mary,_Minsk"]]
+  },
+  'w25387312': {
+    n: "Church of Saints Peter and Paul", be: "Сабор Святых апосталаў Пятра і Паўла", y: "1611–1620s",
+    p: [
+      "The oldest church still standing in Minsk. In 1609 Orthodox townspeople and nobles formed a brotherhood, and in 1611–1612 they began a stone church and monastery here, on land given “for all time” by Princess Aŭdoccia Drutskaya-Gorskaya, reaching down to the Svislach. The brotherhood ran a printing house, a school and a hospital.",
+      "After the partitions of the Commonwealth it was renamed after Saint Catherine at Empress Catherine II’s wish and for a time was the cathedral; people called it the Yellow Church. In 1870–1872 it was rebuilt with an onion dome and side towers.",
+      "In Soviet times it was a fish store, after the war flats, then an archive. A restoration in 1972–1979 brought back its look of the 17th and 18th centuries, and it is a church again."
+    ],
+    t: ["1611 building begins", "1790s renamed for Saint Catherine", "1870–1872 rebuilt", "Soviet years: a store, flats, an archive", "1972–1979 restored"],
+    src: [["Wikipedia", "https://be.wikipedia.org/wiki/Сабор_Святых_апосталаў_Пятра_і_Паўла_(Мінск)"]]
+  },
+  'w25327517': {
+    n: "Vańkovič House", be: "Дом Ваньковічаў", y: "about 1800",
+    p: [
+      "A classical town manor with a front courtyard between two wings, very likely by the governorate architect Feodor Kramer. It belonged to the Drutsky-Lubetsky princes; in 1811 it was bought by the writer and historian Jan Chodźka, and in the 1840s it passed to the Vańkovič family.",
+      "The family’s best-known son is the painter Valenty Vańkovič (1800–1842), a friend of Adam Mickiewicz, whose portrait of the poet on the Ayu-Dag rock in Crimea is one of the best-known images of him. The house is now a museum of his life and of Minsk in the first half of the 19th century."
+    ],
+    t: ["late 18th c. manor of the Drutsky-Lubetskys", "1811 bought by Jan Chodźka", "1840s the Vańkovič family", "Today a museum"],
+    src: [["Wikipedia", "https://be.wikipedia.org/wiki/Дом_Ваньковічаў"]]
+  },
+  'w35606087': {
+    n: "Fogel and Zalkind House", be: "Дом Фогеля – Залкінда", y: "early 19th century, rebuilt 1880s",
+    p: [
+      "A classical house of the early 19th century on what was then Koidanovskaya Street. It was badly damaged in the great fire of 1881, and its owner, the nobleman Alexander Fogel, rebuilt it with an arched carriage passage in the middle and a balcony above it.",
+      "At the end of the century the merchant Shepsel Zalkind bought it and in 1898–1899 added a third floor. From 1910 most of the upper floors were taken by a private girls’ gymnasium; there were shops and a bakery on the ground floor.",
+      "After 1920 it was nationalised and cut up into communal flats. The last residents moved out in 2013, and after restoration in 2017–2018 it reopened as a hotel with a bar and restaurant."
+    ],
+    t: ["early 19th c. built", "1881 fire, rebuilt by Fogel", "1898–1899 Zalkind adds a floor", "1910 girls’ gymnasium", "2017–2018 restored"],
+    src: [["Wikipedia", "https://be.wikipedia.org/wiki/Дом_Фогеля_%E2%80%94_Залкінда"]]
+  },
+  'w25327595': {
+    n: "Hotel Europe", be: "Гатэль «Еўропа»", y: "rebuilt 2004–2007",
+    p: [
+      "An inn stood on this corner of Cathedral Square from the early 19th century, built by the merchant Veniamin Polyak. After a fire in 1884 it was rebuilt and named Europe, and in 1906–1909 it grew into a six-storey Art Nouveau hotel, the largest civil building in Minsk: each of its 130 rooms had a telephone and a bath, and there was a lift.",
+      "In February 1918 Belarusian and Polish units tried to arrest the Bolshevik commissar Karl Lander here; he escaped through the back door. After the revolution it was a canteen, then a hotel again.",
+      "It was destroyed completely in the Second World War. In 2004 it was decided to rebuild it, and the new Europe took its first guests in 2007."
+    ],
+    t: ["early 19th c. an inn", "1884 named Europe", "1906–1909 six storeys", "1941–1944 destroyed", "2007 rebuilt"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Европа_(гостиница,_Минск)"]]
+  },
+  'w25387466': {
+    n: "Governor’s House", be: "Дом губернатара", y: "1699", ar: "rebuilt by Feodor Kramer about 1799",
+    p: [
+      "Built in 1699 as the school of the Jesuit college next door. During the Great Northern War Peter I, Hetman Ivan Mazepa and Charles XII of Sweden each stayed here, and in 1812 Napoleon’s marshal Davout.",
+      "From 1799 to 1917, rebuilt in classical style by Feodor Kramer, it was the residence of the Minsk governor. In 1821–1822 the Decembrist Nikita Muravyov worked in its library and wrote here the first draft of his constitution for Russia.",
+      "In February 1918 the People’s Secretariat of the Belarusian Democratic Republic sat here, and the First Constituent Charter was adopted in this building; in January 1919 it housed the Soviet government of Belarus. After the war it became a music school; today it is the Republican Music College."
+    ],
+    t: ["1699 Jesuit school", "1799–1917 the governor’s residence", "1918 People’s Secretariat of the BNR", "1919 Soviet government", "Today a music college"],
+    src: [["Wikipedia", "https://be.wikipedia.org/wiki/Дом_губернатара_(Мінск)"]]
+  },
+  'w960722750': {
+    n: "Na Niamizie department store", be: "Гандлёвы дом «На Нямізе»", y: "opened 1993",
+    p: [
+      "Old Nemiga, one of the oldest streets in Minsk, a dense row of shops and houses that had grown up since the 12th century, was pulled down between 1968 and 1975 to cut a straight, wide road through.",
+      "In 1972 a team of architects led by S. Musinsky proposed a new Nemiga in the spirit of Moscow’s New Arbat, with people lifted onto a raised walkway and footbridges, away from the cars. Only part of it was ever built: this store, with its terraces and the bridge across the street, opened in 1993."
+    ],
+    t: ["1968–1975 old Nemiga demolished", "1972 Musinsky’s plan", "1993 opens"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Улица_Немига"]]
+  },
+  'w25327478': {
+    n: "Opera and Ballet Theatre", be: "Вялікі тэатр оперы і балета", y: "1933–1938", ar: "Iosif Langbard (with Georgy Lavrov)",
+    p: [
+      "The opera company opened on 25 May 1933 with “Carmen”, but had no house of its own and played on the stage of the Belarusian drama theatre. That same year building began here, on the site of the Trinity market, the oldest in the city, which was cleared away.",
+      "Iosif Langbard, who also designed the House of Government, planned a hall for 5,000, with sculpture, reliefs and underground passages; costs were cut in 1937 and the hall shrank to a fraction of that. What survived is the main idea: three huge drums stacked on one another. The theatre opened on 10 March 1939.",
+      "It was badly damaged in the war and reopened in 1947. A restoration of 2006–2008 gave the building back the look its architect had intended."
+    ],
+    t: ["1933 company founded", "1933–1938 building", "1939 opens", "1947 reopens after the war", "2006–2008 restored"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Большой_театр_Беларуси"]]
+  },
+  'w25327624': {
+    n: "Belarusian State Academy of Music", be: "Беларуская дзяржаўная акадэмія музыкі", y: "1958",
+    p: [
+      "Founded on 15 November 1932 as the Belarusian State Conservatory, on the basis of a music college that had existed since 1924. Its main building here dates from 1958.",
+      "It became the Academy of Music in 1992. Most of Belarus’s composers, conductors, singers and players have studied here, and the hall in this building is one of the city’s concert stages."
+    ],
+    t: ["1932 founded as the Conservatory", "1958 this building", "1992 Academy of Music"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Белорусская_государственная_академия_музыки"]]
+  },
+  'r21588': {
+    n: "Ministry of Defence", be: "Міністэрства абароны", y: "1945–1946",
+    p: [
+      "A classical building put up in 1945–1946, straight after the war, as the headquarters of the Belarusian Military District, on the site of the “White Church” and a church school for girls; some sources say the school’s building of 1867–1870 was built into it.",
+      "Today it houses the Ministry of Defence of Belarus."
+    ],
+    t: ["1867–1870 girls’ church school", "1945–1946 Military District headquarters", "Today the Ministry of Defence"],
+    src: [["Wikipedia", "https://ru.wikipedia.org/wiki/Троицкое_предместье"]]
+  },
+  'asmolovka': {
+    n: "Asmolovka", be: "Асмалоўка", y: "late 1940s – early 1950s", ar: "Mikhail Osmolovsky and Mikhail Ruchko",
+    p: [
+      "A quarter of two-storey houses built just after the war, largely by German and Italian prisoners of war. Architects Mikhail Osmolovsky, after whom it is named, and Mikhail Ruchko planned it for officers of the Belarusian Military District headquarters, party officials, senior civil servants and artists.",
+      "The houses follow standard designs from a 1947 catalogue of two-storey houses, yet together they make a quiet, green ensemble in the middle of the city, with courtyards, galleries and bay windows. Marshal Semyon Timoshenko and General Aleksei Burdeyny lived here.",
+      "Plans to pull it down for new towers met a public campaign to save it in the 2010s, and in 2019 Asmolovka was declared a historical and cultural value, protected by the state."
+    ],
+    t: ["late 1940s – early 1950s built", "2010s campaign to save it", "2019 protected"],
+    src: [["Wikipedia", "https://be.wikipedia.org/wiki/Асмалоўка"], ["Belarus TV", "https://www.tvr.by/eng/news/obshchestvo/osmolovka_mikrorayon_v_samom_tsentre_minska_s_osoboy_atmosferoy_i_bogatoy_istoriey/"]]
   }
 };
+
+/* Asmolovka: one story for the whole quarter, opened from any of its two-storey houses */
+export const ASMOLOVKA = ["w25431816", "w25431819", "w25431820", "w25431821", "w25431822", "w25431823", "w25431824", "w25431825", "w25431827", "w25431828", "w25431829", "w25431837", "w25432403", "w25432407", "w25432453", "w25432454", "w25432455", "w25432458", "w25432460", "w25432475", "w25432493", "w25432494", "w25432495", "w25432521", "w25432522", "w25432525", "w25432526", "w25432528", "w25432530", "w25432535", "w25432536", "w25432537", "w25432539", "w25432546", "w25432558", "w25432560", "w25432561", "w25432580", "w983377063"];
+for (const id of ASMOLOVKA) STORIES[id] = STORIES.asmolovka;

@@ -129,6 +129,12 @@ export const FIGURES = [
     from:'Diary, 1944',
     en:'God, write my novels for me…',
     who:'The founder of the Belarusian psychological novel; he died weeks after writing this.' },
+  { id:'biadulia', n:'Zmitrok Biadulia', o:'Змітрок Бядуля', y:'1886–1941', role:'Poet and prose writer', at:[-1164.0, -168.3], dir:310, own:true,
+    look:{ coat:0x3d3a36, legs:0x2b2826, hat:'hat', hatC:0x26231f, hair:0x2e241c, beard:0x2e241c, book:0x7a5a2a },
+    q:'Тут кожны крок абвеен казкай сівай',
+    from:'«Беларусь», from the collection «Пад родным небам», 1922',
+    en:'Here every step is wrapped in an ancient tale.',
+    who:'Born Samuil Plavnik into a Jewish family, he wrote in Belarusian and became one of the classic writers of the Nasha Niva generation. Old Nemiga was one of the main streets of Jewish Minsk.' },
 ];
 
 /* choose a bench for each figure (nearest to its spot, already turned to face a path) and take it out of the ordinary benches */
@@ -139,7 +145,7 @@ export function prepFigures(D){
     D.objects.forEach((o, i) => { if (o[0] !== 'bench' || !(o[5] >= 0) || used.has(i)) return;
       if (D.figs.some(g => Math.hypot(g.x - o[1], g.y - o[2]) < 30)) return;
       const d = Math.hypot(o[1] - F.at[0], o[2] - F.at[1]); if (d < bd){ bd = d; best = i; } });
-    if (best < 0 || bd > 260){ D.figs.push({ F, x:F.at[0], y:F.at[1], dir:180 }); continue; }
+    if (F.own || best < 0 || bd > 260){ D.figs.push({ F, x:F.at[0], y:F.at[1], dir:F.dir ?? 180 }); continue; }      // own: a bench of its own at `at`, facing `dir`
     used.add(best); const o = D.objects[best]; D.figs.push({ F, x:o[1], y:o[2], dir:o[5] });
   }
   // the ordinary bench is replaced; neighbours closer than 3 m would poke through the larger one

@@ -91,4 +91,21 @@ export const RESIDENTS = [
   // no plaque in the data: stood by hand on a balcony of the big house opposite the circus (`at` is a point on its wall)
   { m:'Калачынскі', at:[-202.1, -258.0], n:'Mikhas Kalachynski', o:'Міхась Калачынскі', y:'1917–1990', role:'Poet',
     bio:'A poet born in Krupki, east of Minsk, who studied journalism in the city and edited the magazine "Belarus" from 1960 to 1978. His collections include "Sun in the Blue" (1949), "Harvest Time" (1956), "A Cluster of Rowan" (1964) and "The Book of Friendship" (1975); for children he wrote the verse tale "The Adventures of Patapka". He also translated Lithuanian poets. In one of his poems about Minsk he wishes the city fame across the whole world.' },
+  // the new districts (December 2026)
+  { m:"Мележу", n:"Ivan Melezh", o:"Іван Мележ", y:"1921–1976", role:"Writer", src:RU("Мележ, Иван Павлович"),
+    bio:"The author of the \"Polesie Chronicle\", the novels \"People of the Marsh\" and \"Breath of the Storm\" about the villages of Palessie between the wars, among the most loved books in Belarusian. People's Writer of the BSSR and Lenin Prize winner (both 1972). He lived in this house; the plaque went up in 1978. You will also find him on a bench by the avenue." },
+  { m:"Мазанік", n:"Alena Mazanik", o:"Алена Мазанік", y:"1914–1996", role:"Underground fighter", src:RU("Мазаник, Елена Григорьевна"),
+    bio:"She worked as a maid in the house of Wilhelm Kube, the German commissioner general of occupied Belarus, and in September 1943 carried out the partisans' sentence on him with a bomb hidden in his bedroom. Hero of the Soviet Union (1943). She lived in this house in Asmolovka." },
+  { m:"Марыкс", n:"Oskar Maryks", o:"Аскар Марыкс", y:"1890–1976", role:"Stage designer and painter", src:'https://be.wikipedia.org/wiki/' + encodeURIComponent('Аскар_Пятровіч_Марыкс'),
+    bio:"Born in Lviv and trained at the Prague Academy of Arts, he settled in Minsk in 1920 and became one of the founders of Belarusian stage design, creating sets for the young national theatres. People's Artist of the BSSR (1961). The plaque marks the place of the house where he lived." },
+  { m:"Чапскаму", n:"Karol Czapski", o:"Караль Чапскі", y:"1860–1904", role:"Mayor of Minsk", worked:true, src:'https://en.wikipedia.org/wiki/Karol_Hutten-Czapski',
+    bio:"Count Karol Hutten-Czapski was mayor of Minsk from 1890 to 1901, a landowner and philanthropist who spent much of his own fortune on the town. He owned for a time the brewery that stood here, founded in 1864 by Rokhlya Frumkina and known today as Alivaria, the oldest in Belarus." },
+  { m:"Здановічу", n:"Ivan Zdanovich", o:"Іван Здановіч", y:"1864–1915", role:"Doctor and philanthropist", worked:true, src:RU("Зданович, Иван Устинович"),
+    bio:"A Minsk-born doctor and public figure who founded the city's school for blind children. Since 1997 this school for blind and partially sighted children, No. 188, has carried his name, as the plaque on its front says." },
+  { m:"Бірыч", n:"Tatsiana Birych", o:"Таццяна Бірыч", y:"1905–1993", role:"Ophthalmologist", worked:true, src:RU("Бирич, Татьяна Васильевна"),
+    bio:"One of the founders of Belarusian ophthalmology. For many years she headed the department of eye diseases at the Minsk Medical Institute, became a professor in 1948 and a corresponding member of the Academy of Sciences in 1972, and taught generations of eye doctors." },
+  { m:"Пахлябаеву", n:"Mikalai Pakhliabaeu", o:"Мікалай Пахлябаеў", y:"died 1943", role:"Underground fighter", worked:true,
+    bio:"A member of the Minsk underground during the German occupation, when he worked in this building. He was one of the organisers of the operation that killed the Gauleiter Wilhelm Kube on 22 September 1943, and he died in Gestapo prison." },
+  { m:"Лесе Украінцы", n:"Lesya Ukrainka", o:"Леся Украінка", y:"1871–1913", role:"Ukrainian poet", src:RU("Леся Украинка"),
+    bio:"The great Ukrainian poet came to Minsk in the winter of 1901, against her mother's wishes, to nurse her dying friend Serhiy Merzhynsky. It is said that here, by his bedside, she wrote her dramatic poem \"The Possessed\" in a single night. The plaque recalls her stay." },
 ];

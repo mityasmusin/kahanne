@@ -308,6 +308,7 @@ var rts = null, RIDE = null, crn = null;      // the timetabled lines (routes.js
 import { RESIDENTS } from './residents.js';
 import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
+import { buildSpots, SPOTS } from './spots.js';
 import { searchKey, search } from './search.js';
 {
 const $ = s => document.querySelector(s);
@@ -613,7 +614,7 @@ function G(x, y){
 }
 const P0 = (x,y,h=0) => new THREE.Vector3(x, h, -y);           // data: x east, y north (metres), h above sea... above the model's zero
 const P = (x,y,h=0) => new THREE.Vector3(x, h + G(x,y), -y);   // h above the local ground
-let det, mon, lmk, prk, fam, figs, cafs, att, wnt, riv, trf, life, plc, crit, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
+let det, mon, lmk, prk, fam, figs, cafs, att, spt, wnt, riv, trf, life, plc, crit, lastT = 0, D, bMesh, bRanges = [], flatMeshes = {}, treeMeshes = [], hedgeMesh, pinMesh, pinStems, pins = [], railLines, bInfo = [];
 const toLL = (x,y) => [D.meta.origin[0] + x/D.meta.kx, D.meta.origin[1] + y/D.meta.ky];
 const fromLL = (lon,lat) => [(lon-D.meta.origin[0])*D.meta.kx, (lat-D.meta.origin[1])*D.meta.ky];
 function signedArea(r){ let a=0; for(let i=0,n=r.length/2;i<n;i++){const j=(i+1)%n; a+=r[2*i]*r[2*j+1]-r[2*j]*r[2*i+1];} return a/2; }
@@ -1916,6 +1917,11 @@ function setupMarkers(){
       sp.material.map = pin; sp.material.needsUpdate = true; sp.center.set(.5, 0);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:ring, depthTest:false, transparent:true, fog:false })); halo.renderOrder = 4; sp.parent.add(halo);
       markers.push({ sp, halo, ph:Math.random()*6.28, y0:sp.position.y - .5 }); } }
+  if (spt){ const cache = {};      // the new spots carry their own colour and sign
+    for (const sp of spt.pick){ if (!sp.isSprite || !sp.userData.pin) continue; const [color, glyph, gy] = sp.userData.pin, key = color + glyph;
+      cache[key] ||= [pinTex(color, glyph, gy || 64), ringTex(color)]; sp.material.map = cache[key][0]; sp.material.needsUpdate = true; sp.center.set(.5, 0);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:cache[key][1], depthTest:false, transparent:true, fog:false })); halo.renderOrder = 4; sp.parent.add(halo);
+      markers.push({ sp, halo, ph:Math.random()*6.28, y0:sp.position.y - .5 }); } }
 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* pins never show through a house: a sight line from the eye to the person is checked against the building footprints
@@ -1968,6 +1974,13 @@ function showAttendant(noFly){
     <p class="sub" style="margin-top:10px">${esc(tr('att.note'))}</p>`);
   cardAgain = () => showAttendant(true);
 }
+function showSpot(id, noFly){
+  const o = spt?.list[id]; if (!o) return; const s = o.s, L = s[LANG] || s.en;
+  if (!noFly) flyAt(o.tgt, s.dist || 12, s.dir || 180, s.elev || 10);
+  showCard(`<h2>${esc(L.h)}</h2><p class="sub">${esc(L.sub)}</p>${L.p.map(t => `<p>${esc(t)}</p>`).join('')}
+    ${L.q ? `<blockquote class="quote" lang="${id === 'river' ? 'orv' : 'be'}">${esc(L.q)}</blockquote>${L.qfrom ? `<p class="sub">${esc(L.qfrom)}</p>` : ''}` : ''}`);
+  cardAgain = () => showSpot(id, true); OPEN = 's.' + id;
+}
 function showFigure(i, noFly){
   const f = figs.list[i], F = f.F, L = FIG_I18N[LANG]?.[F.id] || {};
   if (!noFly) flyAt(f.tgt, 9, f.dir, 9);
@@ -2019,13 +2032,14 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
-  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);      // only the timetabled vehicles (the ones with a pin) among the traffic; everything else that opens a card follows
+  const objs = [bMesh, det.mesh]; if (rts?.group.visible) objs.unshift(...rts.pick); if (fam?.group.visible) objs.unshift(...fam.pick); if (figs?.group.visible) objs.unshift(...figs.pick); if (att) objs.unshift(...att.pick); if (spt) objs.unshift(...spt.pick); if (wnt?.group.visible) objs.unshift(...wnt.pick); if (storyPins) objs.unshift(...storyPins); if (lmk) objs.push(...lmk.meshes); if (pinMesh?.visible) objs.push(pinMesh);      // only the timetabled vehicles (the ones with a pin) among the traffic; everything else that opens a card follows
   const hit = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible), false)[0];
   if (!hit){ if (walk?.on) walk.tap(e.clientX, e.clientY); return select(null); }      // on foot: a tap on the ground walks there
   if (hit.object === pinMesh) return select({ type:'p', i:hit.instanceId });
   if (hit.object.userData.line){ const v = rts.vehicleAt(hit.object, hit.instanceId); if (v && v.on) startRide(v); return; }
   if (hit.object.userData.veh){ const v = hit.object.userData.veh; if (v.on) startRide(v); return; }
   if (hit.object.userData.attendant !== undefined){ zoomFromWalk(); return showAttendant(); }
+  if (hit.object.userData.spot !== undefined){ zoomFromWalk(); return showSpot(hit.object.userData.spot); }
   if (hit.object.userData.song !== undefined) return showSong();
   if (hit.object.userData.story !== undefined) return select({ type:'b', i:hit.object.userData.story });
   if (hit.object.userData.figure !== undefined){ zoomFromWalk(); return showFigure(hit.object.userData.figure); }
@@ -2039,7 +2053,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
 { let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
     ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
-    const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
+    const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (spt) objs.push(...spt.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
     const objs2 = [bMesh]; if (lmk) objs2.push(...lmk.meshes); const hb = ray.intersectObjects(objs2, false)[0];
     let sid = null; if (hb){ const pi = hb.object === bMesh ? bMesh.geometry.userData.fid[hb.face.a] : hb.object.userData.pi; const id = D.bp[pi]?.id; if (STORIES[id] && built(pi)) sid = id; }
@@ -2149,6 +2163,7 @@ async function load(){
   fam = buildResidents(); scene.add(fam.group); window.__res = fam; window.__prk = prk;
   figs = buildFigures({ D, P, camera }); scene.add(figs.group); window.__figs = figs;
   att = buildAttendant({ P, camera }); scene.add(att.group); window.__att = att;
+  try { spt = buildSpots({ P, camera }); scene.add(spt.group); window.__spt = spt; } catch (e){ console.error('spots', e); spt = null; }      // history pins, the Nemiga river, four characters
   for (const g of [fam.group, figs.group, att.group]) liftPeople(g);
   cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
   plc = buildPlaces({ P, camera }); scene.add(plc.group); window.__plc = plc; plc.setSeason(state.season);
@@ -2270,6 +2285,7 @@ function openCard(code){
   if (k === 'b'){ const pi = D.bp.findIndex(p => p?.id === id); if (pi >= 0) select({ type:'b', i:pi, noFly:true, search:true }); }
   else if (k === 'f'){ const i = figs ? figs.list.findIndex(f => f.F.id === id) : -1; if (i >= 0) showFigure(i, true); }
   else if (k === 'r'){ const i = fam ? fam.list.findIndex(o => o.R.m === id) : -1; if (i >= 0) showResident(i, true); }
+  else if (k === 's' && SPOTS[id]) showSpot(id, true);
 }
 function goLink(L, ms=900){
   if (!L) return false; if (tour) endTour();
@@ -2873,8 +2889,22 @@ function hiMeshes(id){
   if (lmk) lmk.group.traverse(o => { if (o.isMesh && pis.has(o.userData.pi) && o.geometry && !(o.material?.map && !o.material.vertexColors && o.geometry.type === 'PlaneGeometry')){ o.updateMatrixWorld(); const m = new THREE.Mesh(o.geometry, maskMat); m.matrixAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); out.push(m); } });
   return HI.meshes[id] = out;
 }
-function setHi(id){ if (id === HI.id) { HI.want = id ? 1 : 0; return; }
-  maskScene.clear(); HI.id = id; HI.want = id ? 1 : 0; HI.a = 0; if (id) for (const m of hiMeshes(id)) maskScene.add(m); }
+function setHi(id){ if (!id && HI.id === '*') return;      // nothing under the pointer: the standing glow of every nearby story building stays
+  if (id === HI.id) { HI.want = id ? 1 : 0; return; }
+  maskScene.clear(); HI.id = id; HI.want = id ? 1 : 0; HI.a = 0; HI.amb = ''; if (id) for (const m of hiMeshes(id)) maskScene.add(m); }
+/* every building that opens a card glows softly all the time (nearby ones, refreshed whenever the view comes to rest), so it is
+   plain what can be clicked; the one under the pointer, or the open one, glows at full strength */
+const AMB_K = .62, AMB_R = 950;
+function ambientGlow(moving, dt){
+  if (tour || (HI.id && HI.id !== '*')) { HI.rest = 0; return; }
+  if (moving){ HI.rest = 0; return; }
+  HI.rest = (HI.rest || 0) + dt; if (HI.rest < .35 && HI.id === '*') return;
+  const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return built(c.pi) && camera.position.distanceTo(P(c.x, c.y, 0)) < AMB_R; }).sort(), key = ids.join(',');
+  if (key === HI.amb && HI.id === '*') return;
+  maskScene.clear(); HI.amb = key;
+  if (!ids.length){ if (HI.id === '*'){ HI.id = null; HI.want = 0; } return; }
+  for (const id of ids) for (const m of hiMeshes(id)) maskScene.add(m);
+  if (HI.id !== '*') HI.a = 0; HI.id = '*'; HI.want = AMB_K; }
 const touchOnly = matchMedia('(hover: none)').matches;
 sizePost();
 
@@ -3113,6 +3143,7 @@ function frame(t){
   if (fam && fam.group.visible) fam.tick();
   if (figs && figs.group.visible) figs.tick();
   if (att) att.tick();
+  if (spt) spt.tick(performance.now()/1000, U.glowW.value);
   if (cafs && cafs.group.visible) cafs.tick();
   if (!markers && fam && figs && wnt) setupMarkers();
   if (markers) animMarkers(performance.now()/1000);
@@ -3125,13 +3156,9 @@ function frame(t){
   if (flakes?.visible){ const d = camera.position.distanceTo(controls.target);
     flakes.material.uniforms.uCenter.value.copy(controls.target); flakes.material.uniforms.uBox.value = THREE.MathUtils.clamp(d*1.3, 250, 2400);
     flakes.material.uniforms.uScale.value = 260*renderer.getPixelRatio(); }
-  // outline fade; on touch screens the story buildings glow briefly each time the view comes to rest
+  // outline fade, and the standing glow round every nearby building that opens a card (all devices)
   HI.a += (HI.want - HI.a)*Math.min(1, dt*8);
-  if (touchOnly && !state.sel){ if (moving) HI.rest = 0; else { HI.rest = (HI.rest || 0) + dt;
-      if (HI.rest > .7 && HI.rest < 3.2 && !HI.id){ const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return built(c.pi) && camera.position.distanceTo(P(c.x, c.y, 0)) < 700; });
-        if (ids.length){ maskScene.clear(); for (const id of ids) for (const m of hiMeshes(id)) maskScene.add(m); HI.id = '*'; HI.want = 1; } }
-      if (HI.rest > 3.2 && HI.id === '*') HI.want = 0;
-      if (HI.id === '*' && HI.want === 0 && HI.a < .02){ maskScene.clear(); HI.id = null; } } }
+  if (!state.sel) ambientGlow(moving, dt);
   const plainPost = !STYLES[state.style].paint && HI.id && HI.a > .01;     // other styles go through the post pass only while an outline shows
   postMat.uniforms.uPlain.value = plainPost ? 1 : 0;
   if (STYLES[state.style].paint || plainPost){
