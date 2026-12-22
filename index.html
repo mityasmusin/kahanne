@@ -173,7 +173,6 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #rideMenu h4{margin:6px 10px 4px;font-size:12px;font-weight:600;color:var(--mute)}
 #rideMenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 #rideMenu button:hover,#rideMenu button:focus-visible{background:rgba(127,127,127,.13);outline:none}
-#rideMenu button.off{opacity:.55}
 #rideMenu .no{flex:none;min-width:42px;height:34px;padding:0 8px;border-radius:10px;display:grid;place-items:center;font:600 17px/1 Unbounded,sans-serif;color:#1a1c1e}
 #rideMenu .t{display:flex;flex-direction:column;gap:2px;min-width:0}
 #rideMenu .t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2152,6 +2151,30 @@ async function load(){
     // The copy sits a hair further back than the real walls, so it can only ever hide what they would hide anyway.
     const pre = new THREE.Mesh(bMesh.geometry, tmShape(new THREE.MeshBasicMaterial({ colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:2, fog:false, toneMapped:false }), true));
     pre.renderOrder = -1000; pre.raycast = () => {}; pre.userData.depthFirst = true; scene.add(pre); }
+  { // the flat layers are painted one over another without depth; once they are all down, the ground's shape goes into the depth
+    // buffer, so that foundations and the sunken feet of plinths do not show through it (people by a wall looked as if they hovered).
+    // Open water is left out: the river lies below street level and must stay in view.
+    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const rings of D.flat.water || []){ const r = rings[0]; for (let i=0;i<r.length;i+=2){ x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, -r[i+1]); z1 = Math.max(z1, -r[i+1]); } }
+    if (x0 > x1){ x0 = z0 = 0; x1 = z1 = 1; } x0 -= 40; z0 -= 40; x1 += 40; z1 += 40;
+    const w = x1 - x0, h = z1 - z0, N = Math.min(4096, renderer.capabilities.maxTextureSize), k = N/Math.max(w, h), c = document.createElement('canvas'); c.width = Math.ceil(w*k); c.height = Math.ceil(h*k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 7*k; g.lineJoin = 'round';      // the banks, their walls and steps stay clear of it too
+    for (const rings of D.flat.water || []){ g.beginPath(); for (const r of rings){ for (let i=0;i<r.length;i+=2) g[i ? 'lineTo' : 'moveTo']((r[i] - x0)*k, (-r[i+1] - z0)*k); g.closePath(); } g.fill('evenodd'); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    // its own copy of the ground's mesh, set a little lower: 5 cm, and wherever the mesh's flat facets cut above the true ground
+    // between their corners, lower again by as much, so that it never covers road markings or the feet of things
+    const gg = ground.geometry.clone(), gp = gg.attributes.position, sx = gg.parameters?.widthSegments || 1, sy = gg.parameters?.heightSegments || 1, off = new Float32Array(gp.count);
+    if (TER) for (let iy=0;iy<sy;iy++) for (let ix=0;ix<sx;ix++){ const a = ix + (sx+1)*iy, b = a + sx + 1, c2 = b + 1, d = a + 1;
+      const xa = gp.getX(a), za = gp.getZ(a), ux = gp.getX(d) - xa, uz = gp.getZ(d) - za, vx = gp.getX(b) - xa, vz = gp.getZ(b) - za, ya = gp.getY(a), yb = gp.getY(b), yc = gp.getY(c2), yd = gp.getY(d); let e = 0;
+      for (let i=0;i<6;i++) for (let j=0;j<6;j++){ const u = (i + .5)/6, v = (j + .5)/6, hh = u + v <= 1 ? ya + (yd - ya)*u + (yb - ya)*v : yc + (yb - yc)*(1 - u) + (yd - yc)*(1 - v);
+        e = Math.max(e, hh + .02 - G(xa + ux*u + vx*v, -(za + uz*u + vz*v))); }
+      for (const q of [a, b, c2, d]) off[q] = Math.max(off[q], e); }
+    let offMax = 0, offN = 0; for (let i=0;i<gp.count;i++){ gp.setY(i, gp.getY(i) - .05 - off[i]); offMax = Math.max(offMax, off[i]); if (off[i] > .1) offN++; } window.__gfillStat = [offMax, offN, gp.count];
+    const fill = new THREE.Mesh(gg, new THREE.ShaderMaterial({ uniforms:{ uW:{ value:tex }, uB:{ value:new THREE.Vector4(x0, z0, c.width/k, c.height/k) } }, colorWrite:false,
+      vertexShader:'uniform vec4 uB; varying vec2 vU; void main(){ vec4 p = modelMatrix*vec4(position, 1.); vU = (p.xz - uB.xy)/uB.zw; gl_Position = projectionMatrix*(viewMatrix*p); }',
+      fragmentShader:'uniform sampler2D uW; varying vec2 vU; void main(){ if (texture2D(uW, vU).r < .5) discard; gl_FragColor = vec4(0.); }' }));
+    fill.renderOrder = -.5; fill.raycast = () => {}; fill.castShadow = false; fill.frustumCulled = false; scene.add(fill); window.__gfill = fill;
+    // the same shape, drawn by the same program, goes into the mask pass under the buildings: the ink pass has to know where only bare ground is seen
+    const gm = fill.material.clone(); gm.colorWrite = true; gm.blending = THREE.NoBlending; gm.uniforms.uW.value = tex; const gmask = new THREE.Mesh(gg, gm); gmask.renderOrder = -1; gmask.frustumCulled = false; maskScene.add(gmask); }
   mark('buildings'); loadP(.74);
   status(tr('load.detail')); await breathe();
   det = buildDetails({ D, P:P0, baseOf: bi => BASE[bi] || 0, ringV2, bInfo, toonRamp, snowy, victory: D.objects.find(o => o[0] === 'victory') });
@@ -2692,14 +2715,13 @@ function startRide(v){
   Object.assign(RIDE, { v, cab:cabFor(v), yaw:0, pitch:-.2, zoom:1, k:0, t0:performance.now(), lt:0, ls:v.s, lh:v.h, sp:0, from:[camera.position.clone(), camera.quaternion.clone()], last:null });
   rts.riding = v; document.body.classList.add('riding'); rideUi(true); syncHash();
 }
-/* board the timetabled vehicle nearest a point (the view's centre, by default); at night, say when the first one leaves */
+/* board the timetabled vehicle nearest a point (the view's centre, by default) */
 function catchRide(x, y, kind){
   if (!rts) return; if (x === undefined){ const v = viewNow(); x = v.x; y = v.y; }
   const v = rts.nearest(x, y, kind) || rts.nearest(x, y);
-  if (v) return startRide(v);
-  const w = rts.wait(liveNow()); toast(esc(tr('ride.none', { m:Math.max(1, Math.round(w/60)) })), 6000);
+  if (v) startRide(v);
 }
-/* the ride button opens a short list: each line, each way, with how far the nearest one is (or when the first leaves);
+/* the ride button opens a short list: each line, each way, with how far the nearest one is;
    choosing one boards the nearest vehicle of that line going that way */
 function rideMenu(bt){
   let el = $('#rideMenu'); if (el && !el.hidden){ el.hidden = true; return; }
@@ -2708,13 +2730,12 @@ function rideMenu(bt){
     addEventListener('pointerdown', e => { if (!el.hidden && !el.contains(e.target) && e.target.closest?.('#rideBtn') == null) el.hidden = true; }, true);
     addEventListener('keydown', e => { if (e.key === 'Escape') el.hidden = true; }); }
   const c = viewNow(), now = liveNow(), dist = d => d < 950 ? Math.round(d/10)*10 + ' ' + tr('unit.m') : (d/1000).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + ' ' + tr('unit.km');
-  const rows = rts.list.map(line => { let best = null, bd = 1e18; for (const v of line.vs) if (v.on){ const d = Math.hypot(v.x - c.x, v.y - c.y); if (d < bd){ bd = d; best = v; } }
-    return { line, v:best, d:bd }; });
+  rts.tick(now, 0);      // up to date even if the lines were off the screen until now
+  const find = line => { let best = null, bd = 1e18; for (const v of line.vs) if (v.on){ const d = Math.hypot(v.x - c.x, v.y - c.y); if (d < bd){ bd = d; best = v; } } return { line, v:best, d:bd }; };
+  const rows = rts.list.map(find).filter(r => r.v);
   el.innerHTML = `<h4>${esc(tr('ride.pick'))}</h4>` + rows.map((r, i) => { const R = r.line.R, col = '#' + R.color.toString(16).padStart(6, '0');
-    const sub = r.v ? tr('ride.near', { d:dist(r.d) }) : tr('ride.first', { m:Math.max(1, Math.round(rts.wait(now, r.line)/60)) });
-    return `<button type="button" data-i="${i}"${r.v ? '' : ' class="off"'}><span class="no" style="background:${col}">${esc(R.id)}</span><span class="t"><b>${esc(tr('ride.' + R.kind))} ${esc(R.id)} → ${esc(r.line.to[LANG] || r.line.to.be)}</b><small>${esc(sub)}</small></span></button>`; }).join('');
-  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const r = rows[+b.dataset.i]; el.hidden = true;
-    if (r.v?.on) startRide(r.v); else toast(esc(tr('ride.first', { m:Math.max(1, Math.round(rts.wait(liveNow(), r.line)/60)) })), 6000); }));
+    return `<button type="button" data-i="${i}"><span class="no" style="background:${col}">${esc(R.id)}</span><span class="t"><b>${esc(tr('ride.' + R.kind))} ${esc(R.id)} → ${esc(r.line.to[LANG] || r.line.to.be)}</b><small>${esc(tr('ride.near', { d:dist(r.d) }))}</small></span></button>`; }).join('');
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { el.hidden = true; rts.tick(liveNow(), 0); const r = find(rows[+b.dataset.i].line); if (r.v) startRide(r.v); }));
   el.hidden = false;
   const rb = bt.getBoundingClientRect(), w = el.offsetWidth;
   el.style.left = Math.max(12, Math.min(innerWidth - w - 12, rb.left + rb.width/2 - w/2)) + 'px'; el.style.bottom = (innerHeight - rb.top + 8) + 'px';
@@ -2906,17 +2927,23 @@ const rt = new THREE.WebGLRenderTarget(2, 2, { samples: devicePixelRatio < 1.5 ?
 rt.depthTexture = new THREE.DepthTexture(2, 2); rt.depthTexture.type = THREE.FloatType;
 const postCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1), postScene = new THREE.Scene();
 const postMat = new THREE.ShaderMaterial({
-  uniforms:{ uNoiseT:U.noiseT, tCol:{ value:rt.texture }, tDep:{ value:rt.depthTexture }, uRes:{ value:new THREE.Vector2(2,2) }, uNear:{ value:3 }, uFar:{ value:14000 }, uInk:{ value:new THREE.Color(0x35291f) }, uPx:{ value:1 }, uToon:{ value:0 }, tMask:{ value:null }, uHi:{ value:0 }, uGlow:{ value:.6 }, uPlain:{ value:0 } },
+  uniforms:{ uNoiseT:U.noiseT, tCol:{ value:rt.texture }, tDep:{ value:rt.depthTexture }, uRes:{ value:new THREE.Vector2(2,2) }, uNear:{ value:3 }, uFar:{ value:14000 }, uInk:{ value:new THREE.Color(0x35291f) }, uPx:{ value:1 }, uToon:{ value:0 }, tMask:{ value:null }, tMaskDep:{ value:null }, uHi:{ value:0 }, uGlow:{ value:.6 }, uPlain:{ value:0 } },
   vertexShader:'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader:`uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform vec3 uInk; uniform float uPx; uniform float uToon; uniform sampler2D tMask; uniform float uHi; uniform float uGlow; uniform float uPlain; varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tCol; uniform sampler2D tDep; uniform vec2 uRes; uniform float uNear; uniform float uFar; uniform vec3 uInk; uniform float uPx; uniform float uToon; uniform sampler2D tMask; uniform sampler2D tMaskDep; uniform float uHi; uniform float uGlow; uniform float uPlain; varying vec2 vUv;
     ${NOISE}
     float lin(vec2 uv){ float z = textureLod(tDep, uv, 0.).x*2. - 1.; return 2.*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }
+    // bare ground counts as lying beyond everything, as it did before it had a depth: the ink then runs round things, not over the ground
+    // (the mask pass draws the same ground into a depth buffer of its own: where the two depths are the same, nothing stands on the ground here)
+    float ink(vec2 uv){ ivec2 q = clamp(ivec2(uv*uRes), ivec2(0), ivec2(uRes) - 1);
+      float zb = texelFetch(tDep, q, 0).x, zm = texelFetch(tMaskDep, q, 0).x;
+      if (zm < 1. && abs(zb - zm) < 3e-7 && texelFetch(tMask, q, 0).g < .5) return uFar;
+      float z = zb*2. - 1.; return 2.*uNear*uFar/(uFar + uNear - z*(uFar - uNear)); }
     float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
     void main(){
       vec2 px = uPx/uRes * (1. + uToon*.55);
       vec2 wob = (vec2(vn(vUv*uRes/22.), vn(vUv*uRes/22. + 9.)) - .5) * 1.6 * px * (1. - uToon*.55);
       vec2 uv = vUv + wob;
-      float dc = lin(uv), edge = 0.;
+      float dc = ink(uv), edge = 0.;
       if (dc < 3200.){      // the ink line fades to nothing by 3200 m (and the sky and the open ground lie beyond that), so its eight extra samples are only taken nearer
         float ce = 0.;
         vec3 c0 = textureLod(tCol, uv, 0.).rgb; float l0 = lum(c0);
@@ -2926,7 +2953,7 @@ const postMat = new THREE.ShaderMaterial({
         // depth edges: a roof or wall seen at a slant gets steadily farther across every pixel, by the same amount on both sides.
         // That is not an edge (counting it flooded slanted roofs with ink and left pale loops in it), so only the uneven part counts:
         // a step, a corner, or something thin standing in front
-        float e = abs(lin(uv+o[0]) + lin(uv+o[1]) - 2.*dc) + abs(lin(uv+o[2]) + lin(uv+o[3]) - 2.*dc);
+        float e = abs(ink(uv+o[0]) + ink(uv+o[1]) - 2.*dc) + abs(ink(uv+o[2]) + ink(uv+o[3]) - 2.*dc);
         edge = max(smoothstep(.035 - uToon*.01, .09 - uToon*.03, e/dc), smoothstep(.2 + uToon*.12, .45 + uToon*.15, ce/(l0 + .06))*(.6 - uToon*.25));
         edge *= mix(1., .35, smoothstep(250., 900., dc)) ;
         edge *= 1. - smoothstep(900., 3200., dc);
@@ -2947,12 +2974,12 @@ const postMat = new THREE.ShaderMaterial({
       if (uHi > 0.){
         // a gold ring round the visible part of the highlighted building, a warm wash over it, and a soft light spilling
         // out round it; the ring, the wash and the light breathe slowly (uGlow goes 0..1 and back), so the eye catches them in any style
-        #define MK(q) (texture2D(tMask, q).g > .5 && texture2D(tMask, q).r <= lin(q)*1.004 + .6 ? 1. : 0.)
-        float m0 = MK(vUv), mo = 0., mg = 0.; vec2 r = 2.2/uRes * max(1., uPx/1.25);
+        #define MK(q) (texture2D(tMask, q).g > .5 && texture2D(tMask, q).r <= lin(q)*1.003 + .25 ? texture2D(tMask, q).b : 0.)      // how strongly the building in view here glows: the pointed-at one more than the rest
+        float m0 = MK(vUv), mo = 0., mg = 0., ms = m0, mq; vec2 r = 2.2/uRes * max(1., uPx/1.25);
         float jit = h2(gl_FragCoord.xy)*.785398, reach = 3. + 2.2*uGlow;
-        for (int i=0;i<8;i++){ float a = float(i)*.785398; mo += MK(vUv + vec2(cos(a), sin(a))*r);
-          if (m0 < .5) mg += MK(vUv + vec2(cos(a + jit), sin(a + jit))*r*reach) + MK(vUv + vec2(cos(a - jit + .39), sin(a - jit + .39))*r*reach*.55); }
-        float ring = m0 > .5 ? (mo < 7.5 ? 1. : 0.) : (mo > .5 ? 1. : 0.);
+        for (int i=0;i<8;i++){ float a = float(i)*.785398; mq = MK(vUv + vec2(cos(a), sin(a))*r); mo += step(.01, mq); ms = max(ms, mq);
+          if (m0 < .01) mg += MK(vUv + vec2(cos(a + jit), sin(a + jit))*r*reach) + MK(vUv + vec2(cos(a - jit + .39), sin(a - jit + .39))*r*reach*.55); }
+        float ring = (m0 > .01 ? (mo < 7.5 ? 1. : 0.) : (mo > .5 ? 1. : 0.))*ms;
         col = mix(col, col*vec3(1.08,1.02,.88) + vec3(.05,.035,0.), m0*(.34 + .32*uGlow)*uHi);
         col = mix(col, vec3(1.,.74,.22), min(1., mg/9.)*(.22 + .5*uGlow)*uHi);
         col = mix(col, mix(vec3(1.,.64,.06), vec3(1.,.84,.4), uGlow), ring*uHi);
@@ -2969,11 +2996,15 @@ function sizePost(){
 
 /* ---------- gold outline round story buildings: the hovered (or opened) building is drawn alone into a mask holding its
    depth; the post pass keeps only the parts of it that are in view and rings them in gold ---------- */
-const maskRT = new THREE.WebGLRenderTarget(2, 2, { type:THREE.HalfFloatType });
+const maskRT = new THREE.WebGLRenderTarget(2, 2, { samples:rt.samples, type:THREE.HalfFloatType });      // the same sampling as the picture, so that the two depths can be compared exactly
+maskRT.depthTexture = new THREE.DepthTexture(2, 2); maskRT.depthTexture.type = THREE.FloatType;
 const maskScene = new THREE.Scene(); maskScene.matrixWorldAutoUpdate = false;
-const maskMat = new THREE.ShaderMaterial({ side:THREE.DoubleSide, vertexShader:'varying float vD; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_Position = projectionMatrix*mv; }',
-  fragmentShader:'varying float vD; void main(){ gl_FragColor = vec4(vD, 1., 0., 1.); }' });
-const HI = { id:null, a:0, want:0, pulse:0, meshes:{} };
+const AMB_K = .62, hiMat = k => new THREE.ShaderMaterial({ uniforms:{ uK:{ value:k } }, side:THREE.DoubleSide, vertexShader:'varying float vD; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_Position = projectionMatrix*mv; }',
+  fragmentShader:'uniform float uK; varying float vD; void main(){ gl_FragColor = vec4(vD, 1., uK, 1.); }' });
+const maskMat = hiMat(AMB_K), focusMat = hiMat(1);
+/* every building that opens a card glows all the time, near or far, moving or still, whatever else is pointed at or open;
+   HI.id is only the one under the pointer (or open, or shown by the tour), which glows at full strength on top of that */
+const HI = { id:null, a:0, meshes:{} };
 function hiMeshes(id){
   if (HI.meshes[id]) return HI.meshes[id];
   const out = [], pos = bMesh.geometry.attributes.position.array, buf = [];
@@ -2983,22 +3014,15 @@ function hiMeshes(id){
   if (lmk) lmk.group.traverse(o => { if (o.isMesh && pis.has(o.userData.pi) && o.geometry && !(o.material?.map && !o.material.vertexColors && o.geometry.type === 'PlaneGeometry')){ o.updateMatrixWorld(); const m = new THREE.Mesh(o.geometry, maskMat); m.matrixAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); out.push(m); } });
   return HI.meshes[id] = out;
 }
-function setHi(id){ if (!id && HI.id === '*') return;      // nothing under the pointer: the standing glow of every nearby story building stays
-  if (id === HI.id) { HI.want = id ? 1 : 0; return; }
-  maskScene.clear(); HI.id = id; HI.want = id ? 1 : 0; HI.a = 0; HI.amb = ''; if (id) for (const m of hiMeshes(id)) maskScene.add(m); }
-/* every building that opens a card glows softly all the time (nearby ones, refreshed whenever the view comes to rest), so it is
-   plain what can be clicked; the one under the pointer, or the open one, glows at full strength */
-const AMB_K = .62, AMB_R = 950;
-function ambientGlow(moving, dt){
-  if (tour || (HI.id && HI.id !== '*')) { HI.rest = 0; return; }
-  if (moving){ HI.rest = 0; return; }
-  HI.rest = (HI.rest || 0) + dt; if (HI.rest < .35 && HI.id === '*') return;
-  const ids = Object.keys(storyAt).filter(id => { const c = storyAt[id]; return built(c.pi) && camera.position.distanceTo(P(c.x, c.y, 0)) < AMB_R; }).sort(), key = ids.join(',');
-  if (key === HI.amb && HI.id === '*') return;
-  maskScene.clear(); HI.amb = key;
-  if (!ids.length){ if (HI.id === '*'){ HI.id = null; HI.want = 0; } return; }
-  for (const id of ids) for (const m of hiMeshes(id)) maskScene.add(m);
-  if (HI.id !== '*') HI.a = 0; HI.id = '*'; HI.want = AMB_K; }
+function setHi(id){ id = id || null; if (id === HI.id) return;
+  if (HI.id) for (const m of hiMeshes(HI.id)) m.material = maskMat;
+  HI.id = id; if (id){ focusMat.uniforms.uK.value = tour ? 0 : AMB_K; for (const m of hiMeshes(id)){ m.material = focusMat; if (!m.parent) maskScene.add(m); } } }
+/* once a frame: which buildings belong in the mask now (all of them; in the tour only the one it speaks of, in the driver's cab none) */
+function glowFrame(dt){
+  for (const id in storyAt){ const on = !RIDE && (id === HI.id || !tour) && built(storyAt[id].pi); for (const m of hiMeshes(id)){ if (!m.parent) maskScene.add(m); m.visible = on; } }
+  if (HI.id && !storyAt[HI.id]) for (const m of hiMeshes(HI.id)) m.visible = !RIDE;
+  const f = focusMat.uniforms.uK; f.value += (1 - f.value)*Math.min(1, dt*8);
+  HI.a = RIDE ? 0 : HI.a + (1 - HI.a)*Math.min(1, dt*8); }
 const touchOnly = matchMedia('(hover: none)').matches;
 sizePost();
 
@@ -3252,15 +3276,14 @@ function frame(t){
   if (flakes?.visible){ const d = camera.position.distanceTo(controls.target);
     flakes.material.uniforms.uCenter.value.copy(controls.target); flakes.material.uniforms.uBox.value = THREE.MathUtils.clamp(d*1.3, 250, 2400);
     flakes.material.uniforms.uScale.value = 260*renderer.getPixelRatio(); }
-  // outline fade, and the standing glow round every nearby building that opens a card (all devices)
-  HI.a += (HI.want - HI.a)*Math.min(1, dt*8);
-  if (RIDE){ if (HI.id){ maskScene.clear(); HI.id = null; HI.amb = ''; } HI.want = HI.a = 0; } else if (!state.sel) ambientGlow(moving, dt);
-  const plainPost = !STYLES[state.style].paint && HI.id && HI.a > .01;     // other styles go through the post pass only while an outline shows
+  // the standing glow round every building that opens a card (all devices)
+  glowFrame(dt);
+  const plainPost = !STYLES[state.style].paint && HI.a > .01;     // other styles go through the post pass only while an outline shows
   postMat.uniforms.uPlain.value = plainPost ? 1 : 0;
   if (STYLES[state.style].paint || plainPost){
-    if (HI.id && HI.a > .01){ const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
+    { const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
       renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(maskScene, camera); renderer.setClearColor(cc, ca); }
-    postMat.uniforms.tMask.value = maskRT.texture; postMat.uniforms.uHi.value = HI.id ? HI.a : 0; postMat.uniforms.uGlow.value = REDUCED ? .6 : .5 - .5*Math.cos(t/1000*3.3);
+    postMat.uniforms.tMask.value = maskRT.texture; postMat.uniforms.tMaskDep.value = maskRT.depthTexture; postMat.uniforms.uHi.value = HI.a; postMat.uniforms.uGlow.value = REDUCED ? .6 : .5 - .5*Math.cos(t/1000*3.3);
     const sh = renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate;
     timed(sh ? 'scene+shadow map' : 'scene', () => { renderer.setRenderTarget(rt); renderer.render(scene, camera); });
     timed('outline pass', () => { renderer.setRenderTarget(null); renderer.render(postScene, postCam); });

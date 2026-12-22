@@ -53,16 +53,13 @@ export function buildCab(kind, LS = 9){
   for (const s of [-1, 1]) for (let z = -2.25; z > -LS; z -= 1.45){ post(s, z); box(s*W, s*(W - .03), 2.1, 2.13, z - 1.45 < -LS ? -LS : z - 1.45, z, FRAME); }   // and the bar under the opening lights
   // the front: corner pillars, the panel under the glass, the header over it
   for (const s of [-1, 1]){ rod([s*W, .9, -.02], [s*(W - .03), CE, -.1], .055, FRAME); box(s*W, s*(W - .1), FL, 1.02, -.1, .02, TRIM); }
-  box(-W, W, FL, .98, -.06, .02, TRIM); box(-W, W, .96, 1.02, -.1, .04, FRAME); box(-W, W, 2.5, CE, -.36, .0, 0x8f9394); box(-W, W, 2.47, 2.52, -.38, .02, FRAME);
-  if (bus) box(-.028, .028, 1.0, 2.5, -.03, .03, FRAME);                                                // the MAZ's windscreen is in two halves
-  glass.push([new THREE.PlaneGeometry(2*W, 1.5).translate(0, 1.76, .01), 1]);
+  box(-W, W, FL, .98, -.06, .02, TRIM); box(-W, W, .96, 1.02, -.1, .04, FRAME); box(-W, W, 2.62, CE, -.1, .02, FRAME);      // only a slim header: nothing may hang in the driver's view
+  if (bus) box(-.028, .028, 1.0, 2.63, -.03, .03, FRAME);                                                // the MAZ's windscreen is in two halves
+  glass.push([new THREE.PlaneGeometry(2*W, 1.62).translate(0, 1.82, .01), 1]);
   // wipers, parked low on the outside of the glass
   for (const [x, k] of bus ? [[.25, 1], [-.95, 1]] : [[.15, 1], [-.15, -1]]){ rod([x, 1.0, .05], [x + k*.5, 1.12, .05], .011, 0x111214, 6); rod([x + k*.12, 1.08, .05], [x + k*.9, 1.13, .05], .009, 0x111214, 6); }
-  // sun blind over the driver, the inside mirror over the middle, a small lamp
-  box(.1, 1.14, 2.3, 2.47, -.13, -.115, 0x3a3f46); rod([.1, 2.3, -.12], [1.14, 2.3, -.12], .012, 0x15161a);
-  box(-.2, .1, 2.27, 2.42, -.2, -.17, 0x17181b); box(-.19, .09, 2.28, 2.41, -.205, -.2, 0xaebfca); rod([-.05, 2.42, -.18], [-.05, 2.5, -.18], .01, 0x17181b);
-  // outside mirrors on their arms
-  for (const s of [-1, 1]){ rod([s*1.24, 2.5, .04], [s*1.5, 2.5, .3], .018, 0x17181b); rod([s*1.5, 2.5, .3], [s*1.5, 1.75, .3], .018, 0x17181b);
+  // the outside mirror by the door (the left one stood in the driver's view, so it is left out)
+  for (const s of [-1]){ rod([s*1.24, 2.5, .04], [s*1.5, 2.5, .3], .018, 0x17181b); rod([s*1.5, 2.5, .3], [s*1.5, 1.75, .3], .018, 0x17181b);
     const m = new THREE.BoxGeometry(.24, .44, .06); m.rotateY(-s*.25); m.translate(s*1.5, 2.12, .3); put(m, 0x17181b); const f = new THREE.BoxGeometry(.2, .4, .01); f.translate(0, 0, -.034); f.rotateY(-s*.25); f.translate(s*1.5, 2.12, .3); put(f, 0xa9c3d6); }
 
   /* ---- the front door on the right: two glazed leaves, with handrails ---- */

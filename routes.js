@@ -2,8 +2,8 @@
    between Independence Square and Yakub Kolas Square (the 22 then turns off towards Komarovka, the 100 carries on towards
    the Academy of Sciences and Uruchcha). Each route is a chain of waypoints in map metres; the path between them is found
    on the same street graph the ordinary traffic drives on, so the routes grow by themselves as more streets are built.
-   Vehicles run to a timetable kept by Minsk's own clock: a 22 every ten minutes, a 100 every six, from half past five in the
-   morning until half past midnight, pausing at the stops. Two visitors looking at the map at the same moment see the same
+   Vehicles run by Minsk's own clock, day and night, pausing at the stops: on the part of each line that is on the map there is
+   always at least one vehicle each way (the next sets out as the last one leaves the map). Two visitors looking at the map at the same moment see the same
    trolleybus at the same stop. Any vehicle can be boarded: index.html follows it with the camera. */
 import * as THREE from 'three';
 import { cityVehicle, articulatedVehicle, tintWhiteOnly } from './traffic.js';
@@ -27,7 +27,7 @@ const NAMED = [
   [588, 597, { be:'Казлова', ru:'Козлова', en:'Kazlova' }],
   [924, 1060, { be:'Плошча Якуба Коласа', ru:'Площадь Якуба Коласа', en:'Yakub Kolas Square' }],
 ];
-const DWELL = 9, FIRST = 5*3600 + 30*60, LAST = 24*3600 + 30*60;      // seconds of the Minsk day; the last departure is half past midnight
+const DWELL = 9;      // seconds at a stop
 
 /* ---- finding the way on the street graph ---- */
 function segd(px, py, ax, ay, bx, by){ const dx = bx - ax, dy = by - ay, L2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((px - ax)*dx + (py - ay)*dy)/L2)); return Math.hypot(ax + dx*t - px, ay + dy*t - py); }
@@ -132,7 +132,6 @@ function along(path, stops, speed, tau){
   }
   return { s:path.L, stop:-1, next:stops.length, done:true };
 }
-const minskSec = (date = new Date()) => ((date.getTime()/1000 + 3*3600) % 86400 + 86400) % 86400;      // seconds since midnight in Minsk (UTC+3 all year)
 
 function signTexture(id, dest){
   const cv = document.createElement('canvas'); cv.width = 256; cv.height = 40; const c = cv.getContext('2d');
@@ -198,16 +197,18 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
     for (const line of list){ if (line.R.artic){ const A = geo[on ? 'articToy' : 'artic']; line.im.geometry = A.front; line.rear.geometry = A.rear; line.bellows.geometry = A.bellows; continue; }
       line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; if (line.dn) line.dn.geometry = geo['trolleyDown' + (on ? 'Toy' : '')]; } };
   /* place every vehicle for this moment; dt is only used to smooth the heading */
+  const absSec = date => date.getTime()/1000 + 3*3600 + (out.shift || 0)/1000;      // Minsk seconds without a break at midnight
+  // there is always at least one vehicle on each line each way, day and night: where the timetable leaves a gap, the next one sets out as the last one arrives
+  for (const l of list) l.period = Math.min(l.R.headway, l.cycle);
   out.shift = 0; out.badges = true; out.inside = null;      // milliseconds added to the clock (for trying the lines at another hour)
   out.tick = (date = new Date(), dt = .016) => {
-    const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date);
-    for (const line of list){ const { R, path, stops:st, cycle, n } = line; let any = false;
+    const now = absSec(date);
+    for (const line of list){ const { R, path, stops:st, cycle, n, period } = line; let any = false;
       for (let i=0;i<n;i++){ const v = line.vs[i];
-        // departures leave the start every headway, the timetable's slots counted from midnight; slot i is the one this
+        // departures leave the start every headway, the slots counted without a break; slot i is the one this
         // vehicle is on, chosen so that the n vehicles of the line cover the running cycle between them
-        const slotNow = Math.floor(now/R.headway), slot = slotNow - ((slotNow - i) % n + n) % n, dep = slot*R.headway, tau = now - dep;
-        const depDay = ((dep % 86400) + 86400) % 86400, inService = depDay >= FIRST || depDay <= LAST - 86400;
-        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = v.halo.visible = false; v.a = 0; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.dn?.setMatrixAt(i, far); line.rear?.setMatrixAt(i, far); line.bellows?.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
+        const slotNow = Math.floor(now/period), slot = slotNow - ((slotNow - i) % n + n) % n, dep = slot*period, tau = now - dep;
+        if (tau < 0 || tau >= cycle){ v.badge.visible = v.halo.visible = false; v.a = 0; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.dn?.setMatrixAt(i, far); line.rear?.setMatrixAt(i, far); line.bellows?.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
         const a = along(path, st, R.speed, tau); v.s = a.s; v.stop = a.stop; v.next = a.next;
         let j = 1; while (j < path.cum.length - 1 && path.cum[j] < a.s) j++;
         const p0 = path.pts[j-1], p1 = path.pts[j], seg = path.cum[j] - path.cum[j-1] || 1, t = (a.s - path.cum[j-1])/seg;
@@ -255,10 +256,5 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
   out.nearest = (x, y, kind) => { let best = null, bd = 1e18;
     for (const line of list){ if (kind && line.R.kind !== kind) continue; for (const v of line.vs){ if (!v.on) continue; const d = (v.x - x)**2 + (v.y - y)**2; if (d < bd){ bd = d; best = v; } } }
     return best; };
-  out.wait = (date = new Date(), only = null) => { const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date); let w = 1e9;
-    for (const line of list){ if (only && line !== only) continue; const t = Math.ceil(now/line.R.headway)*line.R.headway, d = ((t % 86400) + 86400) % 86400;
-      const start = (d >= FIRST || d <= LAST - 86400) ? t : Math.ceil(now/86400)*86400 + FIRST - (now >= FIRST ? 0 : 86400);
-      w = Math.min(w, start - now); }
-    return w; };
   return out;
 }

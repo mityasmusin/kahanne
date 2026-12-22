@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { person, mesh, ball } from './people.js';
 import { buildJazz, JAZZ } from './jazz.js';
+import { buildScales } from './scales.js';
 
 const HIST = ['#4a5d73', 'i', 64], CHAR = ['#b5642a'];
 export const SPOTS = {
@@ -47,13 +48,16 @@ export const SPOTS = {
       'В давке погибли 53 человека, большинство в возрасте от 14 до 20 лет, среди них два милиционера, которые спасали других. Более 250 были ранены. На мемориале у выхода написано:'],
       q:'53 рубцы на сэрцы Беларусі. 30 мая 1999 года' } },
 
-  scales: { at:[-876, -201], pin:HIST, dist:30, dir:180, elev:24,
-    en:{ h:'The Town Scales', sub:'Kiryly i Miafodzija Street', p:[
-      'A bronze set of scales in the Upper Town. It recalls that the Town Hall, a few steps away, kept the town\u2019s standard weights and measures: the ones the traders of the Upper Market had to match.'] },
-    be:{ h:'Гарадскія шалі', sub:'Вуліца Кірылы і Мяфодзія', p:[
-      'Бронзавыя шалі ў Верхнім горадзе. Яны нагадваюць, што ў Ратушы за некалькі крокаў адсюль захоўваліся гарадскія эталоны вагі і аб\u2019ёму, з якімі павінны былі зверацца гандляры Высокага рынку.'] },
-    ru:{ h:'Городские весы', sub:'Улица Кирилла и Мефодия', p:[
-      'Бронзовые весы в Верхнем городе. Они напоминают, что в Ратуше в нескольких шагах отсюда хранились городские эталоны веса и объёма, с которыми должны были сверяться торговцы Высокого рынка.'] } },
+  scales: { at:[-876.5, -201.2], monument:'scales', pin:HIST, dist:17, dir:20, elev:16,
+    en:{ h:'The Town Scales', sub:'Freedom Square \u00b7 2014', p:[
+      'Under the little shingled roof, goods are being weighed. The weigher bends over the loaded pan of a big hanging balance, the buyer waits with his purse, and the seller looks on with his hands on his hips.',
+      'In 1499 Minsk was granted Magdeburg law, the rights of a self-governing town, and official scales were part of that life: a trader on the market square could not simply trust his own. The Town Hall, where the standard weights and measures were kept, stands a few steps away.'] },
+    be:{ h:'Гарадскія шалі', sub:'Плошча Свабоды \u00b7 2014', p:[
+      'Пад невялікім гонтавым дахам важаць тавар. Вагаўшчык схіліўся над поўнай шаляй вялікіх падвесных вагаў, пакупнік чакае з кашальком, а прадавец назірае, узяўшыся ў бокі.',
+      'У 1499 годзе Менск атрымаў Магдэбургскае права, правы горада з самакіраваннем, і афіцыйныя гарадскія вагі былі часткай гэтага жыцця: на рынкавай плошчы гандляр не мог мераць толькі сваімі. Ратуша, дзе захоўваліся эталоны вагі і аб\u2019ёму, стаіць за некалькі крокаў адсюль.'] },
+    ru:{ h:'Городские весы', sub:'Площадь Свободы \u00b7 2014', p:[
+      'Под небольшой гонтовой крышей взвешивают товар. Весовщик склонился над полной чашей больших подвесных весов, покупатель ждёт с кошельком, а продавец наблюдает, уперев руки в бока.',
+      'В 1499 году Минск получил Магдебургское право, права города с самоуправлением, и официальные городские весы были частью этой жизни: на рыночной площади торговец не мог мерить только своими. Ратуша, где хранились эталоны веса и объёма, стоит в нескольких шагах отсюда.'] } },
 
   river: { at:[-1235, -272], pin:['#2f7fb0', '\u2248', 70], dist:130, dir:40, elev:34,      // looking down the street towards the Svislach, where the river ran out
     path:[[-1072, -80], [-1085, -103], [-1235, -272], [-1388, -463], [-1478, -578], [-1536, -644], [-1612, -707]],
@@ -188,6 +192,7 @@ export function buildSpots({ P, camera }){
     if (s.char){ const g = new THREE.Group(); BUILD[s.char](g); g.scale.setScalar(S); g.position.copy(P(x, y, 0)); g.rotation.y = -THREE.MathUtils.degToRad(s.dir); group.add(g);
       const hit = new THREE.Mesh(new THREE.BoxGeometry(s.char === 'newlyweds' ? 2 : 1.3, 2.3, 1.2), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(0, 1.15, 0); hit.userData.spot = id; g.add(hit); pick.push(hit);
       tgtH = 1.2*S; markH = (s.char === 'lamplighter' ? 3.6 : 2.3)*S + .7; }
+    if (s.monument){ const o = buildScales(); o.group.position.copy(P(x, y, 0)); o.group.rotation.y = .25; o.group.scale.setScalar(1.15); group.add(o.group); o.hit.userData.spot = id; pick.push(o.hit); tgtH = 3; markH = 8.6; }
     if (s.stage){ const j = buildJazz({ P }); group.add(j.group); j.hit.userData.spot = id; pick.push(j.hit); list.stage = j; tgtH = 3; markH = 10; }      // the jazz evening: stage, band and crowd
     if (s.path){      // the river: a faint glowing stream on the street surface, its ripples drifting down towards the Svislach
       const pts = s.path.map(([a, b]) => new THREE.Vector2(a, b)), pos = [], uv = [], idx = []; let run = 0;

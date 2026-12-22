@@ -211,7 +211,7 @@ export function buildMonuments(ctx){
   const vic = by('victory')[0];
   const nearVic = (o) => vic && Math.hypot(o[1] - vic[1], o[2] - vic[2]) < 60;
   const urns = by('statue').filter(o => nearVic(o) && !/Вянок/.test(o[3] || ''));
-  const byK = (kind) => kind === 'urn' ? urns : kind === 'statue' ? by('statue').filter(o => !nearVic(o)) : by(kind);
+  const byK = (kind) => kind === 'urn' ? urns : kind === 'statue' ? by('statue').filter(o => !nearVic(o) && !/шалі/.test(o[3] || ''))      /* the Town Scales have a model of their own (scales.js) */ : by(kind);
   for (const kind of ['statue', 'bust', 'obelisk', 'tank', 'urn', 'post']){
     const list = byK(kind); if (!list.length) continue;
     const im = new THREE.InstancedMesh(statueModel(kind), vmat(), list.length);
