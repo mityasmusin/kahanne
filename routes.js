@@ -6,14 +6,14 @@
    morning until half past midnight, pausing at the stops. Two visitors looking at the map at the same moment see the same
    trolleybus at the same stop. Any vehicle can be boarded: index.html follows it with the camera. */
 import * as THREE from 'three';
-import { cityVehicle, tintWhiteOnly } from './traffic.js';
+import { cityVehicle, articulatedVehicle, tintWhiteOnly } from './traffic.js';
 
 const AV = [[-1900, -1650], [-1450, -1250], [-1150, -980], [-800, -660], [-500, -400], [-200, -130], [100, 120], [350, 300], [600, 560], [850, 860], [1000, 1030]];
 export const ROUTES = [
   { id:'22', kind:'trolley', color:0xa3cf4a, headway:600, speed:8.2,
     ends:[{ be:'ДС Лошыца-2', ru:'ДС Лошица-2', en:'Loshytsa-2 depot' }, { be:'ДС Карастаянавай', ru:'ДС Карастояновой', en:'Karastayanavai depot' }],
     ways:[[...AV, [780, 1250], [560, 1420]], [[560, 1420], [780, 1250], ...AV.slice().reverse()]] },
-  { id:'100', kind:'bus', color:0xf2c73a, headway:360, speed:8.8,
+  { id:'100', kind:'bus', artic:true, color:0xf2c73a, headway:360, speed:8.8,      // always an articulated bus, the "гармошка" (MAZ-105)
     ends:[{ be:'ДС Уручча-2', ru:'ДС Уручье-2', en:'Uruchcha-2 depot' }, { be:'ДС Дружная', ru:'ДС Дружная', en:'Druzhnaya depot' }],
     ways:[[...AV, [1300, 1300], [1700, 1550], [2300, 1900]], [[2300, 1900], [1700, 1550], [1300, 1300], ...AV.slice().reverse()]] },
 ];
@@ -34,6 +34,9 @@ function segd(px, py, ax, ay, bx, by){ const dx = bx - ax, dy = by - ay, L2 = dx
 function tangent(l, s){ let j = 1; while (j < l.cum.length - 1 && l.cum[j] < s) j++; const a = l.pts[j-1], b = l.pts[j], d = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1; return [(b[0]-a[0])/d, (b[1]-a[1])/d]; }
 /* the lines a waypoint lies on, nearest first: only lines running the way the route goes there (a one-way street against
    it, or a cross street, does not count), and only within a few metres of the nearest */
+/* the point at distance s along a path; before its start, carried straight back along the first leg */
+function pointAt(l, s){ let j = 1; while (j < l.cum.length - 1 && l.cum[j] < s) j++; const a = l.pts[j-1], b = l.pts[j], seg = l.cum[j] - l.cum[j-1] || 1, t = (s - l.cum[j-1])/seg;
+  return [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]; }
 function snap(lines, x, y, dx, dy){
   const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
   const all = [];
@@ -149,10 +152,10 @@ export function pickable(im){ im.boundingSphere = ALL; return im; }
 const PIN = .75;      // the vehicles' pins are drawn at this share of the people's pins (about half the old round badge)
 export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
   const group = new THREE.Group(), list = [], pick = [], out = { group, list, pick, riding:null };
-  const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), far = new THREE.Matrix4().makeScale(0, 0, 0);
+  const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), M3 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), far = new THREE.Matrix4().makeScale(0, 0, 0);
   /* a trolleybus raises its poles only under the wires; Independence Avenue has had none since 2002, so the 22 runs it on its
      batteries with the poles lowered onto the roof. Two meshes: one with the poles up, one with them down */
-  const geo = { bus:cityVehicle([.95,.77,.1], false), trolley:cityVehicle([.62,.8,.27], true), trolleyDown:cityVehicle([.62,.8,.27], true, 12, false, true) };
+  const geo = { bus:cityVehicle([.95,.77,.1], false), trolley:cityVehicle([.62,.8,.27], true), trolleyDown:cityVehicle([.62,.8,.27], true, 12, false, true), artic:articulatedVehicle([.95,.77,.1]) };
   const wg = new Map(), wk = (x, y) => Math.floor(x/12) + ',' + Math.floor(y/12);
   for (const tw of (D.twires || [])){ const c = tw[2]; for (let i=0;i+3<c.length;i+=2){ const n = Math.max(1, Math.ceil(Math.hypot(c[i+2]-c[i], c[i+3]-c[i+1])/4));
     for (let j=0;j<=n;j++){ const x = c[i] + (c[i+2]-c[i])*j/n, y = c[i+1] + (c[i+3]-c[i+1])*j/n, k = wk(x, y); if (!wg.has(k)) wg.set(k, []); wg.get(k).push(x, y); } } }
@@ -164,8 +167,11 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
     const st = stopsAlong(path, stops), cycle = path.L/R.speed + st.length*DWELL, n = Math.max(1, Math.ceil(cycle/R.headway) + 1);
     const line = { R, di, path, stops:st, cycle, n, to:R.ends[di] };
     const mat = tintWhiteOnly(new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.5, metalness:.05, envMapIntensity:.4 }));
-    const im = pickable(new THREE.InstancedMesh(geo[R.kind], mat, n)); im.castShadow = false; im.frustumCulled = false; im.userData.anim = true; im.userData.line = line;
+    const im = pickable(new THREE.InstancedMesh(R.artic ? geo.artic.front : geo[R.kind], mat, n)); im.castShadow = false; im.frustumCulled = false; im.userData.anim = true; im.userData.line = line;
     const col = new THREE.Color(R.color); for (let i=0;i<n;i++){ im.setColorAt(i, col); im.setMatrixAt(i, far); }
+    if (R.artic){      // the trailer and the bellows: two more meshes, placed each frame behind the front section
+      for (const k of ['rear', 'bellows']){ const m = pickable(new THREE.InstancedMesh(geo.artic[k], mat, n)); m.castShadow = false; m.frustumCulled = false; m.userData.anim = true; m.userData.line = line;
+        for (let i=0;i<n;i++){ m.setColorAt(i, col); m.setMatrixAt(i, far); } line[k] = m; group.add(m); pick.push(m); } }
     if (R.kind === 'trolley'){ const dn = pickable(new THREE.InstancedMesh(geo.trolleyDown, mat, n)); dn.castShadow = false; dn.frustumCulled = false; dn.userData.anim = true; dn.userData.line = line;
       for (let i=0;i<n;i++){ dn.setColorAt(i, col); dn.setMatrixAt(i, far); } line.dn = dn; group.add(dn); pick.push(dn);
       // where along the way the wires are: one flag every 5 m
@@ -188,9 +194,11 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
   out.setToy = on => { on = !!on; if (on === toy) return; toy = on;
     if (on && !geo.busToy){ geo.busToy = cityVehicle([.95,.77,.1], false, 8.6, true); geo.trolleyToy = cityVehicle([.62,.8,.27], true, 8.6, true); geo.trolleyDownToy = cityVehicle([.62,.8,.27], true, 8.6, true, true); }
     const h = on ? 4.37 : 6.07; FRONT = new THREE.Matrix4().makeTranslation(0, 2.86, h); BACK = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -h);
-    for (const line of list){ line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; if (line.dn) line.dn.geometry = geo['trolleyDown' + (on ? 'Toy' : '')]; } };
+    if (on && !geo.articToy) geo.articToy = articulatedVehicle([.95,.77,.1], true);
+    for (const line of list){ if (line.R.artic){ const A = geo[on ? 'articToy' : 'artic']; line.im.geometry = A.front; line.rear.geometry = A.rear; line.bellows.geometry = A.bellows; continue; }
+      line.im.geometry = geo[line.R.kind + (on ? 'Toy' : '')]; if (line.dn) line.dn.geometry = geo['trolleyDown' + (on ? 'Toy' : '')]; } };
   /* place every vehicle for this moment; dt is only used to smooth the heading */
-  out.shift = 0; out.badges = true;      // milliseconds added to the clock (for trying the lines at another hour)
+  out.shift = 0; out.badges = true; out.inside = null;      // milliseconds added to the clock (for trying the lines at another hour)
   out.tick = (date = new Date(), dt = .016) => {
     const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date);
     for (const line of list){ const { R, path, stops:st, cycle, n } = line; let any = false;
@@ -199,7 +207,7 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
         // vehicle is on, chosen so that the n vehicles of the line cover the running cycle between them
         const slotNow = Math.floor(now/R.headway), slot = slotNow - ((slotNow - i) % n + n) % n, dep = slot*R.headway, tau = now - dep;
         const depDay = ((dep % 86400) + 86400) % 86400, inService = depDay >= FIRST || depDay <= LAST - 86400;
-        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = v.halo.visible = false; v.a = 0; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.dn?.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
+        if (!inService || tau < 0 || tau >= cycle){ v.badge.visible = v.halo.visible = false; v.a = 0; if (v.on){ v.on = false; line.im.setMatrixAt(i, far); line.dn?.setMatrixAt(i, far); line.rear?.setMatrixAt(i, far); line.bellows?.setMatrixAt(i, far); line.front.setMatrixAt(i, far); line.back.setMatrixAt(i, far); any = true; if (out.riding === v) out.riding = null; } continue; }
         const a = along(path, st, R.speed, tau); v.s = a.s; v.stop = a.stop; v.next = a.next;
         let j = 1; while (j < path.cum.length - 1 && path.cum[j] < a.s) j++;
         const p0 = path.pts[j-1], p1 = path.pts[j], seg = path.cum[j] - path.cum[j-1] || 1, t = (a.s - path.cum[j-1])/seg;
@@ -218,11 +226,27 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
         sp.scale.set(k*.8*beat, k*beat, 1);
         const u = (sec*.7 + v.ph) % 1; halo.visible = sp.visible && !calm;
         halo.position.set(sp.position.x, sp.position.y + k*.625, sp.position.z); halo.scale.setScalar(k*.78*(.95 + u*.9)); halo.material.opacity = (1 - u)*.75*v.a;
-        q.setFromAxisAngle(Y, v.h); M.compose(P(x, y, .05), q, toy ? one.setScalar(1.12) : one.setScalar(1));
+        const sc = toy ? 1.12 : 1;
+        q.setFromAxisAngle(Y, v.h); M.compose(P(x, y, .05), q, one.setScalar(sc));
+        if (R.artic){      // an articulated bus: the front section here, the joint behind it on the street, the trailer pulled along from the joint
+          const A = geo[toy ? 'articToy' : 'artic'], h1 = A.L1/2*sc, g2 = A.gap/2*sc, h2 = A.L2/2*sc;
+          const J = pointAt(path, a.s - h1 - g2), T2 = pointAt(path, a.s - h1 - 2*g2 - 2*h2), hj = Math.atan2(J[0] - T2[0], -(J[1] - T2[1]));
+          const ux = Math.sin(hj), uy = -Math.cos(hj), tx = J[0] - ux*(g2 + h2), ty = J[1] - uy*(g2 + h2);
+          q.setFromAxisAngle(Y, hj); M3.compose(P(tx, ty, .05), q, one.setScalar(sc)); line.rear.setMatrixAt(i, M3);
+          let dh = hj - v.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); q.setFromAxisAngle(Y, v.h + dh/2); M2.compose(P(J[0], J[1], .05), q, one.setScalar(sc)); line.bellows.setMatrixAt(i, M2);
+          line.im.setMatrixAt(i, M); line.front.setMatrixAt(i, M2.multiplyMatrices(M, A.FRONT ??= new THREE.Matrix4().makeTranslation(0, 2.86, A.L1/2 + .02)));
+          line.back.setMatrixAt(i, M2.multiplyMatrices(M3, A.BACK ??= new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 2.86, -A.L2/2 - .02)));
+          if (out.inside === v){ line.im.setMatrixAt(i, far); line.front.setMatrixAt(i, far); }      // the driver's cab is drawn instead (cab.js)
+          v.rear = h1 + 2*g2 + 2*h2; any = true; continue; }
         const up = !line.dn || line.wired[Math.min(line.wired.length - 1, Math.round(a.s/5))];
-        (up ? line.im : line.dn).setMatrixAt(i, M); if (line.dn) (up ? line.dn : line.im).setMatrixAt(i, far); line.front.setMatrixAt(i, M2.multiplyMatrices(M, FRONT)); line.back.setMatrixAt(i, M2.multiplyMatrices(M, BACK)); any = true; }
-      if (any){ line.im.instanceMatrix.needsUpdate = true; if (line.dn) line.dn.instanceMatrix.needsUpdate = true; line.front.instanceMatrix.needsUpdate = true; line.back.instanceMatrix.needsUpdate = true; } }
+        (up ? line.im : line.dn).setMatrixAt(i, M); if (line.dn) (up ? line.dn : line.im).setMatrixAt(i, far); line.front.setMatrixAt(i, M2.multiplyMatrices(M, FRONT)); line.back.setMatrixAt(i, M2.multiplyMatrices(M, BACK));
+        if (out.inside === v) for (const m of [line.im, line.dn, line.front, line.back]) m?.setMatrixAt(i, far);
+        any = true; }
+      if (any){ line.im.instanceMatrix.needsUpdate = true; if (line.dn) line.dn.instanceMatrix.needsUpdate = true; if (line.rear){ line.rear.instanceMatrix.needsUpdate = true; line.bellows.instanceMatrix.needsUpdate = true; }
+        line.front.instanceMatrix.needsUpdate = true; line.back.instanceMatrix.needsUpdate = true; } }
   };
+  /* the distance from a vehicle's middle to its nose, in the look now shown */
+  out.nose = v => v.line.R.artic ? geo[toy ? 'articToy' : 'artic'].L1/2*(toy ? 1.12 : 1) : toy ? 4.3*1.12 : 6;
   out.blockers = () => { const b = []; for (const line of list) for (const v of line.vs) if (v.on) b.push(v); return b; };      // for traffic.js: cars keep out of their way
   out.vehicleAt = (mesh, i) => mesh.userData.line ? mesh.userData.line.vs[i] : null;
   out.nextStop = v => { const st = v.line.stops; for (let k = Math.max(0, v.next); k < st.length; k++) if (st[k].name) return { ...st[k], here:v.stop === k }; return null; };
@@ -231,8 +255,8 @@ export function buildRoutes({ trf, D, P, camera, lang = 'be', style }){
   out.nearest = (x, y, kind) => { let best = null, bd = 1e18;
     for (const line of list){ if (kind && line.R.kind !== kind) continue; for (const v of line.vs){ if (!v.on) continue; const d = (v.x - x)**2 + (v.y - y)**2; if (d < bd){ bd = d; best = v; } } }
     return best; };
-  out.wait = (date = new Date()) => { const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date); let w = 1e9;
-    for (const line of list){ const t = Math.ceil(now/line.R.headway)*line.R.headway, d = ((t % 86400) + 86400) % 86400;
+  out.wait = (date = new Date(), only = null) => { const now = minskSec(out.shift ? new Date(date.getTime() + out.shift) : date); let w = 1e9;
+    for (const line of list){ if (only && line !== only) continue; const t = Math.ceil(now/line.R.headway)*line.R.headway, d = ((t % 86400) + 86400) % 86400;
       const start = (d >= FIRST || d <= LAST - 86400) ? t : Math.ceil(now/86400)*86400 + FIRST - (now >= FIRST ? 0 : 86400);
       w = Math.min(w, start - now); }
     return w; };

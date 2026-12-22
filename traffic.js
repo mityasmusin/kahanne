@@ -4,7 +4,7 @@ import * as THREE from 'three';
 
 function boxG(w, h, d, x, y, z){ const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h/2, z); return g.toNonIndexed(); }
 function cylG(r, h, x, y, z, axleX){ const g = new THREE.CylinderGeometry(r, r, h, 7, 1, true); if (axleX) g.rotateZ(Math.PI/2); g.translate(x, y, z); return g.toNonIndexed(); }
-function paint(parts){            // parts: [geometry, [r,g,b]]; white parts take the instance colour
+export function paint(parts){            // parts: [geometry, [r,g,b]]; white parts take the instance colour
   const pos = [], nor = [], col = [];
   for (const [g, c] of parts){ pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i=0;i<g.attributes.position.count;i++) col.push(...c); }
   const g = new THREE.BufferGeometry();
@@ -119,6 +119,43 @@ export function cityVehicle(body, trolley, L = 12, toy = false, polesDown = fals
         parts.push([boxG(.1, .28, .08, x, 3.5, -H + .12), DARK]); } }      // the retaining hooks on the back
   } else parts.push([sideExtrude(rrect(-H + 1.1, 3.2, -H + 3.3, 3.55, .15), Wd - .6, .1), WHITE]);  // air-conditioning pod
   return paint(parts);
+}
+/* an articulated bus, the "гармошка" of the Minsk lines (a MAZ-105: about 18 m, three axles, four doors, the engine in
+   the front section): a front section with the nose, a trailer with the rear window, and the black concertina bellows that
+   joins them. Returned as three geometries, each centred on its own middle, with their lengths, so routes.js can bend
+   the bus round corners: the front section and the trailer each follow the street, the bellows sits on the joint. */
+export function articulatedVehicle(body, toy = false){
+  const k = toy ? .72 : 1, L1 = 10.8*k, L2 = 6.6*k, gap = .9*k, Wd = toy ? 2.6 : 2.5, WR = toy ? .64 : .5, SKIRT = [.3,.31,.33], WHITE = [.95,.95,.93], DOOR = [.18,.2,.24];
+  const section = (L, nose, tail, doors, axles, pod) => { const H = L/2, sh = new THREE.Shape();
+    sh.moveTo(-H + (tail ? .25 : 0), .38); sh.lineTo(H - (nose ? .35 : 0), .38);
+    if (nose){ sh.quadraticCurveTo(H + .02, .4, H + .05, .95); sh.lineTo(H - .05, 2.75); sh.quadraticCurveTo(H - .12, 3.22, H - .6, 3.24); }
+    else { sh.lineTo(H, 3.12); sh.quadraticCurveTo(H, 3.24, H - .12, 3.24); }
+    if (tail){ sh.lineTo(-H + .5, 3.24); sh.quadraticCurveTo(-H + .02, 3.22, -H, 2.8); sh.lineTo(-H, .7); sh.quadraticCurveTo(-H, .38, -H + .25, .38); }
+    else { sh.lineTo(-H + .12, 3.24); sh.quadraticCurveTo(-H, 3.24, -H, 3.12); sh.lineTo(-H, .38); }
+    const parts = [[sideExtrude(sh, Wd, .16), body]];
+    parts.push([sideExtrude(rrect(-H + (tail ? .7 : .35), 1.25, H - (nose ? 1.0 : .35), 2.62, .18), Wd + .04, .05), GLASS]);       // window band
+    parts.push([sideExtrude(rrect(-H + (tail ? .4 : .1), 3.0, H - (nose ? .8 : .1), 3.26, .1), Wd - .16, .06), WHITE]);              // white roof
+    parts.push([sideExtrude(rrect(-H + (tail ? .3 : .05), .4, H - (nose ? .3 : .05), .72, .12), Wd + .03, .04), SKIRT]);             // dark skirt
+    if (nose){ const g = new THREE.ShapeGeometry(rrect(-Wd/2 + .14, .95, Wd/2 - .14, 2.78, .25), 4); g.translate(0, 0, H + .085); parts.push([g.toNonIndexed(), GLASS]);
+      parts.push([boxG(.04, 1.75, .03, 0, 1.0, H + .1), [.2,.2,.22]]);                                                             // the windscreen is in two halves
+      parts.push([boxG(Wd - .5, .26, .04, 0, 2.86, H + .02), [.2,.2,.18]]);                                                        // route display over it
+      for (const x of [.85, -.85]){ const h = new THREE.SphereGeometry(toy ? .21 : .14, 8, 5); h.scale(toy ? 1 : 1.3, toy ? 1 : .8, .4); h.translate(x, toy ? .8 : .72, H + .06); parts.push([h.toNonIndexed(), LIGHT]); } }
+    if (tail){ const r = new THREE.ShapeGeometry(rrect(-Wd/2 + .3, 1.5, Wd/2 - .3, 2.55, .2), 4); r.rotateY(Math.PI); r.translate(0, 0, -H - .08); parts.push([r.toNonIndexed(), GLASS]); }
+    else { const r = new THREE.ShapeGeometry(rrect(-Wd/2 + .1, .45, Wd/2 - .1, 3.18, .1), 2); r.rotateY(Math.PI); r.translate(0, 0, -H - .01); parts.push([r.toNonIndexed(), [.12,.12,.13]]); }
+    if (!nose){ const r = new THREE.ShapeGeometry(rrect(-Wd/2 + .1, .45, Wd/2 - .1, 3.18, .1), 2); r.translate(0, 0, H + .01); parts.push([r.toNonIndexed(), [.12,.12,.13]]); }   // the open ends meet the bellows
+    for (const z of doors) parts.push([sideExtrude(rrect(z - .62*k, .45, z + .62*k, 2.75, .15), Wd + .06, .02), DOOR]);
+    for (const z of axles) for (const x of [1.1, -1.1]){
+      const t = new THREE.CylinderGeometry(WR, WR, .34, 14); t.rotateZ(Math.PI/2); t.translate(x, WR, z); parts.push([t.toNonIndexed(), TYRE]);
+      const c = new THREE.CylinderGeometry(WR*.5, WR*.5, .02, 10); c.rotateZ(Math.PI/2); c.translate(x + Math.sign(x)*.175, WR, z); parts.push([c.toNonIndexed(), toy ? [.92,.92,.88] : [.7,.72,.74]]); }
+    if (pod) parts.push([sideExtrude(rrect(pod[0], 3.2, pod[1], 3.55, .15), Wd - .6, .1), WHITE]);
+    return paint(parts); };
+  const H1 = L1/2, H2 = L2/2;
+  const front = section(L1, true, false, [H1 - 1.25*k, -.4*k], [H1 - 2.4*k, -H1 + 2.3*k], [-H1 + 1.4*k, -H1 + 3.9*k]);      // door 1 ahead of the front axle, door 2 in the middle; the driven axle at the back
+  const rear = section(L2, false, true, [H2 - 1.4*k, -H2 + .95*k], [-.3*k]);                                                    // doors 3 and 4 either side of the trailer's axle
+  // the bellows: a dark concertina, its folds standing out a little
+  const bp = [[boxG(Wd - .2, 2.7, gap, 0, .5, 0), [.13,.13,.14]]];
+  for (let z = -gap/2 + .06; z < gap/2 - .03; z += .12) bp.push([boxG(Wd - .08, 2.78, .045, 0, .46, z), [.2,.2,.21]]);
+  return { front, rear, bellows:paint(bp), L1, L2, gap };
 }
 /* instance colours tint only the white parts of a model (coat, car body); faces, glass, tyres and lamps keep their own colour */
 export function tintWhiteOnly(mat){
@@ -346,10 +383,10 @@ function giveWay(out, v){
   for (const b of B){ const dx = v.px - b.x, dy = v.py - b.y; if (dx*dx + dy*dy > 1600) continue;
     const bx = Math.sin(b.h), by = -Math.cos(b.h); if (fx*bx + fy*by < .7) continue;      // only traffic going the same way
     const along = dx*bx + dy*by, lat = dx*by - dy*bx;
-    if (Math.abs(lat) > 2.4 || along < -32 || along > 14) continue;
+    if (Math.abs(lat) > 2.4 || along < -32 - (b.rear ?? 6.5) + 6.5 || along > 14) continue;
     const lanes = Math.max(1, Math.round(v.l.w/3.3/(v.l.oneway ? 1 : 2)));
     if (lanes > 1 && v.lane >= lanes - 1){ v.lane = Math.floor(hash2(v.ci*7 + 3)*(lanes - 1)); v.off = out.laneOff(v.l, v.dir, v.lane); }      // the kerb lane is theirs: any other lane will do
-    if (along < -6.5 && (lanes === 1 || Math.abs((v.oc ?? v.off) - v.off) > 1.2)) return false; }      // still in the way (or nowhere to go): wait behind
+    if (along < -(b.rear ?? 6.5) && (lanes === 1 || Math.abs((v.oc ?? v.off) - v.off) > 1.2)) return false; }      // b.rear: how far the vehicle reaches back from its middle (an articulated bus, much further)      // still in the way (or nowhere to go): wait behind
   return true;
 }
 const CAR_NEAR = 220;

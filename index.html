@@ -169,6 +169,15 @@ label.h{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
 #places #tmOpen{display:flex;align-items:center;gap:7px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #places #newsBtn{display:flex;align-items:center;gap:6px;border-color:var(--acc);color:var(--acc)}
 #places #rideBtn{display:flex;align-items:center;gap:6px;background:#a3cf4a;border-color:#8fb83e;color:#1a1c1e}
+#rideMenu{position:fixed;z-index:4;min-width:280px;max-width:calc(100vw - 24px);padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+#rideMenu h4{margin:6px 10px 4px;font-size:12px;font-weight:600;color:var(--mute)}
+#rideMenu button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+#rideMenu button:hover,#rideMenu button:focus-visible{background:rgba(127,127,127,.13);outline:none}
+#rideMenu button.off{opacity:.55}
+#rideMenu .no{flex:none;min-width:42px;height:34px;padding:0 8px;border-radius:10px;display:grid;place-items:center;font:600 17px/1 Unbounded,sans-serif;color:#1a1c1e}
+#rideMenu .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#rideMenu .t b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rideMenu .t small{font-size:12px;color:var(--mute)}
 #places #newsBtn b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:11px}
 #news{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;z-index:3;width:min(560px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:14px 16px 10px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
 #news[hidden]{display:none}
@@ -209,7 +218,8 @@ body.riding #places,body.riding #help{display:none}
 #ride .nx{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ride .nx b{color:var(--ink);font-weight:600}
 #rideOff{flex:none;height:40px;padding:0 12px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;cursor:pointer;border-radius:10px;color:var(--ink)}
-@media(max-width:700px){#ride{bottom:12px}}
+body.riding #ride{bottom:auto;top:96px;left:16px;transform:none;width:min(440px,calc(100vw - 32px))}
+@media(max-width:700px){body.riding #ride{top:auto;bottom:12px;left:12px;width:calc(100vw - 24px)}}
 #pc{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.55);backdrop-filter:blur(6px);padding:16px}
 #pc[hidden]{display:none}
 #pc .box{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:12px;max-width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
@@ -294,6 +304,7 @@ import { buildMonuments, animateMonuments, fenceTex } from './monuments.js';
 import { buildRiver, styleRiver } from './river.js';
 import { buildTraffic, animateTraffic, personGeometry, tintWhiteOnly } from './traffic.js';
 import { buildRoutes, pickable } from './routes.js';
+import { buildCab } from './cab.js';
 import { buildSound } from './sound.js';
 import { NEWS, BUILDING, buildCranes } from './news.js';
 import { prepLandmarks, buildLandmarks } from './landmarks.js';
@@ -2028,7 +2039,7 @@ document.addEventListener('selectstart', e => { const el = e.target.nodeType ===
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let down = null;
 renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5 || !D) return;
+  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5 || !D || RIDE) return;      // at the wheel, a tap opens nothing
   if (walk?.on){ if (walk.noTap) return; camera.updateMatrixWorld(); walk.hush = true; setTimeout(() => { walk.hush = false; }, 0); }      // on foot: a building's card opens where you stand, without flying to it (people are flown to, see zoomFromWalk)
   ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc, camera);
@@ -2051,7 +2062,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 
 // a hand cursor over anything that opens a card, and a one-time hint about the pins
-{ let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || performance.now() - last < 90) return; last = performance.now();
+{ let last = 0; renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !D || RIDE || performance.now() - last < 90) return; last = performance.now();
     ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
     const objs = []; if (rts?.group.visible) objs.push(...rts.pick); if (fam?.group.visible) objs.push(...fam.pick); if (figs?.group.visible) objs.push(...figs.pick); if (att) objs.push(...att.pick); if (spt) objs.push(...spt.pick); if (wnt?.group.visible) objs.push(...wnt.pick); if (storyPins) objs.push(...storyPins);
     const h0 = ray.intersectObjects(objs.filter(o => !o.isSprite || o.visible).concat(bMesh), false)[0];
@@ -2564,7 +2575,7 @@ function newsGreet(){ const un = newsUnseen(); if (!newsSeen){ newsMark(); retur
 function placesUI(){ $('#places').innerHTML = '';
   { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'rideBtn';
     bt.innerHTML = '<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="4" width="13" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9h13M6 4 4.5 1M12 4l1.5-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="5.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12.5" cy="15.5" r="1.3" fill="currentColor"/></svg>' + esc(tr('ride.btn'));
-    bt.title = tr('ride.btntitle'); bt.addEventListener('click', () => catchRide()); $('#places').append(bt); }
+    bt.title = tr('ride.btntitle'); bt.addEventListener('click', e => { e.stopPropagation(); rideMenu(bt); }); $('#places').append(bt); }
   { const bt = document.createElement('button'); bt.type = 'button'; bt.id = 'newsBtn'; const unseen = newsUnseen().length;
     bt.innerHTML = '<svg width="15" height="15" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l1.9 5.1 5.1 1.9-5.1 1.9L9 15.5l-1.9-5.1L2 8.5l5.1-1.9z" fill="currentColor"/></svg>' + esc(tr('news.btn')) + (unseen ? `<b>${unseen}</b>` : '');
     bt.title = tr('news.title'); bt.addEventListener('click', () => newsOpen()); $('#places').append(bt); }
@@ -2657,13 +2668,28 @@ function walkUi(on = !!walk?.on, hint = false){ document.body.classList.toggle('
    (the button, Esc, a flight anywhere else) or the vehicle reaches the edge of the map. Dragging turns the view around the
    vehicle, the wheel brings it closer or further; the offset is kept in the vehicle's own frame, so the view turns with it. */
 const rideBearing = v => (Math.atan2(Math.sin(v.h), -Math.cos(v.h))*180/Math.PI + 360) % 360;
-const RIDE_OFF = () => new THREE.Vector3(1.6, 4.2, -13.5);      // behind the vehicle, a little up and to the left of its line
+/* a ride is seen from the driver's seat (cab.js): the eye stays put in the cab, a drag turns the head, the wheel or the +/- keys lean closer.
+   The vehicle's own outside is taken away meanwhile, and the drawn interior stands in its place */
+const CABS = {}, CAB_NEAR = .12, cabFov = () => innerWidth < innerHeight ? 84 : 66;
+let camLens = null;      // the map's own lens, kept while aboard
+function setLens(near, fov){ camera.near = near; camera.fov = fov; camera.updateProjectionMatrix(); postMat.uniforms.uNear.value = near; }
+function cabFor(v){ const nose = rts.nose(v), k = v.line.R.kind + nose.toFixed(2); if (!CABS[k]){ const c = CABS[k] = buildCab(v.line.R.kind, nose*2 - .1); c.nose = nose; liftPeople(c.group); c.group.visible = false; scene.add(c.group); } return CABS[k]; }
+/* the map's pins draw over everything, so from inside a cab they would hang in front of the dashboard: out of sight for the ride */
+let ridePins = [];
+function hidePins(on){ for (const o of ridePins) o.layers.enable(0); ridePins = []; if (!on) return;
+  scene.traverse(o => { if ((o.isSprite || o === pinMesh || (o.material && o.material.depthTest === false)) && o.layers.isEnabled(0)){ o.layers.disable(0); ridePins.push(o); } }); }
+function rideLook(dAz = 0, dPol = 0, zoom = 1){ if (!RIDE) return; RIDE.yaw = Math.atan2(Math.sin(RIDE.yaw + dAz), Math.cos(RIDE.yaw + dAz)); RIDE.pitch = THREE.MathUtils.clamp(RIDE.pitch + dPol, -1.25, 1.1); RIDE.zoom = THREE.MathUtils.clamp(RIDE.zoom*zoom, .5, 1.15); }
+{ const cv = renderer.domElement; let id = null, x = 0, y = 0;
+  cv.addEventListener('pointerdown', e => { if (!RIDE || id !== null) return; id = e.pointerId; x = e.clientX; y = e.clientY; try { cv.setPointerCapture(id); } catch (_){ } });
+  cv.addEventListener('pointermove', e => { if (e.pointerId !== id || !RIDE) return; const k = camera.fov*Math.PI/180/innerHeight*1.15; rideLook((e.clientX - x)*k, (e.clientY - y)*k); x = e.clientX; y = e.clientY; });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, e => { if (e.pointerId === id) id = null; });
+  cv.addEventListener('wheel', e => { if (!RIDE) return; e.preventDefault(); rideLook(0, 0, Math.exp(e.deltaY*.0012)); }, { passive:false }); }
 function startRide(v){
   if (!rts || !v?.on) return; if (tour) endTour(); if (TM.on) tmClose();
   if (walk?.on) walk.quit(); walkBack = null; fly = null; select(null); hideTips();
-  if (!RIDE){ RIDE = { mouse:controls.mouseButtons.LEFT, touch:controls.touches.ONE, pan:controls.enablePan, minD:controls.minDistance };
-    controls.mouseButtons.LEFT = THREE.MOUSE.ROTATE; controls.touches.ONE = THREE.TOUCH.ROTATE; controls.enablePan = false; controls.minDistance = 6; }
-  RIDE.v = v; RIDE.off = RIDE_OFF(); RIDE.k = 0; RIDE.t0 = performance.now(); RIDE.from = [controls.target.clone(), camera.position.clone()]; RIDE.last = null;
+  if (!RIDE){ RIDE = {}; camLens = [camera.near, camera.fov]; controls.enabled = false; spin = null; hidePins(true); }
+  else if (RIDE.cab) RIDE.cab.group.visible = false;
+  Object.assign(RIDE, { v, cab:cabFor(v), yaw:0, pitch:-.2, zoom:1, k:0, t0:performance.now(), lt:0, ls:v.s, lh:v.h, sp:0, from:[camera.position.clone(), camera.quaternion.clone()], last:null });
   rts.riding = v; document.body.classList.add('riding'); rideUi(true); syncHash();
 }
 /* board the timetabled vehicle nearest a point (the view's centre, by default); at night, say when the first one leaves */
@@ -2673,29 +2699,52 @@ function catchRide(x, y, kind){
   if (v) return startRide(v);
   const w = rts.wait(liveNow()); toast(esc(tr('ride.none', { m:Math.max(1, Math.round(w/60)) })), 6000);
 }
+/* the ride button opens a short list: each line, each way, with how far the nearest one is (or when the first leaves);
+   choosing one boards the nearest vehicle of that line going that way */
+function rideMenu(bt){
+  let el = $('#rideMenu'); if (el && !el.hidden){ el.hidden = true; return; }
+  if (!rts) return;
+  if (!el){ el = document.createElement('div'); el.id = 'rideMenu'; el.hidden = true; document.body.append(el);
+    addEventListener('pointerdown', e => { if (!el.hidden && !el.contains(e.target) && e.target.closest?.('#rideBtn') == null) el.hidden = true; }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape') el.hidden = true; }); }
+  const c = viewNow(), now = liveNow(), dist = d => d < 950 ? Math.round(d/10)*10 + ' ' + tr('unit.m') : (d/1000).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + ' ' + tr('unit.km');
+  const rows = rts.list.map(line => { let best = null, bd = 1e18; for (const v of line.vs) if (v.on){ const d = Math.hypot(v.x - c.x, v.y - c.y); if (d < bd){ bd = d; best = v; } }
+    return { line, v:best, d:bd }; });
+  el.innerHTML = `<h4>${esc(tr('ride.pick'))}</h4>` + rows.map((r, i) => { const R = r.line.R, col = '#' + R.color.toString(16).padStart(6, '0');
+    const sub = r.v ? tr('ride.near', { d:dist(r.d) }) : tr('ride.first', { m:Math.max(1, Math.round(rts.wait(now, r.line)/60)) });
+    return `<button type="button" data-i="${i}"${r.v ? '' : ' class="off"'}><span class="no" style="background:${col}">${esc(R.id)}</span><span class="t"><b>${esc(tr('ride.' + R.kind))} ${esc(R.id)} → ${esc(r.line.to[LANG] || r.line.to.be)}</b><small>${esc(sub)}</small></span></button>`; }).join('');
+  el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const r = rows[+b.dataset.i]; el.hidden = true;
+    if (r.v?.on) startRide(r.v); else toast(esc(tr('ride.first', { m:Math.max(1, Math.round(rts.wait(liveNow(), r.line)/60)) })), 6000); }));
+  el.hidden = false;
+  const rb = bt.getBoundingClientRect(), w = el.offsetWidth;
+  el.style.left = Math.max(12, Math.min(innerWidth - w - 12, rb.left + rb.width/2 - w/2)) + 'px'; el.style.bottom = (innerHeight - rb.top + 8) + 'px';
+}
 function endRide(fly){
-  if (!RIDE) return; const v = RIDE.v, R = RIDE; RIDE = null; rts.riding = null;
-  controls.mouseButtons.LEFT = R.mouse; controls.touches.ONE = R.touch; controls.enablePan = R.pan; controls.minDistance = R.minD;
+  if (!RIDE) return; const v = RIDE.v, R = RIDE; RIDE = null; rts.riding = rts.inside = null; R.cab.group.visible = false;
+  controls.enabled = true; setLens(...camLens); hidePins(false);
+  // step the eye back out over the roof, so that whatever the view does next it does not start inside the vehicle
+  controls.target.copy(P(v.x, v.y, 2.4)); camera.position.set(1.6, 5, -14).applyAxisAngle(rideY, v.h).add(controls.target); camera.lookAt(controls.target);
   document.body.classList.remove('riding'); $('#ride').hidden = true;
   if (fly) flyView(v.x, v.y, 150, rideBearing(v), 32, 900);
 }
-const rideQ = new THREE.Quaternion(), rideV = new THREE.Vector3(), rideY = new THREE.Vector3(0, 1, 0);
+const rideE = new THREE.Euler(), rideQ = new THREE.Quaternion(), rideV = new THREE.Vector3(), rideY = new THREE.Vector3(0, 1, 0);
 function rideBefore(t){
   const v = RIDE.v; if (!v.on){ const e = tr('ride.end'); endRide(true); toast(e, 5000); return; }
-  const tgt = P(v.x, v.y, 2.4); rideQ.setFromAxisAngle(rideY, v.h); rideV.copy(RIDE.off).applyQuaternion(rideQ).add(tgt);
-  const k = THREE.MathUtils.clamp((t - RIDE.t0)/900, 0, 1), e = k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2;      // the first second: a glide from where the view was
-  if (k < 1){ controls.target.lerpVectors(RIDE.from[0], tgt, e); camera.position.lerpVectors(RIDE.from[1], rideV, e); } else { controls.target.copy(tgt); camera.position.copy(rideV); }
-  RIDE.k = k;
+  const R = RIDE, cab = R.cab, dt = R.lt ? Math.max(.001, Math.min(.1, (t - R.lt)/1000)) : .016; R.lt = t;
+  // speed and steering, from how the vehicle has just moved
+  const ds = v.s - R.ls; let dh = v.h - R.lh; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); R.ls = v.s; R.lh = v.h; const ms = Math.abs(ds) < 5 ? Math.max(0, ds/dt) : 0; R.sp += (ms - R.sp)*Math.min(1, dt*4);
+  cab.tick(R.sp*3.6, THREE.MathUtils.clamp(-dh/dt/Math.max(2, R.sp)*60, -4, 4), dt);
+  cab.group.position.set(Math.sin(v.h), 0, Math.cos(v.h)).multiplyScalar(cab.nose).add(P(v.x, v.y, .05)); cab.group.rotation.y = v.h;
+  const sway = REDUCED ? 0 : Math.min(1, R.sp/6)*.004, eye = rideV.set(cab.eye.x, cab.eye.y + sway*Math.sin(t*.011) + sway*Math.sin(t*.0043), cab.eye.z).applyAxisAngle(rideY, v.h).add(cab.group.position);
+  // looking along the street: yaw turns left when positive
+  rideE.set(R.pitch, v.h + Math.PI + R.yaw, 0, 'YXZ'); rideQ.setFromEuler(rideE);
+  const k = REDUCED ? 1 : THREE.MathUtils.clamp((t - R.t0)/1300, 0, 1), e = k < .5 ? 4*k*k*k : 1 - (-2*k + 2)**3/2;      // a glide from where the view was, in through the roof
+  camera.position.lerpVectors(R.from[0], eye, e); camera.quaternion.slerpQuaternions(R.from[1], rideQ, Math.min(1, e*1.25));
+  const inside = k > .8; cab.group.visible = inside; rts.inside = inside ? v : null;
+  const fov = camLens[1] + (cabFov()*R.zoom - camLens[1])*e, near = inside ? CAB_NEAR : camLens[0]; if (Math.abs(fov - camera.fov) > .01 || near !== camera.near) setLens(near, fov);
+  controls.target.set(0, 0, -25).applyQuaternion(camera.quaternion).add(camera.position); R.k = k;      // the rest of the map (shadows, detail, sound) goes by this
 }
-function rideAfter(){
-  const v = RIDE?.v; if (!v || RIDE.k < 1) return;
-  // whatever the visitor did with the view this frame (turned it, zoomed), keep as the new offset in the vehicle's frame
-  rideQ.setFromAxisAngle(rideY, -v.h); rideV.copy(camera.position).sub(controls.target).applyQuaternion(rideQ);
-  const d = rideV.length(); if (d > 60) rideV.multiplyScalar(60/d); else if (d < 6) rideV.multiplyScalar(6/d);
-  if (rideV.y < 1.6) rideV.y = 1.6; RIDE.off.copy(rideV);
-  const gc = G(camera.position.x, -camera.position.z) + 1.5; if (camera.position.y < gc) camera.position.y = gc;
-  rideUi();
-}
+function rideAfter(){ if (RIDE && RIDE.k >= 1) rideUi(); }
 function rideUi(force){
   const v = RIDE?.v; if (!v) return; const el = $('#ride'), ns = rts.nextStop(v), at = rts.atStop(v);
   const key = [v.line.R.id, v.line.di, ns?.name?.be || '', !!at, LANG].join('|'); if (!force && key === RIDE.last) return; RIDE.last = key;
@@ -2703,7 +2752,7 @@ function rideUi(force){
   el.querySelector('.to').textContent = `${tr('ride.' + v.line.R.kind)} ${v.line.R.id} → ${v.line.to[LANG] || v.line.to.be}`;
   const nm = ns ? (ns.name[LANG] || ns.name.be) : '';
   el.querySelector('.nx').innerHTML = ns ? `${esc(tr(ns.here ? 'ride.stop' : 'ride.next'))}: <b>${esc(nm)}</b>` : esc(tr('ride.go'));
-  $('#rideOff').textContent = tr('ride.off'); $('#rideOff').title = tr('ride.off');
+  $('#rideOff').textContent = tr('ride.off').replace(' (Esc)', ''); $('#rideOff').title = tr('ride.off');
 }
 $('#rideOff').addEventListener('click', () => endRide(true));
 // a hint about the vehicles, once, the first time the view comes close enough to see one
@@ -2783,7 +2832,7 @@ async function shareView(){
   const i = el.querySelector('input'); i.focus(); i.select(); }
 // double-click or double-tap: fly to that spot and halve the distance
 { const cv = renderer.domElement, gp = new THREE.Plane(new THREE.Vector3(0,1,0), 0), hitP = new THREE.Vector3(); let lastTap = 0, lastXY = [0, 0];
-  const flyIn = (cx, cy) => { if (!D || walk?.on) return; ndc.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
+  const flyIn = (cx, cy) => { if (!D || walk?.on || RIDE) return; ndc.set(cx/innerWidth*2-1, -(cy/innerHeight)*2+1); ray.setFromCamera(ndc, camera);
     const objs = [bMesh]; if (lmk) objs.push(...lmk.meshes); const h = ray.intersectObjects(objs, false)[0];
     if (h) hitP.copy(h.point); else { gp.constant = -controls.target.y; if (!ray.ray.intersectPlane(gp, hitP)) return; }
     const v = viewNow(); flyView(hitP.x, -hitP.z, Math.max(controls.minDistance*4, v.d*.45), v.b, Math.max(v.e*.8, 12), 650); };
@@ -2800,6 +2849,7 @@ function glide(dt){ if (!moveDown.size) return; let mx = 0, my = 0; for (const k
 /* rotate / tilt / zoom from buttons and keys; compass shows and resets the heading */
 const sph = new THREE.Spherical(), off = new THREE.Vector3();
 function orbit(dAz=0, dPol=0, zoom=1){
+  if (RIDE) return rideLook(dAz, dPol, zoom);      // aboard: they turn the driver's head
   if (walk?.on) return walk.nudge(dAz, dPol, zoom);      // on foot the same buttons and keys turn the head and step forward or back
   off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
   sph.theta += dAz; sph.phi = THREE.MathUtils.clamp(sph.phi + dPol, .08, controls.maxPolarAngle);
@@ -2817,6 +2867,7 @@ document.querySelectorAll('#nav button[data-a]').forEach(b => {
 });
 let spin = null;
 function resetNorth(){
+  if (RIDE){ RIDE.yaw = 0; RIDE.pitch = -.2; RIDE.zoom = 1; return; }      // aboard: eyes back on the road
   if (walk?.on) return walk.north();
   off.copy(camera.position).sub(controls.target); sph.setFromVector3(off);
   let d = -sph.theta; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -2840,7 +2891,7 @@ const needle = $('#needle');
 let navT = 0;
 function navFrame(t){
   const ndt = Math.min(.1, (t - navT)/1000); navT = t;
-  if (walk?.on){ let mx = 0, my = 0; for (const k of moveDown){ mx += MOVE[k][0]; my += MOVE[k][1]; } walk.input(mx, my, moveFast); } else glide(ndt);
+  if (walk?.on){ let mx = 0, my = 0; for (const k of moveDown){ mx += MOVE[k][0]; my += MOVE[k][1]; } walk.input(mx, my, moveFast); } else if (RIDE){ for (const k of moveDown) rideLook(-MOVE[k][0]*ndt*1.4, MOVE[k][1]*ndt); } else glide(ndt);
   for (const a of keysDown) orbit(...ACT[a]);
   if (walk) walk.frame(ndt, t);
   if (spin && !walk?.on){ const k = Math.min(1,(t-spin.t0)/600), e = 1-(1-k)**3;
@@ -3166,7 +3217,7 @@ function frame(t){
   // the timetabled lines move first, so that a ride's camera follows this frame's position of its vehicle, not the last one's
   if (rts){ const vis = state.layers.traffic && camera.position.distanceTo(controls.target) < 2600; rts.group.visible = vis; if (vis || RIDE) rts.tick(liveNow(), Math.min(.1, (t - lastT)/1000)); if (trf) trf.blockers = rts.blockers(); }
   if (RIDE) rideBefore(t);
-  if (!walk?.on){ controls.update();
+  if (!walk?.on && !RIDE){ controls.update();
     if (D) clampToCorridor(controls.target);
     if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; } }   // never below the hillside
   sky.position.copy(camera.position);
@@ -3203,7 +3254,7 @@ function frame(t){
     flakes.material.uniforms.uScale.value = 260*renderer.getPixelRatio(); }
   // outline fade, and the standing glow round every nearby building that opens a card (all devices)
   HI.a += (HI.want - HI.a)*Math.min(1, dt*8);
-  if (!state.sel) ambientGlow(moving, dt);
+  if (RIDE){ if (HI.id){ maskScene.clear(); HI.id = null; HI.amb = ''; } HI.want = HI.a = 0; } else if (!state.sel) ambientGlow(moving, dt);
   const plainPost = !STYLES[state.style].paint && HI.id && HI.a > .01;     // other styles go through the post pass only while an outline shows
   postMat.uniforms.uPlain.value = plainPost ? 1 : 0;
   if (STYLES[state.style].paint || plainPost){
