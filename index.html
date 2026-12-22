@@ -1766,11 +1766,10 @@ function colourBuildings(){
   shadowDirty = true;
   U.two.value = state.mode === 'style' ? 1 : 0;
   const S = STYLES[state.style], mode = MODES[state.mode];
-  const col = bMesh.geometry.attributes.color, hl = new THREE.Color(0xc8102e);
+  const col = bMesh.geometry.attributes.color;
   const hOf = []; D.b.forEach(r => { hOf[r[3]] = Math.max(hOf[r[3]]||0, r[1]); });
   for (const info of bInfo){
     let [w, r] = buildingColours(info, S, mode, hOf[info.pi]);
-    if (state.sel?.type==='b' && state.sel.i===info.pi) { w = hl; r = hl; }
     for (const [s,n,role] of info.ranges){ const c = role ? r : w; for (let k=s;k<s+n;k++) col.setXYZ(k, c.r, c.g, c.b); }
   }
   col.needsUpdate = true;
@@ -2012,7 +2011,7 @@ function select(sel){
     const top = Math.max(...mine.map(b => { const r = D.b.find(e=>e[3]===sel.i && e[1]===b.eave); const ri = r?.[7]; let h = b.eave; if (ri>=0){ const V = D.roofs[ri][0]; for (let i=2;i<V.length;i+=3) h = Math.max(h, b.eave+V[i]); } return h; }));
     const est = D.b.some(r=>r[3]===sel.i && r[4]);
     const rows = [[tr('b.address'),p.a],[tr('b.built'),p.y],[tr('b.architect'),p.ar],[tr('b.floors'),p.l],[tr('b.height'), !isFinite(top) ? (lmk?.heights[sel.i] ? tr('b.m', { h:lmk.heights[sel.i] }) : null) : est ? tr('b.about', { h:Math.round(top) }) : tr('b.m', { h:Math.round(top) })],[tr('b.type'),p.t!=='yes' && LANG === 'en' ? p.t.replace(/_/g,' ') : null]].filter(r=>r[1]);
-    cardAgain = () => select({ ...sel, noFly:true });
+    cardAgain = () => select({ ...sel, noFly:true }); setHi(p.id);      // marked by the gold ring, in its own colours
     const id = p.id, osm = `https://www.openstreetmap.org/${id[0]==='w'?'way':'relation'}/${id.slice(1)}`;
     const nm = (LANG === 'en' && p.ne) || p.n || p.a || tr('b.building'), nm2 = LANG === 'en' && p.ne ? p.n : (LANG !== 'en' ? '' : p.ne);
     showCard(`<h2>${esc(nm)}</h2>${nm2?`<p class="sub">${esc(nm2)}</p>`:'<p class="sub"></p>'}<dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`); OPEN = 'b.' + id;
