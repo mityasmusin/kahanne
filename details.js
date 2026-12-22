@@ -481,13 +481,19 @@ export function buildDetails(ctx){
       if (balList && floors >= 3){
         // surveyed balcony stacks: listed bays of the main facade, every upper floor but the top one
         if (ed === mainEd){
-          const balFl = (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })();
+          const balFl = (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })(), solidBal = feats.has('balsolid');
           const nb = Math.max(1, Math.round(ed.L / (bayWs || 3.3))), bw2 = ed.L / nb;
           for (const k of balList){ if (k >= nb) continue;
             const c2 = at((k+.5)*bw2);
             for (let f=1; f<(balFl ? floors : floors-1); f++){ const y = flY(f); if (y > eave - 2) continue;
               if (balFl && !balFl.includes(f + 1)) continue;   // 'balfloors:3+5' = the stacks have balconies on floors 3 and 5 only
-              inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, Math.min(bw2*.9, 2.8), bi]); } }
+              const bw3 = Math.min(bw2*.9, 2.8);
+              inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, bw3, bi]);
+              // 'balsolid' = post-war balconies with solid pale fronts (concrete or sheet panels) instead of open balusters, so the stacks
+              // read as light boxes on the wall from across the street (Haradski Val 9, review of 23 December 2026)
+              if (solidBal){ const Q = (sx, d) => P(c2.x, c2.y, y + .12).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+                B.begin(1, bi, id); B.box(Q(0, .9), ed.u, ed.n, bw3, 1.0, .1); for (const sx of [-1, 1]) B.box(Q(sx*(bw3/2 - .05), .47), ed.u, ed.n, .1, 1.0, .86); B.end(); }
+              else inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, bw3, bi]); } }
           // 'widewin:k+k:F' = a wide three-light window with an arched hood on floor F in the listed bays of the main front (Valadarskaha 7, review of 17 December 2026)
           const wwF = [...feats].find(f => f.startsWith('widewin:'));
           if (wwF){ const [lst, f0] = wwF.slice(8).split(':'), F = Math.max(1, +f0 || 2) - 1, y0 = flY(F), fh = (F < floors - 1 ? flY(F+1) : eave - .75) - y0, w = bw2*.82, hh = fh*.56, yb = y0 + fh*.2;
