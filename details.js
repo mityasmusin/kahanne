@@ -545,7 +545,10 @@ export function buildDetails(ctx){
             }
           }
           const pbF = tok('projbays');
-          if (pbF){ const [lst, d0] = pbF.split(':'), D2 = +d0 || .6, yA = flY(1), yB = eave - .75;
+          // a third field 'k+k' = these bays carry a balcony stack on the front of the projection, on every upper floor (or the floors
+          // of 'balfloors'), instead of the single top-floor balcony on each (Kamsamolskaya 26, review of 23 December 2026)
+          if (pbF){ const [lst, d0, st0] = pbF.split(':'), D2 = +d0 || .6, yA = flY(1), yB = eave - .75, stk = st0 ? st0.split('+').map(Number) : null,
+              pbFl = (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })();
             for (const k of lst.split('+').map(Number).filter(k => k >= 0 && k < nb)){ const cM = at((k+.5)*bw2), w = bw2 + .5;
               B.begin(0, bi, id); B.box(P(cM.x, cM.y, yA).addScaledVector(nOut, D2/2), ed.u, nOut, w, yB - yA, D2); B.end();
               B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(P(cM.x, cM.y, yA).addScaledVector(ed.u, sx*(w/2 + .1)).addScaledVector(nOut, (D2 + .15)/2), ed.u, nOut, .5, yB - yA, D2 + .15); B.end();
@@ -559,7 +562,10 @@ export function buildDetails(ctx){
                 B.box(P(cM.x, cM.y, y0).addScaledVector(nOut, D2 + .05), ed.u, nOut, .12, hh, .03); B.box(P(cM.x, cM.y, y0 + hh*.62).addScaledVector(nOut, D2 + .05), ed.u, nOut, Math.min(1.45, bw2*.42), .12, .03); }
               B.end();
               const bc = cM.clone().addScaledVector(nd2, D2);
-              inst.balcony.push([bc.x, bc.y, yTop, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); inst.rail.push([bc.x, bc.y, yTop + .12, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]);
+              if (stk){ if (!stk.includes(k)) continue;
+                for (let f=1; f<floors; f++){ if (pbFl ? !pbFl.includes(f + 1) : false) continue; const y = flY(f); if (y > eave - 2) continue;
+                  inst.balcony.push([bc.x, bc.y, y, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); inst.rail.push([bc.x, bc.y, y + .12, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); } }
+              else { inst.balcony.push([bc.x, bc.y, yTop, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); inst.rail.push([bc.x, bc.y, yTop + .12, ed.u, nOut, Math.min(bw2*.9, 2.6), bi]); }
             }
           }
         }
