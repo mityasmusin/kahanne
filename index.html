@@ -1905,7 +1905,7 @@ function buildStoryPins(){
       top = Math.max(top, r[1]); pi = r[3]; base = Math.max(base, BASE[bi] || 0); }
     if (!n){ const lpi = D.landmarkPi?.[id]; const m = lmk?.meshes.find(m => m.userData.pi === lpi); if (!m) continue; const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
       x = c.x; y = -c.z; n = 1; top = b.max.y - P(c.x, -c.z, 0).y; pi = lpi; minx = b.min.x; maxx = b.max.x; miny = -b.max.z; maxy = -b.min.z; }
-    x /= n; y /= n; storyAt[id] = { x, y, r: Math.max(maxx - minx, maxy - miny)/2 };
+    x /= n; y /= n; storyAt[id] = { x, y, r: Math.max(maxx - minx, maxy - miny)/2, top };
     storyAt[id].pi = pi; }
 }
 function setupMarkers(){
@@ -2002,7 +2002,8 @@ function select(sel){
     showCard(`<h2>${esc(S.n)}</h2><p class="sub">${LANG === 'be' ? '' : esc(S0.be) + ' · '}${esc(S.y)}${S.ar ? ' · ' + esc(S.ar) : ''}</p>${S.p.map(t => `<p>${esc(t)}</p>`).join('')}
       <ol class="tl">${S.t.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
 `); OPEN = 'b.' + D.bp[sel.i].id;
-    if (!sel.noFly){ const c = storyAt[D.bp[sel.i].id]; if (c) flyView(c.x, c.y, Math.max(70, c.r*2.4), viewNow().b, 16, 1100); }
+    if (!sel.noFly){ const id = D.bp[sel.i].id, c = storyAt[id]; if (c){ const d = Math.max(70, c.r*2.4), h = Math.min((c.top || 0)*.4, 15);
+      const [b, e] = clearView(P(c.x, c.y, h), d, viewNow().b, 16, pi => D.bp[pi]?.id === id, P(c.x, c.y, Math.min(4, h)).y, c.r*.5); flyView(c.x, c.y, d, b, e, 1100, h); } }      // aimed a little up the walls, from a side where no other house hides it, down to the doors
     return;
   }
   if (sel.type==='b' && !sel.search){ state.sel = null; colourBuildings(); $('#card').classList.remove('on'); backToWalk(); return; }
@@ -2248,9 +2249,45 @@ function flyView(x, y, dist, bearing, elev, ms=900, h=0){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) fly.t0 -= 1e4;
 }
 // fly so that a point is seen from the given bearing (direction looked along, degrees) at a distance and tilt
+/* ---------- a clear look at something ----------
+   A flight to a card keeps the bearing the visitor had, or the one the card asks for. A tall house between the camera and
+   the thing, or a camera that ends up inside a house, hides it. So turn a little either way first, then look down more
+   steeply, until the line from the camera to the thing passes over or beside every other house. Footprints and heights
+   only: a quick test on the map's own data, run once per flight. */
+let bTops = null;
+function houseTops(){
+  if (bTops) return bTops;
+  return bTops = D.b.map((r, bi) => { const v = r[0][0]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < v.length; i += 2){ x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); y0 = Math.min(y0, v[i+1]); y1 = Math.max(y1, v[i+1]); }
+    let roof = 0; const ri = r[7]; if (ri >= 0 && D.roofs[ri]){ const V = D.roofs[ri][0]; for (let i = 2; i < V.length; i += 3) roof = Math.max(roof, V[i]); }
+    return [x0, x1, y0, y1, (BASE[bi] ?? G((x0 + x1)/2, (y0 + y1)/2)) + Math.max(r[1] + roof, lmk?.heights?.[r[3]] || 0)]; });      // the top, above sea level
+}
+function inRing(x, y, v){ let c = false; for (let i = 0, j = v.length - 2; i < v.length; j = i, i += 2){ const yi = v[i+1], yj = v[j+1]; if ((yi > y) !== (yj > y) && x < v[i] + (y - yi)*(v[j] - v[i])/(yj - yi)) c = !c; } return c; }
+function sightBlocked(cx, cy, ch, tx, ty, th, skip){
+  const T = houseTops(), L = Math.hypot(tx - cx, ty - cy), n = Math.max(2, Math.ceil(L/2.5));
+  const x0 = Math.min(cx, tx), x1 = Math.max(cx, tx), y0 = Math.min(cy, ty), y1 = Math.max(cy, ty);
+  for (let bi = 0; bi < T.length; bi++){ const q = T[bi]; if (q[1] < x0 || q[0] > x1 || q[3] < y0 || q[2] > y1) continue;
+    const r = D.b[bi]; if (skip(r[3]) || !built(r[3])) continue;
+    for (let s = 0; s <= n; s++){ const k = s/n; if (L*(1 - k) < 4) break;      // the last few metres belong to the thing itself
+      const x = cx + (tx - cx)*k, y = cy + (ty - cy)*k; if (x < q[0] || x > q[1] || y < q[2] || y > q[3] || ch + (th - ch)*k > q[4]) continue;
+      if (inRing(x, y, r[0][0])) return true; } }
+  return false;
+}
+function clearView(t, dist, b0, e0, skip = () => false, low = null, wide = 0){      // t: the point to look at; `low`: the height of a row of points under it (`wide` metres either side) that must show too; returns [bearing, tilt] in degrees
+  if (!D) return [b0, e0];
+  const tries = [];
+  for (const de of [0, 8, 16, 26]) for (const db of [0, 20, -20, 40, -40, 60, -60, 90, -90, 120, -120, 150, -150, 180]) tries.push([Math.abs(db)/20 + de/8, db, de]);
+  tries.sort((a, b) => a[0] - b[0]);
+  for (const [, db, de] of tries){ const e1 = Math.min(e0 + de, 80), b = (b0 + db)*Math.PI/180, e = e1*Math.PI/180;
+    const cx = t.x - Math.sin(b)*Math.cos(e)*dist, cy = -t.z - Math.cos(b)*Math.cos(e)*dist, ch = t.y + Math.sin(e)*dist;
+    const sx = Math.cos(b)*wide, sy = -Math.sin(b)*wide;
+    if (!sightBlocked(cx, cy, ch, t.x, -t.z, t.y, skip) && (low == null || [0, 1, -1].every(k => !sightBlocked(cx, cy, ch, t.x + sx*k, -t.z + sy*k, low, skip)))) return [(b0 + db + 360) % 360, e1]; }
+  return [b0, Math.min(e0 + 26, 80)];
+}
 function flyAt(t, dist, bearing, elev, ms=1100){
   if (RIDE) endRide(false);
   if (walk?.on){ if (walk.hush) return; walk.quit(); }
+  [bearing, elev] = clearView(t, dist, bearing, elev);
   const b = bearing*Math.PI/180; let e = elev*Math.PI/180;
   const at = () => t.clone().add(new THREE.Vector3(-Math.sin(b)*Math.cos(e)*dist, Math.sin(e)*dist, Math.cos(b)*Math.cos(e)*dist));
   let c = at();

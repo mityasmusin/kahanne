@@ -52,7 +52,7 @@ export const SPOTS = {
     ru:{ h:'Городские весы', sub:'Улица Кирилла и Мефодия', p:[
       'Бронзовые весы в Верхнем городе. Они напоминают, что в Ратуше в нескольких шагах отсюда хранились городские эталоны веса и объёма, с которыми должны были сверяться торговцы Высокого рынка.'] } },
 
-  river: { at:[-1235, -272], pin:['#2f7fb0', '\u2248', 70], dist:120, dir:135, elev:38,
+  river: { at:[-1235, -272], pin:['#2f7fb0', '\u2248', 70], dist:130, dir:40, elev:34,      // looking down the street towards the Svislach, where the river ran out
     path:[[-1072, -80], [-1085, -103], [-1235, -272], [-1388, -463], [-1478, -578], [-1536, -644], [-1612, -707]],
     en:{ h:'The Nemiga, under the street', sub:'A river in a pipe', p:[
       'Nemiga Street follows a small river that now runs underground beneath it, and it joined the Svislach by Castle Hill. In 1067 the chronicle tells of a bloody battle on the Nemiga between Prince Usiaslau of Polatsk and the sons of Yaroslav of Kyiv: the first time Minsk is mentioned.',
