@@ -408,14 +408,19 @@ function cir2(){
    granite cheek walls along the stairs. */
 const OPERA2 = { id:'w25327478', o:[-530, 485], f:[-.5299, -.848] };
 function operaPrep(D, idOf){ for (const r of D.b) if (idOf(r) === OPERA2.id) r[11] = (r[11] || '').replace(':gfs', ':s'); }
-function opera2(){
+function opera2({ lift = () => 0 } = {}){
   const B = new Builder(), LT = 0xf3f1ea, ST = 0xe2dfd6, planes = [], cx = .35, cz = -1.0;
   planes.push(lettering('НАЦЫЯНАЛЬНЫ АКАДЭМІЧНЫ', 9.4, .55, -.36, 10.05, 67.32, { ink:'#4b3d26', track:8, cw:1280, ch:80, bg:'#ecebe4' }));
   planes.push(lettering('ВЯЛІКІ ТЭАТР ОПЕРЫ І БАЛЕТА', 12.2, .62, -.36, 9.45, 67.32, { ink:'#4b3d26', track:8, cw:1536, ch:80, bg:'#ecebe4' }));
-  const BZ = 0x3f4238, zg = 63.9;
-  B.box(6.8, .9, 2.6, -.36, 11.5, zg, 0x9a958a);
-  statue(B, -.36, 12.4, zg, 4.6, BZ, { arms:[2.5, 2.5] }); statue(B, -2.7, 12.4, zg + .2, 3.4, BZ, { lean:.32, arms:[1.6, .5] }); statue(B, 2.0, 12.4, zg + .2, 3.4, BZ, { lean:-.32, arms:[.5, 1.6] });
-  for (const sx of [-16.5, -11, 11, 16.5]){ B.box(1.9, 1.4, 1.7, sx - .36, 8.8, 63.0, 0xd9d5cb); const pose = { '-16.5':[.15, .6], '-11':[.9, .2], '11':[.2, .9], '16.5':[.6, .15] }[sx]; statue(B, sx - .36, 10.2, 63.0, 3.3, BZ, { arms:pose, lean:sx < 0 ? -.05 : .05 }); }
+  const BZ = 0x3f4238, zg = 63.9, yg = 11.5 + lift(-.36, 60);      // Apollo with two muses on the porch parapet, which tops out 11.5 m over the front block's own ground floor
+  B.box(6.8, .9, 2.6, -.36, yg, zg, 0x9a958a);
+  statue(B, -.36, yg + .9, zg, 4.6, BZ, { arms:[2.5, 2.5] }); statue(B, -2.7, yg + .9, zg + .2, 3.4, BZ, { lean:.32, arms:[1.6, .5] }); statue(B, 2.0, yg + .9, zg + .2, 3.4, BZ, { lean:-.32, arms:[.5, 1.6] });
+  // the four single figures stand in pairs on the two low pylons that step out of the curved front either side of the porch
+  // (the front block's roof, 9 m over its own ground floor), facing out over the square
+  for (const [ax, az, bx, bz, poses] of [[-18.6, 48.7, -14.2, 50.3, [[.15, .6], [.9, .2]]], [13.1, 50.0, 17.1, 48.4, [[.2, .9], [.6, .15]]]]){
+    const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax)/L, uz = (bz - az)/L, nx = -uz, nz = ux, ry = Math.atan2(nx, nz), y = 9 + lift((ax + bx)/2, (az + bz)/2 - 2);
+    [-1.15, 1.15].forEach((t, k) => { const x = (ax + bx)/2 + ux*t - nx*1.25, z = (az + bz)/2 + uz*t - nz*1.25;
+      B.box(1.5, .55, 1.4, x, y, z, 0xd9d5cb, ry); statue(B, x, y + .55, z, 3.3, BZ, { arms:poses[k], lean:k ? .05 : -.05, ry }); }); }
   for (const s of [-1, 1]) for (const z of [71, 78]){ B.box(1.6, 2.2, 1.6, s*11.5 - .36, 0, z, ST); lamp(B, s*11.5 - .36, z, 4.4, { y:2.2, n:5, c:0x3a3632 }); }
   for (const s of [-1, 1]){ B.blk(s*10.6 - .36 - .5, s*10.6 - .36 + .5, 69, 79, 0, 1.5, ST); B.blk(s*10.6 - .36 - .65, s*10.6 - .36 + .65, 68.9, 79.1, 1.5, 1.75, LT); }
   return { g:B.geometry(), extra:planes };

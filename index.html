@@ -2157,13 +2157,16 @@ async function load(){
   mark('trees'); loadP(.84); await breathe();
   buildSnowfall();
   mon = buildMonuments({ D, P, snowy, U }); scene.add(mon.group);
-  lmk = buildLandmarks({ D, P, snowy }); scene.add(lmk.group);
+  const baseAt = (x, y) => { let best = null, area = 1e18; D.b.forEach((r, bi) => { const v = r[0][0]; if (!inRing(x, y, v)) return;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < v.length; i += 2){ x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); y0 = Math.min(y0, v[i+1]); y1 = Math.max(y1, v[i+1]); }
+    if ((x1 - x0)*(y1 - y0) < area){ area = (x1 - x0)*(y1 - y0); best = bi; } }); return best == null ? G(x, y) : (BASE[best] ?? G(x, y)); };      // the ground floor of the house standing at a point
+  lmk = buildLandmarks({ D, P, snowy, baseAt }); scene.add(lmk.group);
   prk = buildParks({ D, P, snowy, inFocus }); scene.add(prk.group);
   wnt = buildWinter({ P, personGeometry, camera, tint:tintWhiteOnly }); scene.add(wnt.group); window.__wnt = wnt;
   fam = buildResidents(); scene.add(fam.group); window.__res = fam; window.__prk = prk;
   figs = buildFigures({ D, P, camera }); scene.add(figs.group); window.__figs = figs;
   att = buildAttendant({ P, camera }); scene.add(att.group); window.__att = att;
-  try { spt = buildSpots({ P, camera }); scene.add(spt.group); window.__spt = spt; } catch (e){ console.error('spots', e); spt = null; }      // history pins, the Nemiga river, four characters
+  try { spt = buildSpots({ P, camera }); scene.add(spt.group); liftPeople(spt.group); window.__spt = spt; } catch (e){ console.error('spots', e); spt = null; }      // history pins, the Nemiga river, four characters
   for (const g of [fam.group, figs.group, att.group]) liftPeople(g);
   cafs = buildCafes({ D, P, camera }); scene.add(cafs.group); window.__cafs = cafs; cafs.setSeason(state.season);
   plc = buildPlaces({ P, camera }); scene.add(plc.group); window.__plc = plc; plc.setSeason(state.season);

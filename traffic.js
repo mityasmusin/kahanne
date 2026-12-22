@@ -159,7 +159,7 @@ export function personGeometry(){
   return paint(parts);
 }
 
-function ladyGeometry(){
+export function ladyGeometry(){
   const SKIN = [.96,.8,.68], STOCK = [.82,.72,.62], SHOE = [.35,.1,.1], BERET = [.7,.16,.2], HAIR = [.36,.22,.14], BAG = [.3,.2,.14];
   const cap = (r, len, x, y, z, rz=0) => { const g = new THREE.CapsuleGeometry(r, len, 3, 8); if (rz) g.rotateZ(rz); g.translate(x, y, z); return g.toNonIndexed(); };
   const parts = [

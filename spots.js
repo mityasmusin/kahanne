@@ -1,10 +1,13 @@
 /* Spots in the new districts that are not buildings: history pins (Castle Hill, Niamiha station, the Nemiga memorial,
    the Town Scales), the Nemiga river drawn as a faint glowing stream under its street, and four original characters
-   (a lamplighter, newlyweds at the Town Hall, a ballet dancer at the opera, an accordion player). Every one opens a card.
+   (a lamplighter, newlyweds at the Town Hall, a ballet dancer at the opera, an accordion player), and the jazz evening on
+   Freedom Square (jazz.js). Every one opens a card.
    Facts were checked against encyclopedia articles in December 2026; nothing here is a copy of a real artwork or mascot.
    Positions are map metres (x east, y north). `dir` is the way a character faces, as a compass bearing, and the bearing
    the camera takes when it flies in. */
 import * as THREE from 'three';
+import { person, mesh, ball } from './people.js';
+import { buildJazz, JAZZ } from './jazz.js';
 
 const HIST = ['#4a5d73', 'i', 64], CHAR = ['#b5642a'];
 export const SPOTS = {
@@ -101,6 +104,17 @@ export const SPOTS = {
       'Цёплымі вечарамі завулкі Верхняга горада напаўняюцца вулічнай музыкай. Гэты музыка ведае старыя вальсы і народныя мелодыі, а яго адкрыты футарал заўсёды чакае манетку.'] },
     ru:{ h:'Аккордеонист', sub:'Верхний город', p:[
       'Тёплыми вечерами переулки Верхнего города наполняются уличной музыкой. Этот музыкант знает старые вальсы и народные мелодии, а его открытый футляр всегда ждёт монетку.'] } },
+
+  jazz: { at:JAZZ.at, stage:'jazz', pin:['#5b3c8f', '\u266B', 70], dist:44, dir:56, elev:19,
+    en:{ h:'Jazz evenings in the Upper Town', sub:'Freedom Square \u00b7 summer Saturdays', p:[
+      'On summer Saturday evenings a stage goes up on Freedom Square, a few steps from the Town Hall, and the Upper Town fills with jazz. Entry is free, and the crowd spreads right across the square.',
+      'The band on the map is invented: a singer, saxophone, trumpet, double bass, piano and drums.'] },
+    be:{ h:'Джазавыя вечары ў Верхнім горадзе', sub:'Плошча Свабоды \u00b7 летнія суботы', p:[
+      'Летнімі суботнімі вечарамі на плошчы Свабоды, за некалькі крокаў ад Ратушы, ставяць сцэну, і Верхні горад напаўняецца джазам. Уваход вольны, і натоўп займае ўсю плошчу.',
+      'Гурт на карце выдуманы: спявачка, саксафон, труба, кантрабас, фартэпіяна і ўдарныя.'] },
+    ru:{ h:'Джазовые вечера в Верхнем городе', sub:'Площадь Свободы \u00b7 летние субботы', p:[
+      'Летними субботними вечерами на площади Свободы, в нескольких шагах от Ратуши, ставят сцену, и Верхний город наполняется джазом. Вход свободный, и толпа занимает всю площадь.',
+      'Группа на карте выдуманная: певица, саксофон, труба, контрабас, фортепиано и ударные.'] } }
 };
 
 export function buildSpots({ P, camera }){
@@ -115,72 +129,55 @@ export function buildSpots({ P, camera }){
       cap:(r, len, c, x, y, z, rx = 0, rz = 0) => add(new THREE.CapsuleGeometry(r, len, 4, 10), c, x, y, z, rx, rz),
       sph:(r, c, x, y, z, glow) => add(new THREE.SphereGeometry(r, 12, 9), c, x, y, z, 0, 0, glow),
       cyl:(r0, r1, h, c, x, y, z, rx = 0, rz = 0) => add(new THREE.CylinderGeometry(r0, r1, h, 14), c, x, y, z, rx, rz),
-      box:(w, h, d, c, x, y, z, rx = 0, rz = 0) => add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, rz),
-      face:(y, hair, hairUp) => {      // a round friendly face at height y
-        add(new THREE.SphereGeometry(.2, 14, 10), SKIN, 0, y, 0);
-        for (const s of [-1, 1]){ add(new THREE.SphereGeometry(.026, 8, 6), 0x23180f, s*.07, y + .03, .18, 0, 0, true); const ch = add(new THREE.SphereGeometry(.045, 8, 6), 0xf0a59a, s*.11, y - .04, .15); ch.scale.set(1, .8, .5); }
-        const sm = add(new THREE.TorusGeometry(.055, .012, 5, 12, Math.PI), 0x8a2f2f, 0, y - .07, .17, 0, 0, true); sm.rotation.z = Math.PI; sm.rotation.x = -.25;
-        add(new THREE.SphereGeometry(.035, 8, 6), 0xeeb49c, 0, y - .01, .2);
-        if (hair != null){ add(new THREE.SphereGeometry(.21, 12, 8, 0, Math.PI*2, 0, Math.PI*.3), hair, 0, y + .01, -.015);      // the crown, above the eyes
-          add(new THREE.SphereGeometry(.205, 12, 8, Math.PI*.15, Math.PI*.7, 0, Math.PI*(hairUp ? .55 : .5)), hair, 0, y, -.02).rotation.y = Math.PI; }      // and down the back of the head
-      } };
+      box:(w, h, d, c, x, y, z, rx = 0, rz = 0) => add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, rz) };
   }
 
   const BUILD = {
+    // the characters are built on the shared rig (people.js): every arm and leg runs joint to joint, so nothing floats
     lamplighter(g){ const k = kit(g), COAT = 0x2e3a33, CAPC = 0x1f2622;
-      for (const s of [-.11, .11]){ k.cap(.085, .42, 0x23221f, s, .36, 0); k.cap(.08, .13, 0x15110e, s, .07, .06, Math.PI/2); }
-      k.cyl(.26, .36, .9, COAT, 0, .95, 0); k.cap(.26, .3, COAT, 0, 1.35, 0);
-      for (const y of [1.1, 1.25, 1.4]) k.sph(.025, 0xc9a227, 0, y, .26);
-      k.cyl(.27, .27, .05, 0x15110e, 0, 1.05, 0);
-      k.cap(.07, .32, COAT, -.33, 1.28, .05, 0, .35); k.sph(.07, SKIN, -.42, 1.08, .08);      // left arm down
-      k.cap(.07, .28, COAT, .3, 1.42, .12, -.9, -.2); k.sph(.07, SKIN, .36, 1.52, .36);       // right hand holds the pole
-      k.cyl(.02, .02, 2.6, 0x4a3a2a, .37, 2.05, .4, -.12, 0);                                 // the long pole
-      k.cyl(.055, .04, .12, 0x2b2b2b, .37, 3.32, .56);                                        // the wick holder at its top
-      const lamp = k.sph(.05, 0xffd27a, .37, 3.4, .57, true); lamps.push(lamp);
-      k.face(1.7, 0x5a4632);
-      k.cyl(.2, .2, .1, CAPC, 0, 1.87, 0); const peak = k.add(new THREE.CylinderGeometry(.2, .2, .02, 16, 1, false, -Math.PI/2.6, Math.PI/1.3), CAPC, 0, 1.83, .08); peak.rotation.x = .15;
-      // his own small lantern at the belt
-      k.box(.1, .14, .1, 0x2b2b2b, -.22, .98, .22); const belt = k.sph(.04, 0xffd27a, -.22, .98, .28, true); lamps.push(belt);
+      const p = person({ top:COAT, legs:0x23221f, hair:0x5a4632, hat:'peaked', hatColor:CAPC, moustache:0x6a5440,
+        skirt:{ c:COAT, r0:.2, r1:.29, y0:.34, y1:.8 },
+        pose:{ rE:[.37, .24, .1], rH:[.42, .47, .25], lE:[-.27, .24, .06], lH:[-.25, .02, .16] } });
+      g.add(p.g);
+      for (const y of [.42, .55, .68]) k.sph(.022, 0xc9a227, 0, .78 + y, .17);
+      k.cyl(.2, .2, .04, 0x15110e, 0, .86, 0);                                                // the belt
+      k.cyl(.02, .02, 3.3, 0x4a3a2a, .42, 1.65, .25);                                         // the long pole, in his right hand
+      k.cyl(.05, .035, .12, 0x2b2b2b, .42, 3.32, .25); lamps.push(k.sph(.05, 0xffd27a, .42, 3.41, .25, true));   // the wick at its top
+      k.box(.11, .15, .11, 0x2b2b2b, -.25, .62, .16); lamps.push(k.sph(.042, 0xffd27a, -.25, .62, .22, true));   // his own small lantern, in his left hand
+      k.cyl(.012, .012, .1, 0x2b2b2b, -.25, .74, .16);
     },
-    newlyweds(g){ const k = kit(g), bride = new THREE.Group(), groom = new THREE.Group(); g.add(bride, groom);
-      bride.position.x = -.42; groom.position.x = .42; bride.rotation.y = .35; groom.rotation.y = -.35;
-      const b = kit(bride), m = kit(groom), WHITE = 0xfbf8f2, SUIT = 0x1e2430;
-      // bride: a full white gown, a veil, a bouquet held in front
-      b.cyl(.14, .55, 1.05, WHITE, 0, .52, 0); b.cap(.17, .32, WHITE, 0, 1.25, 0);
-      b.cap(.055, .3, SKIN, -.2, 1.15, .12, -.9, .1); b.cap(.055, .3, SKIN, .2, 1.15, .12, -.9, -.1);
-      b.sph(.11, 0xe85d7a, 0, 1.05, .34); for (const [x, y] of [[-.06, 1.1], [.07, 1.09], [0, 1.0]]) b.sph(.05, 0xffffff, x, y, .38);
-      b.face(1.62, 0x7a4a26, true); b.sph(.1, 0x7a4a26, 0, 1.78, -.12);
-      const veil = b.add(new THREE.ConeGeometry(.3, 1.0, 14, 1, true), WHITE, 0, 1.3, -.12); veil.material = new THREE.MeshLambertMaterial({ color:WHITE, transparent:true, opacity:.55, side:THREE.DoubleSide }); veil.castShadow = false;
-      // groom: dark suit, white shirt, a bow tie, a buttonhole flower
-      for (const s of [-.1, .1]){ m.cap(.085, .45, SUIT, s, .4, 0); m.cap(.08, .13, 0x0d0b09, s, .07, .06, Math.PI/2); }
-      m.cap(.25, .45, SUIT, 0, 1.15, 0); m.box(.12, .3, .05, 0xffffff, 0, 1.3, .22); m.box(.1, .04, .04, 0x101010, 0, 1.43, .25);
-      m.sph(.035, 0xe85d7a, -.14, 1.38, .22);
-      m.cap(.07, .34, SUIT, -.3, 1.13, 0, 0, .25); m.cap(.07, .3, SUIT, .27, 1.13, .1, -.6, -.5); m.sph(.07, SKIN, .14, 1.0, .3);
-      m.face(1.68, 0x2a2018);
+    newlyweds(g){ const k = kit(g), WHITE = 0xfbf8f2, SUIT = 0x1e2430;
+      const bride = person({ top:WHITE, slim:true, legs:WHITE, shoes:WHITE, hair:0x7a4a26, hairStyle:'bun',
+        skirt:{ c:WHITE, r0:.16, r1:.5, y0:0, y1:.9 },
+        pose:{ lE:[-.21, .26, .12], lH:[-.05, .24, .3], rE:[.21, .26, .12], rH:[.05, .24, .3] } });
+      const groom = person({ top:SUIT, legs:SUIT, shoes:0x0d0b09, hair:0x2a2018, shirt:0xffffff, tie:0x101010,
+        pose:{ lE:[-.3, .26, .05], lH:[-.27, .03, .12], rE:[.28, .25, .05], rH:[.25, .02, .12] } });
+      bride.g.position.x = -.4; groom.g.position.x = .4; bride.g.rotation.y = .3; groom.g.rotation.y = -.3; g.add(bride.g, groom.g);
+      const bq = new THREE.Group(); bride.upper.add(bq); bq.position.set(0, .26, .34);      // the bouquet, held in both hands
+      ball(.1, 0xe85d7a, bq); for (const [x, y] of [[-.06, .05], [.07, .04], [0, -.04], [-.03, -.06]]) ball(.05, 0xffffff, bq, x, y, .05);
+      const veil = new THREE.Mesh(new THREE.ConeGeometry(.28, .95, 16, 1, true), new THREE.MeshLambertMaterial({ color:WHITE, transparent:true, opacity:.5, side:THREE.DoubleSide }));
+      veil.position.set(0, -.36, -.1); bride.head.add(veil);
+      ball(.035, 0xe85d7a, groom.upper, -.12, .42, .16);                                     // a flower in his buttonhole
     },
-    ballerina(g){ const k = kit(g), PINK = 0xf2b8c6, TUTU = 0xf7d6df;
-      // on pointe: thin legs in pale tights, satin shoes
-      k.cap(.055, .6, 0xf3dcd0, -.06, .42, 0, 0, .05); k.cap(.055, .6, 0xf3dcd0, .06, .42, 0, 0, -.05);
-      k.cap(.045, .08, PINK, -.08, .06, .02); k.cap(.045, .08, PINK, .08, .06, .02);
-      const tutu = k.cyl(.48, .48, .05, TUTU, 0, .86, 0); tutu.scale.set(1, 1, .95); k.cyl(.36, .36, .07, 0xffffff, 0, .9, 0);
-      k.cap(.15, .32, PINK, 0, 1.12, 0); k.cyl(.05, .05, .12, SKIN, 0, 1.36, 0);
-      // arms raised in a soft arch over the head
-      for (const sd of [-1, 1]){      // fifth position: upper arms out and up, forearms curving in so the hands almost meet above the bun
-        k.cap(.04, .26, SKIN, sd*.27, 1.56, 0, 0, sd*.28); k.cap(.038, .22, SKIN, sd*.22, 1.84, 0, 0, -sd*.55); k.cap(.036, .14, SKIN, sd*.09, 1.98, 0, 0, -sd*1.25); }
-      k.face(1.52, 0x3a2416, true); k.sph(.08, 0x3a2416, 0, 1.6, -.17);       // the bun
-      // a warm wrap thrown over her shoulders: it is cold outside
-      const wrap = k.add(new THREE.TorusGeometry(.16, .05, 6, 16), 0xb7c4d6, 0, 1.3, 0, Math.PI/2); wrap.scale.set(1, 1.1, 1);
+    ballerina(g){ const PINK = 0xf2b8c6, TIGHTS = 0xf3dcd0, TUTU = 0xf7d6df;
+      const p = person({ top:PINK, slim:true, sleeve:0xb7c4d6, forearm:SKIN, legs:TIGHTS, shoes:PINK, hair:0x3a2416, hairStyle:'bun',
+        skirt:{ c:TUTU, r0:.42, r1:.47, y0:.84, y1:.89 },
+        pose:{ pointe:true, lE:[-.31, .77, .05], lH:[-.08, 1.05, .08], rE:[.31, .77, .05], rH:[.08, 1.05, .08],      // arms raised in a soft oval over the head: fifth position
+          lK:[-.065, .42, .01], lF:[-.05, .08, 0], rK:[.065, .42, .01], rF:[.05, .08, 0] } });
+      g.add(p.g);
+      const t2 = mesh(new THREE.CylinderGeometry(.38, .42, .04, 20), 0xffffff, p.g); t2.position.y = .83;      // the tutu's second layer
+      const rim = mesh(new THREE.TorusGeometry(.465, .018, 5, 28), TUTU, p.g); rim.rotation.x = Math.PI/2; rim.position.y = .865;
     },
-    busker(g){ const k = kit(g), COAT = 0x5a3f2e, HAT = 0x2b2522;
-      for (const s of [-.11, .11]){ k.cap(.085, .42, 0x2a2826, s, .36, 0); k.cap(.08, .13, 0x15110e, s, .07, .06, Math.PI/2); }
-      k.cap(.26, .5, COAT, 0, 1.1, 0); k.cyl(.12, .14, .1, 0xd9d2c4, 0, 1.43, .02);
-      // the accordion across his chest: red body, pleated bellows, keys
-      k.box(.16, .42, .3, 0xa8222c, -.3, 1.05, .32); k.box(.16, .42, .3, 0xa8222c, .3, 1.05, .32);
-      for (let i = -2; i <= 2; i++) k.box(.08, .4, .28, i % 2 ? 0x2b2b2b : 0xe8e2d0, i*.09, 1.05, .32);
-      for (let i = 0; i < 6; i++) k.box(.03, .03, .1, 0xffffff, -.39, .9 + i*.06, .32);
-      k.cap(.07, .26, COAT, -.36, 1.2, .2, -.6, .3); k.cap(.07, .26, COAT, .36, 1.2, .2, -.6, -.3);
-      k.face(1.65, 0x8a8a86); k.cap(.03, .1, 0x8a8a86, -.05, 1.58, .2, 0, 1.3); k.cap(.03, .1, 0x8a8a86, .05, 1.58, .2, 0, -1.3);
-      k.cyl(.24, .24, .03, HAT, 0, 1.8, 0); k.cyl(.15, .16, .14, HAT, 0, 1.88, 0);
+    busker(g){ const k = kit(g), COAT = 0x5a3f2e;
+      const p = person({ top:COAT, legs:0x2a2826, hair:0x8a8a86, hat:'bowler', moustache:0x8a8a86,
+        pose:{ lE:[-.33, .19, .08], lH:[-.35, .27, .3], rE:[.33, .19, .08], rH:[.35, .27, .3] } });
+      g.add(p.g);
+      // the accordion across his chest, between his hands: red ends, pleated bellows, keys
+      const acc = new THREE.Group(); p.upper.add(acc); acc.position.set(0, .27, .3); const a = kit(acc);
+      a.box(.13, .4, .28, 0xa8222c, -.25, -.2, 0); a.box(.13, .4, .28, 0xa8222c, .25, -.2, 0);
+      for (let i = -3; i <= 3; i++) a.box(.05, .38, .26, i % 2 ? 0x2b2b2b : 0xe8e2d0, i*.055, -.19, 0);
+      for (let i = 0; i < 6; i++) a.box(.03, .03, .05, 0xffffff, -.32, -.15 + i*.05, .1);
+      const scarf = mesh(new THREE.TorusGeometry(.09, .035, 6, 14), 0x8a2f3a, p.upper); scarf.rotation.x = Math.PI/2; scarf.position.y = .55;      // a scarf at his neck
       // his open case on the ground, with a few coins in it
       k.box(.7, .06, .32, 0x2b2b2b, .1, .03, .75); k.box(.66, .02, .28, 0x8a2f3a, .1, .065, .75);
       for (const [x, z] of [[-.05, .72], [.12, .8], [.25, .7]]) k.cyl(.025, .025, .01, 0xd4af37, x, .08, z);
@@ -191,6 +188,7 @@ export function buildSpots({ P, camera }){
     if (s.char){ const g = new THREE.Group(); BUILD[s.char](g); g.scale.setScalar(S); g.position.copy(P(x, y, 0)); g.rotation.y = -THREE.MathUtils.degToRad(s.dir); group.add(g);
       const hit = new THREE.Mesh(new THREE.BoxGeometry(s.char === 'newlyweds' ? 2 : 1.3, 2.3, 1.2), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(0, 1.15, 0); hit.userData.spot = id; g.add(hit); pick.push(hit);
       tgtH = 1.2*S; markH = (s.char === 'lamplighter' ? 3.6 : 2.3)*S + .7; }
+    if (s.stage){ const j = buildJazz({ P }); group.add(j.group); j.hit.userData.spot = id; pick.push(j.hit); list.stage = j; tgtH = 3; markH = 10; }      // the jazz evening: stage, band and crowd
     if (s.path){      // the river: a faint glowing stream on the street surface, its ripples drifting down towards the Svislach
       const pts = s.path.map(([a, b]) => new THREE.Vector2(a, b)), pos = [], uv = [], idx = []; let run = 0;
       for (let i = 0; i < pts.length; i++){ const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 1, 0)], d = q.clone().sub(o).normalize(), n = new THREE.Vector2(-d.y, d.x);
@@ -217,6 +215,7 @@ export function buildSpots({ P, camera }){
     const n = THREE.MathUtils.clamp(night || 0, 0, 1);
     for (const l of lamps){ l.material.color.setRGB(.55 + .45*n, .45 + .4*n, .25 + .2*n); l.scale.setScalar(1 + .6*n); }
     if (list.riverMat) list.riverMat.opacity = .45 + .25*n;
+    if (list.stage){ const st = list.stage, vis = camera.position.distanceTo(st.group.position) < 1600; st.group.visible = vis; if (vis) st.tick(t, n, camera.position); }
   };
   return { group, pick, list, tick };
 }

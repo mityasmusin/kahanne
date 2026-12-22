@@ -969,7 +969,10 @@ export function buildLandmarks(ctx){
   place(holySpirit(), HSPIRIT.o, HSPIRIT.f, pis[HSPIRIT.id]);
   place(europeDecor(), EUROPE.o, EUROPE.f, pis[EUROPE.id]);
   const extraH = {};
-  for (const e of extraLandmarks({ Builder, canvasPlane })){ place(e.model(), e.o, e.f, pis[e.id]); if (e.h) extraH[pis[e.id]] = e.h; }
+  for (const e of extraLandmarks({ Builder, canvasPlane })){
+    const at = (lx, lz) => [e.o[0] - lx*e.f[1] + lz*e.f[0], e.o[1] + lx*e.f[0] + lz*e.f[1]];      // a point of the model's own plan on the map
+    const lift = (lx, lz) => ctx.baseAt ? ctx.baseAt(...at(lx, lz)) - P(e.o[0], e.o[1], 0).y : 0;  // how far the ground floor there lies above the model's own foot
+    place(e.model({ lift }), e.o, e.f, pis[e.id]); if (e.h) extraH[pis[e.id]] = e.h; }
   const heights = {}; heights[pis[CIRCUS.id]] = 32; heights[pis[KUPALA.id]] = 24; heights[pis[CHURCH.id]] = 50; heights[pis[PALACE.id]] = 26; heights[pis[GATE.id]] = 20;
   heights[pis[PPCH.id]] = 32; heights[pis[HALL.id]] = 34; heights[pis[HSPIRIT.id]] = 28;
   for (const pi in extraH) heights[pi] = Math.max(heights[pi] || 0, extraH[pi]);
