@@ -726,7 +726,8 @@ export function buildDetails(ctx){
     const portico = [...feats].find(f => /^portico\d/.test(f));
     if (once && main && (portico || feats.has('colonnade'))){
       const nCol = portico ? +portico.slice(7) : Math.max(6, Math.round(main.L*.8/3.2));
-      const span = Math.min(main.L*.85, (nCol-1)*3.1 + 1.2);
+      // 'portico_wide' = the colonnade runs across the whole main front, the columns spaced to fill it (TV centre, review of 23 December 2026)
+      const span = feats.has('portico_wide') ? main.L*.92 : Math.min(main.L*.85, (nCol-1)*3.1 + 1.2);
       const puF = [...feats].find(f => f === 'portico_upper' || f.startsWith('portico_upper:'));   // 'portico_upper:N' = the portico stands on the lowest N floors (default 1)
       // 'portico_on:N' = the columns rise from the top of floor N on a shallow balustraded ledge, with plain wall below (No. 36, review of 17 December 2026)
       const poF = [...feats].find(f => f.startsWith('portico_on:')), onN = poF ? Math.max(1, +poF.slice(11) || 1) : 0;
