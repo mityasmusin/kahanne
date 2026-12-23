@@ -1601,25 +1601,29 @@ export function buildDetails(ctx){
       // options (4th field): 'n' = no passage, the bay stands from the ground with a doorway at its foot; 'aF' = the middle window of floor F
       // (default 2) is a tall arched window with a balcony under it; 'l' = low: the bay stops at the eaves under a small gable
       // (Savetskaya 17 and 19, review of 17 December 2026)
+      // 'p' = a tall pediment (about a third of the bay's width high) with a finial on its apex; 'bF' = a heavy stone balcony on brackets
+      // across the bay front on floor F, with balusters, in place of the light balcony under the top floor (Lenina 3, review of 23 December 2026)
       for (const [pt, w0, d0, o0] of all('pedbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 11, Dp = +d0 || .7, opt = o0 || '', low = opt.includes('l'), Hx = low ? 0 : fl + .4;
         const noPass = opt.includes('n'), am = /a(\d)?/.exec(opt), archMid = !!am, archF = am ? Math.max(1, (+am[1] || 2) - 1) : -1;
-        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0, yp = noPass ? 0 : flY(2) - z0;
+        const Pt = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hb = eave - z0, g1 = opt.includes('g'), yp = noPass ? 0 : flY(g1 ? 1 : 2) - z0;   // 'g' = the passage is the height of a tall ground floor only
         B.begin(0, bi, id); B.box(Pt(0, yp, Dp/2), s.u, s.n, W, Hb + Hx - yp, Dp); if (!low) B.box(Pt(0, Hb - .2, -1.2), s.u, s.n, W, Hx + .2, 2.4); B.end();
         B.begin(1, bi, id);
         for (const sx of [-1, 1]) B.box(Pt(sx*(W/2 - .3), 0, Dp/2 + .08), s.u, s.n, .6, Hb + Hx, Dp + .16);
-        B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); B.pediment(Pt(0, Hb + Hx + .45, low ? Dp - .5 : -.6), s.u, s.n, W + .6, Math.min(low ? 1.6 : 3.2, W*.26), low ? .5 : Dp + 1.0);
+        B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); const tallP = /p/.test(opt), pH = tallP ? Math.min(4.6, W*.34) : Math.min(low ? 1.6 : 3.2, W*.26);
+        B.pediment(Pt(0, Hb + Hx + .45, low ? Dp - .5 : -.6), s.u, s.n, W + .6, pH, low ? .5 : Dp + 1.0);
         if (!low) for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1);
+        if (tallP) B.cylinder(Pt(0, Hb + Hx + .45 + pH - .1, Dp/2), .28, 1.1, 8, .1);
         B.end();
         let nW = Math.max(2, Math.round(W/3.4)); if (archMid && nW % 2 === 0) nW = nW === 2 ? 1 : nW + 1;   // an odd count, so the arched window has a middle place
-        for (let f=(noPass ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
+        for (let f=(noPass || g1 ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
           for (let k=0;k<nW;k++){ const sx = (k - (nW-1)/2)*(W/nW);   // framed windows on every floor of the bay, its own storey above the eaves included
             if (archMid && f === archF && k === (nW-1)/2){ const ww = 1.6, ah = fh*.72, rr = ww/2;   // the tall arched window
               B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.12 - .18, Dp + .01), s.u, s.n, ww + .36, ah - rr + .18, .03); archBand(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .02), s.u, s.n, rr, rr + .18, 10); B.end();
-              B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.12, Dp + .03), s.u, s.n, ww, ah - rr, .03);
+              B.begin(6, bi, id); B.box(Pt(sx, y0 + fh*.12, Dp + .03), s.u, s.n, ww, ah - rr, .03);
               for (let q=0;q<10;q++){ const a0 = Math.PI*q/10, a1 = Math.PI*(q+1)/10; B.tri(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .035), Pt(sx + Math.cos(a0)*rr, y0 + fh*.12 + ah - rr + Math.sin(a0)*rr, Dp + .035), Pt(sx + Math.cos(a1)*rr, y0 + fh*.12 + ah - rr + Math.sin(a1)*rr, Dp + .035), s.n.clone()); }
               B.end(); continue; }
             B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.24 - .18, Dp + .01), s.u, s.n, 1.66, hh + .36, .03); B.end();
-            B.begin(7, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
+            B.begin(6, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
         if (noPass){ B.begin(1, bi, id); B.box(Pt(0, 0, Dp + .02), s.u, s.n, 2.3, 3.0, .08); B.end(); B.begin(10, bi, id); B.box(Pt(0, .1, Dp + .07), s.u, s.n, 1.6, 2.7, .04); B.end();
           if (archMid && !low){ const bc1 = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp); inst.balcony.push([bc1.x, bc1.y, flY(archF), s.u, s.n, 2.4, bi]); inst.rail.push([bc1.x, bc1.y, flY(archF) + .12, s.u, s.n, 2.4, bi]); } }
         // passage arch through the two lowest floors
@@ -1627,7 +1631,16 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); B.box(Pt(0, 0, .12), s.u, s.n, 2*r + 1.4, yp - .1, .2); B.end();
         passage(Pt(0, 0, .24), s.u, s.n, r, rise, bi, id); }
         const bc = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp), yb = flY(floors - 2);
-        if (!low){ inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]); }
+        const hb = /b(\d)/.exec(opt);
+        if (hb){ const yB = flY(Math.max(1, +hb[1] - 1)) - z0, Wb = W - .8, Db = 1.2;   // the heavy stone balcony across the bay
+          B.begin(1, bi, id); B.box(Pt(0, yB - .3, Dp + Db/2), s.u, s.n, Wb + .3, .34, Db);
+            for (let k=0;k<5;k++) B.box(Pt((k/4 - .5)*(Wb - .6), yB - 1.0, Dp + .35), s.u, s.n, .35, .7, .7);
+            B.box(Pt(0, yB + .92, Dp + Db - .12), s.u, s.n, Wb + .2, .16, .26);
+            for (const sx of [-1, 1]) B.box(Pt(sx*(Wb/2 - .1), yB + .04, Dp + Db/2), s.u, s.n, .22, 1.0, Db);
+            const nbl = Math.round(Wb/.3); for (let k=0;k<nbl;k++) B.box(Pt(-Wb/2 + .25 + (k + .5)*(Wb - .5)/nbl, yB + .04, Dp + Db - .12), s.u, s.n, .11, .88, .11);
+          B.end();
+          B.begin(8, bi, id); B.box(Pt(0, yB + .1, Dp + Db - .32), s.u, s.n, Wb - .5, .7, .04); B.end(); }
+        else if (!low){ inst.balcony.push([bc.x, bc.y, yb, s.u, s.n, W - 1.2, bi]); inst.rail.push([bc.x, bc.y, yb + .12, s.u, s.n, W - 1.2, bi]); }
       }
       // 'metro@x/y' = a wide dark station entrance with the red metro M above it (Metro headquarters)
       for (const [pt] of all('metro')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
