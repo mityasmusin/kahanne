@@ -200,7 +200,7 @@ function kupala(){
    two slimmer towers flanking the apse, low aisles and a gabled porch. */
 const CHURCH = { id:'w100418249', o:[-1444.6, -1074.6], f:[.489, -.872] };
 function church(){
-  const B = new Builder(), BR = 0x8e4a3a, BR2 = 0x7b3d2f, TILE = 0x9d5642, TRIM = 0xe2d2be, GL = 0x2f3038, GOLD = 0xd8b04a, STONE = 0x8d857c;
+  const B = new Builder(), BR = 0x8e4a3a, BR2 = 0x7b3d2f, TILE = 0x9d5642, TRIM = 0xe2d2be, GL = 0x55677e, GOLD = 0xd8b04a, STONE = 0x8d857c;
   const W = { frame:TRIM, glass:GL, arch:true, edge:.14 }, nw = 6.2, EV = 15.5, RH = 6.5;
   const cross = (x, y, z, s=1) => { B.box(.14*s, 2*s, .14*s, x, y, z, GOLD); B.box(1.1*s, .14*s, .14*s, x, y + 1.35*s, z, GOLD); };
   B.blk(-nw - .2, nw + .2, -34.2, .2, -2.5, .8, STONE);
@@ -216,7 +216,7 @@ function church(){
   B.blk(-nw - .35, nw + .35, -1.25, .12, 8.6, 8.85, TRIM); B.blk(-nw - .35, nw + .35, -1.25, .12, 6.1, 6.3, TRIM);
   // porch: three arches under a tiled lean-to roof with a small gable
   B.blk(-5.4, 5.4, 0, 3.6, 0, 4.6, BR); B.shed(11.2, 1.7, 4, 0, 4.6, 0, TILE); B.gable(4.6, 2.3, .5, 0, 4.6, 3.5, BR); B.gable(5.2, 2.6, .4, 0, 4.7, 3.2, TILE);
-  B.win(0, .6, 3.62, 2.2, 2.6, 0, { frame:TRIM, glass:0x3a2620, arch:true, edge:.22 });
+  B.win(0, .6, 3.62, 2.2, 2.6, 0, { frame:TRIM, glass:0x6b4630, arch:true, edge:.22 });
   for (const s of [-1, 1]) B.win(s*3.5, .9, 3.62, 1.3, 2, 0, W);
   B.blk(-6.2, 6.2, 3.6, 5.4, -2.5, .35, STONE); B.blk(-5, 5, 5.4, 6.2, -2.5, .18, STONE);
   // transept with rose-window gables at both ends
@@ -246,8 +246,8 @@ function church(){
       const at = (u, y, w, hh, o) => B.win(tx + nx*f + px*u, y, tzc + nz*f + pz*u, w, hh, ry, o);
       at(0, 3, 1.1, 3.4, W); at(0, 9, 1.1, 3, W);
       for (const u of [-1.1, 1.1]) at(u, 15.6, .8, 4.2, W);
-      for (const u of [-1.7, 0, 1.7]) at(u, 24, .8, 4, { ...W, glass:0x221f24 });
-      for (const u of [-2.5, -1.5, -.5, .5, 1.5, 2.5]) at(u, 32.4, .5, 3.0, { ...W, glass:0x221f24, edge:.1 });
+      for (const u of [-1.7, 0, 1.7]) at(u, 24, .8, 4, { ...W, glass:0x5b4636 });
+      for (const u of [-2.5, -1.5, -.5, .5, 1.5, 2.5]) at(u, 32.4, .5, 3.0, { ...W, glass:0x5b4636, edge:.1 });
       for (let u = -2.8; u <= 2.8; u += .8) at(u, 20.4, .36, 1, { frame:false, glass:BR2, arch:true });
       B.box(s + .4, 1.1, .45, tx + nx*(s/2 - .05), h + .25, tzc + nz*(s/2 - .05), BR, ry); B.box(s + .6, .2, .6, tx + nx*(s/2 - .05), h + 1.35, tzc + nz*(s/2 - .05), TRIM, ry); }
     B.pyramid(s - .4, 3.0, tx, h + .3, tzc, TILE); }   // a low tiled roof behind the parapet, the corner pinnacles in landmarks2.js (panorama of 2023)
@@ -257,9 +257,9 @@ function church(){
     for (const y of [16, 21.5]) B.box(s + .3, .26, s + .3, tx, y, tzc, TRIM);
     B.box(s + .5, .4, s + .5, tx, h - .2, tzc, TRIM);
     for (let k=0;k<4;k++){ const ry = k*Math.PI/2, nx = Math.sin(ry), nz = Math.cos(ry);
-      B.win(tx + nx*f, 17, tzc + nz*f, .7, 3, ry, W); B.win(tx + nx*f, 22.6, tzc + nz*f, .8, 3.6, ry, { ...W, glass:0x221f24 });
+      B.win(tx + nx*f, 17, tzc + nz*f, .7, 3, ry, W); B.win(tx + nx*f, 22.6, tzc + nz*f, .8, 3.6, ry, { ...W, glass:0x5b4636 });
       B.gable(s + .2, 1.9, .4, tx + nx*(s/2 - .15), h + .2, tzc + nz*(s/2 - .15), BR, ry); }
-    B.pyramid(s + .4, 8.2, tx, h + .2, tzc, TILE); cross(tx, h + 8.3, tzc, .8); }
+    B.pyramid(s + .4, 8.2, tx, h + .2, tzc, 0x4a3f3c); cross(tx, h + 8.3, tzc, .8); }   // dark slate spires (panorama of 2026)
   // end gable of the choir, apse with half-cone roof, lower ambulatory
   B.blk(-nw, nw, -35.2, -34, 0, EV + .3, BR); B.gable(2*nw + .5, RH + 1, 1.2, 0, EV + .3, -34.6, BR);
   const az = -36.9;
