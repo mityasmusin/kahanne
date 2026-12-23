@@ -29,13 +29,15 @@ function letters(s, w, h, x, y, z, ink, ry = 0){
 const ROCH = { id:'w25325882', o:[672.55, 553.0], f:[-.825, .566] };
 function stRoch(){
   const B = new Builder(), { lancet } = K, WH = 0xf3f1ea, TRIM = 0xe2dfd4, RED = 0x8e3f2e, SPIRE = 0x3b3d42, GL = 0x4a5f8a, DOOR = 0x35507a;
+  // the buttresses a shade darker than the wall and their set-offs darker still, so they read from the side (review of 24 December 2026)
+  const BUT = 0xdedad0, SET = 0xc4bfb2;
   const hw = 7.5, len = 20.2, EV = 12.0, RIDGE = 4.5;                                      // the nave: 15 m wide, 20.2 m long, tall for its plan
   B.blk(-hw - .2, hw + .2, -len - .2, .2, 0, .6, WH); B.blk(-hw, hw, -len, 0, .6, EV, WH);
   B.blk(-hw - .15, hw + .15, -len - .1, .1, EV - .3, EV, TRIM);
   // the red roof stops behind the two white gable walls, which stand a little above it
   B.gable(2*hw + .6, RIDGE, len - .9, 0, EV, -len/2, RED); B.gable(2*hw + .7, RIDGE + .35, .5, 0, EV, -.25, WH); B.gable(2*hw + .7, RIDGE + .35, .45, 0, EV, -len + .22, WH);
   for (const s of [-1, 1]){
-    for (let i=0;i<=5;i++){ const z = -i*len/5; B.box(.9, 7.4, .8, s*(hw + .45), 0, z, WH, 0); B.box(.55, 3.4, .7, s*(hw + .27), 7.4, z, WH, 0); B.box(.75, .2, .9, s*(hw + .4), 7.4, z, TRIM, 0); }
+    for (let i=0;i<=5;i++){ const z = -i*len/5; B.box(.9, 7.4, .8, s*(hw + .45), 0, z, BUT, 0); B.box(.55, 3.4, .7, s*(hw + .27), 7.4, z, BUT, 0); B.box(.75, .2, .9, s*(hw + .4), 7.4, z, SET, 0); B.box(.6, .2, .8, s*(hw + .3), 10.8, z, SET, 0); }
     for (let i=0;i<5;i++) lancet(B, s*(hw + .02), 4.5, -(i + .5)*len/5, 1.5, 4.2, s*R90, { frame:TRIM, glass:GL, bars:true });
     B.box(1.1, EV + .4, 1.1, s*hw, 0, 0, WH, Math.PI/4); B.pyramid(1.0, 1.6, s*hw, EV + .4, 0, SPIRE, Math.PI/4);   // the front corners: a turret with a dark cap
     lancet(B, s*5.0, 4.5, .02, 1.3, 4.2, 0, { frame:TRIM, glass:GL, bars:true });                                  // a tall lancet in each side bay of the front
@@ -48,7 +50,7 @@ function stRoch(){
   for (const d of [-.75, .75]) for (const [x, z, ry] of [[d, .52, 0], [d, -5.32, Math.PI], [tw + .02, -2.4 + d, R90], [-tw - .02, -2.4 + d, -R90]]) lancet(B, x, 16.0, z, .7, 1.8, ry, { frame:TRIM, glass:GL });   // two narrow lancets a face
   for (const sx of [-1, 1]) for (const z of [.2, -5.0]){ B.box(.6, 1.4, .6, sx*(tw - .3), T1, z, WH); B.pyramid(.6, 1.2, sx*(tw - .3), T1 + 1.4, z, SPIRE); }
   B.blk(-2.1, 2.1, -4.5, -.3, T1, T2, WH);
-  for (const [x, z, ry] of [[0, -.28, 0], [0, -4.52, Math.PI], [2.12, -2.4, R90], [-2.12, -2.4, -R90]]) lancet(B, x, T1 + .9, z, .9, 2.4, ry, { frame:TRIM, glass:0x3a3f48 });
+  for (const [x, z, ry] of [[0, -.28, 0], [0, -4.52, Math.PI], [2.12, -2.4, R90], [-2.12, -2.4, -R90]]) lancet(B, x, T1 + .9, z, .9, 2.4, ry, { frame:TRIM, glass:GL, bars:true });   // belfry openings glazed, never a black hole
   B.blk(-2.3, 2.3, -4.7, -.1, T2, T2 + .3, TRIM);
   B.pyramid(4.6, 5.5, 0, T2 + .3, -2.4, SPIRE);
   B.box(.14, 1.9, .14, 0, T2 + 5.7, -2.4, 0x2a2a2a); B.box(.9, .14, .14, 0, T2 + 6.8, -2.4, 0x2a2a2a);
