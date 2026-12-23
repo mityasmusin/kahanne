@@ -1213,6 +1213,25 @@ export function buildDetails(ctx){
         for (let f=1; f<floors; f++){ const fh = (f < floors - 1 ? flY(f+1) : eave) - flY(f); win(flY(f) - z0 + fh*.2, fh*.6, 6); }
         win(Hb + .5, Math.min(1.6, r*.6), 6);
       }
+      // 'archrecess@x/y:W:A-B[:N]' = the nearest wall is set back in shade over a stretch W metres wide on floors A to B (behind a
+      // colonnade, say), with N tall round-arched windows in it (default 3), glazed with glazing bars in pale frames, the middle one
+      // paired when N is even; it covers the painted windows there (Gorky Theatre, review of 23 December 2026)
+      for (const [pt, w0, rng, n0] of all('archrecess')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 10, [fa, fb] = (rng || '2-3').split('-').map(Number), y0 = flY(Math.max(1, fa) - 1) + .1, y1 = Math.min(flY(fb), eave - .8), N = Math.max(1, +n0 || 3);
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(8, bi, id); B.box(Q(0, y0, .02), s.u, s.n, W, y1 - y0, .04); B.end();
+        const bw = W/N, ww = Math.min(1.8, bw*.5), r = ww/2, wy = y0 + (y1 - y0)*.18, rise = Math.max(.8, (y1 - y0)*.62 - r);
+        for (let k=0;k<N;k++){ const sx = (k - (N-1)/2)*bw;
+          B.begin(1, bi, id); archFace(Q(sx, wy - .2, .05), s.u, s.n, r + .22, rise + .2); B.end();
+          B.begin(6, bi, id); archFace(Q(sx, wy, .08), s.u, s.n, r, rise); B.end();
+          B.begin(1, bi, id); B.box(Q(sx, wy, .1), s.u, s.n, .08, rise + r*.95, .03); B.box(Q(sx, wy + rise, .1), s.u, s.n, ww, .08, .03); B.box(Q(sx, wy + rise*.5, .1), s.u, s.n, ww, .07, .03); B.end(); } }
+      // 'backgable@x/y:W:H:D[:R]' = a second gable wall W metres wide standing D metres behind the nearest wall, rising R metres above the
+      // eaves (default 1.6) to a pediment H metres high, so the front shows two stepped gables (Gorky Theatre, review of 23 December 2026)
+      for (const [pt, w0, h0, d0, r0] of all('backgable')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 10, Hg = +h0 || 3, Dd = +d0 || 4, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Hw = +r0 || 1.6;
+        B.begin(0, bi, id); B.box(Q(0, eave - .3, -Dd - 1), s.u, s.n, W, Hw + .3, 2); B.end();
+        B.begin(1, bi, id); B.box(Q(0, eave + Hw, -Dd - .9), s.u, s.n, W + .5, .4, 2.2);
+          B.pediment(Q(0, eave + Hw + .4, -Dd - 2), s.u, s.n, W + .5, Hg, 2.2); B.end(); }
       // 'colloggia@x/y:A-B[:N]' = the nearest wall is an open loggia on floors A to B: a dark recess behind N free-standing
       // columns (default 2 between the end piers), a slab and railing at each floor and an entablature on top (No. 27, review of 17 December 2026)
       for (const [pt, rng, n0] of all('colloggia')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
