@@ -1469,16 +1469,17 @@ export function buildDetails(ctx){
           for (const [sx, yy] of [[-(W/2 + .05), eave + .3], [W/2 + .05, eave + .3], [0, eave + .3 + Hp]]){
             B.box(Q(sx, yy, .05), s.u, s.n, .6, .4, .6); B.cylinder(Q(sx, yy + .4, .05), .26, 1.9, 8, .04); }
           B.end(); } }
-      // 'crest@x/y:W' = a half-round attic gable W metres wide (default 4) standing on the cornice of the nearest wall, in the wall colour
+      // 'crest@x/y:W[:n]' = a half-round attic gable W metres wide (default 4) standing on the cornice of the nearest wall, in the wall colour
       // with a moulded rim, a glazed round window (oculus) in a stone ring and a small pedestal with an urn at each foot; it rises out of
       // the balustrade like the crests of the Stalin-era houses on Lenina Street (Lenina 9, review of 21 December 2026)
-      for (const [pt, w0] of all('crest')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 4, r = W/2, y0 = eave + .05;
+      // a second value 'n' leaves the tympanum plain, with no oculus and no urns (a dated attic gable, No. 41, review of 24 December 2026)
+      for (const [pt, w0, k0] of all('crest')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 4, r = W/2, y0 = eave + .05, plain = (k0 || '').includes('n');
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), H0 = 1.0;
         B.begin(0, bi, id); B.box(Q(0, y0, .05), s.u, s.n, W, H0, .3); archFace(Q(0, y0 + H0, .2), s.u, s.n, r, 0); archFace(Q(0, y0 + H0, -.1), s.u, s.n.clone().negate(), r, 0); B.end();
         B.begin(1, bi, id); archBand(Q(0, y0 + H0, .22), s.u, s.n, r - .05, r + .22, 14); B.box(Q(0, y0 + H0 - .12, .1), s.u, s.n, W + .3, .16, .4);
-          B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
-          for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } B.end();
-        B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); }
+          if (!plain){ B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
+            for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } } B.end();
+        if (!plain){ B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); } }
       // 'stonebal@x/y:F[:W[:D]]' = a heavy stone balcony on floor F of the nearest wall that reads from across the street: a slab W metres
       // wide (default 2.6) standing D metres out (default 1.0) on two consoles, a balustrade of pale balusters between a plinth and a
       // handrail on the front and both sides, and a glazed balcony door behind it (Lenina 9 and Kamunistychnaya 18 needed one, 21 December 2026)
@@ -1565,6 +1566,23 @@ export function buildDetails(ctx){
         for (let k=0;k<nd;k++){ const sx = (k + .5 - nd/2)*W/nd; B.begin(10, bi, id); B.box(Q(sx, .6, .11), s.u, s.n, 1.7, 2.6, .03); B.end();
           B.begin(6, bi, id); B.box(Q(sx, 3.3, .12), s.u, s.n, 1.7, .5, .02); for (const dx of [-.42, .42]) B.box(Q(sx + dx, 1.4, .13), s.u, s.n, .6, 1.2, .02); B.end(); }
         B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
+      // 'bayset@x/y:W:spec' = one bay W metres wide on the nearest wall redrawn floor by floor as a composition (an entrance bay under a
+      // gable, say): a panel standing a little forward hides the painted windows from floor 2 up, framed by broad strips, and each letter
+      // of spec gives the window of floor 2, 3, … : n = a plain window, w = one wide window, a = a large round-arched window with glazing
+      // bars, 3 = three narrow windows side by side, - = blank wall (No. 41, review of 24 December 2026)
+      for (const [pt, w0, sp] of all('bayset')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || !sp) continue;
+        const W = +w0 || 5, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), yA = flY(1) + .1, yE = eave - .8;
+        B.begin(0, bi, id); B.box(Q(0, yA, .08), s.u, s.n, W, yE - yA, .16); B.end();
+        B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .3), yA, .14), s.u, s.n, .7, yE - yA, .28); B.end();
+        [...sp].forEach((k, i) => { const f = i + 1; if (f >= floors) return; const y0 = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .75) - y0, wy = y0 + fh*.22, wh = fh*.56;
+          if (k === 'n') frameWin(Q(0, wy, .17), s.u, s.n, Math.min(1.3, W*.3), wh, bi, id);
+          else if (k === 'w') frameWin(Q(0, wy, .17), s.u, s.n, Math.min(W*.62, 3.2), wh, bi, id);
+          else if (k === '3'){ const ww = Math.min(.9, W*.17); for (const sx of [-1, 0, 1]) frameWin(Q(sx*(ww + .45), wy, .17), s.u, s.n, ww, wh, bi, id); }
+          else if (k === 'a'){ const r = Math.min(W*.3, 1.4), ya = y0 + fh*.12, rise = Math.max(.5, fh*.8 - r);
+            B.begin(1, bi, id); archBand(Q(0, ya + rise, .18), s.u, s.n, r, r + .3, 14); for (const sx of [-1, 1]) B.box(Q(sx*(r + .15), ya, .18), s.u, s.n, .3, rise, .06);
+              B.box(Q(0, ya - .2, .2), s.u, s.n, 2*r + .7, .2, .2); B.end();
+            B.begin(6, bi, id); archFace(Q(0, ya, .19), s.u, s.n, r, rise); B.end();
+            B.begin(5, bi, id); B.box(Q(0, ya, .21), s.u, s.n, .1, rise + r*.95, .03); for (const fy of [.4, 1]) B.box(Q(0, ya + rise*fy, .21), s.u, s.n, 2*r, .1, .03); B.end(); } }); }
       // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony) or D (a deep slab with a dark railing; Dc with a canopy)
       //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
       //   a fifth value 'd' puts a glazed balcony door in the wall behind it, from the slab to the window head (Chycherina 14, review of 20 December 2026)
