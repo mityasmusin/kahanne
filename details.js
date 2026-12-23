@@ -1023,9 +1023,10 @@ export function buildDetails(ctx){
       // 'colporch@x/y:W:H:N[:D]' = a classical porch of N round columns the full height H against the nearest wall at the point, W metres wide,
       // D deep (default 3.2): bases, shafts with a slight taper, capitals, a plain entablature and cornice, a balcony slab at half height
       // with a white balustrade between the columns, a door under a fanlight in the middle and a window over it, a low metal roof
-      // (the Town Hall on Freedom Square, panoramas of 2019 and 2026 from four sides)
-      for (const [pt, w0, h0, n0, d0] of all('colporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
-        const W = +w0 || 10, Hp = +h0 || 9, N = Math.max(2, +n0 || 4), dP = +d0 || 3.2, rC = Math.min(.62, W/N*.2), yB = Hp*.47;
+      // (the Town Hall on Freedom Square, panoramas of 2019 and 2026 from four sides); a fifth field 't' = a one-storey porch whose roof is a balcony
+      // with balusters along its edge, no slab half way up (Haradski Val 6, review of 23 December 2026)
+      for (const [pt, w0, h0, n0, d0, o0] of all('colporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 10, Hp = +h0 || 9, N = Math.max(2, +n0 || 4), dP = +d0 || 3.2, rC = Math.min(.62, W/N*.2), yB = Hp*.47, topB = (o0 || '').includes('t');
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         const cx = (k) => (k/(N - 1) - .5)*(W - 2*rC - .5);
         B.begin(1, bi, id);
@@ -1033,15 +1034,19 @@ export function buildDetails(ctx){
           B.cylinder(Q(cx(k), .65, dP - rC - .25), rC, Hp - 1.45, 12, rC*.86);
           B.box(Q(cx(k), Hp - .8, dP - rC - .25), s.u, s.n, 2*rC + .35, .3, 2*rC + .35); }
         B.box(Q(0, Hp - .5, dP/2), s.u, s.n, W + .2, 1.15, dP + .2); B.box(Q(0, Hp + .65, dP/2), s.u, s.n, W + .9, .3, dP + .9);      // entablature, cornice
-        B.box(Q(0, yB, (dP - rC)/2), s.u, s.n, W - .3, .28, dP - rC);                                                                   // balcony slab
-        for (let k=0;k<N-1;k++){ const a0 = cx(k) + rC + .1, a1 = cx(k + 1) - rC - .1, L = a1 - a0, nb = Math.max(3, Math.round(L/.38));
+        if (topB){ const yT = Hp + .8, nb = Math.max(6, Math.round(W/.32));   // 't' = a one-storey porch with the balcony on its roof: balusters along the front and sides of the cornice
+          B.box(Q(0, yT + .9, dP + .2), s.u, s.n, W + .7, .14, .26); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .25), yT + .9, dP/2 + .2), s.u, s.n, .26, .14, dP);
+          for (let j=0;j<nb;j++) B.cylinder(Q(-W/2 + (j + .5)*W/nb, yT + .15, dP + .2), .085, .75, 6, .06);
+          for (const sx of [-1, 1]) for (let j=0;j<5;j++) B.cylinder(Q(sx*(W/2 + .25), yT + .15, .5 + j*(dP - .3)/5), .085, .75, 6, .06); }
+        else B.box(Q(0, yB, (dP - rC)/2), s.u, s.n, W - .3, .28, dP - rC);                                                                   // balcony slab
+        if (!topB) for (let k=0;k<N-1;k++){ const a0 = cx(k) + rC + .1, a1 = cx(k + 1) - rC - .1, L = a1 - a0, nb = Math.max(3, Math.round(L/.38));
           B.box(Q((a0 + a1)/2, yB + 1.0, dP - rC - .25), s.u, s.n, L, .14, .3);
           for (let j=0;j<nb;j++) B.cylinder(Q(a0 + (j + .5)*L/nb, yB + .28, dP - rC - .25), .085, .72, 6, .06); }
         B.end();
         B.begin(2, bi, id); B.box(Q(0, 0, dP/2), s.u, s.n, W + .8, .3, dP + .8); B.box(Q(0, -.25, dP/2 + .5), s.u, s.n, W + 1.6, .25, dP + 1.6); B.end();
         B.begin(3, bi, id); B.box(Q(0, Hp + .95, dP/2), s.u, s.n, W + .5, .22, dP + .5); B.box(Q(0, Hp + 1.17, dP/2 - .3), s.u, s.n, W - 1.4, .2, dP - 1.0); B.end();
         B.begin(10, bi, id); B.box(Q(0, .3, .1), s.u, s.n, 1.5, 2.7, .06); B.end();
-        B.begin(6, bi, id); B.box(Q(0, 3.05, .1), s.u, s.n, 1.5, .55, .06); B.box(Q(0, yB + .6, .1), s.u, s.n, 1.3, 2.0, .06); B.end();
+        B.begin(6, bi, id); B.box(Q(0, 3.05, .1), s.u, s.n, 1.5, .55, .06); if (!topB) B.box(Q(0, yB + .6, .1), s.u, s.n, 1.3, 2.0, .06); B.end();
       }
       // 'housedoor@x/y' = a house door in the wall at the point: a wooden door in a light surround under a small pediment, one step up
       // (the street entrances of Kamunistychnaya 26 and 28, panoramas of 2010 and 2019)
