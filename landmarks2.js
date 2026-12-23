@@ -4,6 +4,7 @@
    +Z points out of the main front, +X to the right as seen from the front, Y up, the origin on the ground at the front.
    The pieces go through the same Builder as landmarks.js, so they take part in every style, season and mode. */
 import * as THREE from 'three';
+import { EXTRAS3, setKit3 } from './landmarks3.js';
 
 const D2R = Math.PI/180;
 let Builder, canvasPlane;
@@ -607,6 +608,7 @@ const EXTRAS = [
   { ...GUM2, model:gum2, prep:gumPrep }, { ...BANK2, model:bank2, prep:bankPrep }, { ...REP2, model:rep2, prep:repPrep }, { ...TU2, model:tu2 }, { ...KUP2, model:kup2 }, { ...OFF2, model:off2, prep:offPrep },
   { ...CIR2, model:cir2 }, { ...OPERA2, model:opera2, prep:operaPrep }, { ...HSC2, model:hsc2, prep:hscPrep }, { ...ARC2, model:arc2, prep:arcPrep }, { ...HALL2, model:hall2 }, { ...PP2, model:pp2 },
   { ...EUR2, model:eur2 }, { ...ART2, model:art2, prep:artPrep }, { ...VIC2, model:vic2 },
+  ...EXTRAS3,                                                  // 23 December 2026: Saint Roch's and the Kamarouka market hall (landmarks3.js)
 ];
 // rows that a model replaces leave the general list (their ground plans stay as walls for walking)
 export function prepExtras(D, pis){
@@ -615,4 +617,4 @@ export function prepExtras(D, pis){
   D.b = D.b.filter(r => { if (!gone.has(idOf(r))) return true; if ((r[2] || 0) < 2.4) solid.push(r[0][0]); return false; });
   for (const e of EXTRAS) if (e.prep) e.prep(D, idOf);
 }
-export function extraLandmarks(kit){ Builder = kit.Builder; canvasPlane = kit.canvasPlane; return EXTRAS; }
+export function extraLandmarks(kit){ Builder = kit.Builder; canvasPlane = kit.canvasPlane; setKit3(kit); return EXTRAS; }

@@ -1,0 +1,736 @@
+{
+ "about": "Where every measure, colour, position and written fact of the Kamarouka build (23 December 2026) comes from. check_facts.py reads this file and the code and fails on anything unaccounted for. kind: osm = OpenStreetMap geometry or tags; pano = a Yandex street panorama; photo = photographs found by image search (looked at, not copied); text = a written source; estimate = read off a picture by proportion, not measured (these are the weak ones, listed so they can be corrected).",
+ "sources": {
+  "osm_map": "OpenStreetMap API, map?bbox=27.5744,53.9185,27.5796,53.9215, read 23 December 2026 (kamarouka_osm.txt), and the map's own data (minsk.json, BBBike extract of 11 December 2026)",
+  "pano_market_sw": "Yandex panorama 2026, Very Kharuzhaj Street, point 27.576449,53.918905, looking 31 degrees: the south-west front of the hall",
+  "pano_market_s": "Yandex panorama 2026, point 27.577137,53.918601, looking 40 degrees: the south corner of the hall and the square with the sculptures",
+  "pano_market_nw": "Yandex panorama 2026, Kujbysheva Street, point 27.575981,53.919979, looking 101 degrees: the north-west side of the hall",
+  "pano_kolas": "Yandex panorama 2023, Yakub Kolas Square, point 27.583187,53.915373, looking 319 degrees: the three groups on their terrace (the two silver mesh pieces at the sides are not lyres and are not drawn)",
+  "pano_roch": "Yandex panorama of January 2023 (user photo sphere), point 27.579264,53.911124, looking 107 degrees: the church through bare trees (white walls, red roof, lancets, fence)",
+  "photo_market": "image search 'Комаровский рынок Минск крытый павильон здание вид сверху' (aerial views: dull green roof, white box on the crown)",
+  "photo_roch": "image search 'костёл святого Роха Минск Золотая Горка фасад' (front, side and aerial photographs)",
+  "photo_kolas": "image search 'памятник Якубу Коласу Минск Сымон-музыка дед Талаш скульптурные группы' (close views of the three groups)",
+  "photo_lady": "image searches 'Комаровский рынок скульптуры фотограф дама с собачкой лошадь' and 'скульптура Фотограф Комаровский рынок Минск Жбанов': the lady with a closed parasol at a railing of rings that ends in a low post with a ball, the dog at her feet; the bare-headed photographer with one hand on his camera on a tripod and his hat held out; captions name the sculptor Zhbanov",
+  "text_kolas_be": "https://wikiwand.com/be/articles/Помнік_Якубу_Коласу_(Мінск) : 1972, Azgur, Hradau, Zaborski, Levin, an 8 m bronze figure facing the avenue, groups from 'Dryhva' and 'Symon-muzyka'",
+  "text_kolas_ru": "https://www.sputnik8.com/ru/minsk/sights/pamyatnik-yakubu-kolasu/info : unveiled 3 November 1972 for the 90th birthday; chin on his hand; Symon and Hanka on the left, Talash and Panas on the right",
+  "text_kolas_sq": "https://en.wikipedia.org/wiki/Yakub_Kolas_Square : the square stands on the place of the village of Kamarouka and was first called Kamarouskaja",
+  "text_roch_en": "https://en.wikipedia.org/wiki/Church_of_Holy_Trinity,_Minsk : neo-Gothic, 1864, M. Sivitski, parish founded by Jogaila in the 14th century, closed in the 1930s, renovation from 1983",
+  "text_roch_ru": "https://www.sputnik8.com/ru/minsk/sights/kostol-swyatogo-roha/info : built 1861 to 1864, money from several confessions in thanks for the end of cholera, a book store in the 1930s",
+  "text_market": "OpenStreetMap way 26475910 (start_date 1979, name) and its 3D parts (eaves 5 m, side arches to 14.56 m, shell to 23.5 m, crown box to 26 m, roof colour #4D583C)",
+  "photo_horse": "image search 'скульптура Лошадь с воробьём Комаровский рынок Минск': a caption names it 'Лошадь и воробей'; a saddled horse on the paving, neck stretched down, dark bronze with a worn back",
+  "inspector": "the inspector agent's report of 23 December 2026 (tools/review/INSPECTOR.md), which measured proportions in the reference pictures",
+  "text_market_span": "a reader's comment on charter97.org describing the construction (a precast shell over 103 x 103 m without supports): a weak source, kept because it agrees with the OpenStreetMap outline and the panoramas"
+ },
+ "measures": [
+  {
+   "file": "landmarks3.js",
+   "name": "hw",
+   "value": 7.5,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "half the width of the nave (15.0 m between the outer corners of way 25325882's main part)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "len",
+   "value": 20.2,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "length of the nave"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "tw",
+   "value": 2.9,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "half the width of the tower (5.3 m square in the data, drawn 0.25 m proud each side as the middle bay of the front)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "c0",
+   "value": -4.8,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "chancel, left wall"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "c1",
+   "value": 4.5,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "chancel, right wall"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "cz",
+   "value": -26.7,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "back wall of the chancel and sacristies"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "az",
+   "value": -30.6,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "back face of the three-sided apse"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "A",
+   "value": 54.3,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "half the side of the hall: way 26475910 is a square 108.6 m across"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "HC",
+   "value": 23.5,
+   "kind": "osm",
+   "src": "text_market",
+   "what": "height of the shell at its crown"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "RISE",
+   "value": 9.0,
+   "kind": "osm",
+   "src": "text_market",
+   "what": "fall of the shell from the crown to the middle of a side (23.5 to 14.5 m) and again to a corner (5.5 m)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "n",
+   "value": 12,
+   "kind": "estimate",
+   "src": "photo_market",
+   "what": "panels of the roof along a side (drawing resolution, not a count of the real panels)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "m",
+   "value": 24,
+   "kind": "estimate",
+   "src": "pano_market_sw",
+   "what": "bays of glazing along a side (about two dozen in the panorama)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "EV",
+   "value": 12.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "eaves of the nave: wall height is 0.6 of the nave's length and 0.8 to 1.0 of the front's width in the photographs (first drawn at 9.2 m and failed by the inspector)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "RIDGE",
+   "value": 4.5,
+   "kind": "estimate",
+   "src": "photo_roch",
+   "what": "rise of the nave roof, a pitch of 30 to 35 degrees"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "T1",
+   "value": 19.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "top of the square tower shaft"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "T2",
+   "value": 24.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "top of the belfry: twice the eaves in both side photographs; with the 5.5 m spire and the cross about 32 m"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "CE",
+   "value": 11.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "eaves of the chancel and apse, almost as high as the nave"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "SE",
+   "value": 7.5,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "eaves of the two sacristies, the clearly lower part in the side photograph"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "FT",
+   "value": 1.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "depth of the white edge of the shell (it reads as a thin line over a deep soffit)"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "IN",
+   "value": 4.0,
+   "kind": "estimate",
+   "src": "pano_market_sw",
+   "what": "how far the wall stands back under the edge"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "LOW",
+   "value": 2.2,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "top of the dark shop glass at ground level"
+  },
+  {
+   "file": "landmarks3.js",
+   "name": "MID",
+   "value": 5.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "top of the white band of panels and canopy; glass above it"
+  },
+  {
+   "file": "kolas.js",
+   "name": "K",
+   "value": 5.5,
+   "kind": "text",
+   "src": "text_kolas_be",
+   "what": "scale of the poet: eight metres of bronze from his feet to the top of his head (1.45 rig units seated)"
+  },
+  {
+   "file": "kolas.js",
+   "name": "ledge",
+   "value": 1.0,
+   "kind": "estimate",
+   "src": "inspector",
+   "what": "height of the boulder under his feet: 12 to 15 per cent of the whole in the panorama"
+  },
+  {
+   "file": "kolas.js",
+   "name": "zf",
+   "value": -1.0,
+   "kind": "estimate",
+   "src": "pano_kolas",
+   "what": "the poet sits a metre back from the middle of his boulder"
+  },
+  {
+   "file": "kolas.js",
+   "name": "k",
+   "value": 1.9,
+   "kind": "estimate",
+   "src": "pano_kolas",
+   "what": "scale of the side figures: seated they are about a third of the middle group"
+  },
+  {
+   "file": "kolas.js",
+   "name": "top",
+   "value": 1.5,
+   "kind": "estimate",
+   "src": "photo_kolas",
+   "what": "height of the slabs the side groups sit on"
+  },
+  {
+   "file": "kolas.js",
+   "name": "SEAT",
+   "value": 0.64,
+   "kind": "estimate",
+   "src": "photo_kolas",
+   "what": "a measure of the rig, not of the monument: how far the seat lies above the foot of a sitting figure"
+  },
+  {
+   "file": "kolas.js",
+   "name": "sx",
+   "value": -21.2,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "Symon's group, along the monument's front (node 'Сымон Музыка' against node 'Якуб Колас')"
+  },
+  {
+   "file": "kolas.js",
+   "name": "sz",
+   "value": 4.1,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "Symon's group, towards the avenue"
+  },
+  {
+   "file": "kolas.js",
+   "name": "tx",
+   "value": 22.0,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "Talash's group, along the front (node 'Дзед Талаш')"
+  },
+  {
+   "file": "kolas.js",
+   "name": "tz",
+   "value": 0.4,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "Talash's group, towards the avenue"
+  },
+  {
+   "file": "kolas.js",
+   "name": "px",
+   "value": -4.0,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "the photographer against the lady (nodes 'Фатограф' and 'Пані з сабакам', 4.1 m apart), in her frame: she faces south-south-west, as the photographs show (the hall and the fountain behind her, the photographer behind her right shoulder)"
+  },
+  {
+   "file": "kolas.js",
+   "name": "pz",
+   "value": -1.2,
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "the photographer against the lady"
+  },
+  {
+   "file": "kolas.js",
+   "name": "pry",
+   "value": 1.81,
+   "kind": "photo",
+   "src": "photo_lady",
+   "what": "the way the photographer faces, in the lady's frame (radians): turned towards where she stands; the inspector found his position and facing to agree with the photographs"
+  }
+ ],
+ "layout_names": [
+  "lean",
+  "ry",
+  "sx=1",
+  "sy",
+  "sz=1",
+  "t",
+  "t0",
+  "u0",
+  "v0",
+  "wide",
+  "x",
+  "y0",
+  "y1",
+  "z"
+ ],
+ "colours": [
+  {
+   "file": "landmarks3.js",
+   "hex": "f3f1ea",
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "church walls (building:colour; white in every photograph)"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "e2dfd4",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "church mouldings and window frames, a shade under the walls so that they read"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "8e3f2e",
+   "kind": "osm",
+   "src": "osm_map",
+   "what": "church roof (roof:colour; red tiles in every photograph)"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "3b3d42",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "the dark spire"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "4a5f8a",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "blue window glass"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "35507a",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "the blue door"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "3a3f48",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "the dark belfry openings"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "2a2a2a",
+   "kind": "photo",
+   "src": "photo_roch",
+   "what": "the iron cross"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "f2f2ee",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "white edge of the shell, bands, piers, name board"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "5d6653",
+   "kind": "pano",
+   "src": "pano_market_s",
+   "what": "the dull green roof (OpenStreetMap says #4D583C; the panorama and the aerial photographs show it a little greyer)"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "e9e9e4",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "mullions"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "e6e6e2",
+   "kind": "pano",
+   "src": "pano_market_s",
+   "what": "the white box on the crown"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "2f8a3c",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "green letters of the name"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "c0392b",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "red letters of the greeting over the doors"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "4f554f",
+   "kind": "pano",
+   "src": "pano_kolas",
+   "what": "the dark bronze of the Kolas groups"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "3d433f",
+   "kind": "pano",
+   "src": "pano_kolas",
+   "what": "the same bronze in shade (features, violin, rifle)"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "5c5c5e",
+   "kind": "photo",
+   "src": "photo_kolas",
+   "what": "the dark boulders the figures sit on"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "8c8a88",
+   "kind": "photo",
+   "src": "photo_kolas",
+   "what": "the low grey stone bases"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "61738a",
+   "kind": "pano",
+   "src": "pano_market_s",
+   "what": "glazing under the arches: grey-blue (neutral grey to near black in the three panoramas, blue only by reflection)"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "3d4a57",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "the low strip of dark shop glass, up to 2.2 m only"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "e4decb",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "the deep shaded cream soffit under the white edge"
+  },
+  {
+   "file": "landmarks3.js",
+   "hex": "4d5b68",
+   "kind": "pano",
+   "src": "pano_market_sw",
+   "what": "glass of the four doors"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "6a6d5e",
+   "kind": "photo",
+   "src": "photo_lady",
+   "what": "the greenish bronze of the lady and the photographer"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "4a4d42",
+   "kind": "photo",
+   "src": "photo_lady",
+   "what": "the same bronze in shade"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "2e302f",
+   "kind": "photo",
+   "src": "photo_lady",
+   "what": "the iron railing, its post and the tripod"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "3f4a4a",
+   "kind": "photo",
+   "src": "photo_horse",
+   "what": "the dark bronze of the horse, with its blue-green cast"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "2c3434",
+   "kind": "photo",
+   "src": "photo_horse",
+   "what": "the same in shade: mane, tail, saddle"
+  },
+  {
+   "file": "kolas.js",
+   "hex": "7d8a80",
+   "kind": "photo",
+   "src": "photo_horse",
+   "what": "the saddle, worn bright"
+  }
+ ],
+ "placements": [
+  {
+   "what": "Saint Roch's: middle of the front wall",
+   "file": "landmarks3.js",
+   "key": "ROCH",
+   "o": [
+    672.55,
+    553.0
+   ],
+   "f": [
+    -0.825,
+    0.566
+   ],
+   "from": "osm way w25325882: front wall between (668.3,546.8) and (676.8,559.2); the front is the side the tower stands on",
+   "check": "row_edge",
+   "id": "w25325882",
+   "edge": [
+    668.3,
+    546.8,
+    676.8,
+    559.2
+   ]
+  },
+  {
+   "what": "the market hall: middle of the south-west side",
+   "file": "landmarks3.js",
+   "key": "HALL",
+   "o": [
+    462.5,
+    1475.25
+   ],
+   "f": [
+    -0.683,
+    -0.731
+   ],
+   "from": "osm way w26475910: the side between the corners (502.7,1438.3) and (422.3,1512.2), which faces Very Kharuzhaj Street and carries the name in the panorama",
+   "check": "ring_edge",
+   "ring": [
+    576.8,
+    1517.6,
+    502.7,
+    1438.3,
+    422.3,
+    1512.2,
+    496.3,
+    1591.6
+   ],
+   "edge": [
+    502.7,
+    1438.3,
+    422.3,
+    1512.2
+   ]
+  },
+  {
+   "what": "Yakub Kolas",
+   "file": "spots.js",
+   "key": "kolas",
+   "at": [
+    848.6,
+    1056.5
+   ],
+   "from": "osm node 'Якуб Колас'",
+   "check": "poi",
+   "name": "Якуб Колас"
+  },
+  {
+   "what": "the lady with a dog",
+   "file": "spots.js",
+   "key": "lady",
+   "at": [
+    512.5,
+    1387.3
+   ],
+   "from": "osm node 'Пані з сабакам'",
+   "check": "poi",
+   "name": "Пані з сабакам"
+  },
+  {
+   "what": "the horse",
+   "file": "spots.js",
+   "key": "horse",
+   "at": [
+    531.4,
+    1411.1
+   ],
+   "from": "osm node 'Конь'",
+   "check": "poi",
+   "name": "Конь"
+  }
+ ],
+ "texts": [
+  {
+   "claim": "1972",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_be"
+  },
+  {
+   "claim": "3 November 1972",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_ru"
+  },
+  {
+   "claim": "Zair Azgur",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_be"
+  },
+  {
+   "claim": "Heorhi Zaborski",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_be"
+  },
+  {
+   "claim": "eight metres",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_be"
+  },
+  {
+   "claim": "village of Kamarouka",
+   "in": [
+    "spots.js",
+    "stories.js"
+   ],
+   "src": "text_kolas_sq"
+  },
+  {
+   "claim": "1979",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_market"
+  },
+  {
+   "claim": "1861",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_roch_ru"
+  },
+  {
+   "claim": "Sivitski",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_roch_en"
+  },
+  {
+   "claim": "Jogaila",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_roch_en"
+  },
+  {
+   "claim": "cholera",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_roch_ru"
+  },
+  {
+   "claim": "1983",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_roch_en"
+  },
+  {
+   "claim": "Uladzimir Zhbanau",
+   "in": [
+    "spots.js"
+   ],
+   "src": "photo_lady"
+  },
+  {
+   "claim": "chin on his hand",
+   "in": [
+    "spots.js"
+   ],
+   "src": "text_kolas_ru"
+  },
+  {
+   "claim": "The Horse and the Sparrow",
+   "in": [
+    "spots.js"
+   ],
+   "src": "photo_horse"
+  },
+  {
+   "claim": "no column anywhere inside",
+   "in": [
+    "stories.js"
+   ],
+   "src": "text_market_span"
+  }
+ ],
+ "not_checked": [
+  "The four sides of the hall are drawn alike above 5 m. The south-west, south-east and north-west sides were seen in panoramas; the north-east side (towards the administration building) was not.",
+  "The bronze figures are the map's toy people in the poses of the sculpture (who sits, who points, who holds the violin, the rifle, the parasol, the hat), not copies of the modelling.",
+  "The two silver mesh pieces that stand beyond the Kolas groups (small fountains shaped like ears of grain, by the Belarusian Wikipedia) are not drawn: their shape could not be made out. A first version drew them as lyres, after their OpenStreetMap name, and the inspector rejected that.",
+  "The cow and the geese on the same square were not seen clearly enough to draw and are left out (their generic statues were removed). The 'Granny with seeds' is not in OpenStreetMap and was not placed.",
+  "The far long side of Saint Roch's is in no photograph; it is drawn as the mirror of the near one. Both sacristies come from OpenStreetMap; only one is in the photographs.",
+  "The 13 buildings added from OpenStreetMap beyond the old edge of the data, and the houses of the two new strips, have not been compared with panoramas one by one.",
+  "Which way the horse faces was not seen: it is set parallel to the front of the hall. Where the sparrow of 'The Horse and the Sparrow' sits was not seen, so no sparrow is drawn.",
+  "The lady's facing (south-south-west) is read off three photographs by what stands behind her, not measured."
+ ]
+}
