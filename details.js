@@ -414,12 +414,12 @@ export function buildDetails(ctx){
         for (let k=1; k<cnt; k++){ const c2 = at(k*bayW); B.box(P(c2.x, c2.y, Math.max(mh, 0)).addScaledVector(ed.n, (pd || .5)/2), ed.u, ed.n, pw || 1.2, (eave - .75) - Math.max(mh, 0), pd || .5); }
         B.end();
       } else if (feats.has('pilasters') || (!surv && ((cls === 'S' && focus && ed.L > 18) || (cls === 'H' && ed.L > 14)))){
-        const step = feats.has('pilasters') ? 1 : 2;
-        B.begin(1, bi, id);
+        const step = feats.has('pilasters') ? 1 : 2, pilW = feats.has('pilw');   // 'pilw' = deep flat piers in the base storeys' colour (wc2, set it close to the wall colour), instead of pale strips (Karla Marksa 31, review of 23 December 2026)
+        B.begin(pilW ? 14 : 1, bi, id);
         for (let k=step; k<cnt; k+=step){
           const c2 = at(k*bayW), base = P(c2.x, c2.y, mh < 1 ? Math.max(flY(1) + .18, wc2 && bt ? bt + .1 : 0) : mh);   // pilasters start above a stone-faced base
           base.addScaledVector(ed.n, .09);
-          B.box(base, ed.u, ed.n, .55, (eave - .75) - base.y, .18);
+          B.box(pilW ? base.clone().addScaledVector(ed.n, .14) : base, ed.u, ed.n, pilW ? .9 : .55, (eave - .75) - base.y, pilW ? .5 : .18);
         }
         B.end();
       }
