@@ -374,14 +374,19 @@ function off2(){
   for (let i=0;i<5;i++){ const x = -3.6 + i*5.0; B.win(x, 9.9, .32, 2.7, 4.4, 0, { frame:LT, glass:GL, arch:true, edge:.3, t:.2 });
     B.blk(x - 2.0, x + 2.0, .3, .95, 9.3, 9.55, LT); B.balustrade(x - 1.8, .85, x + 1.8, .85, 9.55, LT, .85); for (const s of [-1, 1]) B.box(.5, 1.3, .5, x + s*1.9, 8.1, .5, LT); }
   // the gabled block
-  B.blk(22.0, 37.6, 0, .3, 0, 19.6, ST); for (const x of [22.6, 27.4, 32.2, 37.0]) pilaster(B, x, .3, 1.2, 17.6, 1.0, LT, { d:.3 });
+  B.blk(22.0, 37.6, 0, .3, 0, 19.6, ST); for (let k=0;k<7;k++) pilaster(B, 22.6 + k*2.4, .3, 1.2, 17.6, .55, LT, { d:.2 });
   B.blk(21.8, 37.8, -.2, .75, 18.8, 19.7, LT); pediment(B, 21.8, 37.8, .7, 19.7, 3.6, { c:LT, tymp:ST, d:.5, back:1.2, base:false }); B.disc(.9, .2, 29.8, 20.9, .75, 0, LT);
-  for (const x of [25.0, 29.8, 34.6]){ B.win(x, 2.2, .3, 1.5, 2.6, 0, { frame:LT, glass:GL }); B.win(x, 7.0, .3, 1.5, 3.0, 0, { frame:LT, glass:GL }); B.win(x, 12.2, .3, 1.5, 3.4, 0, { frame:LT, glass:GL, arch:true }); }
+  // six narrow bays, all rectangular (panorama of 2026): tall windows, a row of square sunk panels, small square windows at the top
+  for (let k=0;k<6;k++){ const x = 23.8 + k*2.4; B.win(x, 2.2, .3, 1.1, 2.6, 0, { frame:LT, glass:GL }); B.win(x, 6.6, .3, 1.1, 4.2, 0, { frame:LT, glass:GL });
+    B.blk(x - .55, x + .55, .22, .3, 12.0, 13.1, 0xb3a891); B.win(x, 14.4, .3, 1.0, 1.0, 0, { frame:LT, glass:GL }); }
   B.blk(21.9, 37.7, 0, .42, 0, 1.2, 0x9a9184);
   // the low annex along the street in front of the hall: plain stone, a row of narrow slit windows, a cornice, steps at its end
-  B.blk(-8.2, 15.5, 0, 6.5, 0, 5.2, ST); B.blk(-8.4, 15.7, -.1, 6.8, 5.2, 5.6, LT); B.blk(-8.3, 15.6, 6.5, 6.6, 0, .9, 0x9a9184);
-  for (let i=0;i<9;i++) B.blk(-5.8 + i*2.2 - .3, -5.8 + i*2.2 + .3, 6.5, 6.58, 1.4, 4.4, GL);
+  // it runs on west along the foot of the plain block beside the hall too (panorama of 2026)
+  B.blk(-24.2, 15.5, 0, 6.5, 0, 5.2, ST); B.blk(-24.4, 15.7, -.1, 6.8, 5.2, 5.6, LT); B.blk(-24.3, 15.6, 6.5, 6.6, 0, .9, 0x9a9184);
+  for (let i=-7;i<9;i++){ const x = -5.8 + i*2.2; if (x > 8 && x < 13.8) continue; B.blk(x - .3, x + .3, 6.5, 6.58, 1.4, 4.4, GL); }
   for (let i=0;i<4;i++) B.blk(15.5 + i*.0, 20.5, 2.2 + i*.6, 6.5, 0, 1.2 - i*.3, 0x9a9184);
+  // the framed main entrance of the annex under the east half of the hall (marker 3A): a raised stone frame, a wooden double door, a glazed transom
+  B.blk(8.4, 13.4, 6.5, 6.9, .9, 4.9, LT); B.blk(9.2, 12.6, 6.88, 6.92, 1.0, 3.5, 0x6b4a32); B.blk(9.2, 12.6, 6.88, 6.92, 3.7, 4.4, GL); B.blk(10.86, 10.94, 6.9, 6.95, 1.0, 3.5, 0x4a3224);
   return done(B);
 }
 
