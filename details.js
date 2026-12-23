@@ -648,28 +648,31 @@ export function buildDetails(ctx){
             B.end(); }
         }
       }
-      // 'bigarches:W[:G]' = the ground floor redrawn as wide arched shop windows about W metres apart, with a door between them;
+      // 'bigarches:W[:G[:A-B[:R[:k+k[:r]]]]]' = the ground floor redrawn as wide arched shop windows about W metres apart, with a door between them;
       // with G, every (G+1)-th place is plain wall with a door, so the arches stand in groups of G (Nos. 16 and 22)
       const bga = tok('bigarches');
-      if (bga && mh < 1 && ed.L >= 12){ const [bw0, grp, rg, r0] = bga.split(':'), N = Math.max(1, Math.round(ed.L / +bw0)), slot = ed.L / N, top = flY(1) - .12;
+      if (bga && mh < 1 && ed.L >= 12){ const [bw0, grp, rg, r0, sk0, k0] = bga.split(':'), N = Math.max(1, Math.round(ed.L / +bw0)), slot = ed.L / N, top = flY(1) - .12;
+        // optional fifth field 'k+k' = places left out (a portal or a passage stands there), sixth 'r' = the ground storey is an arcade in
+        // dark red-brown rusticated stone: the wall between the arches dark granite, the surrounds a shade lighter (No. 42, review of 24 December 2026)
+        const skip = new Set((sk0 || '').split('+').filter(Boolean).map(Number)), dark = (k0 || '').includes('r'), rW = dark ? 12 : 0, rS = dark ? 2 : 1;
         // optional A-B = arches only in places A to B along the wall (the other places keep the painted windows); R = arch half-width,
         // with a surround as thick as a quarter of it (Kamunistychnaya 8, review of 19 December 2026)
         const [pA, pB] = rg ? rg.split('-').map(Number) : [0, N - 1], rIn = +r0 || 0, bt2 = rIn ? Math.max(.3, rIn*.25) : .3;
         const r = rIn || Math.min(slot/2 - .9, (top - 1.2)*.55), rise = top - .75 - r - .95, mid = at((pA + pB + 1)*slot/2);
-        B.begin(0, bi, id); B.box(P(mid.x, mid.y, .9).addScaledVector(ed.n, .06), ed.u, ed.n, (pB - pA + 1)*slot - .1, top - .9, .12); B.end();
-        const door = (s) => { const c2 = at(s); B.begin(1, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .13), ed.u, ed.n, 1.9, 2.75, .06); B.end();
+        B.begin(rW, bi, id); B.box(P(mid.x, mid.y, dark ? 0 : .9).addScaledVector(ed.n, .06), ed.u, ed.n, (pB - pA + 1)*slot - .1, top - (dark ? 0 : .9), .12); B.end();
+        const door = (s) => { const c2 = at(s); B.begin(rS, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .13), ed.u, ed.n, 1.9, 2.75, .06); B.end();
           B.begin(10, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .16), ed.u, ed.n, 1.5, 2.5, .05); B.end(); };
-        for (let i=0;i<N;i++){ const s = (i + .5)*slot; if (i < pA || i > pB) continue;
+        for (let i=0;i<N;i++){ const s = (i + .5)*slot; if (i < pA || i > pB || skip.has(i)) continue;
           if (+grp && i % (+grp + 1) === +grp){ door(s); continue; }
           const c2 = at(s), Pt = (sx, y, d) => P(c2.x, c2.y, .95 + y).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
           B.begin(6, bi, id); B.quad(Pt(-r, 0, .14), Pt(r, 0, .14), Pt(r, rise, .14), Pt(-r, rise, .14), ed.n.clone());
           for (let q2=0;q2<12;q2++){ const a0 = Math.PI*q2/12, a1 = Math.PI*(q2+1)/12; B.tri(Pt(0, rise, .14), Pt(Math.cos(a0)*r, rise + Math.sin(a0)*r, .14), Pt(Math.cos(a1)*r, rise + Math.sin(a1)*r, .14), ed.n.clone()); }
           B.end();
-          B.begin(1, bi, id); archBand(Pt(0, rise, .16), ed.u, ed.n, r, r + bt2, 12);
+          B.begin(rS, bi, id); archBand(Pt(0, rise, .16), ed.u, ed.n, r, r + bt2, 12);
           for (const sx of [-1, 1]){ B.box(Pt(sx*(r + bt2/2), 0, .13), ed.u, ed.n, bt2, rise, .1); B.box(Pt(sx*r/3, 0, .16), ed.u, ed.n, .1, rise + r*.9, .04); }
           B.box(Pt(0, rise - .06, .16), ed.u, ed.n, 2*r, .12, .04);
           B.end();
-          if (!+grp && slot - 2*r > 3.2 && i < pB) door((i + 1)*slot);
+          if (!+grp && slot - 2*r > 3.2 && i < pB && !skip.has(i + 1)) door((i + 1)*slot);
         }
       }
       // New Year decoration: lit display in every shop window, swags of fairy lights under the belt course
@@ -946,12 +949,22 @@ export function buildDetails(ctx){
         else passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
-      // 'archdoor@x/y:W:H[:t]' = a tall arched main entrance W metres wide and H high at the point: a deep stone surround with jambs
+      // 'archdoor@x/y:W:H[:t|r[:F]]' = a tall arched main entrance W metres wide and H high at the point: a deep stone surround with jambs
       // in the base storeys' colour (t = in the pale trim colour) with a darker outer ring and a keystone, a wooden door at the foot and the rest of the arch glazed
       // with glazing bars, as on the granite bases of post-war office fronts (Lenina 14, review of 22 December 2026)
-      for (const [pt, w0, h0, k0] of all('archdoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4, ah = +h0 || 7, r = aw/2, rise = Math.max(1, ah - r);
+      // a fifth value F carries the surround's stone up through floor F as a rusticated panel the width of the bay, the windows of
+      // floors 2 to F glazed in it and a small cornice on top: a portal bay rising out of a stone base (No. 42, review of 24 December 2026)
+      for (const [pt, w0, h0, k0, f0] of all('archdoor')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const aw = +w0 || 4, ah = +h0 || 7, r = aw/2, rise = Math.max(1, ah - r);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin((k0 || '').includes('t') ? 1 : 14, bi, id); archBand(Q(0, rise, .3), s.u, s.n, r, r + .8, 14);
+        const PF = Math.min(+f0 || 0, floors - 1);
+        if (PF >= 2){ const pw = aw + 2.2, top = flY(PF) - z0 - .15, rr = (k0 || '').includes('r') ? 12 : 14;
+          B.begin(rr, bi, id); B.box(Q(0, 0, .07), s.u, s.n, pw, top, .14); B.end();
+          B.begin(2, bi, id); for (let yy = ah + .2; yy < top - .3; yy += .75) B.box(Q(0, yy, .15), s.u, s.n, pw, .07, .02);
+            B.box(Q(0, top, .15), s.u, s.n, pw + .5, .28, .3); B.end();
+          for (let f = 2; f <= PF; f++){ const ya = flY(f - 1) - z0, fh = flY(f) - flY(f - 1); if (ya + fh*.25 < ah + .2) continue;
+            frameWin(Q(0, ya + fh*.25, .16), s.u, s.n, Math.min(1.4, aw*.45), fh*.5, bi, id); } }
+        // r = the surround in dark red-brown rusticated stone, as in a dark stone arcade (No. 42, review of 24 December 2026)
+        B.begin((k0 || '').includes('t') ? 1 : (k0 || '').includes('r') ? 12 : 14, bi, id); archBand(Q(0, rise, .3), s.u, s.n, r, r + .8, 14);
           for (const sx of [-1, 1]) B.box(Q(sx*(r + .4), 0, .15), s.u, s.n, .8, rise, .3); B.end();
         B.begin(2, bi, id); archBand(Q(0, rise, .34), s.u, s.n, r + .8, r + 1.0, 14); B.box(Q(0, rise + r - .1, .36), s.u, s.n, .7, 1.0, .3);   // a darker outer ring and the keystone
           for (const sx of [-1, 1]) B.box(Q(sx*(r + .9), 0, .2), s.u, s.n, .2, rise, .35); B.end();
