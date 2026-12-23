@@ -970,15 +970,19 @@ export function buildDetails(ctx){
           for (const sx of [-1, 1]) B.box(Q(sx*(r + .9), 0, .2), s.u, s.n, .2, rise, .35); B.end();
         doorArch(Q(0, 0, .1), s.u, s.n, r - .1, rise - .1, bi, id); }
       // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows;
-      // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026)
+      // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026), a = arched windows
       for (const [pt, w0, d0, h0, k0] of all('upper')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0, Dp = +d0, Hh = +h0, blank = (k0 || '').includes('b'), back = (k0 || '').includes('f') ? -(Dp/2) + .05 : -(Dp/2 + 1.6);
         const c0 = P(s.c.x, s.c.y, eave - .3).addScaledVector(s.n, back);
         B.begin(0, bi, id); B.box(c0, s.u, s.n, W, Hh + .3, Dp); B.end();
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, Hh + .3, 0)), s.u, s.n, W + .7, .45, Dp + .7); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)), s.u, s.n, W + .3, .25, Dp + .3); B.end();
         const nw = blank ? 0 : Math.max(1, Math.floor(W/3)), rows = Math.max(1, Math.floor(Hh/3.3));
-        B.begin(6, bi, id);
+        // a = round-arched windows in a light surround instead of square ones (the raised towers of No. 43, review of 24 December 2026)
+        if ((k0 || '').includes('a') && !blank){ for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++){ const wc0 = c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.0 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2), r = .6, rise = Math.max(.4, Math.min(1.9, Hh/rows - 1.2) - r);
+            B.begin(1, bi, id); archBand(wc0.clone().add(new THREE.Vector3(0, rise, 0)).addScaledVector(s.n, .03), s.u, s.n, r, r + .2, 10); B.end();
+            B.begin(6, bi, id); archFace(wc0.clone().addScaledVector(s.n, .02), s.u, s.n, r, rise, 10); B.end(); } }
+        else { B.begin(6, bi, id);
         for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++) B.box(c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.3 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2 + .02), s.u, s.n, 1.2, Math.min(1.8, Hh/rows - 1.3), .04);
-        B.end();
+        B.end(); }
       }
       // 'emblem@x/y:dy:flag' = a round emblem on a block above the parapet (dy metres higher when it stands on an 'upper' block), with an optional flagpole
       // no emblems or flagpoles on buildings (owner's wish, 20 December 2026): the tokens stay in the data but draw nothing
