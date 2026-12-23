@@ -1475,8 +1475,8 @@ export function buildDetails(ctx){
       // with glazing bars, in a pale moulded surround with a keystone; it covers the painted window there (Karla Marksa 12, 21 December 2026)
       //   'archwins:F:2' = one wider arched window under every pair of bays, centred between them, the pair's painted windows walled over
       //   (ground floors under paired upper windows, Lenina 14, review of 22 December 2026)
-      const awF = all('archwins')[0];
-      if (awF){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y, pair = +awF[1] === 2;
+      //   several 'archwins' tokens give arched windows on several floors (Karla Marksa 29, review of 23 December 2026)
+      for (const awF of all('archwins')){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y, pair = +awF[1] === 2;
         for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt;
           const w = pair ? Math.min(bw*1.15, 3.2) : Math.min(bw*.48, 1.6), r = w/2, y0 = y + hh*(pair ? .08 : .16), rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*(pair ? .7 : .62)));
           for (let k=0;k<cnt;k++){ if (pair && (k % 2 || k + 1 >= cnt)) continue;
