@@ -58,3 +58,14 @@ report lists it.
   for the deploy check.
 - Report: what changed, a before/after picture, and plainly which buildings rest on a guess and why.
 - Writing style: never the long dash (U+2014), anywhere.
+
+## 5. Things built by hand: say where every number comes from (Kamarouka, 23 December 2026)
+
+When a landmark or a monument is modelled by hand, keep a list of its facts beside the district script
+(`kamarouka_facts.json`): every named measure, every colour, every placement and every fact written in a card, each with
+its source and its kind (`osm`, `pano`, `photo`, `text`, or `estimate` for what was only read off a picture by
+proportion). `check_facts.py` compares that list with the code and with the map data and fails on anything that is in
+one and not in the other, on a model that does not stand on the OpenStreetMap geometry it claims, and on any use of
+chance. Run it with `check.py` before publishing. Then give the pictures to an inspector agent (`tools/review/INSPECTOR.md`)
+together with the list, and let it grade both the models and the list against the reference pictures.
+Reference pictures are looked at, never stored in the repository: the list keeps the panorama points and the searches.

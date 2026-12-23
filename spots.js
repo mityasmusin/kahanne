@@ -9,6 +9,9 @@ import * as THREE from 'three';
 import { person, mesh, ball } from './people.js';
 import { buildJazz, JAZZ } from './jazz.js';
 import { buildScales } from './scales.js';
+import { buildKolas, buildLady, buildHorse } from './kolas.js';
+// bronze monuments that are built by hand instead of the generic statue: builder, the way its front faces (map x, y), scale, height of the pin
+const MONUMENT = { scales:[buildScales, [.247, -.969], 1.15, 8.6], kolas:[buildKolas, [.66887, -.74338], 1, 11.5], lady:[buildLady, [-.342, -.94], 1, 3.6], horse:[buildHorse, [-.683, -.731], 1, 3.4] };
 
 const HIST = ['#4a5d73', 'i', 64], CHAR = ['#b5642a'];
 export const SPOTS = {
@@ -58,6 +61,33 @@ export const SPOTS = {
     ru:{ h:'Городские весы', sub:'Площадь Свободы \u00b7 2014', p:[
       'Под небольшой гонтовой крышей взвешивают товар. Весовщик склонился над полной чашей больших подвесных весов, покупатель ждёт с кошельком, а продавец наблюдает, уперев руки в бока.',
       'В 1499 году Минск получил Магдебургское право, права города с самоуправлением, и официальные городские весы были частью этой жизни: на рыночной площади торговец не мог мерить только своими. Ратуша, где хранились эталоны веса и объёма, стоит в нескольких шагах отсюда.'] } },
+
+  kolas: { at:[848.6, 1056.5], monument:'kolas', pin:HIST, dist:46, dir:318, elev:10,
+    en:{ h:'Yakub Kolas', sub:'Yakub Kolas Square \u00b7 1972', p:[
+      'The poet sits on a boulder with his chin on his hand, eight metres of bronze looking towards the avenue. On his right hand sit Symon the musician with his violin and Hanna, on his left old Talash with his rifle and young Panas: people out of his own books.',
+      'The monument was unveiled on 3 November 1972, the ninetieth anniversary of his birth. The sculptor was Zair Azgur, the architects Yury Hradau, Heorhi Zaborski and Leanid Levin. The square stands where the village of Kamarouka used to be.'] },
+    be:{ h:'Якуб Колас', sub:'Плошча Якуба Коласа \u00b7 1972', p:[
+      'Паэт сядзіць на валуне, падпёршы рукой падбароддзе: восем метраў бронзы, тварам да праспекта. Па правую руку ад яго сядзяць Сымон-музыка са скрыпкай і Ганна, па левую дзед Талаш са стрэльбай і малады Панас: героі яго ўласных кніг.',
+      'Помнік адкрылі 3 лістапада 1972 года, у дзевяностую гадавіну з дня нараджэння паэта. Скульптар Заір Азгур, архітэктары Юрый Градаў, Георгій Заборскі і Леанід Левін. Плошча стаіць там, дзе раней была вёска Камароўка.'] },
+    ru:{ h:'Якуб Колас', sub:'Площадь Якуба Коласа \u00b7 1972', p:[
+      'Поэт сидит на валуне, подперев рукой подбородок: восемь метров бронзы, лицом к проспекту. По правую руку от него сидят Сымон-музыка со скрипкой и Ганна, по левую дед Талаш с ружьём и молодой Панас: герои его собственных книг.',
+      'Памятник открыли 3 ноября 1972 года, в девяностую годовщину со дня рождения поэта. Скульптор Заир Азгур, архитекторы Юрий Градов, Георгий Заборский и Леонид Левин. Площадь стоит там, где раньше была деревня Комаровка.'] } },
+
+  lady: { at:[512.5, 1387.3], monument:'lady', pin:HIST, dist:13, dir:20, elev:12,
+    en:{ h:'The Lady with a Little Dog', sub:'Kamarouka market square', p:[
+      'A bronze lady in a crinoline and a bonnet stands at a piece of iron railing, a closed parasol in one hand and her little dog at her feet. A few steps away a photographer stands by his camera on its tripod and holds out his hat: he is taking her picture, and anyone can step into it. Both are by the sculptor Uladzimir Zhbanau.'] },
+    be:{ h:'Пані з сабачкам', sub:'Плошча каля Камароўскага рынку', p:[
+      'Бронзавая пані ў крыналіне і капялюшыку стаіць каля кавалка каванай агароджы: у адной руцэ складзены парасон, ля ног сабачка. За некалькі крокаў фатограф стаіць каля апарата на трынозе і трымае капялюш у выцягнутай руцэ: ён здымае яе, і кожны можа стаць у кадр. Абедзве скульптуры зрабіў Уладзімір Жбанаў.'] },
+    ru:{ h:'Дама с собачкой', sub:'Площадь у Комаровского рынка', p:[
+      'Бронзовая дама в кринолине и шляпке стоит у куска кованой ограды: в одной руке сложенный зонтик, у ног собачка. В нескольких шагах фотограф стоит у аппарата на треноге и держит шляпу в вытянутой руке: он снимает её, и каждый может встать в кадр. Обе скульптуры сделал Владимир Жбанов.'] } },
+
+  horse: { at:[531.4, 1411.1], monument:'horse', pin:HIST, dist:11, dir:43, elev:12,
+    en:{ h:'The Horse and the Sparrow', sub:'Kamarouka market square', p:[
+      'A saddled bronze horse stands straight on the paving in front of the market hall and lowers its head to the ground. It is small enough for children to be lifted onto its back, which is why the bronze there is worn bright.'] },
+    be:{ h:'Конь і верабей', sub:'Плошча каля Камароўскага рынку', p:[
+      'Асядланы бронзавы конь стаіць проста на бруку перад крытым рынкам і схіляе галаву да зямлі. Ён невялікі, таму дзяцей саджаюць яму на спіну, і бронза там выцерта да бляску.'] },
+    ru:{ h:'Лошадь и воробей', sub:'Площадь у Комаровского рынка', p:[
+      'Осёдланная бронзовая лошадь стоит прямо на мостовой перед крытым рынком и склоняет голову к земле. Она невелика, поэтому детей сажают ей на спину, и бронза там вытерта до блеска.'] } },
 
   river: { at:[-1235, -272], pin:['#2f7fb0', '\u2248', 70], dist:130, dir:40, elev:34,      // looking down the street towards the Svislach, where the river ran out
     path:[[-1072, -80], [-1085, -103], [-1235, -272], [-1388, -463], [-1478, -578], [-1536, -644], [-1612, -707]],
@@ -192,7 +222,7 @@ export function buildSpots({ P, camera }){
     if (s.char){ const g = new THREE.Group(); BUILD[s.char](g); g.scale.setScalar(S); g.position.copy(P(x, y, 0)); g.rotation.y = -THREE.MathUtils.degToRad(s.dir); group.add(g);
       const hit = new THREE.Mesh(new THREE.BoxGeometry(s.char === 'newlyweds' ? 2 : 1.3, 2.3, 1.2), new THREE.MeshBasicMaterial({ visible:false })); hit.position.set(0, 1.15, 0); hit.userData.spot = id; g.add(hit); pick.push(hit);
       tgtH = 1.2*S; markH = (s.char === 'lamplighter' ? 3.6 : 2.3)*S + .7; }
-    if (s.monument){ const o = buildScales(); o.group.position.copy(P(x, y, 0)); o.group.rotation.y = .25; o.group.scale.setScalar(1.15); group.add(o.group); o.hit.userData.spot = id; pick.push(o.hit); tgtH = 3; markH = 8.6; }
+    if (s.monument){ const [build, f, k, mh] = MONUMENT[s.monument], o = build(); o.group.position.copy(P(x, y, 0)); o.group.rotation.y = Math.atan2(f[0], -f[1]); o.group.scale.setScalar(k); group.add(o.group); o.hit.userData.spot = id; pick.push(o.hit); tgtH = mh*.4; markH = mh; }
     if (s.stage){ const j = buildJazz({ P }); group.add(j.group); j.hit.userData.spot = id; pick.push(j.hit); list.stage = j; tgtH = 3; markH = 10; }      // the jazz evening: stage, band and crowd
     if (s.path){      // the river: a faint glowing stream on the street surface, its ripples drifting down towards the Svislach
       const pts = s.path.map(([a, b]) => new THREE.Vector2(a, b)), pos = [], uv = [], idx = []; let run = 0;

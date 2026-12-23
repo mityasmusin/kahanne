@@ -1,6 +1,22 @@
 /* Building stories: only the buildings listed here open a card when clicked. Keyed by OpenStreetMap id.
    Each story is written from the sources linked at its foot; uncertain points are left out. */
 export const STORIES = {
+  'w26475910': {
+    n: 'Kamarouka Market', be: 'Камароўскі рынак', y: '1979',
+    p: [
+      'The city\u2019s main food market stands under one concrete shell more than a hundred metres square, resting on its four corners, with no column anywhere inside. Each side is a shallow arch of glass under a deep white edge.',
+      'The name is older than the building: the village of Kamarouka stood here, and Yakub Kolas Square next door was first called Kamarouskaja too. The open rows, the smaller halls and the bronze figures on the square all belong to the market.'
+    ],
+    t: ['village of Kamarouka', '1979 the covered hall opens'],
+  },
+  'w25325882': {
+    n: 'Saint Roch\u2019s Church', be: 'Касцёл Святой Тройцы (Святога Роха)', y: '1861–1864', ar: 'M. Sivitski',
+    p: [
+      'A small white neo-Gothic church on Zalataja Horka, the Golden Hill: a slim tower over the door, pointed windows between buttresses and a red roof. Its parish, the Holy Trinity, is the oldest Catholic parish in Minsk with records to prove it, founded by Jogaila in the fourteenth century.',
+      'The present church was built in 1861 to 1864 with money given by people of several faiths, in thanks to Saint Roch for the end of a cholera epidemic. In the 1930s it was closed and turned into a book store; its restoration began in 1983, and it is a working church again.'
+    ],
+    t: ['14th century: the parish is founded', '1861–1864 the stone church', '1930s closed', '1983 restoration begins'],
+  },
   'w100418249': {
     n: 'Red Church', be: 'Касцёл Святых Сымона і Алены', y: '1908–1910', ar: 'Tomasz Pajzderski (Warsaw)',
     p: [
