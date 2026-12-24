@@ -1607,7 +1607,7 @@ export function buildDetails(ctx){
               B.box(Q(0, ya - .2, .2), s.u, s.n, 2*r + .7, .2, .2); B.end();
             B.begin(6, bi, id); archFace(Q(0, ya, .19), s.u, s.n, r, rise); B.end();
             B.begin(5, bi, id); B.box(Q(0, ya, .21), s.u, s.n, .1, rise + r*.95, .03); for (const fy of [.4, 1]) B.box(Q(0, ya + rise*fy, .21), s.u, s.n, 2*r, .1, .03); B.end(); } }); }
-      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony) or D (a deep slab with a dark railing; Dc with a canopy)
+      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony), D (a deep slab with a dark railing; Dc with a canopy) or G (an enclosed glazed balcony)
       //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
       //   a fifth value 'd' puts a glazed balcony door in the wall behind it, from the slab to the window head (Chycherina 14, review of 20 December 2026)
       for (const [pt, f0, w0, k0, d0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
@@ -1634,6 +1634,15 @@ export function buildDetails(ctx){
             for (const sx of [-W/2, W/2]) B.box(Q(sx, .02, Dp/2), s.u, s.n, .2, .92, Dp - .1);
             const nB = Math.max(3, Math.round(W/.3)); for (let k=1; k<nB; k++) B.box(Q(-W/2 + k*W/nB, .02, Dp - .1), s.u, s.n, .11, .9, .11);
             B.box(Q(0, .02, Dp - .1), s.u, s.n, W, .12, .2); B.end(); }
+        else if (k0 === 'G'){   // G: an enclosed glazed balcony of a post-war block: a slab, a light panelled lower front with ribs, a band of glazing in pale frames and a roof slab, so a stack of them reads as one glazed bay (Muliavina 3, review of 24 December 2026)
+          const Dp = 1.2, hh = fl - .1, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+          B.begin(1, bi, id); B.box(Q(0, -.15, Dp/2), s.u, s.n, W + .1, .17, Dp); B.box(Q(0, 0, Dp - .05), s.u, s.n, W, .95, .1);
+            for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .05), 0, Dp/2), s.u, s.n, .1, .95, Dp - .1);
+            B.box(Q(0, hh - .16, Dp/2), s.u, s.n, W + .1, .16, Dp); B.end();
+          B.begin(2, bi, id); for (let k=1; k<6; k++) B.box(Q(-W/2 + k*W/6, .05, Dp + .01), s.u, s.n, .05, .85, .02); B.end();
+          B.begin(6, bi, id); B.box(Q(0, .95, Dp - .06), s.u, s.n, W - .1, hh - 1.15, .03);
+            for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .06), .95, Dp/2), s.u, s.n, .03, hh - 1.15, Dp - .15); B.end();
+          B.begin(5, bi, id); for (let k=1; k<4; k++) B.box(Q(-W/2 + k*W/4, .95, Dp - .03), s.u, s.n, .07, hh - 1.15, .03); B.end(); }
         else if (k0 === 's'){ B.begin(10, bi, id); B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.n, .97), s.u, s.n, W, .9, .06);
             for (const sx of [-W/2, W/2]) B.box(P(s.c.x, s.c.y, yB + .1).addScaledVector(s.u, sx).addScaledVector(s.n, .5), s.u, s.n, .06, .9, .9); B.end(); }
         else inst.rail.push([s.c.x, s.c.y, yB + .12, s.u, s.n, W, bi]); }
