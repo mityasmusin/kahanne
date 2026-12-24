@@ -662,7 +662,9 @@ export function buildDetails(ctx){
         B.begin(rW, bi, id); B.box(P(mid.x, mid.y, dark ? 0 : .9).addScaledVector(ed.n, .06), ed.u, ed.n, (pB - pA + 1)*slot - .1, top - (dark ? 0 : .9), .12); B.end();
         const door = (s) => { const c2 = at(s); B.begin(rS, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .13), ed.u, ed.n, 1.9, 2.75, .06); B.end();
           B.begin(10, bi, id); B.box(P(c2.x, c2.y, .9).addScaledVector(ed.n, .16), ed.u, ed.n, 1.5, 2.5, .05); B.end(); };
-        for (let i=0;i<N;i++){ const s = (i + .5)*slot; if (i < pA || i > pB || skip.has(i)) continue;
+        for (let i=0;i<N;i++){ const s = (i + .5)*slot; if (i < pA || i > pB) continue;
+          // on a dark stone base a left-out place gets two plain framed windows, since the stone hides the painted ones (No. 47, review of 24 December 2026)
+          if (skip.has(i)){ if (dark){ const c2 = at(s); for (const sx of [-1, 1]) frameWin(P(c2.x, c2.y, 1.0).addScaledVector(ed.u, sx*slot/4).addScaledVector(ed.n, .2), ed.u, ed.n, Math.min(1.3, slot*.2), Math.min(2.4, top - 2.0), bi, id); } continue; }
           if (+grp && i % (+grp + 1) === +grp){ door(s); continue; }
           const c2 = at(s), Pt = (sx, y, d) => P(c2.x, c2.y, .95 + y).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
           B.begin(6, bi, id); B.quad(Pt(-r, 0, .14), Pt(r, 0, .14), Pt(r, rise, .14), Pt(-r, rise, .14), ed.n.clone());
@@ -1605,7 +1607,10 @@ export function buildDetails(ctx){
           B.begin(4, bi, id); B.box(Q(0, .95, Dp - .05), s.u, s.n, W + .1, .06, .06);
             for (const sx of [-W/2, W/2]) B.box(Q(sx, .95, Dp/2), s.u, s.n, .06, .06, Dp);
             const nB = Math.max(4, Math.round(W/.22)); for (let k=0; k<=nB; k++) B.box(Q(-W/2 + k*W/nB, .02, Dp - .05), s.u, s.n, .035, .93, .035);
-            for (let k=0; k<=4; k++) for (const sx of [-W/2, W/2]) B.box(Q(sx, .02, k*(Dp - .05)/4), s.u, s.n, .035, .93, .035); B.end(); }
+            for (let k=0; k<=4; k++) for (const sx of [-W/2, W/2]) B.box(Q(sx, .02, k*(Dp - .05)/4), s.u, s.n, .035, .93, .035);
+            // Dp: a dense iron railing, its front closed by a dark metal panel so the stack reads as dark bands from across the street (No. 47, review of 24 December 2026)
+            if (k0.includes('p')){ B.box(Q(0, .1, Dp - .06), s.u, s.n, W, .8, .02); for (const sx of [-W/2, W/2]) B.box(Q(sx, .1, Dp/2), s.u, s.n, .02, .8, Dp - .1); }
+            B.end(); }
         else if (k0 === 'B'){   // B: a heavy stone balcony, a thick slab on the wall with a row of white balusters and a top rail (Kamunistychnaya 18, review of 19 December 2026)
           const Dp = 1.15, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
           B.begin(1, bi, id); B.box(Q(0, -.3, Dp/2), s.u, s.n, W + .3, .32, Dp); B.box(Q(0, .92, Dp - .1), s.u, s.n, W + .2, .16, .26);
