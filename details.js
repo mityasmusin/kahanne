@@ -600,6 +600,14 @@ export function buildDetails(ctx){
             B.end(); B.begin(6, bi, id);
             for (const sx of [-1, 1]) B.box(P(c2.x, c2.y, ya).addScaledVector(ed.u, sx*(w/2 + .01)).addScaledVector(ed.n, .45), ed.n, ed.u.clone().negate(), .5, yb - ya, .04); }
           B.end(); } }
+      // 'pierpanels:A-B' = a coloured panel on the wall between each pair of windows of floors A to B on the street fronts, in the base
+      // storeys' colour (wc2; give the house no base band, bt 0): the tiled panels of post-war office fronts (Muliavina 6, review of 24 December 2026)
+      const ppF = tok('pierpanels');
+      if (ppF && ed.facing && floors >= 2){ const [pa, pb] = ppF.split('-').map(Number);
+        B.begin(14, bi, id);
+        for (let f = Math.max(2, pa); f <= Math.min(pb, floors); f++){ const y0 = flY(f - 1), fh = (f < floors ? flY(f) : eave - .75) - y0;
+          for (let k=1; k<cnt; k++){ const c2 = at(k*bayW); B.box(P(c2.x, c2.y, y0 + fh*.18).addScaledVector(ed.n, .04), ed.u, ed.n, bayW*.42, fh*.62, .06); } }
+        B.end(); }
       // small pedimented surrounds round the windows of the balcony bays on the floor under the top one (No. 13)
       if (feats.has('aedicules') && floors >= 4){
         B.begin(1, bi, id);
@@ -1534,14 +1542,15 @@ export function buildDetails(ctx){
       // 'shopglass@x/y:W[:H]' = flush ground-floor shop windows along W metres of the nearest wall: dark glass in dark metal frames
       // between narrow grey piers, under a grey band, H metres high (default 3.2) (Kisialiova 12, review of 21 December 2026)
       //   a third value l or r puts a glazed door in a dark metal frame in the left- or right-hand bay as seen from the street (Kisialiova 12A)
-      for (const [pt, w0, h0, d0] of all('shopglass')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hs = +h0 || 3.2;
+      for (const [pt, w0, h0, d0, k0] of all('shopglass')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hs = +h0 || 3.2, sgDark = k0 === 'k';
         if (d0 === 'l' || d0 === 'r'){ const np0 = Math.max(2, Math.round(W/4.5)), dx = (d0 === 'r' ? 1 : -1)*(W/2 - W/np0/2), Qd = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, dx + sx).addScaledVector(s.n, d);
           B.begin(4, bi, id); B.box(Qd(0, .35, .12), s.u, s.n, 1.25, 2.35, .06); B.end();
           B.begin(6, bi, id); B.box(Qd(0, .45, .16), s.u, s.n, 1.0, 2.1, .03); B.end();
           B.begin(4, bi, id); B.box(Qd(0, 1.35, .19), s.u, s.n, .8, .06, .04); B.end(); }
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), np = Math.max(d0 === 'l' || d0 === 'r' ? 2 : 1, Math.round(W/4.5));
-        B.begin(2, bi, id); B.box(Q(0, Hs, .06), s.u, s.n, W, .5, .12); B.box(Q(0, 0, .06), s.u, s.n, W, .35, .12);
-          for (let k=0;k<=np;k++) B.box(Q(-W/2 + k*W/np, .35, .08), s.u, s.n, .45, Hs - .35, .16); B.end();
+        // a fifth value k (after the door value, which may be empty) = the piers and bands in dark brown granite and broader, a stone-faced ground floor with big windows (Muliavina 6, review of 24 December 2026)
+        B.begin(sgDark ? 12 : 2, bi, id); B.box(Q(0, Hs, .06), s.u, s.n, W, sgDark ? 1.0 : .5, .12); B.box(Q(0, 0, .06), s.u, s.n, W, .35, .12);
+          for (let k=0;k<=np;k++) B.box(Q(-W/2 + k*W/np, .35, .08), s.u, s.n, sgDark ? 1.1 : .45, Hs - .35, .16); B.end();
         B.begin(6, bi, id); B.box(Q(0, .35, .03), s.u, s.n, W, Hs - .35, .04); B.end();
         B.begin(4, bi, id); for (let k=0;k<np;k++){ const cx = -W/2 + (k + .5)*W/np; B.box(Q(cx, .35, .07), s.u, s.n, .08, Hs - .35, .04); B.box(Q(cx, Hs - .9, .07), s.u, s.n, W/np - .45, .08, .04); } B.end(); }
       // 'steps@x/y:W[:H]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point
