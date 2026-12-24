@@ -1090,11 +1090,12 @@ export function buildDetails(ctx){
         B.begin(0, bi, id); archFace(cc, s.u, s.n, r, 0, 10); B.end();
         B.begin(1, bi, id); archBand(cc.clone().addScaledVector(s.n, .02), s.u, s.n, r, r + .2, 10);
           B.box(cc.clone().addScaledVector(s.n, -.03), s.u, s.n, 2*r + .5, .14, .12); B.end(); }
-      // 'strip@x/y[:W[:A]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
+      // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
-      for (const [pt, w0, a0] of all('strip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
-        const W = +w0 || .8, y0 = Math.max(z0 + .3, flY(Math.max(1, +a0 || 1) - 1)), y1 = eave - .75;
-        B.begin(2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end(); }
+      // a fourth value t draws the strip in the pale trim colour, standing a little further out (white pilaster strips on a red school, No. 45, review of 24 December 2026)
+      for (const [pt, w0, a0, k0] of all('strip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || .8, y0 = Math.max(z0 + .3, flY(Math.max(1, +a0 || 1) - 1)), y1 = eave - .75, pale = (k0 || '').includes('t');
+        B.begin(pale ? 1 : 2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end(); }
       // 'winped@x/y:F' = a small triangular pediment on a cornice ledge over the one window of floor F nearest the point, snapped to the
       // window grid of that wall; 'spandrel@x/y:W' = dark grey panels between the floors in every window column over a stretch W metres
       // wide centred on the point, set in recessed bays between the piers (Chycherina 5, Academy of Music, review of 20 December 2026)
