@@ -1573,6 +1573,13 @@ export function buildDetails(ctx){
         for (let k=0;k<nd;k++){ const sx = (k + .5 - nd/2)*W/nd; B.begin(10, bi, id); B.box(Q(sx, .6, .11), s.u, s.n, 1.7, 2.6, .03); B.end();
           B.begin(6, bi, id); B.box(Q(sx, 3.3, .12), s.u, s.n, 1.7, .5, .02); for (const dx of [-.42, .42]) B.box(Q(sx + dx, 1.4, .13), s.u, s.n, .6, 1.2, .02); B.end(); }
         B.begin(12, bi, id); for (let i=0;i<3;i++) B.box(Q(0, 0, .45 + i*.45), s.u, s.n, W + .6, .6 - i*.2, .45); B.end(); }
+      // 'segwins' = a curved wall drawn as many short segments (a rotunda or a rounded corner bay) gets one framed window per floor on each
+      // segment between 1.2 and 4 m long, which the painted windows of the walls skip (the Philharmonic's rounded bay, review of 24 December 2026)
+      if (feats.has('segwins')) for (const ed of edges){ if (!ed.facing || ed.L < 1.2 || ed.L > 4) continue;
+        const c2 = new THREE.Vector2((ed.p.x + ed.q.x)/2, (ed.p.y + ed.q.y)/2), mid = new THREE.Vector2((ed.p.x + ed.q.x)/2, (ed.p.y + ed.q.y)/2), nn = ed.n.clone();
+        if (insideR(mid.x + nn.x*.5, mid.y - nn.z*.5)) nn.negate();
+        for (let f=0; f<floors; f++){ const y0 = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .75) - y0; if (fh < 2) continue;
+          frameWin(P(c2.x, c2.y, y0 + fh*.22).addScaledVector(nn, .04), ed.u, nn, Math.min(ed.L*.62, 1.6), fh*.58, bi, id); } }
       // 'bayset@x/y:W:spec' = one bay W metres wide on the nearest wall redrawn floor by floor as a composition (an entrance bay under a
       // gable, say): a panel standing a little forward hides the painted windows from floor 2 up, framed by broad strips, and each letter
       // of spec gives the window of floor 2, 3, … : n = a plain window, w = one wide window, a = a large round-arched window with glazing
@@ -1623,13 +1630,14 @@ export function buildDetails(ctx){
       // 'fronton@x/y[:W[:w]]' = a cross gable W metres wide (default 9) rising from the eaves over the middle of the wall at the point, its
       // own little gabled roof running back into the main one; a half-round moulding with a half-moon window in it, or with 'w' a big
       // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026), or with 'p' nothing
-      for (const [pt, w0, k0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
+      // with 'pf' a plain pediment that may stand on a flat-roofed part: the entablature over a portico (the Philharmonic, review of 24 December 2026)
+      for (const [pt, w0, k0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || (ri < 0 && k0 !== 'pf')) continue;
         const W = +w0 || 9, hF = W/2*Math.tan(Math.PI/6), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         B.begin(3, bi, id); B.pediment(Q(0, -.02, -Dp), s.u, s.n, W + .7, hF + .25, Dp - .45); B.end();   // its roof, behind the gable wall
         B.begin(0, bi, id); B.pediment(Q(0, -.05, -.45), s.u, s.n, W, hF, .5); B.end();
         B.begin(1, bi, id); B.box(Q(0, -.25, .03), s.u, s.n, W + .3, .28, .2); B.end();   // the cornice runs across the foot of the gable
-        if (k0 === 'p') continue;                                                         // 'p' = a plain pediment, nothing in it (Kuibysheva 27)
+        if (k0 === 'p' || k0 === 'pf') continue;                                          // 'p' = a plain pediment, nothing in it (Kuibysheva 27)
         const win = k0 === 'w', R = win ? Math.min(1.7, hF*.78) : hF*.55, K = 16;
         const at = (r, a, t) => Q(0, .05, 0).addScaledVector(s.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(s.n, t);
         const Rg = win ? R : R*.55;
