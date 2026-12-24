@@ -980,11 +980,14 @@ export function buildDetails(ctx){
           for (const sx of [-1, 1]) B.box(Q(sx*(r + .9), 0, .2), s.u, s.n, .2, rise, .35); B.end();
         doorArch(Q(0, 0, .1), s.u, s.n, r - .1, rise - .1, bi, id); }
       // 'upper:x/y:W:D:H' = a block of extra storeys on the roof, set back from the facade, with its own cornice and windows;
-      // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026), a = arched windows
+      // a fifth field with b = a blank attic without windows, f = flush with the facade below (review of 19 December 2026), a = arched windows, r = a balustrade on top
       for (const [pt, w0, d0, h0, k0] of all('upper')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0, Dp = +d0, Hh = +h0, blank = (k0 || '').includes('b'), back = (k0 || '').includes('f') ? -(Dp/2) + .05 : -(Dp/2 + 1.6);
         const c0 = P(s.c.x, s.c.y, eave - .3).addScaledVector(s.n, back);
         B.begin(0, bi, id); B.box(c0, s.u, s.n, W, Hh + .3, Dp); B.end();
         B.begin(1, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, Hh + .3, 0)), s.u, s.n, W + .7, .45, Dp + .7); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)), s.u, s.n, W + .3, .25, Dp + .3); B.end();
+        // r = a baluster parapet along its front edge, as on the raised corner attic of a balustraded house (Masherava 2, review of 24 December 2026)
+        if ((k0 || '').includes('r')){ const f0 = c0.clone().addScaledVector(s.n, Dp/2 + .2), e0 = f0.clone().addScaledVector(s.u, -W/2), e1 = f0.clone().addScaledVector(s.u, W/2);
+          balRuns.push([e0.x, -e0.z, e1.x, -e1.z, eave - .3 + Hh + .75, .9, bi]); }
         const nw = blank ? 0 : Math.max(1, Math.floor(W/3)), rows = Math.max(1, Math.floor(Hh/3.3));
         // a = round-arched windows in a light surround instead of square ones (the raised towers of No. 43, review of 24 December 2026)
         if ((k0 || '').includes('a') && !blank){ for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++){ const wc0 = c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.0 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2), r = .6, rise = Math.max(.4, Math.min(1.9, Hh/rows - 1.2) - r);
