@@ -1138,6 +1138,17 @@ export function buildDetails(ctx){
           B.box(C(sx*gw/4, gh2*.36, .36), s.u, s.n, gw/2 - .6, .1, .04); }
         B.box(C(0, gh2 - .32, .36), s.u, s.n, gw - .2, .12, .05); B.box(C(0, .05, .36), s.u, s.n, .08, gh2 - .4, .04);
         B.end(); }
+      // 'entrance@x/y[:W[:H[:opts]]]' = a plain ground-floor entrance W metres wide (default 3.2) in the nearest wall: a glazed double door
+      // under a flat canopy slab at H metres (default 3); opts: r = the entrance section faced in dark red, b = the canopy in the roof colour
+      // instead of dark red (Muliavina 7, review of 25 December 2026)
+      for (const [pt, w0, h0, k0] of all('entrance')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hc = +h0 || 3, k = k0 || '';
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        if (k.includes('r')){ B.begin(12, bi, id); B.box(Q(0, 0, .05), s.u, s.n, W, Hc + .2, .1); B.end(); }
+        const dw = Math.min(1.8, W*.6), dh = Math.min(2.4, Hc - .4);
+        B.begin(10, bi, id); B.box(Q(0, 0, .12), s.u, s.n, dw + .2, dh + .1, .04); B.end();
+        B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, .3, .15), s.u, s.n, dw*.38, dh - .5, .02); B.end();
+        B.begin(k.includes('b') ? 3 : 12, bi, id); B.box(Q(0, Hc, .7), s.u, s.n, W + .5, .22, 1.4); B.end();
+      }
       // 'gableporch@x/y:W:H' = a small projecting entrance porch, W metres wide and H high, under its own gabled roof (wooden houses)
       for (const [pt, w0, h0] of all('gableporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hh = +h0 || 2.8, dP = 1.6;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, dP/2);
