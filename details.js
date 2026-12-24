@@ -1320,7 +1320,8 @@ export function buildDetails(ctx){
         // g: the columns stand on the lines between the painted window bays, the nearest ones to where they were asked for
         const bw = s.L / Math.max(1, Math.round(s.L / (bayWs || 3.3))), span = Math.max(1, Math.round(W/(N - 1)/bw)), g0 = Math.round((s.t - span*bw*(N - 1)/2)/bw)*bw - s.t;
         const colX = (k) => op.includes('g') ? g0 + k*span*bw : (k/(N - 1) - .5)*W, Wd = op.includes('g') ? span*bw*(N - 1) : W, mx = op.includes('g') ? g0 + Wd/2 : 0;
-        B.begin(op.includes('w') ? 0 : 1, bi, id);
+        // c: the columns and their entablature in the base storeys' colour, ochre columns on a cream wall (No. 44, review of 24 December 2026)
+        B.begin(op.includes('w') ? 0 : op.includes('c') ? 14 : 1, bi, id);
         for (let k=0; k<N; k++){ const sx = colX(k);
           B.box(Pt(sx, y0 - .1, .22), s.u, s.n, 1.2, .5, .44);
           if (op.includes('f')) B.box(Pt(sx, y0 + .4, .16), s.u, s.n, .8, y1 - y0 - 1.2, .32);
