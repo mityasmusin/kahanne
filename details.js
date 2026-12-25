@@ -1162,6 +1162,20 @@ export function buildDetails(ctx){
         B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, .3, .15), s.u, s.n, dw*.38, dh - .5, .02); B.end();
         B.begin(k.includes('b') ? 3 : 12, bi, id); B.box(Q(0, Hc, .7), s.u, s.n, W + .5, .22, 1.4); B.end();
       }
+      // 'relief@x/y:F[:W]' = a sculpted stucco surround round the window of floor F nearest the point: a raised panel W metres wide
+      // (default 3.2) in white, scrolls curling up each side, a crest on top and a hanging garland under the sill
+      // (Karla Marksa 16, review of 25 December 2026)
+      for (const [pt, f0, w0] of all('relief')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 3)) - 1, W = +w0 || 3.2;
+        const y0 = flY(F), fh = (F < floors - 1 ? flY(F + 1) : eave - .8) - y0, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        const wW = Math.min(1.4, W*.4), wH = fh*.52, wy = y0 + fh*.24;
+        B.begin(5, bi, id);
+        for (const sx of [-1, 1]){ B.box(Q(sx*(wW/2 + .4), wy - .4, .1), s.u, s.n, .6, wH + .8, .2);                 // jambs
+          for (let k=0; k<3; k++) B.disc(Q(sx*(wW/2 + .95 + k*.15), wy + wH*(.1 + k*.4), .22), s.u, s.n, .45 - k*.08, 12); }   // scrolls
+        B.box(Q(0, wy + wH + .05, .1), s.u, s.n, wW + 1.4, .3, .2); B.pediment(Q(0, wy + wH + .35, .1), s.u, s.n, wW + 1.0, .7, .2);   // crest
+        B.disc(Q(0, wy + wH + .7, .22), s.u, s.n, .28, 12);
+        B.box(Q(0, wy - .55, .1), s.u, s.n, wW + .6, .2, .2); for (const sx of [-.3, 0, .3]) B.disc(Q(sx*wW, wy - .75, .18), s.u, s.n, .18, 10);   // garland under the sill
+        B.end();
+        frameWin(Q(0, wy, .12), s.u, s.n, wW, wH, bi, id); }
       // 'gableporch@x/y:W:H' = a small projecting entrance porch, W metres wide and H high, under its own gabled roof (wooden houses)
       for (const [pt, w0, h0] of all('gableporch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hh = +h0 || 2.8, dP = 1.6;
         const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, dP/2);
@@ -1384,7 +1398,8 @@ export function buildDetails(ctx){
         const bw = s.L / Math.max(1, Math.round(s.L / (bayWs || 3.3))), span = Math.max(1, Math.round(W/(N - 1)/bw)), g0 = Math.round((s.t - span*bw*(N - 1)/2)/bw)*bw - s.t;
         const colX = (k) => op.includes('g') ? g0 + k*span*bw : (k/(N - 1) - .5)*W, Wd = op.includes('g') ? span*bw*(N - 1) : W, mx = op.includes('g') ? g0 + Wd/2 : 0;
         // c: the columns and their entablature in the base storeys' colour, ochre columns on a cream wall (No. 44, review of 24 December 2026)
-        B.begin(op.includes('w') ? 0 : op.includes('c') ? 14 : 1, bi, id);
+        // W: the columns and their entablature in white, crisp against a coloured wall (Karla Marksa 16, review of 25 December 2026)
+        B.begin(op.includes('W') ? 5 : op.includes('w') ? 0 : op.includes('c') ? 14 : 1, bi, id);
         for (let k=0; k<N; k++){ const sx = colX(k);
           B.box(Pt(sx, y0 - .1, .22), s.u, s.n, 1.2, .5, .44);
           if (op.includes('f')) B.box(Pt(sx, y0 + .4, .16), s.u, s.n, .8, y1 - y0 - 1.2, .32);
