@@ -1170,6 +1170,23 @@ export function buildDetails(ctx){
         B.begin(k.includes('g') ? 6 : k.includes('b') ? 3 : 12, bi, id); B.box(Q(0, Hc, .7), s.u, s.n, W + .5, .22, 1.4); B.end();
         if (k.includes('g')){ B.begin(4, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .2), Hc + .1, .9), s.u, s.n, .06, .5, 1.6); B.end(); }   // g: a glazed canopy on slim metal brackets
       }
+      // 'tallarch@x/y:W:A-B[:b]' = a tall round-headed surround W metres wide (default 2.6) spanning floors A to B (default 2-3) on the
+      // nearest wall: a moulded archivolt on jambs round a panel that hides the painted windows, a framed window on each floor inside and
+      // an arched one on floor B; b = a balcony on floor B inside the arch (Masherava 4, review of 25 December 2026)
+      for (const [pt, w0, rng, k0] of all('tallarch')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 2.6, [fa, fb] = (rng || '2-3').split('-').map(Number), Fa = Math.max(1, fa) - 1, Fb = Math.min(floors, Math.max(fa, fb)) - 1;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), y0 = flY(Fa) + .1, yT = (Fb < floors - 1 ? flY(Fb + 1) : eave - .8) - .15, r = W/2, rise = Math.max(.5, yT - r - y0);
+        B.begin(0, bi, id); archFace(Q(0, y0, .05), s.u, s.n, r, rise); B.end();
+        B.begin(1, bi, id); archBand(Q(0, y0 + rise, .09), s.u, s.n, r, r + .35, 14);
+          for (const sx of [-1, 1]) B.box(Q(sx*(r + .17), y0 - .1, .09), s.u, s.n, .34, rise + .1, .1);
+          B.box(Q(0, y0 - .25, .1), s.u, s.n, W + .9, .2, .16); B.end();
+        for (let f = Fa; f <= Fb; f++){ const fy = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .8) - fy;
+          if (f === Fb){ const r2 = Math.min(W*.3, .8), ya = fy + fh*.14, rise2 = Math.max(.4, Math.min(yT - r2 - .2, fy + fh*.86) - r2 - ya);
+            B.begin(5, bi, id); archFace(Q(0, ya - .08, .08), s.u, s.n, r2 + .1, rise2 + .08); B.end();
+            B.begin(6, bi, id); archFace(Q(0, ya, .1), s.u, s.n, r2, rise2); B.end();
+            B.begin(5, bi, id); B.box(Q(0, ya, .12), s.u, s.n, .07, rise2 + r2*.9, .02); B.box(Q(0, ya + rise2, .12), s.u, s.n, 2*r2, .07, .02); B.end(); }
+          else frameWin(Q(0, fy + fh*.22, .1), s.u, s.n, Math.min(1.3, W*.46), fh*.52, bi, id); }
+        if ((k0 || '').includes('b')){ const yb = flY(Fb), bw = Math.min(W*.9, 2.6); inst.balcony.push([s.c.x, s.c.y, yb, s.u, s.n, bw, bi]); inst.rail.push([s.c.x, s.c.y, yb + .12, s.u, s.n, bw, bi]); } }
       // 'relief@x/y:F[:W]' = a sculpted stucco surround round the window of floor F nearest the point: a raised panel W metres wide
       // (default 3.2) in white, scrolls curling up each side, a crest on top and a hanging garland under the sill
       // (Karla Marksa 16, review of 25 December 2026)
