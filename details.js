@@ -1441,12 +1441,17 @@ export function buildDetails(ctx){
         // c: the columns and their entablature in the base storeys' colour, ochre columns on a cream wall (No. 44, review of 24 December 2026)
         // W: the columns and their entablature in white, crisp against a coloured wall (Karla Marksa 16, review of 25 December 2026)
         B.begin(op.includes('W') ? 5 : op.includes('w') ? 0 : op.includes('c') ? 14 : 1, bi, id);
+        // T: thick columns standing well out of the wall, about a third of a bay across, under wide capital blocks (British Embassy, Karla Marksa 37, review of 26 December 2026)
+        const cr = op.includes('T') ? Math.min(.75, Math.max(.5, bw*.17)) : .36, cb = op.includes('T') ? cr*3.1 : 1.2, cc = op.includes('T') ? cr*3.3 : 1.1;
         for (let k=0; k<N; k++){ const sx = colX(k);
-          B.box(Pt(sx, y0 - .1, .22), s.u, s.n, 1.2, .5, .44);
+          B.box(Pt(sx, y0 - .1, cb*.37), s.u, s.n, cb, .5, cb*.74);
           if (op.includes('f')) B.box(Pt(sx, y0 + .4, .16), s.u, s.n, .8, y1 - y0 - 1.2, .32);
-          else B.cylinder(Pt(sx, y0 + .4, .34), .36, y1 - y0 - 1.2, 10, .3);
-          B.box(Pt(sx, y1 - .8, .22), s.u, s.n, 1.1, .45, .48); }
+          else B.cylinder(Pt(sx, y0 + .4, cr*.95), cr, y1 - y0 - 1.2, 12, op.includes('T') ? cr*.88 : .3);
+          B.box(Pt(sx, y1 - .8, cc*.4), s.u, s.n, cc, .45, cc*.8); }
         B.box(Pt(mx, y1 - .35, .2), s.u, s.n, Wd + 1.4, .4, .4);
+        // a: a raised attic block over the stretch, above the main cornice, in the wall colour under its own small cornice (Karla Marksa 37)
+        if (op.includes('a')){ B.end(); B.begin(0, bi, id); B.box(Pt(mx, eave - .2, -.8), s.u, s.n, Wd + 1.4, 1.9, 1.8); B.end(); B.begin(op.includes('W') ? 5 : op.includes('w') ? 0 : op.includes('c') ? 14 : 1, bi, id);
+          B.box(Pt(mx, eave + 1.6, -.75), s.u, s.n, Wd + 1.8, .3, 2.0); }
         if (op.includes('e') && eave - .45 > y1) B.box(Pt(mx, y1 - .35, .16), s.u, s.n, Wd + 1.4, (eave - .45) - (y1 - .35), .32);
         if (op.includes('p')){ const pw = Wd + (op.includes('n') ? 1.0 : 2.4), ph = op.includes('l') ? Math.min(2.2, pw*.11) : Math.min(3.2, pw*.2), pc = Pt(mx, eave + .3, .1);
           B.box(Pt(mx, eave - .2, .55), s.u, s.n, pw + .6, .5, 1.1);   // the cornice the pediment stands on
