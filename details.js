@@ -345,6 +345,13 @@ export function buildDetails(ctx){
       // 'belts:A+B' = string courses round the house at the top of floors A, B, … (review of 17 December 2026, No. 28)
       const blF = [...feats].find(f => f.startsWith('belts:'));
       if (blF) for (const k of blF.slice(6).split('+').map(Number)) if (k >= 1 && flY(k) < eave - 1) band(flY(k) - .08, flY(k) + .16, .1, 1);
+      // 'heavybelt:F' = a heavy moulded cornice round the house at the top of floor F, deep enough to split the front in two, with a row
+      // of dentils under its soffit on the facing walls (Karla Marksa 26, review of 25 December 2026)
+      const hbF = [...feats].find(f => f.startsWith('heavybelt:'));
+      if (hbF){ const k = +hbF.slice(10), yb = flY(k); if (k >= 1 && yb < eave - 1.5){ band(yb - .3, yb + .1, .22, 1); band(yb + .1, yb + .42, .5, 1);
+        B.begin(1, bi, id); for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const nD = Math.floor(ed.L/.45);
+          for (let j=0; j<nD; j++){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, (j + .5)/nD); B.box(P(c2.x, c2.y, yb - .05).addScaledVector(ed.n, .16), ed.u, ed.n, .22, .15, .32); } }
+        B.end(); } }
     }
 
     /* 'quoins' = rusticated corners: long and short stone blocks in turn, in the cornice colour, up every outside corner
