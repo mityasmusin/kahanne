@@ -1153,14 +1153,15 @@ export function buildDetails(ctx){
         B.end(); }
       // 'entrance@x/y[:W[:H[:opts]]]' = a plain ground-floor entrance W metres wide (default 3.2) in the nearest wall: a glazed double door
       // under a flat canopy slab at H metres (default 3); opts: r = the entrance section faced in dark red, b = the canopy in the roof colour
-      // instead of dark red (Muliavina 7, review of 25 December 2026)
+      // instead of dark red, g = a glazed canopy on metal brackets (Muliavina 7 and Karla Marksa 24, review of 25 December 2026)
       for (const [pt, w0, h0, k0] of all('entrance')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3.2, Hc = +h0 || 3, k = k0 || '';
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         if (k.includes('r')){ B.begin(12, bi, id); B.box(Q(0, 0, .05), s.u, s.n, W, Hc + .2, .1); B.end(); }
         const dw = Math.min(1.8, W*.6), dh = Math.min(2.4, Hc - .4);
         B.begin(10, bi, id); B.box(Q(0, 0, .12), s.u, s.n, dw + .2, dh + .1, .04); B.end();
         B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, .3, .15), s.u, s.n, dw*.38, dh - .5, .02); B.end();
-        B.begin(k.includes('b') ? 3 : 12, bi, id); B.box(Q(0, Hc, .7), s.u, s.n, W + .5, .22, 1.4); B.end();
+        B.begin(k.includes('g') ? 6 : k.includes('b') ? 3 : 12, bi, id); B.box(Q(0, Hc, .7), s.u, s.n, W + .5, .22, 1.4); B.end();
+        if (k.includes('g')){ B.begin(4, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .2), Hc + .1, .9), s.u, s.n, .06, .5, 1.6); B.end(); }   // g: a glazed canopy on slim metal brackets
       }
       // 'relief@x/y:F[:W]' = a sculpted stucco surround round the window of floor F nearest the point: a raised panel W metres wide
       // (default 3.2) in white, scrolls curling up each side, a crest on top and a hanging garland under the sill
@@ -1600,7 +1601,16 @@ export function buildDetails(ctx){
       //   'archwins:F:2' = one wider arched window under every pair of bays, centred between them, the pair's painted windows walled over
       //   (ground floors under paired upper windows, Lenina 14, review of 22 December 2026)
       //   several 'archwins' tokens give arched windows on several floors (Karla Marksa 29, review of 23 December 2026)
-      for (const awF of all('archwins')){ const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y, pair = +awF[1] === 2;
+      //   'archwins:F:3' = big round-arched shop openings, one per bay, each a tall rectangular window in its lower part under a pale
+      //   plaster lunette, in a pale moulded surround (Karla Marksa 24, review of 25 December 2026)
+      for (const awF of all('archwins')){ const F0 = Math.max(1, Math.min(floors, +awF[0] || 2)); if (+awF[1] !== 3) continue; const y = flY(F0 - 1), hh = (F0 < floors ? flY(F0) : eave - .75) - y;
+        for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt;
+          const w = Math.min(bw*.72, 3.2), r = w/2, y0 = y + .35, rise = Math.max(.8, hh - .55 - r - .3);
+          for (let k=0;k<cnt;k++){ const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/cnt), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            B.begin(1, bi, id); archFace(Q(0, y0 - .25, .03), ed.u, ed.n, r + .3, rise + .25); B.box(Q(0, y0 + rise + r + .05, .07), ed.u, ed.n, .34, .4, .1); B.end();
+            B.begin(0, bi, id); archFace(Q(0, y0, .05), ed.u, ed.n, r, rise); B.end();
+            frameWin(Q(0, y0 + .1, .07), ed.u, ed.n, w - .35, rise - .1, bi, id); } } }
+      for (const awF of all('archwins')){ if (+awF[1] === 3) continue; const F = Math.max(1, Math.min(floors, +awF[0] || 2)), y = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - y, pair = +awF[1] === 2;
         for (const ed of edges){ if (!ed.facing || ed.L < 2.6) continue; const cnt = bayWs ? Math.max(1, Math.round(ed.L/bayWs)) : Math.round(ed.L/3.3), bw = ed.L/cnt;
           const w = pair ? Math.min(bw*1.15, 3.2) : Math.min(bw*.48, 1.6), r = w/2, y0 = y + hh*(pair ? .08 : .16), rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*(pair ? .7 : .62)));
           for (let k=0;k<cnt;k++){ if (pair && (k % 2 || k + 1 >= cnt)) continue;
