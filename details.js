@@ -976,6 +976,11 @@ export function buildDetails(ctx){
         if ((k0 || '').includes('g')){ B.begin(8, bi, id); archFace(Pt(0, 0, .31), s.u, s.n, r, rise); B.end();   // g: shut by a wooden gate (Karla Marksa 1, review of 21 December 2026)
           B.begin(10, bi, id); archFace(Pt(0, 0, .34), s.u, s.n, r - .18, rise); B.end();
           B.begin(8, bi, id); B.box(Pt(0, 0, .37), s.u, s.n, .08, rise + r - .25, .02); for (const yy of [rise*.35, rise*.75]) B.box(Pt(0, yy, .37), s.u, s.n, 2*r - .5, .08, .02); B.end(); }
+        else if ((k0 || '').includes('f')){   // f: a flat-topped carriage passage cut straight into the wall, no arch (Karla Marksa 34, review of 26 December 2026)
+          B.begin(8, bi, id); B.box(Pt(0, 0, .31), s.u, s.n, aw, ah, .02); B.end();
+          B.begin(2, bi, id); B.quad(Pt(-aw/2, ah, .33), Pt(-aw*.22, ah*.66, .33), Pt(aw*.34, ah*.66, .33), Pt(aw/2, ah, .33), s.n.clone()); B.end();   // the soffit running in, in deeper shade
+          B.begin(9, bi, id); B.box(Pt(aw*.06, .02, .34), s.u, s.n, aw*.56, ah*.64, .02); B.end();
+          B.begin(2, bi, id); B.quad(Pt(-aw/2, .03, .35), Pt(aw/2, .03, .35), Pt(aw*.31, .05, .35), Pt(-aw*.19, .05, .35), s.n.clone()); B.end(); }
         else passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
@@ -1123,6 +1128,17 @@ export function buildDetails(ctx){
         B.begin(0, bi, id); archFace(cc, s.u, s.n, r, 0, 10); B.end();
         B.begin(1, bi, id); archBand(cc.clone().addScaledVector(s.n, .02), s.u, s.n, r, r + .2, 10);
           B.box(cc.clone().addScaledVector(s.n, -.03), s.u, s.n, 2*r + .5, .14, .12); B.end(); }
+      // 'archwin@x/y:F[:m]' = the one window of floor F nearest the point, snapped to the window grid of that wall, redrawn as a tall
+      // round-arched window as 'archwins:F' draws whole rows (glazed head with bars, pale moulded surround, keystone); m = a round stucco
+      // medallion over the crown instead of the keystone (arched windows in single pilastered bays, Karla Marksa 34, review of 26 December 2026)
+      for (const [pt, f0, k0] of all('archwin')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 2));
+        const nbh = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bwh = s.L/nbh, kh = Math.min(nbh - 1, Math.max(0, Math.floor(s.t/bwh))), dt = (kh + .5)*bwh - s.t;
+        const ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, w = Math.min(bwh*.5, 1.6), r = w/2, y0 = ya + hh*.16, rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*.62));
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, dt + sx).addScaledVector(s.n, d), med = (k0 || '').includes('m');
+        B.begin(1, bi, id); archFace(Q(0, y0 - .2, .03), s.u, s.n, r + .26, rise + .2); B.box(Q(0, y0 - .32, .09), s.u, s.n, w + .7, .14, .16);
+          if (med) B.disc(Q(0, y0 + rise + r + .5, .1), s.u, s.n, .34, 14); else B.box(Q(0, y0 + rise + r + .02, .07), s.u, s.n, .3, .36, .1); B.end();
+        B.begin(6, bi, id); archFace(Q(0, y0, .06), s.u, s.n, r, rise); B.end();
+        B.begin(5, bi, id); B.box(Q(0, y0, .08), s.u, s.n, .08, rise + r*.95, .03); B.box(Q(0, y0 + rise, .08), s.u, s.n, w, .08, .03); B.box(Q(0, y0 + rise*.5, .08), s.u, s.n, w, .07, .03); B.end(); }
       // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
       // a fourth value t draws the strip in the pale trim colour, standing a little further out (white pilaster strips on a red school, No. 45, review of 24 December 2026)
