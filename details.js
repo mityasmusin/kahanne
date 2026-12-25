@@ -1645,6 +1645,39 @@ export function buildDetails(ctx){
         if (insideR(mid.x + nn.x*.5, mid.y - nn.z*.5)) nn.negate();
         for (let f=0; f<floors; f++){ const y0 = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .75) - y0; if (fh < 2) continue;
           frameWin(P(c2.x, c2.y, y0 + fh*.22).addScaledVector(nn, .04), ed.u, nn, Math.min(ed.L*.62, 1.6), fh*.58, bi, id); } }
+      // 'risalit@x/y:W[:D[:H[:opts]]]' = a bay W metres wide standing D metres forward of the nearest wall (default .5) from the ground to
+      // H metres above the eaves (default 1.2), finished flat with a cornice and edged with pale strips; it draws its own framed window on
+      // each floor; opts: a = a large round-headed window on the top floor, d = a door on the ground floor, A = one round-headed frame
+      // running over every floor with the entrance door at its foot (Tram House, Masherava 3, review of 25 December 2026)
+      for (const [pt, w0, d0, h0, k0] of all('risalit')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 4.4, Dp = +d0 || .5, Hx = h0 === undefined || h0 === '' ? 1.2 : +h0, k = k0 || '', top = eave + Hx;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(0, bi, id); B.box(Q(0, z0, Dp/2), s.u, s.n, W, top - z0, Dp); B.end();
+        B.begin(1, bi, id); B.box(Q(0, top - .05, Dp/2 + .1), s.u, s.n, W + .4, .35, Dp + .4);
+          for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .2), z0 + .3, Dp + .03), s.u, s.n, .4, top - z0 - .7, .06);
+          B.box(Q(0, eave - .8, Dp + .03), s.u, s.n, W, .45, .06); B.end();
+        const fTop = floors - 1, yTop = flY(fTop), fhT = eave - .8 - yTop;
+        if (k.includes('A')){ const r = Math.min(W*.3, 1.5); doorArch(Q(0, z0 + .05, Dp + .02), s.u, s.n, r, Math.max(1, yTop + fhT*.82 - r - z0), bi, id);
+          B.begin(1, bi, id); archBand(Q(0, Math.max(z0 + 1, yTop + fhT*.82 - r), Dp + .05), s.u, s.n, r, r + .35, 12);
+            for (const sx of [-1, 1]) B.box(Q(sx*(r + .17), z0 + .05, Dp + .05), s.u, s.n, .34, yTop + fhT*.82 - r - z0, .06); B.end(); continue; }
+        for (let f=0; f<floors; f++){ const y0 = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .8) - y0;
+          if (f === 0 && k.includes('d')){ const dw = Math.min(1.8, W*.4), dh = Math.min(2.5, fh - .5);
+            B.begin(10, bi, id); B.box(Q(0, y0 + .05, Dp + .03), s.u, s.n, dw + .2, dh + .1, .04); B.end();
+            B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, y0 + .35, Dp + .06), s.u, s.n, dw*.38, dh - .55, .02); B.end(); continue; }
+          if (f === fTop && k.includes('a')){ const r = Math.min(W*.24, 1.1), ya = y0 + fh*.12, rise = Math.max(.6, fh*.82 - r);
+            B.begin(1, bi, id); archBand(Q(0, ya + rise, Dp + .04), s.u, s.n, r, r + .3, 12); for (const sx of [-1, 1]) B.box(Q(sx*(r + .15), ya, Dp + .04), s.u, s.n, .3, rise, .06); B.end();
+            B.begin(6, bi, id); archFace(Q(0, ya, Dp + .03), s.u, s.n, r, rise); B.end();
+            B.begin(5, bi, id); B.box(Q(0, ya, Dp + .05), s.u, s.n, .09, rise + r*.95, .02); B.box(Q(0, ya + rise, Dp + .05), s.u, s.n, 2*r, .09, .02); B.end(); continue; }
+          frameWin(Q(0, y0 + fh*.24, Dp + .03), s.u, s.n, Math.min(1.4, W*.32), Math.min(2.2, fh*.52), bi, id); } }
+      // 'pierbands[:N]' = N thin pale stripes per floor across the wall piers between the window bays of the facing walls, so the piers read
+      // as banded (red brick with white bands, say) while the windows stay clear (Tram House, Masherava 3, review of 25 December 2026)
+      { const pbF = [...feats].find(f => f === 'pierbands' || f.startsWith('pierbands:'));
+        if (pbF && win){ const nS = Math.max(1, +pbF.split(':')[1] || 4); B.begin(5, bi, id);
+          for (const ed of edges){ if (!ed.facing || ed.L < 6) continue; const cnt = Math.max(1, Math.round(ed.L/(bayWs || 3.3))), bw = ed.L/cnt, pw = bw*.42;
+            for (let kk=0; kk<=cnt; kk++){ const sx = kk*bw, w2 = (kk === 0 || kk === cnt) ? pw/2 : pw, cx = kk === 0 ? w2/2 : kk === cnt ? ed.L - w2/2 : sx, c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, cx/ed.L);
+              for (let f=0; f<floors; f++){ const y0 = flY(f) + (f === 0 ? .9 : .2), y1 = (f < floors - 1 ? flY(f + 1) : eave - .9) - .1;
+                for (let j=0; j<nS; j++){ const yy = y0 + (j + .5)*(y1 - y0)/nS; B.box(P(c2.x, c2.y, yy).addScaledVector(ed.n, .03), ed.u, ed.n, w2, .16, .05); } } } }
+          B.end(); } }
       // 'bayset@x/y:W:spec' = one bay W metres wide on the nearest wall redrawn floor by floor as a composition (an entrance bay under a
       // gable, say): a panel standing a little forward hides the painted windows from floor 2 up, framed by broad strips, and each letter
       // of spec gives the window of floor 2, 3, … : n = a plain window, w = one wide window, a = a large round-arched window with glazing
