@@ -1296,6 +1296,34 @@ export function buildDetails(ctx){
         for (let f = fa; f < fb; f++){ const c2 = new THREE.Vector2(mid.x, mid.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), .5);
           inst.rail.push([c2.x, c2.y, flY(f) + .15, s.u, s.n, L - 1.4, bi]); }
       }
+      // 'roundcol@x/y:R:N:A-B[:opts]' = a rounded corner (the run of outline points within R metres of the point) carries N free-standing
+      // giant columns from floor A to the top of floor B, standing on a balcony slab with a stone balustrade that follows the curve, under a
+      // curved entablature, the wall behind them a loggia in shade with its windows; opts: a = a raised attic over the curve above the eaves (Kazlova 1, review of 25 December 2026)
+      for (const [pt, r0, n0, rng, k0] of all('roundcol')){ const [x, y] = xy(pt), R = +r0 || 8, nC = +n0 || 6, k = k0 || '', X = new THREE.Vector2(x, y);
+        const [fa, fb] = (rng || '3-5').split('-').map(Number), y0 = flY(fa - 1), y1 = Math.min(flY(fb), eave - .8), Dc = 1.3;
+        const near = outer.map(v => v.distanceTo(X) <= R); let st = -1;
+        for (let i=0;i<n;i++) if (near[i] && !near[(i + n - 1) % n]){ st = i; break; }
+        if (st < 0) continue;
+        const idx = []; for (let i=st; near[i % n] && idx.length < n; i++) idx.push(i % n);
+        const segs = []; for (let j=0;j<idx.length-1;j++){ const ed = edges[idx[j]]; if (ed.L < .3) continue;
+          const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), nn = ed.n.clone(); if (insideR(mid.x + nn.x, mid.y - nn.z)) nn.negate();
+          segs.push({ ...ed, n: nn, mid }); }
+        if (!segs.length) continue;
+        const Ltot = segs.reduce((a, s2) => a + s2.L, 0), at2 = (sv) => { for (const s2 of segs){ if (sv <= s2.L) return { s2, c: new THREE.Vector2().lerpVectors(s2.p, s2.q, sv/s2.L) }; sv -= s2.L; }
+          const s2 = segs[segs.length - 1]; return { s2, c: s2.q.clone() }; };
+        B.begin(1, bi, id);
+        for (const s2 of segs){ const Q = (yy, d) => P(s2.mid.x, s2.mid.y, yy).addScaledVector(s2.n, d);
+          B.box(Q(y0 - .3, (Dc + .5)/2), s2.u, s2.n, s2.L + .35, .3, Dc + .5);                       // balcony slab
+          B.box(Q(y1 - .6, (Dc + .5)/2), s2.u, s2.n, s2.L + .35, .6, Dc + .5);                       // entablature
+          const e0 = P(s2.p.x, s2.p.y, 0).addScaledVector(s2.n, Dc + .3), e1 = P(s2.q.x, s2.q.y, 0).addScaledVector(s2.n, Dc + .3);
+          balRuns.push([e0.x, -e0.z, e1.x, -e1.z, y0, .95, bi]); }
+        B.end();
+        for (const s2 of segs) recessWall(P(s2.mid.x, s2.mid.y, y0).addScaledVector(s2.n, .05), s2.u, s2.n, s2.L + .1, y1 - .6 - y0, fl, bi, id);   // the loggia wall in shade behind the columns
+        for (let j=0;j<nC;j++){ const { s2, c } = at2((j + .5)/nC*Ltot); inst.column.push([P(c.x, c.y, y0).addScaledVector(s2.n, Dc), y1 - y0 - .6, .3, bi]); }
+        if (k.includes('a')){
+          B.begin(0, bi, id); for (const s2 of segs) B.box(P(s2.mid.x, s2.mid.y, eave - .1).addScaledVector(s2.n, .15), s2.u, s2.n, s2.L + .3, 1.9, .5); B.end();
+          B.begin(1, bi, id); for (const s2 of segs) B.box(P(s2.mid.x, s2.mid.y, eave + 1.8).addScaledVector(s2.n, .3), s2.u, s2.n, s2.L + .4, .25, .8); B.end(); }
+      }
       // 'cornerbal@x/y:F[:D[:O[:X]]]' = one wide balcony across the nearest wall (a cut corner, say) on floor F, D metres deep (default 1.05),
       // standing O metres forward of the wall (on a 'cornerpil' block, say) and wrapping X metres onto each neighbouring wall,
       // its slab on stone brackets under an iron railing, the painted window of that floor serving as its door (Kamunistychnaya 4, night review of 17 December 2026)
