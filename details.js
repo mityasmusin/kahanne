@@ -927,6 +927,19 @@ export function buildDetails(ctx){
       B.end();
     }
 
+    // 'clerestory[:H]' = a glazed strip H metres high (default 1.6) along the top of every facing wall, under the eaves, in pale frames
+    // 'roofslab[:D[:w]]' = a thin flat roof slab overhanging every wall by D metres (default 1.2) as a cantilevered eave; w = in the base
+    // storeys' colour (wc2) instead of the trim colour (Palace of Arts, review of 25 December 2026)
+    { const clF = [...feats].find(f => f === 'clerestory' || f.startsWith('clerestory:'));
+      if (clF){ const cH = +clF.split(':')[1] || 1.6, y0 = eave - .3 - cH;
+        for (const ed of edges){ if (!ed.facing || ed.L < 4) continue; const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (yy, d) => P(mid.x, mid.y, yy).addScaledVector(ed.n, d);
+          B.begin(6, bi, id); B.box(Q(y0, .05), ed.u, ed.n, ed.L - .2, cH, .06); B.end();
+          B.begin(5, bi, id); B.box(Q(y0 - .1, .09), ed.u, ed.n, ed.L - .2, .12, .04); B.box(Q(y0 + cH - .02, .09), ed.u, ed.n, ed.L - .2, .12, .04); B.end(); } }
+      const rsF = [...feats].find(f => f === 'roofslab' || f.startsWith('roofslab:'));
+      if (rsF){ const [, d0, k0] = rsF.split(':'), Dr = +d0 || 1.2; B.begin((k0 || '').includes('w') ? 14 : 1, bi, id);
+        for (const ed of edges){ if (ed.L < .5) continue; const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
+          B.box(P(mid.x, mid.y, eave - .05).addScaledVector(ed.n, Dr/2 - .3), ed.u, ed.n, ed.L + 2*Dr, .4, Dr + .6); }
+        B.end(); } }
     // 'topband[:H]' = a deep cornice band H metres high (default 1.1) under the eaves all round, in the base storeys' colour (wc2), for
     // houses whose cornice and ground floor share one trim colour (Kamsamolskaya 34, review of 20 December 2026)
     { const tbF = [...feats].find(f => f === 'topband' || f.startsWith('topband:'));
