@@ -1977,22 +1977,36 @@ export function buildDetails(ctx){
         B.begin(1, bi, id);
         for (const sx of [-1, 1]) B.box(Pt(sx*(W/2 - .3), 0, Dp/2 + .08), s.u, s.n, .6, Hb + Hx, Dp + .16);
         B.box(Pt(0, Hb + Hx, Dp/2 - .4), s.u, s.n, W + .6, .45, Dp + 1.6); const tallP = /p/.test(opt), pH = tallP ? Math.min(4.6, W*.34) : Math.min(low ? 1.6 : 3.2, W*.26);
-        B.pediment(Pt(0, Hb + Hx + .45, low ? Dp - .5 : -.6), s.u, s.n, W + .6, pH, low ? .5 : Dp + 1.0);
-        if (!low) for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1);
-        if (tallP) B.cylinder(Pt(0, Hb + Hx + .45 + pH - .1, Dp/2), .28, 1.1, 8, .1);
+        // 'h' = the storey above the eaves is capped by a low hipped roof in the roof colour instead of a pediment (Savetskaya 17, review of 27 December 2026)
+        const hipC = opt.includes('h') && !low;
+        if (!hipC){ B.pediment(Pt(0, Hb + Hx + .45, low ? Dp - .5 : -.6), s.u, s.n, W + .6, pH, low ? .5 : Dp + 1.0);
+          if (!low) for (const sx of [-1, 1]) B.cylinder(Pt(sx*(W/2 + .1), Hb + Hx + .45, Dp/2), .25, .9, 8, .1); }
+        if (tallP && !hipC) B.cylinder(Pt(0, Hb + Hx + .45 + pH - .1, Dp/2), .28, 1.1, 8, .1);
         B.end();
+        if (hipC){ const yH = Hb + Hx + .45, hh = Math.min(1.8, W*.13), f0 = Dp + 1.2, b0 = -2.8, hw = W/2 + .3, dm = (f0 + b0)/2, rr = Math.min(hw - .3, (f0 - b0)/2);
+          const FL = Pt(-hw, yH, f0), FR = Pt(hw, yH, f0), BL = Pt(-hw, yH, b0), BR = Pt(hw, yH, b0), RL = Pt(-hw + rr, yH + hh, dm), RR = Pt(hw - rr, yH + hh, dm), mid = Pt(0, yH, dm);
+          const face = (pts) => { const a = new THREE.Vector3().subVectors(pts[1], pts[0]), b = new THREE.Vector3().subVectors(pts[2], pts[0]), nn = new THREE.Vector3().crossVectors(a, b).normalize();
+            const cc = pts.reduce((m, q) => m.add(q), new THREE.Vector3()).divideScalar(pts.length); if (nn.dot(cc.sub(mid)) < 0){ nn.negate(); pts = pts.slice().reverse(); }
+            if (pts.length === 3) B.tri(pts[0], pts[1], pts[2], nn); else B.quad(pts[0], pts[1], pts[2], pts[3], nn); };
+          B.begin(3, bi, id); face([FL, FR, RR, RL]); face([BR, BL, RL, RR]); face([BL, FL, RL]); face([FR, BR, RR]); B.end(); }
         let nW = Math.max(2, Math.round(W/3.4)); if (archMid && nW % 2 === 0) nW = nW === 2 ? 1 : nW + 1;   // an odd count, so the arched window has a middle place
-        for (let f=(noPass || g1 ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
+        // 'w' = with 'n', windows on the ground floor of the bay either side of the door; 'T' = the arched window is tall and wide, nearly the
+        // full height of its floor (Savetskaya 17, review of 27 December 2026)
+        const gw = noPass && opt.includes('w'), tallA = opt.includes('T');
+        for (let f=(gw ? 0 : noPass || g1 ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
           for (let k=0;k<nW;k++){ const sx = (k - (nW-1)/2)*(W/nW);   // framed windows on every floor of the bay, its own storey above the eaves included
-            if (archMid && f === archF && k === (nW-1)/2){ const ww = 1.6, ah = fh*.72, rr = ww/2;   // the tall arched window
-              B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.12 - .18, Dp + .01), s.u, s.n, ww + .36, ah - rr + .18, .03); archBand(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .02), s.u, s.n, rr, rr + .18, 10); B.end();
-              B.begin(6, bi, id); B.box(Pt(sx, y0 + fh*.12, Dp + .03), s.u, s.n, ww, ah - rr, .03);
-              for (let q=0;q<10;q++){ const a0 = Math.PI*q/10, a1 = Math.PI*(q+1)/10; B.tri(Pt(sx, y0 + fh*.12 + ah - rr, Dp + .035), Pt(sx + Math.cos(a0)*rr, y0 + fh*.12 + ah - rr + Math.sin(a0)*rr, Dp + .035), Pt(sx + Math.cos(a1)*rr, y0 + fh*.12 + ah - rr + Math.sin(a1)*rr, Dp + .035), s.n.clone()); }
+            if (f === 0){ if (Math.abs(sx) < 1.7) continue; const gh = (flY(1) - z0)*.42;   // ground-floor windows beside the door
+              B.begin(5, bi, id); B.box(Pt(sx, (flY(1) - z0)*.3 - .18, Dp + .01), s.u, s.n, 1.66, gh + .36, .03); B.end();
+              B.begin(6, bi, id); B.box(Pt(sx, (flY(1) - z0)*.3, Dp + .03), s.u, s.n, 1.3, gh, .03); B.end(); continue; }
+            if (archMid && f === archF && k === (nW-1)/2){ const ww = tallA ? 2.1 : 1.6, ah = tallA ? fh + .9 : fh*.72, rr = ww/2, yA0 = tallA ? y0 - .9 : y0 + fh*.12;   // the tall arched window
+              B.begin(5, bi, id); B.box(Pt(sx, yA0 - .18, Dp + .01), s.u, s.n, ww + .36, ah - rr + .18, .03); archBand(Pt(sx, yA0 + ah - rr, Dp + .02), s.u, s.n, rr, rr + .18, 10); B.end();
+              B.begin(6, bi, id); B.box(Pt(sx, yA0, Dp + .03), s.u, s.n, ww, ah - rr, .03);
+              for (let q=0;q<10;q++){ const a0 = Math.PI*q/10, a1 = Math.PI*(q+1)/10; B.tri(Pt(sx, yA0 + ah - rr, Dp + .035), Pt(sx + Math.cos(a0)*rr, yA0 + ah - rr + Math.sin(a0)*rr, Dp + .035), Pt(sx + Math.cos(a1)*rr, yA0 + ah - rr + Math.sin(a1)*rr, Dp + .035), s.n.clone()); }
               B.end(); continue; }
             B.begin(5, bi, id); B.box(Pt(sx, y0 + fh*.24 - .18, Dp + .01), s.u, s.n, 1.66, hh + .36, .03); B.end();
             B.begin(6, bi, id); B.box(Pt(sx, y0 + fh*.24, Dp + .03), s.u, s.n, 1.3, hh, .03); B.end(); } }
         if (noPass){ B.begin(1, bi, id); B.box(Pt(0, 0, Dp + .02), s.u, s.n, 2.3, 3.0, .08); B.end(); B.begin(10, bi, id); B.box(Pt(0, .1, Dp + .07), s.u, s.n, 1.6, 2.7, .04); B.end();
-          if (archMid && !low){ const bc1 = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp); inst.balcony.push([bc1.x, bc1.y, flY(archF), s.u, s.n, 2.4, bi]); inst.rail.push([bc1.x, bc1.y, flY(archF) + .12, s.u, s.n, 2.4, bi]); } }
+          if (archMid && !low){ const bc1 = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), Dp); const yb1 = flY(archF) - (tallA ? .9 : 0); inst.balcony.push([bc1.x, bc1.y, yb1, s.u, s.n, 2.4, bi]); inst.rail.push([bc1.x, bc1.y, yb1 + .12, s.u, s.n, 2.4, bi]); } }
         // passage arch through the two lowest floors
         if (!noPass){ const r = Math.min(2.4, W*.22), rise = yp - .4 - r;
         B.begin(1, bi, id); B.box(Pt(0, 0, .12), s.u, s.n, 2*r + 1.4, yp - .1, .2); B.end();
