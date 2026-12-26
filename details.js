@@ -1433,10 +1433,15 @@ export function buildDetails(ctx){
             B.begin(0, bi, id); B.disc(Q(sx, ya + hh*.55, .08), s.u, s.n, rr*.72, 16); B.end(); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .1), s.u, s.n, rr*.35, 10); B.end(); } } }
       // 'brickbands' = horizontal bands of red brick along every street front, one under the sills and one over the window heads of every
       // floor, as on the striped yellow-brick blocks of the 1950s and 60s (Zalataya Horka 13, review of 26 December 2026)
-      if (feats.has('brickbands')){ B.begin(12, bi, id);
+      // 'brickbands:W[:z]' = bands W m deep (default .3); z = a chequered frieze of red brick under the eaves (Zalataya Horka 15, review of 26 December 2026)
+      const bbF = [...feats].find(f => f === 'brickbands' || f.startsWith('brickbands:'));
+      if (bbF){ const bbO = bbF.split(':'), bbW = Math.min(1.2, Math.max(.15, +bbO[1] || .3)), bbZ = bbO[2] === 'z'; B.begin(12, bi, id);
         for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
           for (let f=0; f<floors; f++){ const ya = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .5) - ya;
-            for (const yy of [ya + fh*.1, ya + fh*.86]) B.box(P(c.x, c.y, yy).addScaledVector(ed.n, .03), ed.u, ed.n, ed.L, .3, .04); } }
+            for (const yy of [ya + fh*.1 - (bbW - .3)/2, ya + fh*.86 - (bbW - .3)/2]) B.box(P(c.x, c.y, yy).addScaledVector(ed.n, .03), ed.u, ed.n, ed.L, bbW, .04); }
+          if (bbZ){ const sq = .4, n = Math.floor(ed.L / sq), x0 = -n*sq/2;
+            for (let r2=0; r2<2; r2++) for (let i=r2; i<n; i+=2){ const t = x0 + (i + .5)*sq;
+              B.box(P(c.x, c.y, eave - .45 - (r2 + 1)*sq).addScaledVector(ed.u, t).addScaledVector(ed.n, .05), ed.u, ed.n, sq*.92, sq*.92, .04); } } }
         B.end(); }
       // 'sidestair@x/y:L:H[:r]' = an external metal stair against the nearest wall rising H metres over L metres to a landing at the point,
       // running off to the left of the point as seen from the street (r = to the right), on dark posts with railings (Zalataya Horka 10, review of 26 December 2026)
