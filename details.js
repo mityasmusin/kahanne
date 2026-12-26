@@ -1421,6 +1421,16 @@ export function buildDetails(ctx){
           for (let i=0;i<4;i++){ const a = cs[i], b = cs[(i + 1) % 4], nrm = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(apex, a)).normalize();
             B.tri(a, b, apex, nrm); B.tri(b, a, apex, nrm.clone().negate()); } }
         B.end(); }
+      // 'flank@x/y:F:G[:k]' = a pair of stucco ornaments on floor F, one each side of the window nearest the point, G metres apart:
+      // k = r a round medallion in a moulded ring (default), n = a tall round-headed relief panel (Zakharava 24, review of 26 December 2026)
+      for (const [pt, f0, g0, k0] of all('flank')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 3)), G = +g0 || 3, kind = k0 || 'r';
+        const ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        for (const sx of [-G/2, G/2]){
+          if (kind === 'n'){ const w = Math.min(1.1, G*.28), rise = hh*.5; B.begin(1, bi, id); archFace(Q(sx, ya + hh*.15, .04), s.u, s.n, w/2 + .12, rise, 10); B.end();
+            B.begin(0, bi, id); archFace(Q(sx, ya + hh*.15 + .1, .07), s.u, s.n, w/2 - .02, rise - .1, 10); B.end();
+            B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.15 + rise*.55, .1), s.u, s.n, w*.28, 10); B.end(); }
+          else { const rr = Math.min(.7, hh*.2); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .05), s.u, s.n, rr, 16); B.end();
+            B.begin(0, bi, id); B.disc(Q(sx, ya + hh*.55, .08), s.u, s.n, rr*.72, 16); B.end(); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .1), s.u, s.n, rr*.35, 10); B.end(); } } }
       // 'roundcol@x/y:R:N:A-B[:opts]' = a rounded corner (the run of outline points within R metres of the point) carries N free-standing
       // giant columns from floor A to the top of floor B, standing on a balcony slab with a stone balustrade that follows the curve, under a
       // curved entablature, the wall behind them a loggia in shade with its windows; opts: a = a raised attic over the curve above the eaves (Kazlova 1, review of 25 December 2026)
