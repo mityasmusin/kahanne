@@ -1147,6 +1147,12 @@ export function buildDetails(ctx){
         const nbh = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bwh = s.L/nbh, kh = Math.min(nbh - 1, Math.max(0, Math.floor(s.t/bwh))), dt = (kh + .5)*bwh - s.t;
         const ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, w = Math.min(bwh*.5, 1.6), r = w/2, y0 = ya + hh*.16, rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*.62));
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, dt + sx).addScaledVector(s.n, d), med = (k0 || '').includes('m');
+        // f = the window itself stays rectangular: a bold white surround runs up both sides from the sill and round a half-round head
+        // over it, the tympanum plain wall (Valadarskaha 3, review of 26 December 2026)
+        if ((k0 || '').includes('f')){ const ww = Math.min(bwh*.5, 1.5), top = ya + hh*.8, rr = ww/2 + .25, ys = ya + hh*.12;
+          B.begin(5, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(rr - .1), ys, .06), s.u, s.n, .22, top - ys, .12);
+            archBand(Q(0, top, .08), s.u, s.n, rr - .2, rr + .02, 12); B.box(Q(0, ys - .14, .1), s.u, s.n, 2*rr + .3, .16, .2); B.end();
+          B.begin(0, bi, id); archFace(Q(0, top, .05), s.u, s.n, rr - .2, 0, 12); B.end(); continue; }
         B.begin(1, bi, id); archFace(Q(0, y0 - .2, .03), s.u, s.n, r + .26, rise + .2); B.box(Q(0, y0 - .32, .09), s.u, s.n, w + .7, .14, .16);
           if (med) B.disc(Q(0, y0 + rise + r + .5, .1), s.u, s.n, .34, 14); else B.box(Q(0, y0 + rise + r + .02, .07), s.u, s.n, .3, .36, .1); B.end();
         B.begin(6, bi, id); archFace(Q(0, y0, .06), s.u, s.n, r, rise); B.end();
