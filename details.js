@@ -1653,11 +1653,16 @@ export function buildDetails(ctx){
       // tympanum; p = pointed stone finials on the two lower corners and the apex (Maksima Bahdanovicha 29, review of 21 December 2026)
       for (const [pt, w0, h0, k0] of all('gableend')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 12, Hp = +h0 || Math.min(3.6, W/5), Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .4), z0 + .9, .1), s.u, s.n, .8, eave - .75 - z0 - .9, .2);
+        // c = broad corner pilasters (1.4 m) from the ground with pier caps rising above the cornice; f = a deep frieze of three mouldings
+        // under the cornice across the whole front (Karla Marksa 43, review of 26 December 2026)
+        const gc = (k0 || '').includes('c'), gf = (k0 || '').includes('f');
+        B.begin(1, bi, id); for (const sx of [-1, 1]){ if (gc){ B.box(Q(sx*(W/2 - .7), z0, .14), s.u, s.n, 1.4, eave + .5 - z0, .3); B.box(Q(sx*(W/2 - .7), eave + .5, .14), s.u, s.n, 1.7, .3, .45); }
+            else B.box(Q(sx*(W/2 - .4), z0 + .9, .1), s.u, s.n, .8, eave - .75 - z0 - .9, .2); }
+          if (gf) for (const yy of [eave - 2.1, eave - 1.45, eave - .85]) B.box(Q(0, yy, .1), s.u, s.n, W, .22, .2);
           B.box(Q(0, eave - .05, -.3), s.u, s.n, W + .5, .35, 1.0);                                       // the cornice under the pediment
           B.pediment(Q(0, eave + .3, -1.4), s.u, s.n, W + .5, Hp, 1.75); B.end();
         B.begin(0, bi, id); B.pediment(Q(0, eave + .62, .37), s.u, s.n, W - 1.1, Math.max(.3, Hp*(W - 1.1)/(W + .5) - .45), .02); B.end();
-        if (k0 === 'p'){ B.begin(1, bi, id);
+        if ((k0 || '').includes('p')){ B.begin(1, bi, id);
           for (const [sx, yy] of [[-(W/2 + .05), eave + .3], [W/2 + .05, eave + .3], [0, eave + .3 + Hp]]){
             B.box(Q(sx, yy, .05), s.u, s.n, .6, .4, .6); B.cylinder(Q(sx, yy + .4, .05), .26, 1.9, 8, .04); }
           B.end(); } }
