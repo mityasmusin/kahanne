@@ -1431,6 +1431,14 @@ export function buildDetails(ctx){
             B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.15 + rise*.55, .1), s.u, s.n, w*.28, 10); B.end(); }
           else { const rr = Math.min(.7, hh*.2); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .05), s.u, s.n, rr, 16); B.end();
             B.begin(0, bi, id); B.disc(Q(sx, ya + hh*.55, .08), s.u, s.n, rr*.72, 16); B.end(); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .1), s.u, s.n, rr*.35, 10); B.end(); } } }
+      // 'loggiaat@x/y:W:F' = one recessed loggia W metres wide on floor F of the nearest wall: the back wall in shade with a balcony door
+      // and a window, piers standing forward at each side and an iron railing across the front (Chyrvonaya 20, review of 26 December 2026)
+      for (const [pt, w0, f0] of all('loggiaat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, F = Math.max(2, Math.min(floors, +f0 || floors));
+        const ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        recess(Q(0, ya + .1, .04), s.u, s.n, W, hh - .35, bi, id);
+        B.begin(0, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .2), ya, .2), s.u, s.n, .4, hh, .4); B.box(Q(0, ya + hh - .3, .2), s.u, s.n, W + .8, .3, .4); B.end();
+        B.begin(1, bi, id); B.box(Q(0, ya, .25), s.u, s.n, W + .8, .14, .5); B.end();
+        const rc = new THREE.Vector2(s.c.x, s.c.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), .35); inst.rail.push([rc.x, rc.y, ya + .14, s.u, s.n, W, bi]); }
       // 'roundcol@x/y:R:N:A-B[:opts]' = a rounded corner (the run of outline points within R metres of the point) carries N free-standing
       // giant columns from floor A to the top of floor B, standing on a balcony slab with a stone balustrade that follows the curve, under a
       // curved entablature, the wall behind them a loggia in shade with its windows; opts: a = a raised attic over the curve above the eaves (Kazlova 1, review of 25 December 2026)
