@@ -976,6 +976,12 @@ export function buildDetails(ctx){
         if ((k0 || '').includes('g')){ B.begin(8, bi, id); archFace(Pt(0, 0, .31), s.u, s.n, r, rise); B.end();   // g: shut by a wooden gate (Karla Marksa 1, review of 21 December 2026)
           B.begin(10, bi, id); archFace(Pt(0, 0, .34), s.u, s.n, r - .18, rise); B.end();
           B.begin(8, bi, id); B.box(Pt(0, 0, .37), s.u, s.n, .08, rise + r - .25, .02); for (const yy of [rise*.35, rise*.75]) B.box(Pt(0, yy, .37), s.u, s.n, 2*r - .5, .08, .02); B.end(); }
+        else if ((k0 || '').includes('i')){   // i: an open carriage passage shut by wrought-iron gates: the courtyard light shows between the bars (Kruger House, Karla Marksa 21, review of 26 December 2026)
+          passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
+          B.begin(4, bi, id); const nbv = Math.max(6, Math.round(aw/.24));
+          for (let k=1; k<nbv; k++){ const sx = -r + k*aw/nbv, top = rise + Math.sqrt(Math.max(0, r*r - sx*sx)) - .08; B.box(Pt(sx, .05, .42), s.u, s.n, .05, top - .05, .05); }
+          for (const yy of [.15, rise*.5, rise]) B.box(Pt(0, yy, .44), s.u, s.n, aw - .1, .07, .05);
+          B.box(Pt(0, .05, .45), s.u, s.n, .1, rise + r - .1, .06); archBand(Pt(0, rise, .44), s.u, s.n, r - .12, r - .02, 12); B.end(); }
         else if ((k0 || '').includes('f')){   // f: a flat-topped carriage passage cut straight into the wall, no arch (Karla Marksa 34, review of 26 December 2026)
           B.begin(8, bi, id); B.box(Pt(0, 0, .31), s.u, s.n, aw, ah, .02); B.end();
           B.begin(2, bi, id); B.quad(Pt(-aw/2, ah, .33), Pt(-aw*.22, ah*.66, .33), Pt(aw*.34, ah*.66, .33), Pt(aw/2, ah, .33), s.n.clone()); B.end();   // the soffit running in, in deeper shade
@@ -1128,6 +1134,12 @@ export function buildDetails(ctx){
         B.begin(0, bi, id); archFace(cc, s.u, s.n, r, 0, 10); B.end();
         B.begin(1, bi, id); archBand(cc.clone().addScaledVector(s.n, .02), s.u, s.n, r, r + .2, 10);
           B.box(cc.clone().addScaledVector(s.n, -.03), s.u, s.n, 2*r + .5, .14, .12); B.end(); }
+      // 'eaves:D' = a deep eave standing D metres out (default .9) along every street front at the top of the wall, its soffit in shade,
+      // carried on a row of small white brackets about 1.3 m apart, as under the low metal roofs of the 1930s blocks (Kruger House, Karla Marksa 21, review of 26 December 2026)
+      for (const [d0] of all('eaves')){ const ED = Math.min(1.6, +d0 || .9);
+        for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+          B.begin(2, bi, id); B.box(Q(0, eave - .05, ED/2), ed.u, ed.n, ed.L + ED*2, .3, ED); B.end();
+          B.begin(1, bi, id); const nk = Math.max(2, Math.round(ed.L/1.3)); for (let k=0; k<=nk; k++) B.box(Q(-ed.L/2 + k*ed.L/nk, eave - .5, ED*.42), ed.u, ed.n, .16, .45, ED*.84); B.end(); } }
       // 'archwin@x/y:F[:m]' = the one window of floor F nearest the point, snapped to the window grid of that wall, redrawn as a tall
       // round-arched window as 'archwins:F' draws whole rows (glazed head with bars, pale moulded surround, keystone); m = a round stucco
       // medallion over the crown instead of the keystone (arched windows in single pilastered bays, Karla Marksa 34, review of 26 December 2026)
@@ -1470,10 +1482,13 @@ export function buildDetails(ctx){
         const glazed = (o0 || '').includes('g');
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         const pts = [[-W/2, 0], [-W/2 + D2, D2], [W/2 - D2, D2], [W/2, 0]];
-        B.begin(glazed ? 6 : 0, bi, id);
-        for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate();
-          B.quad(Q(a, y0, da), Q(b2, y0, db), Q(b2, yL, db), Q(a, yL, da), nn); }
-        B.end();
+        // b = on a two-tone house the part of the bay below the base line is in the base storeys' colour (Kruger House, Karla Marksa 21, review of 26 December 2026)
+        const yB = (o0 || '').includes('b') && wc2 && bt > y0 ? Math.min(bt, yL) : y0;
+        for (const [ya, yb, rl] of [[y0, yB, 14], [yB, yL, glazed ? 6 : 0]]){ if (yb - ya < .05) continue;
+          B.begin(rl, bi, id);
+          for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate();
+            B.quad(Q(a, ya, da), Q(b2, ya, db), Q(b2, yb, db), Q(a, yb, da), nn); }
+          B.end(); }
         if (glazed){ B.begin(1, bi, id);
           for (let f = fa; f <= fb; f++){ const yf = flY(f - 1); if (yf > yL - .3) break;
             for (let i=0;i<3;i++){ const [a, da] = pts[i], [b2, db] = pts[i+1], nn = s.u.clone().multiplyScalar(db - da).addScaledVector(s.n, -(b2 - a)).normalize().negate(), o = nn.clone().multiplyScalar(.03);
