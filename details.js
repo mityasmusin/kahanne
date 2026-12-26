@@ -1382,6 +1382,42 @@ export function buildDetails(ctx){
         for (let f = fa; f < fb; f++){ const c2 = new THREE.Vector2(mid.x, mid.y).addScaledVector(new THREE.Vector2(s.n.x, -s.n.z), .5);
           inst.rail.push([c2.x, c2.y, flY(f) + .15, s.u, s.n, L - 1.4, bi]); }
       }
+      // 'glasscorner@x/y:R[:H]' = a rounded corner (the run of outline points within R metres of the point) is one glass curtain wall from
+      // the plinth to the eaves, in grey frames with a band at every floor; H > 0 carries the glass on as a glazed top storey H metres high
+      // over the curve, closed behind along the chord (the glazed rotunda of the Minsk factory-kitchen, Sviardlova 2, review of 26 December 2026)
+      //   a fourth value A starts the glass at floor A, the floors under it in the wall; with H > 0 a band of the wall caps the glazed top
+      for (const [pt, r0, h0, a0] of all('glasscorner')){ const [x, y] = xy(pt), R = +r0 || 8, Hx = Math.max(0, +h0 || 0), X = new THREE.Vector2(x, y), GA = Math.max(1, +a0 || 1);
+        const near = outer.map(v => v.distanceTo(X) <= R); let st = -1;
+        for (let i=0;i<n;i++) if (near[i] && !near[(i + n - 1) % n]){ st = i; break; }
+        if (st < 0) continue;
+        const idx = []; for (let i=st; near[i % n] && idx.length < n; i++) idx.push(i % n);
+        if (idx.length < 2) continue;
+        const top = eave + Hx - (Hx > 0 ? .7 : 0), yb = GA > 1 ? flY(GA - 1) + .1 : z0 + .35;
+        for (let j=0;j<idx.length-1;j++){ const ed = edges[idx[j]]; if (ed.L < .2) continue;
+          const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), nn = ed.n.clone(); if (insideR(mid.x + nn.x, mid.y - nn.z)) nn.negate();
+          const Q = (sx, yy, d) => P(mid.x, mid.y, yy).addScaledVector(ed.u, sx).addScaledVector(nn, d);
+          B.begin(6, bi, id); B.box(Q(0, yb, .06), ed.u, nn, ed.L + .04, top - yb, .04); B.end();
+          B.begin(2, bi, id); for (const sx of [-ed.L/2, 0]) B.box(Q(sx, yb, .1), ed.u, nn, .1, top - yb, .06);
+            for (let f=0; ; f++){ const yy = f ? flY(f) : yb; if (yy > top - .2) break; B.box(Q(0, yy - .06, .1), ed.u, nn, ed.L + .05, .14, .06); }
+            B.box(Q(0, top - .1, .1), ed.u, nn, ed.L + .1, .25, .1); B.end();
+          if (Hx > 0){ B.begin(0, bi, id); B.box(Q(0, top, .04), ed.u, nn, ed.L + .06, .7, .12); B.end(); } }
+        if (Hx > 0){ const a = outer[idx[0]], b = outer[idx[idx.length - 1]], cm = new THREE.Vector2().lerpVectors(a, b, .5);
+          B.begin(1, bi, id); for (let j=0;j<idx.length-1;j++){ const p1 = outer[idx[j]], p2 = outer[idx[j+1]]; B.tri(P(cm.x, cm.y, top + .7), P(p1.x, p1.y, top + .7), P(p2.x, p2.y, top + .7), up.clone()); B.tri(P(cm.x, cm.y, top + .7), P(p2.x, p2.y, top + .7), P(p1.x, p1.y, top + .7), up.clone()); } B.end();
+          const L = a.distanceTo(b), u2 = new THREE.Vector3(b.x - a.x, 0, -(b.y - a.y)).normalize(), n2 = new THREE.Vector3(u2.z, 0, -u2.x);
+          B.begin(6, bi, id); B.box(P(cm.x, cm.y, eave - .2), u2, n2, L, Hx + .2, .3); B.end(); } }
+      // 'rooftents@x/y:W[:N]' = a roof terrace along W metres of the nearest wall, set back 2.5 m behind a glass railing, under a row of N dark
+      // umbrella canopies on posts (the roof café of the factory-kitchen, Sviardlova 2, review of 26 December 2026)
+      for (const [pt, w0, n0] of all('rooftents')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, N = Math.max(1, +n0 || Math.round(W/4.6)), cw = W/N;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(6, bi, id); B.box(Q(0, eave, -1.2), s.u, s.n, W, 1.05, .05); B.end();
+        B.begin(4, bi, id); B.box(Q(0, eave + 1.05, -1.2), s.u, s.n, W, .06, .08);
+          for (let k=0;k<N;k++) B.box(Q((k + .5)*cw - W/2, eave, -3.2), s.u, s.n, .14, 3.0, .14); B.end();
+        B.begin(10, bi, id);
+        for (let k=0;k<N;k++){ const c = Q((k + .5)*cw - W/2, eave + 3.0, -3.2), h2 = cw*.5, apex = c.clone().add(new THREE.Vector3(0, .9, 0));
+          const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => c.clone().addScaledVector(s.u, a*h2).addScaledVector(s.n, b*h2));
+          for (let i=0;i<4;i++){ const a = cs[i], b = cs[(i + 1) % 4], nrm = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(apex, a)).normalize();
+            B.tri(a, b, apex, nrm); B.tri(b, a, apex, nrm.clone().negate()); } }
+        B.end(); }
       // 'roundcol@x/y:R:N:A-B[:opts]' = a rounded corner (the run of outline points within R metres of the point) carries N free-standing
       // giant columns from floor A to the top of floor B, standing on a balcony slab with a stone balustrade that follows the curve, under a
       // curved entablature, the wall behind them a loggia in shade with its windows; opts: a = a raised attic over the curve above the eaves (Kazlova 1, review of 25 December 2026)
