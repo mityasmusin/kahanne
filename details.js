@@ -1737,7 +1737,13 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); archBand(Q(0, y0 + H0, .22), s.u, s.n, r - .05, r + .22, 14); B.box(Q(0, y0 + H0 - .12, .1), s.u, s.n, W + .3, .16, .4);
           if (!plain){ B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
             if (!(k0 || '').includes('o')) for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } } B.end();   // o = the oculus without the urns (Kazlova 5, review of 26 December 2026)
-        if (!plain){ B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); } }
+        if (!plain){ B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); }
+        // m = with n, an oval stucco relief medallion in the tympanum instead of the round window (Valadarskaha 17, review of 27 December 2026)
+        if (plain && (k0 || '').includes('m')){ const up = new THREE.Vector3(0, 1, 0), oc = Q(0, y0 + H0 + r*.34, 0), oval = (a, b, d) => { const c = oc.clone().addScaledVector(s.n, d);
+            for (let q=0;q<20;q++){ const a0 = q/20*Math.PI*2, a1 = (q+1)/20*Math.PI*2;
+              B.tri(c, c.clone().addScaledVector(s.u, Math.cos(a0)*a).addScaledVector(up, Math.sin(a0)*b), c.clone().addScaledVector(s.u, Math.cos(a1)*a).addScaledVector(up, Math.sin(a1)*b), s.n.clone()); } };
+          const A = Math.min(1.3, r*.5), Bh = Math.min(.7, r*.27);
+          B.begin(1, bi, id); oval(A, Bh, .23); B.end(); B.begin(0, bi, id); oval(A - .18, Bh - .14, .25); B.end(); B.begin(1, bi, id); oval(A*.45, Bh*.5, .27); B.end(); } }
       // 'stonebal@x/y:F[:W[:D]]' = a heavy stone balcony on floor F of the nearest wall that reads from across the street: a slab W metres
       // wide (default 2.6) standing D metres out (default 1.0) on two consoles, a balustrade of pale balusters between a plinth and a
       // handrail on the front and both sides, and a glazed balcony door behind it (Lenina 9 and Kamunistychnaya 18 needed one, 21 December 2026)
@@ -1852,6 +1858,9 @@ export function buildDetails(ctx){
         // side by side on each floor instead of one (Zalataya Horka 10, review of 26 December 2026)
         const nWr = Math.max(1, +(k.match(/[2-6]/) || ['1'])[0]);
         B.begin(k.includes('c') ? 14 : 0, bi, id); B.box(Q(0, z0, Dp/2), s.u, s.n, W, top - z0, Dp); B.end();
+        // h = a heavy cornice standing well out over the bay's flat top, with a deep frieze under it (Valadarskaha 17, review of 27 December 2026)
+        if (k.includes('h')){ B.begin(1, bi, id); B.box(Q(0, top - .25, Dp/2 + .35), s.u, s.n, W + 1.0, .55, Dp + 1.1); B.box(Q(0, top - .75, Dp/2 + .12), s.u, s.n, W + .5, .5, Dp + .4); B.end();
+          B.begin(8, bi, id); B.box(Q(0, top - .3, Dp/2 + .35), s.u, s.n, W + .9, .06, Dp + 1.0); B.end(); }
         B.begin(1, bi, id); B.box(Q(0, top - .05, Dp/2 + .1), s.u, s.n, W + .4, .35, Dp + .4);
           for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .2), z0 + .3, Dp + .03), s.u, s.n, .4, top - z0 - .7, .06);
           B.box(Q(0, eave - .8, Dp + .03), s.u, s.n, W, .45, .06); B.end();
