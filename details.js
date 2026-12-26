@@ -615,6 +615,14 @@ export function buildDetails(ctx){
         for (let f = Math.max(2, pa); f <= Math.min(pb, floors); f++){ const y0 = flY(f - 1), fh = (f < floors ? flY(f) : eave - .75) - y0;
           for (let k=1; k<cnt; k++){ const c2 = at(k*bayW); B.box(P(c2.x, c2.y, y0 + fh*.18).addScaledVector(ed.n, .04), ed.u, ed.n, bayW*.42, fh*.62, .06); } }
         B.end(); }
+      // 'sillpanels:F' = a band of red-brown panels at the foot of floor F on the street fronts: a long panel under each window and a short
+      // one on each pier between them, terracotta inlays on a stucco front (Karla Marksa 3, review of 27 December 2026)
+      const spF = tok('sillpanels');
+      if (spF && ed.facing && floors >= 2){ const F = Math.max(2, Math.min(floors, +spF || 2)), ph = Math.min(.6, fl*.16), y0 = flY(F - 1) - ph + .05;
+        B.begin(15, bi, id);
+        for (let k=0; k<cnt; k++){ const c2 = at((k + .5)*bayW); B.box(P(c2.x, c2.y, y0).addScaledVector(ed.n, .1), ed.u, ed.n, bayW*.5, ph, .14); }
+        for (let k=1; k<cnt; k++){ const c2 = at(k*bayW); B.box(P(c2.x, c2.y, y0).addScaledVector(ed.n, .1), ed.u, ed.n, bayW*.22, ph, .14); }
+        B.end(); }
       // small pedimented surrounds round the windows of the balcony bays on the floor under the top one (No. 13)
       if (feats.has('aedicules') && floors >= 4){
         B.begin(1, bi, id);
@@ -1872,7 +1880,12 @@ export function buildDetails(ctx){
           if (f === 0 && k.includes('d')){ const dw = Math.min(1.8, W*.4), dh = Math.min(2.5, fh - .5);
             B.begin(10, bi, id); B.box(Q(0, y0 + .05, Dp + .03), s.u, s.n, dw + .2, dh + .1, .04); B.end();
             B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, y0 + .35, Dp + .06), s.u, s.n, dw*.38, dh - .55, .02); B.end(); continue; }
-          if (f === fTop && k.includes('a')){ const r = Math.min(W*.24, 1.1), ya = y0 + fh*.12, rise = Math.max(.6, fh*.82 - r);
+          // e = an arched portal with a wooden door under a glazed fanlight in a dark stone surround on the ground floor; g = a round-headed
+          // window on floor 2 (Karla Marksa 3, review of 27 December 2026)
+          if (f === 0 && k.includes('e')){ const r = Math.min(W*.3, 1.3), rise = Math.max(1, fh*.86 - r);
+            B.begin(12, bi, id); B.box(Q(0, y0, Dp + .03), s.u, s.n, 2*r + .9, rise + r + .45, .06); B.end();
+            doorArch(Q(0, y0 + .05, Dp + .07), s.u, s.n, r, rise, bi, id); continue; }
+          if ((f === fTop && k.includes('a')) || (f === 1 && k.includes('g'))){ const r = Math.min(W*.24, 1.1), ya = y0 + fh*.12, rise = Math.max(.6, fh*.82 - r);
             B.begin(1, bi, id); archBand(Q(0, ya + rise, Dp + .04), s.u, s.n, r, r + .3, 12); for (const sx of [-1, 1]) B.box(Q(sx*(r + .15), ya, Dp + .04), s.u, s.n, .3, rise, .06); B.end();
             B.begin(6, bi, id); archFace(Q(0, ya, Dp + .03), s.u, s.n, r, rise); B.end();
             B.begin(5, bi, id); B.box(Q(0, ya, Dp + .05), s.u, s.n, .09, rise + r*.95, .02); B.box(Q(0, ya + rise, Dp + .05), s.u, s.n, 2*r, .09, .02); B.end(); continue; }
@@ -2513,6 +2526,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
     else if (role === 12) c.set(0x5c423d);                                                          // dark red granite plinth
+    else if (role === 15) c.set(S.paint ? 0x985c46 : 0x864634);                                     // terracotta panels
     else if (role === 13) c.set(S.paint ? 0x9a9996 : 0x8e8d8a);                                     // neutral mid-grey render (frames, fascias)
     else if (role === 14){ const inf = bInfo[bi]; c.copy(inf && inf.wc2 ? colourOf({ ...inf, wc: inf.wc2 })[0] : w); }   // the base storeys' own colour on a two-tone house (wall colour when there is none)
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
