@@ -1677,13 +1677,16 @@ export function buildDetails(ctx){
       // 'glassbox@x/y:W[:A[:D]]' = a glazed box W metres wide standing D metres (default .8) out from the nearest wall, from floor A
       // (default 2) to the eaves: a glass curtain wall with grey mullions and transoms in a solid grey frame with grey side returns, over
       // a deep plain grey fascia band, the ground floor under it glazed and set back (Kisialiova 12, review of 21 December 2026)
-      for (const [pt, w0, a0, d0] of all('glassbox')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+      // a fifth value 'g' draws the frame, side returns, fascia and mullions in a neutral mid-grey render (role 13) instead of the
+      // darkened wall colour (Kisialiova 12, review of 27 December 2026)
+      for (const [pt, w0, a0, d0, k0] of all('glassbox')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 8, Dp = +d0 || .8, y0 = flY(Math.max(1, +a0 || 2) - 1), y1 = eave + .3, fb = 1.1, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin(2, bi, id); B.box(Q(0, y0 - fb, Dp/2), s.u, s.n, W + .5, fb, Dp);                                 // fascia band
+        const fr = (k0 || '').includes('g') ? 13 : 2;
+        B.begin(fr, bi, id); B.box(Q(0, y0 - fb, Dp/2), s.u, s.n, W + .5, fb, Dp);                                 // fascia band
           for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .15), y0, Dp/2), s.u, s.n, .3, y1 - y0, Dp + .04);      // side returns
           B.box(Q(0, y1 - .5, Dp/2), s.u, s.n, W + .6, .5, Dp + .04); B.end();                                // top frame
         B.begin(6, bi, id); B.box(Q(0, y0, Dp - .06), s.u, s.n, W, y1 - .5 - y0, .04); B.end();
-        B.begin(2, bi, id); const nv = Math.max(2, Math.round(W/1.6)); for (let k=1;k<nv;k++) B.box(Q(-W/2 + k*W/nv, y0, Dp - .02), s.u, s.n, .1, y1 - .5 - y0, .05);
+        B.begin(fr, bi, id); const nv = Math.max(2, Math.round(W/1.6)); for (let k=1;k<nv;k++) B.box(Q(-W/2 + k*W/nv, y0, Dp - .02), s.u, s.n, .1, y1 - .5 - y0, .05);
           for (let yy = y0 + fl; yy < y1 - 1; yy += fl) B.box(Q(0, yy - .1, Dp - .02), s.u, s.n, W, .12, .05); B.end();
         const gh0 = y0 - fb - z0 - .35; if (gh0 > 1.5){ B.begin(6, bi, id); B.box(Q(0, z0 + .35, .05), s.u, s.n, W, gh0, .04); B.end();   // ground floor glazing under the box
           B.begin(4, bi, id); const ng = Math.max(2, Math.round(W/2.2)); for (let k=0;k<=ng;k++) B.box(Q(-W/2 + k*W/ng, z0 + .35, .08), s.u, s.n, .1, gh0, .05);
@@ -2468,6 +2471,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
     else if (role === 12) c.set(0x5c423d);                                                          // dark red granite plinth
+    else if (role === 13) c.set(S.paint ? 0x9a9996 : 0x8e8d8a);                                     // neutral mid-grey render (frames, fascias)
     else if (role === 14){ const inf = bInfo[bi]; c.copy(inf && inf.wc2 ? colourOf({ ...inf, wc: inf.wc2 })[0] : w); }   // the base storeys' own colour on a two-tone house (wall colour when there is none)
     else c.set(S.paint ? 0xfbf8f0 : 0xeeeae2);
     if (S.night && role !== 5) c.multiplyScalar(.45);
