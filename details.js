@@ -1312,13 +1312,25 @@ export function buildDetails(ctx){
          'gablebay@x/y:W:D' = a white bay W metres wide standing D metres forward of the nearest wall, from the ground to above
          the eaves, ending in a rounded gable, with an arched window on each upper floor and an arched doorway at its foot. */
       // 'onion@x/y:R:H:d' = the same tower with a plain round dome and a short finial instead of the onion and cross (Savetskaya 19)
-      for (const [pt, r0, h0, k0] of all('onion')){ const [x, y] = xy(pt), R = +r0 || 2.6, Ht = eave + (+h0 || 3), c0 = P(x, y, z0), plain = k0 === 'd';
+      // options in the fourth field: 'w' = a framed window on every floor of the tower all the way round, in place of the narrow slits;
+      // a fifth field F+F = a balcony on those floors on the tower's outward face (Savetskaya 19, review of 27 December 2026)
+      for (const [pt, r0, h0, k0, b0] of all('onion')){ const [x, y] = xy(pt), R = +r0 || 2.6, Ht = eave + (+h0 || 3), c0 = P(x, y, z0), plain = (k0 || '').includes('d'), wv = (k0 || '').includes('w');
         B.begin(0, bi, id); B.cylinder(c0, R, Ht - z0, 16); B.end();
         B.begin(1, bi, id); B.cylinder(P(x, y, Ht), R + .3, .45, 16); B.cylinder(P(x, y, z0), R + .2, .9, 16); B.end();
-        B.begin(6, bi, id);
+        if (wv){ const nw = Math.max(5, Math.round(R*2.6));
+          for (let f=0; f<floors; f++){ const fa = f ? flY(f) : z0, fb = f < floors - 1 ? flY(f+1) : eave - .6, fh = fb - fa, yy = fa + fh*(f ? .22 : .3), hh = fh*(f ? .52 : .45);
+            for (let k=0;k<nw;k++){ const a = (k + .5)/nw*Math.PI*2, nn = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), uu = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+              B.begin(5, bi, id); B.box(P(x, y, yy - .15).addScaledVector(nn, R + .01), uu, nn, 1.25, hh + .3, .08); B.end();
+              B.begin(6, bi, id); B.box(P(x, y, yy).addScaledVector(nn, R + .05), uu, nn, .95, hh, .08); B.end(); } } }
+        else { B.begin(6, bi, id);
         for (let k=0;k<6;k++){ const a = k/6*Math.PI*2, nn = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), uu = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
           for (const yy of [eave - 2.6, Math.max(z0 + 2.5, eave - 6.6)]) B.box(P(x, y, yy).addScaledVector(nn, R + .02), uu, nn, .7, 1.7, .08); }
-        B.end();
+        B.end(); }
+        if (b0){ let cx = 0, cy = 0; for (const q of outer){ cx += q.x; cy += q.y; } cx /= outer.length; cy /= outer.length;
+          let dx = x - cx, dy = y - cy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+          const n3 = new THREE.Vector3(dx, 0, -dy), u3 = new THREE.Vector3(-dy, 0, -dx);
+          for (const fF of b0.split('+').map(Number)) if (fF >= 2 && fF <= floors){ const zb = flY(fF - 1);
+            inst.balcony.push([x + dx*R, y + dy*R, zb, u3, n3, Math.min(2.6, R*1.1), bi]); inst.rail.push([x + dx*R, y + dy*R, zb + .12, u3, n3, Math.min(2.6, R*1.1), bi]); } }
         const Rd = plain ? R*.9 : R*.62, d0 = Ht + .45;
         B.begin(0, bi, id); B.cylinder(P(x, y, d0), Rd, plain ? .6 : 1.4, 14); B.end();
         // onion: a lathe of rings bulging out past the drum and drawing to a point
@@ -1993,11 +2005,18 @@ export function buildDetails(ctx){
         // 'w' = with 'n', windows on the ground floor of the bay either side of the door; 'T' = the arched window is tall and wide, nearly the
         // full height of its floor (Savetskaya 17, review of 27 December 2026)
         const gw = noPass && opt.includes('w'), tallA = opt.includes('T');
+        // 'S' = the middle window of every floor between the ground floor and the top one is a tall three-light stair window with
+        // mullions, nearly the height of its floor (Savetskaya 19, review of 27 December 2026)
+        const stairS = opt.includes('S');
         for (let f=(gw ? 0 : noPass || g1 ? 1 : 2); f<=(low ? floors - 1 : floors); f++){ const y0 = f < floors ? flY(f) - z0 : Hb, fh = f < floors - 1 ? flY(f+1) - flY(f) : f < floors ? eave - .75 - flY(f) : Hx, hh = Math.min(2.0, fh*.5);
           for (let k=0;k<nW;k++){ const sx = (k - (nW-1)/2)*(W/nW);   // framed windows on every floor of the bay, its own storey above the eaves included
             if (f === 0){ if (Math.abs(sx) < 1.7) continue; const gh = (flY(1) - z0)*.42;   // ground-floor windows beside the door
               B.begin(5, bi, id); B.box(Pt(sx, (flY(1) - z0)*.3 - .18, Dp + .01), s.u, s.n, 1.66, gh + .36, .03); B.end();
               B.begin(6, bi, id); B.box(Pt(sx, (flY(1) - z0)*.3, Dp + .03), s.u, s.n, 1.3, gh, .03); B.end(); continue; }
+            if (stairS && f >= 1 && f < floors - 1 && k === (nW-1)/2 && f !== archF){ const sw = Math.min(2.7, W*.55), sy = y0 + fh*.08, sh = fh*.82;
+              B.begin(5, bi, id); B.box(Pt(sx, sy - .18, Dp + .01), s.u, s.n, sw + .36, sh + .36, .03); B.end();
+              B.begin(6, bi, id); B.box(Pt(sx, sy, Dp + .03), s.u, s.n, sw, sh, .03); B.end();
+              B.begin(5, bi, id); for (const q of [-1, 1]) B.box(Pt(sx + q*sw/6, sy, Dp + .05), s.u, s.n, .1, sh, .03); B.box(Pt(sx, sy + sh*.72, Dp + .05), s.u, s.n, sw, .09, .03); B.end(); continue; }
             if (archMid && f === archF && k === (nW-1)/2){ const ww = tallA ? 2.1 : 1.6, ah = tallA ? fh + .9 : fh*.72, rr = ww/2, yA0 = tallA ? y0 - .9 : y0 + fh*.12;   // the tall arched window
               B.begin(5, bi, id); B.box(Pt(sx, yA0 - .18, Dp + .01), s.u, s.n, ww + .36, ah - rr + .18, .03); archBand(Pt(sx, yA0 + ah - rr, Dp + .02), s.u, s.n, rr, rr + .18, 10); B.end();
               B.begin(6, bi, id); B.box(Pt(sx, yA0, Dp + .03), s.u, s.n, ww, ah - rr, .03);
