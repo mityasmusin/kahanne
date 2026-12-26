@@ -1143,9 +1143,12 @@ export function buildDetails(ctx){
       // 'archwin@x/y:F[:m]' = the one window of floor F nearest the point, snapped to the window grid of that wall, redrawn as a tall
       // round-arched window as 'archwins:F' draws whole rows (glazed head with bars, pale moulded surround, keystone); m = a round stucco
       // medallion over the crown instead of the keystone (arched windows in single pilastered bays, Karla Marksa 34, review of 26 December 2026)
-      for (const [pt, f0, k0] of all('archwin')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(1, Math.min(floors, +f0 || 2));
+      for (const [pt, f0, k0] of all('archwin')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const Q0 = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d); const F = Math.max(1, Math.min(floors, +f0 || 2));
         const nbh = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bwh = s.L/nbh, kh = Math.min(nbh - 1, Math.max(0, Math.floor(s.t/bwh))), dt = (kh + .5)*bwh - s.t;
-        const ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, w = Math.min(bwh*.5, 1.6), r = w/2, y0 = ya + hh*.16, rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*.62));
+        const wide = (k0 || '').includes('w'), ya = flY(F - 1), hh = (F < floors ? flY(F) : eave - .75) - ya, w = wide ? Math.min(bwh*.72, 2.8) : Math.min(bwh*.5, 1.6), r = w/2, y0 = ya + hh*(wide ? .1 : .16), rise = Math.max(.6, Math.min(hh*.84 - r - .25, hh*(wide ? .5 : .62)));
+        // w = a wide arched shop window in a deep arch of rusticated stones fanning round it (the side lane of Leninhradskaya 1, review of 26 December 2026)
+        if (wide){ B.begin(2, bi, id); archBand(Q0(dt, y0 + rise, .05), s.u, s.n, r + .15, r + .75, 9); B.end();
+          B.begin(1, bi, id); for (let q=0;q<9;q++){ const a = Math.PI*(q + .5)/9; B.box(Q0(dt + Math.cos(a)*(r + .45), y0 + rise + Math.sin(a)*(r + .45) - .04, .1), s.u, s.n, .07, .08, .04); } B.end(); }
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, dt + sx).addScaledVector(s.n, d), med = (k0 || '').includes('m');
         // f = the window itself stays rectangular: a bold white surround runs up both sides from the sill and round a half-round head
         // over it, the tympanum plain wall (Valadarskaha 3, review of 26 December 2026)
