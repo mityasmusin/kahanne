@@ -1685,7 +1685,7 @@ export function buildDetails(ctx){
         B.begin(0, bi, id); B.box(Q(0, y0, .05), s.u, s.n, W, H0, .3); archFace(Q(0, y0 + H0, .2), s.u, s.n, r, 0); archFace(Q(0, y0 + H0, -.1), s.u, s.n.clone().negate(), r, 0); B.end();
         B.begin(1, bi, id); archBand(Q(0, y0 + H0, .22), s.u, s.n, r - .05, r + .22, 14); B.box(Q(0, y0 + H0 - .12, .1), s.u, s.n, W + .3, .16, .4);
           if (!plain){ B.disc(Q(0, y0 + H0 + r*.38, .22), s.u, s.n, Math.min(.85, r*.36), 16);
-            for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } } B.end();
+            if (!(k0 || '').includes('o')) for (const sx of [-1, 1]){ B.box(Q(sx*(r + .35), y0, .2), s.u, s.n, .55, H0 + .2, .55); B.cylinder(Q(sx*(r + .35), y0 + H0 + .2, .2), .2, .55, 8, .08); } } B.end();   // o = the oculus without the urns (Kazlova 5, review of 26 December 2026)
         if (!plain){ B.begin(6, bi, id); B.disc(Q(0, y0 + H0 + r*.38, .24), s.u, s.n, Math.min(.62, r*.26), 16); B.end(); } }
       // 'stonebal@x/y:F[:W[:D]]' = a heavy stone balcony on floor F of the nearest wall that reads from across the street: a slab W metres
       // wide (default 2.6) standing D metres out (default 1.0) on two consoles, a balustrade of pale balusters between a plinth and a
