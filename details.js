@@ -1431,6 +1431,13 @@ export function buildDetails(ctx){
             B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.15 + rise*.55, .1), s.u, s.n, w*.28, 10); B.end(); }
           else { const rr = Math.min(.7, hh*.2); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .05), s.u, s.n, rr, 16); B.end();
             B.begin(0, bi, id); B.disc(Q(sx, ya + hh*.55, .08), s.u, s.n, rr*.72, 16); B.end(); B.begin(1, bi, id); B.disc(Q(sx, ya + hh*.55, .1), s.u, s.n, rr*.35, 10); B.end(); } } }
+      // 'brickbands' = horizontal bands of red brick along every street front, one under the sills and one over the window heads of every
+      // floor, as on the striped yellow-brick blocks of the 1950s and 60s (Zalataya Horka 13, review of 26 December 2026)
+      if (feats.has('brickbands')){ B.begin(12, bi, id);
+        for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
+          for (let f=0; f<floors; f++){ const ya = flY(f), fh = (f < floors - 1 ? flY(f + 1) : eave - .5) - ya;
+            for (const yy of [ya + fh*.1, ya + fh*.86]) B.box(P(c.x, c.y, yy).addScaledVector(ed.n, .03), ed.u, ed.n, ed.L, .3, .04); } }
+        B.end(); }
       // 'loggiaat@x/y:W:F' = one recessed loggia W metres wide on floor F of the nearest wall: the back wall in shade with a balcony door
       // and a window, piers standing forward at each side and an iron railing across the front (Chyrvonaya 20, review of 26 December 2026)
       for (const [pt, w0, f0] of all('loggiaat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, F = Math.max(2, Math.min(floors, +f0 || floors));
