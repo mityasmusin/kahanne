@@ -1727,6 +1727,35 @@ export function buildDetails(ctx){
               B.begin(5, bi, id); for (let k=0;k<=nb;k++) B.box(Q(-Lg/2 + k*Lg/nb, z0 + .35, dB + .04), ed.u, ed.n, .12, gh, .05); B.box(Q(0, z0 + .35 + gh, dB + .04), ed.u, ed.n, Lg, .12, .05); B.end();
               B.begin(10, bi, id); for (const k of [Math.floor(nb/4), Math.floor(3*nb/4)]) B.box(Q(-Lg/2 + (k + .5)*Lg/nb, z0 + .35, dB + .06), ed.u, ed.n, 1.5, Math.min(2.4, gh), .04); B.end();
               B.begin(13, bi, id); B.box(Q(0, z0 + .5 + gh, dB + .03), ed.u, ed.n, Lg, .6, .06); B.end(); } } } }
+      // 'stonegrid[:W[:N]]' = on every street front a frame of stone piers about W metres apart (default 3.6) and a stone band at every
+      // N-th floor slab (default 2), standing out of a glass skin, so the front reads as glass set in a stone grid; the piers in the base
+      // storeys' colour (wc2) and a deep stone cornice on top (business centres of the 2000s, Internatsyanalnaya 36, review of 27 December 2026)
+      { const sgF = [...feats].find(f => f === 'stonegrid' || f.startsWith('stonegrid:'));
+        if (sgF){ const [, w0, n0] = sgF.split(':'), sW = +w0 || 3.6, nF = Math.max(1, +n0 || 2);
+          for (const ed of edges){ if (!ed.facing || ed.L < 4) continue; const m = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(m.x, m.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            const np = Math.max(1, Math.round(ed.L/sW)), bw = ed.L/np;
+            B.begin(14, bi, id); for (let k=0;k<=np;k++) B.box(Q(-ed.L/2 + k*bw, z0, .22), ed.u, ed.n, k === 0 || k === np ? 1.1 : .75, eave - z0, .44);
+              for (let f = nF; f < floors; f += nF) B.box(Q(0, flY(f) - .35, .2), ed.u, ed.n, ed.L, .7, .4);
+              B.box(Q(0, eave - 1.0, .35), ed.u, ed.n, ed.L + .6, 1.0, .7); B.end(); } } }
+      // 'glasscleft@x/y:W[:H]' = a recessed vertical strip W metres wide (default 5) up the nearest wall from the pavement to the cornice:
+      // glazing set back between the piers, a tall glazed lobby H metres high (default 6) at its foot (Internatsyanalnaya 36, review of 27 December 2026)
+      for (const [pt, w0, h0] of all('glasscleft')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 5, Hp = +h0 || 6, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(8, bi, id); B.box(Q(0, z0, .5), s.u, s.n, W + .2, eave - z0 - 1.0, .1); B.end();
+        B.begin(6, bi, id); B.box(Q(0, z0 + Hp + .5, .58), s.u, s.n, W - .4, eave - z0 - Hp - 2, .04); B.end();
+        B.begin(5, bi, id); for (let yy = z0 + Hp + .5 + fl; yy < eave - 1.5; yy += fl) B.box(Q(0, yy, .62), s.u, s.n, W - .4, .08, .04); B.box(Q(0, z0 + Hp + .5, .62), s.u, s.n, .08, eave - z0 - Hp - 2, .04); B.end();
+        B.begin(6, bi, id); B.box(Q(0, z0 + .3, .6), s.u, s.n, W - .4, Hp - .5, .04); B.end();
+        B.begin(5, bi, id); for (let k=1;k<4;k++) B.box(Q(-W/2 + .2 + k*(W - .4)/4, z0 + .3, .63), s.u, s.n, .08, Hp - .5, .04); B.end(); }
+      // 'recessentry@x/y:W[:H]' = a recessed double-height entrance W metres wide (default 12) and H high (default 7) on the nearest wall:
+      // the glazed front set back in shade behind two free-standing round columns at the wall face, glass doors, broad steps in front
+      // (Internatsyanalnaya 36, review of 27 December 2026)
+      for (const [pt, w0, h0] of all('recessentry')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Hp = +h0 || 7, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(8, bi, id); B.box(Q(0, z0, .5), s.u, s.n, W, Hp, .1); B.end();
+        B.begin(6, bi, id); B.box(Q(0, z0 + .2, .58), s.u, s.n, W - .6, Hp - .5, .04); B.end();
+        B.begin(5, bi, id); const nm = Math.max(3, Math.round(W/1.6)); for (let k=1;k<nm;k++) B.box(Q(-W/2 + .3 + k*(W - .6)/nm, z0 + .2, .62), s.u, s.n, .09, Hp - .5, .04);
+          B.box(Q(0, z0 + 3.1, .62), s.u, s.n, W - .6, .1, .04); B.end();
+        B.begin(10, bi, id); for (const sx of [-1.3, 1.3]) B.box(Q(sx, z0 + .2, .66), s.u, s.n, 2.2, 2.7, .04); B.end();
+        B.begin(1, bi, id); for (const sx of [-W*.25, W*.25]) B.cylinder(Q(sx, z0, 1.2), .45, Hp, 12); B.end();
+        B.begin(2, bi, id); for (let k=1;k<=3;k++) B.box(Q(0, z0 - .18*k, 1.2 + .9*k), s.u, s.n, W + 2 + k, .18, 1.8); B.end(); }
       // 'glassbox@x/y:W[:A[:D]]' = a glazed box W metres wide standing D metres (default .8) out from the nearest wall, from floor A
       // (default 2) to the eaves: a glass curtain wall with grey mullions and transoms in a solid grey frame with grey side returns, over
       // a deep plain grey fascia band, the ground floor under it glazed and set back (Kisialiova 12, review of 21 December 2026)
