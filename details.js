@@ -679,7 +679,7 @@ export function buildDetails(ctx){
       if (bga && mh < 1 && ed.L >= 12){ const [bw0, grp, rg, r0, sk0, k0] = bga.split(':'), N = Math.max(1, Math.round(ed.L / +bw0)), slot = ed.L / N, top = flY(1) - .12;
         // optional fifth field 'k+k' = places left out (a portal or a passage stands there), sixth 'r' = the ground storey is an arcade in
         // dark red-brown rusticated stone: the wall between the arches dark granite, the surrounds a shade lighter (No. 42, review of 24 December 2026)
-        const skip = new Set((sk0 || '').split('+').filter(Boolean).map(Number)), dark = (k0 || '').includes('r'), rW = dark ? 12 : 0, rS = dark ? 2 : 1;
+        const skip = new Set((sk0 || '').split('+').filter(Boolean).map(Number)), dark = (k0 || '').includes('r'), rW = dark ? 12 : (k0 || '').includes('b') ? 14 : 0, rS = dark ? 2 : 1;   // b = the arcade storey in the base storeys' colour (wc2) (Kazlova 2, review of 27 December 2026)
         // optional A-B = arches only in places A to B along the wall (the other places keep the painted windows); R = arch half-width,
         // with a surround as thick as a quarter of it (Kamunistychnaya 8, review of 19 December 2026)
         const [pA, pB] = rg ? rg.split('-').map(Number) : [0, N - 1], rIn = +r0 || 0, bt2 = rIn ? Math.max(.3, rIn*.25) : .3;
@@ -1034,6 +1034,11 @@ export function buildDetails(ctx){
         if ((k0 || '').includes('a') && !blank){ for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++){ const wc0 = c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.0 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2), r = .6, rise = Math.max(.4, Math.min(1.9, Hh/rows - 1.2) - r);
             B.begin(1, bi, id); archBand(wc0.clone().add(new THREE.Vector3(0, rise, 0)).addScaledVector(s.n, .03), s.u, s.n, r, r + .2, 10); B.end();
             B.begin(6, bi, id); archFace(wc0.clone().addScaledVector(s.n, .02), s.u, s.n, r, rise, 10); B.end(); } }
+        // p = full-size framed windows with glazing bars and a flat pilaster between each pair, as the pilastered top storey of a
+        // Stalin-era centre section (Kazlova 2, review of 27 December 2026)
+        else if ((k0 || '').includes('p') && !blank){ const nb = Math.max(1, Math.round(W/3.3)), bw = W/nb, f0 = c0.clone().addScaledVector(s.n, Dp/2);
+          for (let k=0;k<nb;k++) frameWin(f0.clone().addScaledVector(s.u, (k + .5)*bw - W/2).add(new THREE.Vector3(0, .9, 0)).addScaledVector(s.n, .03), s.u, s.n, Math.min(1.4, bw*.45), Math.min(2.3, Hh - 1.0), bi, id);
+          B.begin(1, bi, id); for (let k=0;k<=nb;k++) B.box(f0.clone().addScaledVector(s.u, k*bw - W/2).add(new THREE.Vector3(0, .3, 0)), s.u, s.n, .5, Hh, .2); B.end(); }
         else { B.begin(6, bi, id);
         for (let k=0;k<nw;k++) for (let q2=0;q2<rows;q2++) B.box(c0.clone().addScaledVector(s.u, (k - (nw-1)/2)*(W/nw)).add(new THREE.Vector3(0, 1.3 + q2*(Hh/rows), 0)).addScaledVector(s.n, Dp/2 + .02), s.u, s.n, 1.2, Math.min(1.8, Hh/rows - 1.3), .04);
         B.end(); }
