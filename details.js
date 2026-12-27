@@ -961,10 +961,17 @@ export function buildDetails(ctx){
     // houses whose cornice and ground floor share one trim colour (Kamsamolskaya 34, review of 20 December 2026)
     { const tbF = [...feats].find(f => f === 'topband' || f.startsWith('topband:'));
       // 'topband:H:c' = the band in the cornice colour instead: a white frieze under the cornice (Kamunistychnaya 1, review of 28 December 2026)
-      if (tbF){ const tbH = +tbF.split(':')[1] || 1.1; B.begin(tbF.split(':')[2] === 'c' ? 1 : 14, bi, id);
+      // 'topband:H:w' = the band in the wall colour: a tall blank attic over the top row of windows; with 'v' as well (e.g. 'wv'), a sparse row
+      // of small square vents in pairs along it on the facing walls (Bersana 1A, review of 28 December 2026)
+      if (tbF){ const tbH = +tbF.split(':')[1] || 1.1, tk = tbF.split(':')[2] || ''; B.begin(tk.includes('c') ? 1 : tk.includes('w') ? 0 : 14, bi, id);
         for (const ed of edges){ if (ed.L < 1) continue; const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
           B.box(P(mid.x, mid.y, eave - tbH).addScaledVector(ed.n, .2), ed.u, ed.n, ed.L + .4, tbH, .4); }
-        B.end(); } }
+        B.end();
+        if (tk.includes('v')){ B.begin(8, bi, id);
+          for (const ed of edges){ if (!ed.facing || ed.L < 6) continue; const nv = Math.max(1, Math.round(ed.L/6));
+            for (let k=0;k<nv;k++) for (const dx of [-.45, .45]){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + .5)/nv);
+              B.box(P(c2.x, c2.y, eave - tbH*.62).addScaledVector(ed.u, dx).addScaledVector(ed.n, .42), ed.u, ed.n, .55, .55, .04); } }
+          B.end(); } } }
 
     /* --- from the building review of 15 December 2026: features placed at a data point 'name@x/y' or 'name:x/y:…' on the nearest wall --- */
     {
@@ -1923,13 +1930,15 @@ export function buildDetails(ctx){
       // 'undercroft@x/y:H[:P]' = the ground floor of the nearest wall is an undercroft H metres high: a dark granite wall with a few small
       // windows, square dark granite piers about P metres apart (default 3.2) in the line of the front, a pale band over them
       // (Kamsamolskaya 28, night review of 17 December 2026)
-      for (const [pt, h0, p0] of all('undercroft')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const Hu = +h0 || 4.5, N = Math.max(1, Math.round(s.L / (+p0 || 3.2)));
+      // a third value 'w' = pale square pillars in the trim colour standing under the overhang, and more glazing in the back wall (Bersana 1A, review of 28 December 2026)
+      for (const [pt, h0, p0, k0] of all('undercroft')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const Hu = +h0 || 4.5, N = Math.max(1, Math.round(s.L / (+p0 || 3.2))), pale = (k0 || '').includes('w');
         const mid = (() => { const best = edges.filter(e => e.L >= 1).sort((a, b2) => { const da = new THREE.Vector2().lerpVectors(a.p, a.q, .5).distanceTo(new THREE.Vector2(x, y)), db = new THREE.Vector2().lerpVectors(b2.p, b2.q, .5).distanceTo(new THREE.Vector2(x, y)); return da - db; })[0]; return new THREE.Vector2().lerpVectors(best.p, best.q, .5); })();
         const Q = (sx, yy, d) => P(mid.x, mid.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin(12, bi, id); B.box(Q(0, 0, .04), s.u, s.n, s.L - .1, Hu, .04); B.end();   // the back wall is the same dark granite, in the shade of the floors above
-        for (let k=1; k<N; k+=2) frameWin(Q((k/N - .5)*s.L + s.L/(2*N), Hu*.35, .09), s.u, s.n, .9, 1.2, bi, id);
-        B.begin(12, bi, id); for (let k=0; k<=N; k++){ const sx = Math.min(s.L/2 - .35, Math.max(-s.L/2 + .35, (k/N - .5)*s.L)); B.box(Q(sx, 0, .1), s.u, s.n, .7, Hu, .7); } B.end();
-        B.begin(1, bi, id); B.box(Q(0, Hu, .2), s.u, s.n, s.L, .45, .9); B.end(); }
+        B.begin(pale ? 14 : 12, bi, id); B.box(Q(0, 0, .04), s.u, s.n, s.L - .1, Hu, .04); B.end();   // the back wall is the same dark granite, in the shade of the floors above (with 'w', the base storeys' colour wc2)
+        for (let k = pale ? 0 : 1; k<N; k += pale ? 1 : 2) frameWin(Q((k/N - .5)*s.L + s.L/(2*N), pale ? Hu*.18 : Hu*.35, .09), s.u, s.n, pale ? Math.min(1.8, s.L/N*.55) : .9, pale ? Hu*.55 : 1.2, bi, id);
+        B.begin(pale ? 1 : 12, bi, id); for (let k=0; k<=N; k++){ const sx = Math.min(s.L/2 - .35, Math.max(-s.L/2 + .35, (k/N - .5)*s.L)); B.box(Q(sx, 0, pale ? 1.0 : .1), s.u, s.n, .7, Hu, .7); } B.end();
+        if (pale){ B.begin(8, bi, id); B.box(Q(0, Hu - .03, .85), s.u, s.n, s.L, .04, 1.6); B.end(); }   // the soffit of the overhang, in shade
+        B.begin(pale ? 0 : 1, bi, id); B.box(pale ? Q(0, Hu, .85) : Q(0, Hu, .2), s.u, s.n, s.L, pale ? .6 : .45, pale ? 1.7 : .9); B.end(); }
       // 'porchrecess@x/y:W[:H]' = an entrance porch recessed under the floors above, W metres wide and H high (default 4) on the nearest
       // wall: the back wall in shade with glazed double doors, a broad flight of granite steps along its whole width (Kamsamolskaya 28)
       for (const [pt, w0, h0] of all('porchrecess')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 8, Hp = +h0 || 4;
