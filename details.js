@@ -1694,6 +1694,23 @@ export function buildDetails(ctx){
           for (let yy = y0 + fl; yy < y1 - .5; yy += fl) B.box(Q(0, yy, .17), s.u, s.n, W, .08, .03); B.end();
         B.begin(4, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 + .18), y0 - .2, .25), s.u, s.n, .36, y1 - y0 + .7, .5);
           B.box(Q(0, y1, .25), s.u, s.n, W + .72, .5, .5); B.end(); }
+      // 'darkbase:H[:g]' = the bottom H metres of every outer wall clad in dark charcoal panels standing a little proud of the wall, as the
+      // podium of a modern glass block; g = a band of dark glass in pale frames along its upper storey (Liberty Residence, review of 27 December 2026)
+      { const dbF = [...feats].find(f => f.startsWith('darkbase:'));
+        // a third field F = on the street fronts the podium stands F metres forward of the wall (and as far past each end), so the block
+        // sits back on a wider podium; s = shop windows with doors along the street fronts' ground floor under a plain fascia band
+        if (dbF){ const [, h0, k0, f0] = dbF.split(':'), Hd = Math.min(eave - 1, +h0 || 6), gl = (k0 || '').includes('g'), sh = (k0 || '').includes('s'), Fw = +f0 || 0;
+          for (const ed of edges){ if (ed.L < 1) continue; const fw = ed.facing ? Fw : 0, Lb = ed.L + .24 + 2*fw, dB = .24 + fw;
+            const m = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(m.x, m.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+            B.begin(16, bi, id); B.box(Q(0, z0, dB/2), ed.u, ed.n, Lb, Hd - z0, dB); B.box(Q(0, Hd, dB/2 + .08), ed.u, ed.n, Lb + .2, .3, dB + .16); B.end();
+            if (gl && Hd - z0 > 4){ const ya = z0 + (Hd - z0)*.55, gh = (Hd - z0)*.32, Lg = Lb - .8;
+              B.begin(6, bi, id); B.box(Q(0, ya, dB + .01), ed.u, ed.n, Lg, gh, .04); B.end();
+              B.begin(5, bi, id); const nm = Math.max(1, Math.round(Lg/1.8)); for (let k=0;k<=nm;k++) B.box(Q(-Lg/2 + k*Lg/nm, ya, dB + .04), ed.u, ed.n, .09, gh, .04); B.end(); }
+            if (sh && ed.facing && Hd - z0 > 4){ const gh = (Hd - z0)*.36, Lg = Lb - 1.2, nb = Math.max(2, Math.round(Lg/3.2));
+              B.begin(6, bi, id); B.box(Q(0, z0 + .35, dB + .01), ed.u, ed.n, Lg, gh, .04); B.end();
+              B.begin(5, bi, id); for (let k=0;k<=nb;k++) B.box(Q(-Lg/2 + k*Lg/nb, z0 + .35, dB + .04), ed.u, ed.n, .12, gh, .05); B.box(Q(0, z0 + .35 + gh, dB + .04), ed.u, ed.n, Lg, .12, .05); B.end();
+              B.begin(10, bi, id); for (const k of [Math.floor(nb/4), Math.floor(3*nb/4)]) B.box(Q(-Lg/2 + (k + .5)*Lg/nb, z0 + .35, dB + .06), ed.u, ed.n, 1.5, Math.min(2.4, gh), .04); B.end();
+              B.begin(13, bi, id); B.box(Q(0, z0 + .5 + gh, dB + .03), ed.u, ed.n, Lg, .6, .06); B.end(); } } } }
       // 'glassbox@x/y:W[:A[:D]]' = a glazed box W metres wide standing D metres (default .8) out from the nearest wall, from floor A
       // (default 2) to the eaves: a glass curtain wall with grey mullions and transoms in a solid grey frame with grey side returns, over
       // a deep plain grey fascia band, the ground floor under it glazed and set back (Kisialiova 12, review of 21 December 2026)
@@ -2526,6 +2543,7 @@ export function colourDetails(det, bInfo, colourOf, S){
     else if (role === 10) c.set(0x6e4a30);                                                          // wooden door
     else if (role === 11) c.set(S.night ? 0x9a7a30 : 0xc9a43a);                                     // gilt ornament on gates and doors
     else if (role === 12) c.set(0x5c423d);                                                          // dark red granite plinth
+    else if (role === 16) c.set(S.paint ? 0x4c5056 : 0x3f434a);                                     // dark charcoal cladding
     else if (role === 15) c.set(S.paint ? 0x985c46 : 0x864634);                                     // terracotta panels
     else if (role === 13) c.set(S.paint ? 0x9a9996 : 0x8e8d8a);                                     // neutral mid-grey render (frames, fascias)
     else if (role === 14){ const inf = bInfo[bi]; c.copy(inf && inf.wc2 ? colourOf({ ...inf, wc: inf.wc2 })[0] : w); }   // the base storeys' own colour on a two-tone house (wall colour when there is none)
