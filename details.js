@@ -662,11 +662,13 @@ export function buildDetails(ctx){
             B.box(Pt(0, -.22, .1), ed.u, ed.n, w + .7, .22, .2);
             B.box(Pt(0, 0, .1), ed.u, ed.n, .1, rise + r*.95, .04); for (const fy of [.36, .7]) B.box(Pt(0, rise*fy, .1), ed.u, ed.n, w, .1, .04);
             B.end();
-          } else for (let f = wa; f <= wb; f++){ const ya = flY(f - 1), hh = flY(f) - ya, w = bayW*.74, y0 = ya + hh*.2, wh = hh*.6;
-            B.begin(0, bi, id); B.box(P(c2.x, c2.y, ya + .25).addScaledVector(ed.n, .03), ed.u, ed.n, bayW*.82, hh - .6, .06); B.end();
+          // 'bigwin:A-B:b' = band windows: a wide window of four lights filling nearly the whole bay on each of floors A to B, so each floor
+          // reads as one glazed band between narrow piers (Zalataya Horka 17, review of 27 December 2026)
+          } else for (let f = wa; f <= wb; f++){ const band = kindW === 'b', ya = flY(f - 1), hh = (band && f >= floors ? eave - .6 : flY(f)) - ya, w = bayW*(band ? .88 : .74), y0 = ya + hh*(band ? .16 : .2), wh = hh*(band ? .64 : .6);
+            B.begin(0, bi, id); B.box(P(c2.x, c2.y, ya + .25).addScaledVector(ed.n, .03), ed.u, ed.n, bayW*(band ? .98 : .82), hh - .6, .06); B.end();
             B.begin(6, bi, id); B.box(P(c2.x, c2.y, y0).addScaledVector(ed.n, .08), ed.u, ed.n, w, wh, .04); B.end();
             B.begin(1, bi, id);
-            for (const sx of [-.5, -1/6, 1/6, .5]) B.box(P(c2.x, c2.y, y0).addScaledVector(ed.u, sx*w).addScaledVector(ed.n, .1), ed.u, ed.n, .14, wh, .05);
+            for (const sx of (band ? [-.5, -.25, 0, .25, .5] : [-.5, -1/6, 1/6, .5])) B.box(P(c2.x, c2.y, y0).addScaledVector(ed.u, sx*w).addScaledVector(ed.n, .1), ed.u, ed.n, .14, wh, .05);
             for (const fy of [0, .72, 1]) B.box(P(c2.x, c2.y, y0 + wh*fy - .07).addScaledVector(ed.n, .1), ed.u, ed.n, w + .14, .14, .05);
             B.end(); }
         }
@@ -1063,6 +1065,15 @@ export function buildDetails(ctx){
         B.end();
         B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
       }
+      // 'canopy@x/y:W[:D[:N[:d]]]' = a flat concrete entrance canopy W metres wide standing D metres out (default 4) from the nearest wall
+      // at ground-floor height, on N slender square piers (default 6) along its front, under a plain pale fascia; d = two glazed doors in
+      // the wall behind it (Zalataya Horka 17, review of 27 December 2026)
+      for (const [pt, w0, d0, n0, k0] of all('canopy')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 12, Dp = +d0 || 4, N = Math.max(2, +n0 || 6), yC = Math.max(z0 + 2.8, flY(1) - .35), Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(1, bi, id); for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - .8), z0, Dp - .4), s.u, s.n, .55, yC - z0, .55);
+          B.box(Q(0, yC, Dp/2), s.u, s.n, W + .2, .75, Dp + .1); B.end();
+        B.begin(2, bi, id); B.box(Q(0, z0, Dp/2), s.u, s.n, W + .6, .15, Dp + .4); B.end();
+        if ((k0 || '').includes('d')) for (const sx of [-W/4, W/4]) frameWin(Q(sx, z0 + .15, .16), s.u, s.n, 1.6, Math.min(2.4, yC - z0 - .5), bi, id); }
       // 'pierporch@x/y:W:H:N[:fs]' = a porch W metres wide and H high standing out from the wall at the point on N square piers, under a
       // plain entablature and parapet, the doors in shade behind; 'g' a bronze group over the middle, 'f' four single bronze figures on the
       // ledge beside the porch, 's' broad stone steps down in front between side walls (the opera's entrance and stage porch, panoramas of 2023 and 2019)
