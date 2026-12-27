@@ -1592,6 +1592,25 @@ export function buildDetails(ctx){
           // n = a narrow pediment, only as wide as the columns, with a plain tympanum (Valadarskaha 8, review of 22 December 2026)
           if (!op.includes('n')){ B.begin(6, bi, id); B.disc(Pt(mx, eave + .3 + ph*.36, .83), s.u, s.n, Math.min(.7, ph*.24), 16); } }   // its oculus, glazed
         B.end(); }
+      // 'roundbay@x/y:R:A-B' = a half-round glazed bay of radius R (default 2.6) standing out from the nearest wall from floor A to the
+      // top of floor B: framed glass all round with a white band at every floor, a solid corbelled base under it and a cap with a railing
+      // on top; when B is the top floor it rises a little over the eaves (Kamsamolskaya 31, review of 27 December 2026)
+      for (const [pt, r0, rng] of all('roundbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const R = +r0 || 2.6, [fa, fb] = (rng || '2-4').split('-').map(Number), y0 = flY(fa - 1), y1 = fb >= floors ? eave + .6 : flY(fb), SEG = 12;
+        const Q = (a, yy, rr) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, Math.cos(a)*rr).addScaledVector(s.n, Math.sin(a)*rr + .05);
+        const ring = (yA, yB, rr, role) => { B.begin(role, bi, id); for (let k=0;k<SEG;k++){ const a0 = Math.PI*k/SEG, a1 = Math.PI*(k+1)/SEG, am = (a0 + a1)/2;
+            const nn = new THREE.Vector3().addScaledVector(s.u, Math.cos(am)).addScaledVector(s.n, Math.sin(am)).normalize();
+            B.quad(Q(a1, yA, rr), Q(a0, yA, rr), Q(a0, yB, rr), Q(a1, yB, rr), nn); } B.end(); };
+        const disc = (yy, rr, role, up) => { B.begin(role, bi, id); const c0 = Q(0, yy, 0).addScaledVector(s.u, -0); for (let k=0;k<SEG;k++){ const a0 = Math.PI*k/SEG, a1 = Math.PI*(k+1)/SEG;
+            const ctr = P(s.c.x, s.c.y, yy).addScaledVector(s.n, .05); if (up) B.tri(ctr, Q(a1, yy, rr), Q(a0, yy, rr), new THREE.Vector3(0, 1, 0)); else B.tri(ctr, Q(a0, yy, rr), Q(a1, yy, rr), new THREE.Vector3(0, -1, 0)); } B.end(); };
+        ring(y0, y1, R, 6);                                                                   // the glass
+        B.begin(5, bi, id); for (let k=1;k<SEG;k+=2){ const a = Math.PI*k/SEG; B.box(Q(a, y0, R + .03), new THREE.Vector3().addScaledVector(s.u, -Math.sin(a)).addScaledVector(s.n, Math.cos(a)).normalize(), new THREE.Vector3().addScaledVector(s.u, Math.cos(a)).addScaledVector(s.n, Math.sin(a)).normalize(), .1, y1 - y0, .06); } B.end();
+        for (let f = fa; f <= Math.min(fb, floors - 1); f++){ const yy = flY(f) - .3; ring(yy, yy + .55, R + .08, 1); disc(yy, R + .08, 1, false); }
+        ring(y0 - 1.1, y0, R + .12, 1); disc(y0 - 1.1, R + .12, 1, false); disc(y0, R + .12, 1, true);   // corbelled base
+        ring(y1, y1 + .45, R + .25, 1); disc(y1 + .45, R + .25, 1, true); disc(y1, R + .25, 1, false);  // cap
+        B.begin(4, bi, id); for (let k=0;k<=SEG;k++){ const a = Math.PI*k/SEG; B.box(Q(a, y1 + .45, R + .1), s.u, s.n, .06, .9, .06); }
+          for (let k=0;k<SEG;k++){ const a0 = Math.PI*k/SEG, a1 = Math.PI*(k+1)/SEG; const p0 = Q(a0, y1 + 1.3, R + .1), p1 = Q(a1, y1 + 1.3, R + .1), m = p0.clone().add(p1).multiplyScalar(.5), d = p1.clone().sub(p0), L = d.length(); d.normalize();
+            B.box(m, d, new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), L, .06, .06); } B.end(); }
       // 'oriel@x/y:W:D:A-B[:l|g]' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
       // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
       // (Valadarskaha 15, night review of 17 December 2026); when B is the top floor the bay rises through the cornice under its own cap
