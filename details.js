@@ -960,7 +960,8 @@ export function buildDetails(ctx){
     // 'topband[:H]' = a deep cornice band H metres high (default 1.1) under the eaves all round, in the base storeys' colour (wc2), for
     // houses whose cornice and ground floor share one trim colour (Kamsamolskaya 34, review of 20 December 2026)
     { const tbF = [...feats].find(f => f === 'topband' || f.startsWith('topband:'));
-      if (tbF){ const tbH = +tbF.split(':')[1] || 1.1; B.begin(14, bi, id);
+      // 'topband:H:c' = the band in the cornice colour instead: a white frieze under the cornice (Kamunistychnaya 1, review of 28 December 2026)
+      if (tbF){ const tbH = +tbF.split(':')[1] || 1.1; B.begin(tbF.split(':')[2] === 'c' ? 1 : 14, bi, id);
         for (const ed of edges){ if (ed.L < 1) continue; const mid = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5);
           B.box(P(mid.x, mid.y, eave - tbH).addScaledVector(ed.n, .2), ed.u, ed.n, ed.L + .4, tbH, .4); }
         B.end(); } }
@@ -1899,9 +1900,11 @@ export function buildDetails(ctx){
           for (let k=0;k<=np;k++) B.box(Q(-W/2 + k*W/np, .35, .08), s.u, s.n, sgDark ? 1.1 : .45, Hs - .35, .16); B.end();
         B.begin(6, bi, id); B.box(Q(0, .35, .03), s.u, s.n, W, Hs - .35, .04); B.end();
         B.begin(4, bi, id); for (let k=0;k<np;k++){ const cx = -W/2 + (k + .5)*W/np; B.box(Q(cx, .35, .07), s.u, s.n, .08, Hs - .35, .04); B.box(Q(cx, Hs - .9, .07), s.u, s.n, W/np - .45, .08, .04); } B.end(); }
-      // 'steps@x/y:W[:H]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point
-      for (const [pt, w0, h0] of all('steps')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 10, H = +h0 || .9, N = Math.max(2, Math.round(H/.16));
-        B.begin(2, bi, id); for (let i=0;i<N;i++) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, .1 + (N - i - .5)*.36), s.u, s.n, W, (i + 1)*H/N, .36); B.end(); }
+      // 'steps@x/y:W[:H[:O]]' = a broad flight of grey stone steps W metres wide rising H metres (default .9) to the nearest wall at the point;
+      // O = the top step starts O metres out from the wall, in front of a portico's stylobate (Kamunistychnaya 1, review of 28 December 2026)
+      for (const [pt, w0, h0, o0] of all('steps')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 10, H = +h0 || .9, N = Math.max(2, Math.round(H/.16)), O = +o0 || 0;
+        B.begin(2, bi, id); if (O > .1) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, (O + .1)/2), s.u, s.n, W, H, O + .1);
+          for (let i=0;i<N;i++) B.box(P(s.c.x, s.c.y, z0).addScaledVector(s.n, O + .1 + (N - i - .5)*.36), s.u, s.n, W, (i + 1)*H/N, .36); B.end(); }
       // 'shopfront@x/y:W[:D[:H]]' = a glazed shop front W metres long standing D metres out (default 1.6) from the nearest wall,
       // H metres high (default 4), with glazing bars and a deep fascia band over it in the shop-glass colour (Valadarskaha 16)
       for (const [pt, w0, d0, h0] of all('shopfront')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 12, Dp = +d0 || 1.6, Hs = +h0 || 4;
