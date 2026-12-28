@@ -1185,6 +1185,29 @@ export function buildDetails(ctx){
         for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
           B.begin(2, bi, id); B.box(Q(0, eave - .05, ED/2), ed.u, ed.n, ed.L + ED*2, .3, ED); B.end();
           B.begin(1, bi, id); const nk = Math.max(2, Math.round(ed.L/1.3)); for (let k=0; k<=nk; k++) B.box(Q(-ed.L/2 + k*ed.L/nk, eave - .5, ED*.42), ed.u, ed.n, .16, .45, ED*.84); B.end(); } }
+      // 'vaults:N[:R[:O]]' = the roof is N barrel vaults side by side along the outline's longest wall, each running square to it from
+      // wall to wall and O metres on past both (default .8), rising R metres over the eaves (default 2.2), in the roof colour; a
+      // segmental gable in the base storeys' colour (wc2) closes each end and a pale rib marks every valley (the covered rows of the
+      // Kamarouka market: long glazed vaults over lines of stalls, 29 December 2026)
+      for (const [n0, r0, o0] of all('vaults')){ const NV = Math.max(1, Math.round(+n0 || 4)), RV = +r0 || 2.2, OV = o0 === undefined || o0 === '' ? .8 : +o0;
+        const le = edges.reduce((m, e2) => e2.L > m.L ? e2 : m, edges[0]), ax = le.q.clone().sub(le.p).normalize(), bx = new THREE.Vector2(-ax.y, ax.x);
+        let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of outer){ const a = q.dot(ax), b = q.dot(bx); a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
+        const wv = (a1 - a0)/NV, SG = 8, at = (a, b, h) => P(ax.x*a + bx.x*b, ax.y*a + bx.y*b, h), A3 = P(ax.x, ax.y, 0).sub(P(0, 0, 0)), B3 = P(bx.x, bx.y, 0).sub(P(0, 0, 0)), UP = new THREE.Vector3(0, 1, 0);
+        const face = (p1, p2, p3, p4, nn) => { const cr = new THREE.Vector3().crossVectors(p2.clone().sub(p1), p3.clone().sub(p1)); if (cr.dot(nn) >= 0) B.quad(p1, p2, p3, p4, nn); else B.quad(p1, p4, p3, p2, nn); };
+        for (let k=0; k<NV; k++){ const ac = a0 + (k + .5)*wv, rr = wv/2 - .12;
+          B.begin(3, bi, id);
+          for (let j=0; j<SG; j++){ const t0 = Math.PI*j/SG, t1 = Math.PI*(j + 1)/SG, tm = (t0 + t1)/2, nn = A3.clone().multiplyScalar(-Math.cos(tm)).addScaledVector(UP, Math.sin(tm)).normalize();
+            const u0 = ac - rr*Math.cos(t0), u1 = ac - rr*Math.cos(t1), h0 = eave + RV*Math.sin(t0), h1 = eave + RV*Math.sin(t1);
+            face(at(u0, b0 - OV, h0), at(u0, b1 + OV, h0), at(u1, b1 + OV, h1), at(u1, b0 - OV, h1), nn); }
+          B.end();
+          B.begin(14, bi, id);                                           // the two gables, set a little inside the ends of the vault
+          for (const [bb, sg] of [[b0 - OV + .25, -1], [b1 + OV - .25, 1]]){ const nn = B3.clone().multiplyScalar(sg), c0 = at(ac, bb, eave);
+            for (let j=0; j<SG; j++){ const t0 = Math.PI*j/SG, t1 = Math.PI*(j + 1)/SG, p1 = at(ac - rr*Math.cos(t0), bb, eave + RV*Math.sin(t0)), p2 = at(ac - rr*Math.cos(t1), bb, eave + RV*Math.sin(t1));
+              const cr = new THREE.Vector3().crossVectors(p1.clone().sub(c0), p2.clone().sub(c0)); if (cr.dot(nn) >= 0) B.tri(c0, p1, p2, nn); else B.tri(c0, p2, p1, nn); } }
+          B.end(); }
+        B.begin(1, bi, id);                                              // gutters in the valleys and along the two outer edges
+        for (let k=0; k<=NV; k++){ const c = at(a0 + k*wv, (b0 + b1)/2, eave - .05); B.box(c, B3.clone().normalize(), A3.clone().normalize(), b1 - b0 + 2*OV, .22, .34); }
+        B.end(); }
       // 'archwin@x/y:F[:m]' = the one window of floor F nearest the point, snapped to the window grid of that wall, redrawn as a tall
       // round-arched window as 'archwins:F' draws whole rows (glazed head with bars, pale moulded surround, keystone); m = a round stucco
       // medallion over the crown instead of the keystone (arched windows in single pilastered bays, Karla Marksa 34, review of 26 December 2026)
