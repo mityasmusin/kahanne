@@ -590,8 +590,9 @@ function europeDecor(){
   // Lenina street: from the old corner along the wall to the south-east, facing south-west; the middle gable spans four bays
   { const d = [.612, -.792], n = [-.792, -.612], ry = Math.atan2(n[0], -n[1]);
     for (const [t, w, h, k] of [[11.2, 6.2, 5.0, 'round'], [20.6, 11.2, 8.0, 'wide'], [30.0, 6.2, 5.0, 'round']]){ const [x, z] = L(-855.6 + d[0]*t + n[0]*.05, -377.1 + d[1]*t + n[1]*.05); gable(x, z, ry, w, h, k); } }
-  // Internacyjanalnaja: a low, gently curved gable over the projecting bay (the hotel's name board), lower than the corner gable
-  { const n = [-.602, .798], ry = Math.atan2(n[0], -n[1]), [x, z] = L(-849.15 + n[0]*.05, -367.55 + n[1]*.05); gable(x, z, ry, 7.4, 3.0, 'low'); }
+  // Internacyjanalnaja: the broad segmental gable of the hotel's name board, about 22 m from the corner over the corner end of the
+  // entrance canopy, with the mansard and its dormers running on between it and the corner (review of 29 December 2026)
+  { const n = [-.602, .798], ry = Math.atan2(n[0], -n[1]), [x, z] = L(-840.85 + n[0]*.05, -361.3 + n[1]*.05); gable(x, z, ry, 8.6, 4.4, 'wide'); }
   // the hotel's glass canopy on iron posts over the pavement of Internacyjanalnaja, at the north end of the front
   { const d = [.799, .601], n = [-.601, .799], ry = Math.atan2(n[0], -n[1]), GRN = 0x2e4537, GLS = 0x9db3bf, t0 = 5.5, t1 = 15.0, out = 5.4, y = 4.7;
     const at2 = (t, o) => L(-844.1 + d[0]*t + n[0]*o, -368.3 + d[1]*t + n[1]*o), [cx, cz] = at2((t0 + t1)/2, out/2);
