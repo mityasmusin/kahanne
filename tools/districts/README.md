@@ -80,6 +80,9 @@ running straight up to the walls. Before calling it done:
 - A free-standing block (a car park, a tower, a pavilion) needs `face='all'`: band windows, balconies and shop fronts
   are drawn on street fronts only, and the map knows a street front only where a road runs by.
 - Open structures have their own features: the market rows are `vaults:N` over a low line of glazed stalls.
+- Modern blocks are bands, not window grids: `floorband:A-B:d` (open decks of a car park, the balcony rings of a tower),
+  `:g` and `:k` (one sheet of blue or black glass). Sheet-fronted balconies are `balfront[:r]` with `balfloors:A+B`.
+- After the first render give ten of the houses to the inspector; what it fails goes back into `SPEC` the same night.
 - Ground: pavement round every house, the lanes and yards the satellite picture shows, lawn only where there is lawn.
 - Trees: `satellite.py treesg` over the areas (see the tool for the settings of the larger browser pane), then look at
   the points laid over the picture and name the lawns it took for crowns in the script. Street rows that stand in
