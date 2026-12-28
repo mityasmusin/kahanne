@@ -244,6 +244,8 @@ body.touring #tips{display:none}body.touring #places{display:none}
 @media (hover:hover) and (pointer:fine){#nav button[data-a],#nav .gap{display:none}}
 @media (pointer:coarse){#nav button{width:38px;height:38px;border-radius:10px;font-size:16px}#nav{gap:4px;right:10px}#nav .gap{height:2px}}
 #needle{display:block;transition:none}
+/* the test copy's panel */
+#citytest{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:40;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;max-width:94vw;padding:7px 10px;border-radius:14px;background:rgba(255,253,247,.93);box-shadow:0 2px 12px rgba(0,0,0,.2);font:13px/1.25 system-ui,sans-serif;color:#2b2420}#citytest b{color:#a3441f}#citytest span{opacity:.75;margin-right:4px}#citytest button{font:inherit;padding:5px 11px;border-radius:10px;border:1px solid #cdbfa8;background:#fff;color:inherit;cursor:pointer}#citytest button:hover{background:#f4ecdc}body.walking #citytest,body.tm #citytest{display:none}
 </style>
 <div id="nav" aria-label="Map view controls">
   <button id="north" title="Reset to north (N)" aria-label="Compass: reset view to north"><svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 15 11H7Z" fill="#c8102e"/><path d="M11 20 7 11h8Z" fill="currentColor" opacity=".55"/><text x="11" y="9.6" font-size="0" fill="#fff">N</text></svg></button>
@@ -320,6 +322,9 @@ import { prepFigures, buildFigures, buildAttendant, fuse } from './figures.js';
 import { buildCafes } from './cafes.js';
 import { buildSpots, SPOTS } from './spots.js';
 import { searchKey, search } from './search.js';
+import { buildCity } from './city.js';
+/* TEST COPY (branch citywide-test): the whole city beyond the detailed centre, see city.js. With CITY_ON false the page is the live map, unchanged. */
+const CITY_ON = true; let city = null;
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -730,6 +735,7 @@ function applyFocus(){
 /* ---------- edge fog: beyond the mapped strip the city dissolves into haze ----------
    Every material's fog also thickens with distance outside the corridor (a rectangle along the avenue). */
 function installEdgeFog(){
+  if (CITY_ON) return;      // test copy: the city goes on beyond the detailed area, only distance hazes it
   const C = D.meta.corridor, cx = (C[0][0]+C[2][0])/2, cy = (C[0][1]+C[2][1])/2;
   const ux = C[1][0]-C[0][0], uy = C[1][1]-C[0][1], L = Math.hypot(ux,uy), wx = C[3][0]-C[0][0], wy = C[3][1]-C[0][1], Wd = Math.hypot(wx,wy);
   const f = v => v.toFixed(4);
@@ -1001,6 +1007,8 @@ function patchFacade(mat){
       .replace('#include <color_fragment>', `#include <color_fragment>
       float bid = floor(vAux.y + .5), kind = floor(vAux.x + .5);
       float cls = floor(vSty.x + .5), flg = floor(vSty.y + .5);
+      float isP = step(8.5, cls);                                  // the 9-storey slab block of the city layer (city.js)
+      float pT = floor(vExt.y + .5), pPal = floor(vExt.z + .5), pNf = max(1., floor(vExt.w + .5)), pBase = .9;   // what this stretch of wall is (0 windows, 1 loggias, 2 stairwell, 3 blank); its scheme (1 white band under the roof, 2 end walls in the accent colour); storeys; plinth
       float fBrick = mod(flg, 2.), fRustic = mod(floor(flg/2.), 2.), fFace = mod(floor(flg/4.), 2.), fStripes = mod(floor(flg/8.), 2.), fBands = mod(floor(flg/16.), 2.), fOchre = mod(floor(flg/32.), 2.), fCream = mod(floor(flg/64.), 2.), fSplit = mod(floor(flg/128.), 2.), fSpan = mod(floor(flg/256.), 2.), fSmooth = mod(floor(flg/512.), 2.), fBoards = mod(floor(flg/1024.), 2.), fChecker = mod(floor(flg/2048.), 2.);
       if (kind > .5) {
         float h = vFac.y, top = vFac.z, flr = vFac.w;
@@ -1014,7 +1022,7 @@ function patchFacade(mat){
         vec2 mq = vec2(bx, h/rowH), mf = fract(mq), mw = fwidth(mq);
         float joint = max(1.-smoothstep(0., mw.x*1.2+.03, min(mf.x, 1.-mf.x)), 1.-smoothstep(0., mw.y*1.2+.05, min(mf.y, 1.-mf.y)));
         float mfade = clamp(1. - max(mw.x, mw.y)*3., 0., 1.);
-        float masonry = fBrick > .5 ? .2 : uPaint*.13*(1. - uToon);
+        float masonry = (fBrick > .5 ? .2 : uPaint*.13*(1. - uToon)) * (1. - isP);
         float blocky = uToon * step(.52, h2(vec2(bid, 3.7))) * (1. - fBrick) * (1. - fSmooth) * (1. - fBoards);   // naive look: about half the houses show pale block joints ('smooth': plaster checked on a panorama shows none)
         float gH = vExt.x > .1 ? vExt.x : flr;
         if (fRustic > .5 && h < gH && cls < 3.5) masonry = max(masonry, .28);
@@ -1030,11 +1038,22 @@ function patchFacade(mat){
         if (fBands > .5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.95,.95,.93), step(.7, fract(h/flr)));
         if (cls > 3.5 && cls < 4.5) { vec2 pq = vec2(vFac.x*.5, h/flr); vec2 pf = abs(fract(pq)-.5); vec2 pw = fwidth(pq);
           diffuseColor.rgb *= 1. - .07*max(smoothstep(.5-pw.x*1.5, .5, pf.x), smoothstep(.5-pw.y*1.5, .5, pf.y)); }   // panel joints
+        vec3 pAcc = vExt2.rgb * (uNight > .5 ? .45 : 1.), pWall = diffuseColor.rgb;
+        if (isP > .5) {
+          // one concrete panel to a bay and a storey, a dark joint round each and every panel a shade of its own
+          vec2 pq = vec2(vFac.x, (h - pBase)/flr + (pT > 1.5 && pT < 2.5 ? .5 : 0.)), pf = abs(fract(pq) - .5), pw = fwidth(pq);
+          float pj = max(smoothstep(.5 - pw.x*1.3 - .012, .5, pf.x), smoothstep(.5 - pw.y*1.3 - .016, .5, pf.y)) * clamp(1. - max(pw.x, pw.y)*2.4, 0., 1.);
+          if (pT > 2.5 && mod(floor(pPal/2.), 2.) > .5 && uTwo > .5) diffuseColor.rgb = pAcc;                      // end walls in the accent colour (Malinauka)
+          diffuseColor.rgb *= .95 + .1*h2(floor(pq) + bid);
+          diffuseColor.rgb *= 1. - .24*pj*step(pBase, h);
+          if (mod(pPal, 2.) > .5 && uTwo > .5 && h > top - .85) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.9,.89,.85)*(uNight > .5 ? .45 : 1.), .85);   // the white band under the roof (Uruchcha)
+          if (h < pBase) diffuseColor.rgb = pWall*.62;                                                           // the plinth, bare concrete
+        }
         diffuseColor.rgb *= mix(mix(.6, .86, uToon), 1., smoothstep(0., 5., h));           // contact darkening near the ground
         diffuseColor.rgb *= mix(.86, 1., max(step(h, top - .55), uToon));               // shadow line under the eaves
         if (uToon > .5 && top < 9000.) {
           // white cornice under the eaves with a thin shadow line below it, and a white belt course above the ground floor
-          float corn = step(top - .62, h), cl = step(top - .74, h) - corn;
+          float corn = step(top - .62, h)*(1. - isP), cl = (step(top - .74, h) - step(top - .62, h))*(1. - isP);
           diffuseColor.rgb = mix(diffuseColor.rgb, trim, corn*.95); diffuseColor.rgb *= 1. - .3*cl;
           if (vExt.x > .1 && top - gH > 5.) diffuseColor.rgb = mix(diffuseColor.rgb, trim, (1. - step(.13, abs(h - gH - .1)))*.9);
           if (uTale > 0.) {
@@ -1064,6 +1083,16 @@ function patchFacade(mat){
           else if (cls == 5.) { lo = vec2(.04,.05); hi = vec2(.96,.95); frameW = .012; }
           else if (cls == 6.) { lo = vec2(.3,.3); hi = vec2(.7,.76); }
           else if (cls == 7.) { lo = vec2(.37,.12); hi = vec2(.63,.9); arch = 1.; }
+          float pLog = 0., pStair = 0., pWide = 0.;
+          if (isP > .5) {
+            pLog = step(.5, pT)*step(pT, 1.5); pStair = step(1.5, pT)*step(pT, 2.5);
+            cell = vec2(vFac.x, (h - pBase)/flr - .5*pStair);      // stairwell windows sit half a storey off the rest: they light the landings
+            f = fract(cell); id = floor(cell); fw = fwidth(cell); aa = clamp(1. - max(fw.x, fw.y)*2.2, 0., 1.);
+            pWide = step(.5, h2(vec2(id.x, bid + 5.)));           // the same window all the way up a bay: two leaves, or three
+            lo = vec2(mix(.27, .16, pWide), .3); hi = vec2(mix(.73, .84, pWide), .82); frameW = .026;
+            if (pLog > .5) { lo = vec2(.04, .1); hi = vec2(.96, .9); frameW = .0; }
+            if (pStair > .5) { lo = vec2(.32, .36); hi = vec2(.68, .7); }
+          }
           float shop = step(h, gH) * fFace * step(.5, vExt.y);
           if (shop > .5) { lo = vec2(.1,.1); hi = vec2(.9,.88); arch = step(1.5, vExt.y); cap = 0.; frameW = .04; }
           if (shop > .5 && fSplit > .5) { lo = vec2(.24,.12); hi = vec2(.76,.84); }   // separate shop windows with wall between them
@@ -1073,6 +1102,8 @@ function patchFacade(mat){
           float sill = step(lo.y - .07, f.y) * step(f.y, lo.y - .015) * step(lo.x - .07, f.x) * step(f.x, hi.x + .07);
           float hood = cap * step(hi.y + frameW + .02, f.y) * step(f.y, hi.y + frameW + .09) * step(lo.x - .1, f.x) * step(f.x, hi.x + .1);
           float valid = step(.7, h) * step(h, top - .9);
+          if (isP > .5) { valid = step(0., cell.y) * step(cell.y, pNf - pStair);
+            sill *= 1. - pLog; }
           gWin = inW * valid * aa;
           vec3 glass = vec3(.11,.13,.16) + .07*h2(id + bid);
           if (cls == 5.) glass = vec3(.28,.36,.42) + .1*h2(id + bid);
@@ -1088,6 +1119,7 @@ function patchFacade(mat){
             if (cosy > .5) glass = mix(vec3(1.,.6,.16), vec3(1.,.78,.32), h2(id + bid*1.9));
           }
           if (cls < 3.5 || cls == 6.) bar = (step(abs(f.x - .5), .03) + step(abs(f.y - (lo.y + (hi.y-lo.y)*.62)), .03)) * inW * (1. - step(4.5, cls));
+          if (isP > .5 && pLog < .5) { float w3 = (hi.x - lo.x)/3.; bar = step(mix(abs(f.x - .5), min(abs(f.x - lo.x - w3), abs(f.x - hi.x + w3)), pWide), .014) * inW * aa; }      // the posts between the leaves
           vec3 frameC = uPaint > .5 ? vec3(.97,.96,.92) : mix(trim, vec3(.92,.91,.88), .5);
           if (fOchre > .5) { frameC = vec3(.86,.68,.36); frame = opening(f, lo - .09, hi + .09, arch, e) - inW; }   // ochre window surrounds (BSU main building)
           vec3 hoodC = (uPaint > .5 && cls == 3.) ? vec3(.47,.31,.23) : trim;
@@ -1098,6 +1130,19 @@ function patchFacade(mat){
           glass = mix(glass, frameC, clamp(bar, 0., 1.) * (uPaint > .5 ? 1. : .6));
           if (shop > .5) { glass = mix((uToon > .5 ? vec3(.08,.12,.19) : vec3(.2,.21,.24)) + .05*h2(id + bid), vec3(.78,.62,.36), max(uGlowW, uTale*uToon)); cosy = uTale*uToon; }   // shop glass reads dark by day, as in the photos
           diffuseColor.rgb = mix(diffuseColor.rgb, glass, gWin);
+          if (pLog > .5) {
+            // a loggia: a recess as wide as the bay behind a concrete screen. Its back wall is painted; many are glazed in by their owners, each their own way
+            float glazed = step(.42, h2(id*1.7 + bid*.9)), inL = inW * valid * aa, scr = step(f.y, lo.y + (hi.y - lo.y)*.4);
+            vec3 lg = mix(pAcc*.6*(.75 + .25*smoothstep(lo.y, hi.y, f.y)), glass, glazed*.9);
+            float gb = glazed * max(step(abs(fract(f.x*(2. + floor(h2(id + bid*3.)*2.)) + .5) - .5), .03), step(abs(f.y - (lo.y + (hi.y - lo.y)*.78)), .012));
+            lg = mix(lg, frameC*(.8 + .2*h2(id*3.3 + bid)), gb*.9);
+            lg = mix(lg, mix(pWall, pAcc, .62)*(.94 + .08*h2(id*.9 + bid)), scr);
+            lg *= 1. - .3*(1. - scr)*(1. - glazed)*smoothstep(hi.y - .18, hi.y, f.y);                 // the shade of the slab above
+            diffuseColor.rgb = mix(diffuseColor.rgb, lg, inL);
+            gWin = inL * glazed * (1. - scr) * (1. - clamp(gb, 0., 1.));
+          }
+          if (pStair > .5) { float door = step(abs(f.x - .5), .17) * step(.1, h) * step(h, 2.2);            // the entrance door, steel, under its canopy
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2,.18,.17)*(uNight > .5 ? .5 : 1.), door*aa); gWin *= 1. - door; }
           diffuseColor.rgb *= mix(.84, 1., aa*valid + (1.-valid));
           float lit = max(step(1. - uLitF, h2(id*1.37 + bid*.11)), shop);      // which windows have their light on (half of them in the evening, few in the small hours)
           vec3 lamp = vec3(1., .72, .4) * 1.5;
@@ -1731,7 +1776,7 @@ function tame(c){ if (!c) return c; const h = {}; c.getHSL(h);
   if (h.h > .015 && h.h < .13 && h.s > .3) c.setHSL(.11, Math.min(h.s, .3)*.8, Math.max(h.l, .8));
   return c; }
 function buildingColours(info, S, mode, hgt){
-  const p = D.bp[info.pi];
+  const p = info.p || D.bp[info.pi];      // info.p: a building of the city layer, which has no entry in D.bp
   if (mode.color){ const c = new THREE.Color(mode.color(p, hgt, S)); return [c, c.clone().multiplyScalar(.82)]; }
   if (S.paper) return [new THREE.Color(0xffffff), new THREE.Color(0xf4f4f2)];
   if (S.cartoon){
@@ -1784,8 +1829,15 @@ function colourBuildings(){
   }
   col.needsUpdate = true;
   if (det) colourDetails(det, bInfo, info => { let [w, r] = buildingColours(info, S, mode, info.eave); return [w, r]; }, S);
+  { const sig = state.style + '|' + state.mode; if (city && city.sig !== sig){ city.sig = sig; city.restyle(); } }
   $('#legend').innerHTML = mode.legend(S).map(([c,l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${esc(l)}</div>`).join('');
 }
+
+// the city layer asks for a building's colours in the look that is on: wall, roof, and the accent of a slab block (none in the plain looks)
+function cityColours(info){ const S = STYLES[state.style], mode = MODES[state.mode], [wall, roof] = buildingColours(info, S, mode, info.eave);
+  const plain = !!mode.color || S.paper || (!S.paint && !S.real); let accent = null;
+  if (info.accent && !plain){ accent = new THREE.Color(info.accent); if (S.paint){ const h = {}; accent.getHSL(h); accent.setHSL(h.h, h.s*.72, h.l*.86); } }      // the painted looks light walls strongly: ochre and terracotta are laid down a little quieter, as walls are
+  return { wall, roof, accent }; }
 
 /* ---------- UI ---------- */
 function seg(el, obj, key, on){
@@ -2263,7 +2315,13 @@ async function load(){
       renderer.domElement.setAttribute('aria-label', `Map view centred on x ${Math.round(tx)}, y ${Math.round(ty)}; looking at bearing ${Math.round(az)} from ${Math.round(c.distanceTo(t))} m away; nearest: ${near.join('; ')}; style ${state.style}, ${state.season}`); };
     controls.addEventListener('change', () => { clearTimeout(viewT); viewT = setTimeout(describe, 400); }); describe(); }
   controls.addEventListener('change', syncHash);
-  window.MinskMap = { get walk(){ return walk; }, get bInfo(){ return bInfo; }, get rts(){ return rts; }, get ride(){ return RIDE; }, startRide, endRide, get snd(){ return SND; }, soundEnv, get bMesh(){ return bMesh; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
+  if (CITY_ON){ flatMeshes.water = flatMeshes.water || new THREE.Mesh(new THREE.BufferGeometry(), groundMat(.05, false, 0, { water:true, snow:.35 }));      // a material for the city's lakes; applyStyle colours it like the rest
+    city = buildCity({ scene, G, terrain:TER, groundMaterial:flatMeshes.ground.material, flatMaterial:k => (flatMeshes[k] || flatMeshes.plaza || flatMeshes.ground).material,
+      facadeMaterial:() => bMesh.material, colours:cityColours, onChange:() => { shadowSoft = true; } }); applyStyle();
+    const el = document.createElement('div'); el.id = 'citytest';      // the test copy's own panel: what this is, and jumps to the three districts whose blocks were checked on panoramas
+    el.innerHTML = '<b>Test copy</b><span>the whole city, one building type done</span>' + [['Centre', 'v:-940,-822,900,48,35'], ['Serabranka', 'v:2850,-5700,420,64,16'], ['Uruchcha', 'v:7681,3163,420,264,16'], ['Malinauka', 'v:-7787,-6207,420,180,16']].map(([n, v]) => `<button data-v="${v}">${n}</button>`).join('');
+    document.body.appendChild(el); el.onclick = e => { const v = e.target.dataset?.v; if (v){ if (walk?.on) walk.quit(); goCode(v); } }; }
+  window.MinskMap = { get city(){ return city; }, get walk(){ return walk; }, get bInfo(){ return bInfo; }, get rts(){ return rts; }, get ride(){ return RIDE; }, startRide, endRide, get snd(){ return SND; }, soundEnv, get bMesh(){ return bMesh; }, goCode, viewLink, readLink, TM, tmOpen, tmClose, tmPlay, G, THREE, scene, camera, controls, renderer, data:D, STYLES, MODES, toLL, fromLL, flyTo, frame, sun,
     addAnnotations(list){ for (const a of list){ const [x,y] = fromLL(a.lon, a.lat); pins.push({ x, y, n:a.title, ne:a.subtitle, yr:a.year, d:a.text, url:a.url, k:a.kind||'other', kind:a.kind && PIN[a.kind] ? a.kind : 'other' }); } buildPins(pins); index=[]; buildIndex(); },
     setStyle(k){ LIVE.on = false; nowChip(); state.style=k; document.querySelectorAll('#styles button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); applyStyle(); },
     setMode(k){ state.mode=k; document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.k===k)); colourBuildings(); },
@@ -3120,6 +3178,7 @@ function tileScene(){
   for (const [m, c, sz] of cats) tileize(m, c, sz);
 }
 
+function clampToCity(t){ const x = THREE.MathUtils.clamp(t.x, -13500, 23500), z = THREE.MathUtils.clamp(t.z, -8500, 13500); camera.position.x += x - t.x; camera.position.z += z - t.z; t.x = x; t.z = z; }      // test copy: anywhere inside Minsk
 /* keep the view centre inside the mapped strip along the avenue */
 const _q = new THREE.Vector2();
 function clampToCorridor(t){   // the view centre stays within a short walk of the focus area
@@ -3242,8 +3301,8 @@ function frame(t){
   if (rts){ const vis = state.layers.traffic && camera.position.distanceTo(controls.target) < 2600; rts.group.visible = vis; if (vis || RIDE) rts.tick(liveNow(), Math.min(.1, (t - lastT)/1000)); if (trf) trf.blockers = rts.blockers(); }
   if (RIDE) rideBefore(t);
   if (!walk?.on && !RIDE){ controls.update();
-    if (D) clampToCorridor(controls.target);
-    if (TER){ const gc = G(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; } }   // never below the hillside
+    if (D) CITY_ON ? clampToCity(controls.target) : clampToCorridor(controls.target);
+    if (TER){ const gc = (city ? city.G : G)(camera.position.x, -camera.position.z) + 1.4; if (camera.position.y < gc) camera.position.y = gc; } }   // never below the hillside
   sky.position.copy(camera.position);
   fitShadow();
   if (D && (moving || labelsDirty)) { placeLabels(); labelsDirty = false; }
@@ -3260,6 +3319,7 @@ function frame(t){
   if (crn){ crn.group.visible = camD < 3500; if (crn.group.visible) crn.tick(t/1000, hourly ? (LIVE.nightK || 0) : (STYLES[state.style].night ? 1 : 0)); }
   if (SND.s?.on && t - SND.lastTick > 90){ SND.lastTick = t; const e = soundEnv(t/1000); if (e) SND.s.tick(e, t/1000); }
   updateTiles();
+  if (city) city.tick(camera, controls.target, t);
   if (fam && fam.group.visible) fam.tick();
   if (figs && figs.group.visible) figs.tick();
   if (att) att.tick();
@@ -3278,6 +3338,7 @@ function frame(t){
     flakes.material.uniforms.uScale.value = 260*renderer.getPixelRatio(); }
   // the standing glow round every building that opens a card (all devices)
   glowFrame(dt);
+  const fog0 = [scene.fog.near, scene.fog.far]; if (city){ const cd = camera.position.distanceTo(controls.target); scene.fog.far = Math.min(fog0[1], cd + city.reach*.95); scene.fog.near = Math.min(fog0[0], cd + city.reach*.35); }      // the haze closes where the loaded part of the city ends (tiles are loaded round the view's centre, haze is measured from the camera)
   const plainPost = !STYLES[state.style].paint && HI.a > .01;     // other styles go through the post pass only while an outline shows
   postMat.uniforms.uPlain.value = plainPost ? 1 : 0;
   if (STYLES[state.style].paint || plainPost){
@@ -3288,6 +3349,7 @@ function frame(t){
     timed(sh ? 'scene+shadow map' : 'scene', () => { renderer.setRenderTarget(rt); renderer.render(scene, camera); });
     timed('outline pass', () => { renderer.setRenderTarget(null); renderer.render(postScene, postCam); });
   } else { const sh = renderer.shadowMap.enabled && renderer.shadowMap.needsUpdate; timed(sh ? 'scene+shadow map' : 'scene', () => renderer.render(scene, camera)); }
+  scene.fog.near = fog0[0]; scene.fog.far = fog0[1];
   if (STAT.on) statFrame(t, statGap, statJ0, moving);
   if (SHOT.pending){ const cb = SHOT.pending; SHOT.pending = null; cb(); }      // a postcard reads the picture straight after it is drawn, before the browser clears it
 }
@@ -3306,6 +3368,7 @@ load().then(() => { requestAnimationFrame(frame);
    from, the browser language, phone or not, and a random id kept in this browser so repeat visits can be told apart.
    Opening the site once with ?me marks this browser as the author's, so his own visits can be left out of the numbers. */
 (() => { try {
+  if (!/^(www\.)?kahanne\.one$/.test(location.hostname) && location.hostname !== 'kahanne.curlylabs.workers.dev') return;      // test copy: only the site's own addresses count visits
   const q = new URLSearchParams(location.search), ls = localStorage;
   if (q.has('me')) ls.setItem('kahanne-me', q.get('me') === '0' ? '0' : '1');
   let v = ls.getItem('kahanne-v'); if (!v){ v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); ls.setItem('kahanne-v', v); }

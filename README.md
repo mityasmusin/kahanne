@@ -39,3 +39,21 @@ something opens. `BUILDING` in the same file is the district under construction:
 boarded with a click. `sound.js` makes the sounds of the street with the browser's own synthesis (nothing to download).
 The camera button makes a postcard of the current view.
 
+
+## Whole-city test (branch `citywide-test` only)
+
+`city.js` adds everything inside Minsk's boundary beyond the detailed centre, about 55,000 buildings from OpenStreetMap,
+loaded a square kilometre at a time. All of it is plain grey massing except one building type made properly and applied
+to every building of its kind: the 9-storey slab block (about 2,000 of them), with entrances where OpenStreetMap has them.
+`const CITY_ON` at the top of the script in `index.html` switches the layer; with it off the page is the live map.
+
+The tiles in `city/` are made by two scripts (they need `pip install osmium shapely`):
+
+```sh
+python3 -I tools/city/extract.py Minsk.osm.pbf work_dir     # the extract: download.bbbike.org/osm/bbbike/Minsk/
+python3 -I tools/city/build.py work_dir                     # writes city/index.json and city/t_X_Y.json
+```
+
+Known limits of the test: outside the centre the ground is level (no elevation data yet), there are no trees, lamps,
+traffic or people out there, city buildings cannot be clicked, and OpenStreetMap does not say which 9-storey blocks are
+panel and which are brick. Colour schemes were checked on street panoramas for Serabranka, Uruchcha and Malinauka only.
