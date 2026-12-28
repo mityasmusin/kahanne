@@ -1021,7 +1021,10 @@ function alignBenches(D){
 // From the avenue it is a stone drum of eight storeys with two glazed green storeys on top; the wings are eight storeys.
 function fixComplex32A(D){
   const tower = D.b.filter(r => D.bp[r[3]]?.id === 'w374949646').sort((a, b) => ringArea(b[0][0]) - ringArea(a[0][0]));
-  if (tower[0]){ const lo = tower[0]; lo[2] = 0; lo[1] = 31; lo[8] = 3.7; lo[5] = '#d3c7af'; lo[21] = 1; }
-  if (tower[1]){ const up = tower[1]; up[2] = 31; up[1] = 38.5; up[8] = 3.7; up[10] = 'C'; up[5] = '#6fb8a6'; up[21] = 1; }
+  // the tower's rows have been set in the data by the building review of 28 December 2026 (glass base, stone grid, stepped tiers, glass
+  // crown); this only corrects the raw extract
+  if (tower[0] && tower[0][2] > 0){
+    if (tower[0]){ const lo = tower[0]; lo[2] = 0; lo[1] = 31; lo[8] = 3.7; lo[5] = '#d3c7af'; lo[21] = 1; }
+    if (tower[1]){ const up = tower[1]; up[2] = 31; up[1] = 38.5; up[8] = 3.7; up[10] = 'C'; up[5] = '#6fb8a6'; up[21] = 1; } }
   for (const r of D.b) if (['r13411625', 'w342737718', 'w342737719'].includes(D.bp[r[3]]?.id)){ r[8] = 3.3; r[5] = '#d3c7af'; r[21] = 1; }
 }

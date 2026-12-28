@@ -1802,12 +1802,15 @@ export function buildDetails(ctx){
       // 'stonegrid[:W[:N]]' = on every street front a frame of stone piers about W metres apart (default 3.6) and a stone band at every
       // N-th floor slab (default 2), standing out of a glass skin, so the front reads as glass set in a stone grid; the piers in the base
       // storeys' colour (wc2) and a deep stone cornice on top (business centres of the 2000s, Internatsyanalnaya 36, review of 27 December 2026)
+      // a third value A = the grid starts on the top of floor A-1, over a glass base storey with no piers, with a stone band at its foot and
+      // a band every N floors from there (No. 32A, review of 28 December 2026)
       { const sgF = [...feats].find(f => f === 'stonegrid' || f.startsWith('stonegrid:'));
-        if (sgF){ const [, w0, n0] = sgF.split(':'), sW = +w0 || 3.6, nF = Math.max(1, +n0 || 2);
-          for (const ed of edges){ if (!ed.facing || ed.L < 4) continue; const m = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(m.x, m.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+        if (sgF){ const [, w0, n0, a0] = sgF.split(':'), sW = +w0 || 3.6, nF = Math.max(1, +n0 || 2), fA = Math.max(1, +a0 || 1), yG = fA > 1 ? flY(fA - 1) : z0;
+          for (const ed of edges){ if (!ed.facing || ed.L < (fA > 1 ? Math.min(4, sW*.8) : 4)) continue; const m = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(m.x, m.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
             const np = Math.max(1, Math.round(ed.L/sW)), bw = ed.L/np;
-            B.begin(14, bi, id); for (let k=0;k<=np;k++) B.box(Q(-ed.L/2 + k*bw, z0, .22), ed.u, ed.n, k === 0 || k === np ? 1.1 : .75, eave - z0, .44);
-              for (let f = nF; f < floors; f += nF) B.box(Q(0, flY(f) - .35, .2), ed.u, ed.n, ed.L, .7, .4);
+            B.begin(14, bi, id); for (let k=0;k<=np;k++) B.box(Q(-ed.L/2 + k*bw, yG, .22), ed.u, ed.n, k === 0 || k === np ? Math.min(1.1, sW*.3) : .75, eave - yG, .44);
+              if (fA > 1) B.box(Q(0, yG - .35, .25), ed.u, ed.n, ed.L, .9, .5);
+              for (let f = fA > 1 ? fA - 1 + nF : nF; f < floors; f += nF) B.box(Q(0, flY(f) - .35, .2), ed.u, ed.n, ed.L, .7, .4);
               B.box(Q(0, eave - 1.0, .35), ed.u, ed.n, ed.L + .6, 1.0, .7); B.end(); } } }
       // 'glasscleft@x/y:W[:H]' = a recessed vertical strip W metres wide (default 5) up the nearest wall from the pavement to the cornice:
       // glazing set back between the piers, a tall glazed lobby H metres high (default 6) at its foot (Internatsyanalnaya 36, review of 27 December 2026)
