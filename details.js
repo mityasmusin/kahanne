@@ -1083,7 +1083,8 @@ export function buildDetails(ctx){
       // the wall behind it (Zalataya Horka 17, review of 27 December 2026)
       for (const [pt, w0, d0, n0, k0] of all('canopy')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || 12, Dp = +d0 || 4, N = Math.max(2, +n0 || 6), yC = Math.max(z0 + 2.8, flY(1) - .35), Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
-        B.begin(1, bi, id); for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - .8), z0, Dp - .4), s.u, s.n, .55, yC - z0, .55);
+        // c = a cantilevered canopy with no piers (House of Writers, review of 28 December 2026)
+        B.begin(1, bi, id); if (!(k0 || '').includes('c')) for (let k=0;k<N;k++) B.box(Q((k/(N - 1) - .5)*(W - .8), z0, Dp - .4), s.u, s.n, .55, yC - z0, .55);
           B.box(Q(0, yC, Dp/2), s.u, s.n, W + .2, .75, Dp + .1); B.end();
         B.begin(2, bi, id); B.box(Q(0, z0, Dp/2), s.u, s.n, W + .6, .15, Dp + .4); B.end();
         if ((k0 || '').includes('d')) for (const sx of [-W/4, W/4]) frameWin(Q(sx, z0 + .15, .16), s.u, s.n, 1.6, Math.min(2.4, yC - z0 - .5), bi, id); }
@@ -1619,6 +1620,50 @@ export function buildDetails(ctx){
         B.begin(4, bi, id); for (let k=0;k<=SEG;k++){ const a = Math.PI*k/SEG; B.box(Q(a, y1 + .45, R + .1), s.u, s.n, .06, .9, .06); }
           for (let k=0;k<SEG;k++){ const a0 = Math.PI*k/SEG, a1 = Math.PI*(k+1)/SEG; const p0 = Q(a0, y1 + 1.3, R + .1), p1 = Q(a1, y1 + 1.3, R + .1), m = p0.clone().add(p1).multiplyScalar(.5), d = p1.clone().sub(p0), L = d.length(); d.normalize();
             B.box(m, d, new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0)).normalize(), L, .06, .06); } B.end(); }
+      // 'sawfins@x/y:W:N[:D[:A]]' = a sawtooth front W metres long centred on the point of the nearest wall: N stone fins in the wall colour,
+      // each a wedge standing D metres out (default 1.4) with its long face slanted along the wall, and in the slot beside each fin a
+      // recessed strip in the base storeys' colour (wc2) with a narrow full-height window; the fins rise from the top of floor A-1 (default
+      // the ground) to just over the eaves (House of Writers, Frunze 5, review of 28 December 2026)
+      // a fifth value S slopes each fin's top, rising S metres across the fin and S more fin by fin along the wall up to the eaves (a negative
+      // S runs the other way), so the skyline steps up like saw teeth
+      for (const [pt, w0, n0, d0, a0, s0] of all('sawfins')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const W = +w0 || 20, N = Math.max(2, +n0 || 5), Dp = +d0 || 1.4, b = W/N, yA = flY(Math.max(1, +a0 || 1) - 1), yB = eave + .4, St = +s0 || 0;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), up3 = new THREE.Vector3(0, 1, 0);
+        const hk = (k) => (St >= 0 ? k*St : (N - k)*(-St)) - N*Math.abs(St);   // the top's height at the start of fin k, the highest at the eaves
+        for (let k=0;k<N;k++){ const x0 = -W/2 + k*b, x1 = x0 + b*.72, xt = x0 + b*.62, h0 = yB + hk(k), h1 = yB + hk(k + 1), ht = h0 + (h1 - h0)*.62/.72;
+          const w0p = (yy) => Q(x0, yy, .02), w1p = (yy) => Q(x1, yy, .02), tp = (yy) => Q(xt, yy, Dp);
+          const nA = new THREE.Vector3().subVectors(tp(0), w0p(0)).cross(up3).normalize().negate(), nB = new THREE.Vector3().subVectors(w1p(0), tp(0)).cross(up3).normalize().negate();
+          B.begin(0, bi, id); B.quad(w0p(yA), tp(yA), tp(ht), w0p(h0), nA); B.quad(tp(yA), w1p(yA), w1p(h1), tp(ht), nB); B.tri(w0p(h0), tp(ht), w1p(h1), up3); B.end();
+          const hs = Math.max(h1, yA + 2);   // the slot stops at the top of the fin beside it
+          B.begin(14, bi, id); B.box(Q(x1 + b*.14, yA, .03), s.u, s.n, b*.28, hs - yA, .04); B.end();
+          B.begin(6, bi, id); B.box(Q(x1 + b*.14, yA + .5, .06), s.u, s.n, Math.min(.9, b*.14), hs - yA - 1.4, .03); B.end(); } }
+      // 'ramp:x1/y1:x2/y2:H[:c]' = a solid wall-coloured parapet along the line from the first point to the second, 1 m thick, rising from the
+      // eaves at the first point to H metres over them at the second: a roofline that slopes up along a front; c = it curves over at the top
+      // end like a quarter round instead of rising straight (House of Writers, review of 28 December 2026)
+      for (const f of feats){ if (!f.startsWith('ramp:')) continue; const [, p1, p2, h0, k0] = f.split(':'); if (!p1 || !p2) continue;
+        const [x1, y1] = xy(p1), [x2, y2] = xy(p2), Hr = +h0 || 4, cv = (k0 || '').includes('c'), SEG = 10, L = Math.hypot(x2 - x1, y2 - y1); if (L < 1) continue;
+        const u3 = new THREE.Vector3(x2 - x1, 0, -(y2 - y1)).normalize(), n3 = new THREE.Vector3(u3.z, 0, -u3.x), hAt = (t) => cv ? Hr*Math.sin(t*Math.PI/2) : Hr*t;
+        const At = (t, yy, d) => P(x1 + (x2 - x1)*t, y1 + (y2 - y1)*t, yy).addScaledVector(n3, d);
+        B.begin(0, bi, id); for (let k=0;k<SEG;k++){ const t0 = k/SEG, t1 = (k + 1)/SEG, a0 = eave + hAt(t0), a1 = eave + hAt(t1);
+          for (const d of [-.5, .5]) B.quad(At(t0, eave - .2, d), At(t1, eave - .2, d), At(t1, a1, d), At(t0, a0, d), n3.clone().multiplyScalar(Math.sign(d)));
+          B.quad(At(t0, a0, -.5), At(t0, a0, .5), At(t1, a1, .5), At(t1, a1, -.5), up); }
+        B.quad(At(1, eave - .2, -.5), At(1, eave - .2, .5), At(1, eave + Hr, .5), At(1, eave + Hr, -.5), u3); B.end(); }
+      // 'plaque@x/y:Y:W:H' = a plain flat panel of lighter stone (the trim colour) W by H metres on the nearest wall, its middle Y metres up
+      for (const [pt, y0p, w0, h0] of all('plaque')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        B.begin(1, bi, id); B.box(P(s.c.x, s.c.y, z0 + (+y0p || 8) - (+h0 || 3)/2).addScaledVector(s.n, .05), s.u, s.n, +w0 || 3, +h0 || 3, .1); B.end(); }
+      // 'facadetext@x/y:Y:W:H:TEXT' = architectural lettering in dark metal letters on the nearest wall, centred on the point, its middle Y
+      // metres up, filling a box W by H metres; '_' in TEXT is a space; plain letters only, never a shop sign (House of Writers)
+      for (const [pt, y0t, w0, h0, tx] of all('facadetext')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || !tx) continue;
+        signs.push({ text:tx.replace(/_/g, ' '), c:P(s.c.x, s.c.y, z0 + (+y0t || 6)).addScaledVector(s.n, .12), n:s.n.clone(), w:+w0 || 8, h:+h0 || 1, ink:'#3a3631' }); }
+      // 'stonetower@x/y:R[:H]' = a solid half-round tower of radius R (default 2.5) standing out from the nearest wall, from the ground to H
+      // metres over the eaves (default .6; negative = below them), blank stone in the wall colour under a thin capping band (House of Writers)
+      for (const [pt, r0, h0] of all('stonetower')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const R = +r0 || 2.5, y1 = eave + (h0 === undefined || h0 === '' ? .6 : +h0), SEG = 14, up3 = new THREE.Vector3(0, 1, 0);
+        const Q = (a, yy, rr) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, Math.cos(a)*rr).addScaledVector(s.n, Math.sin(a)*rr + .03);
+        const band = (yA, yB, rr, role) => { B.begin(role, bi, id); for (let k=0;k<SEG;k++){ const a0 = Math.PI*k/SEG, a1 = Math.PI*(k+1)/SEG, am = (a0 + a1)/2;
+            B.quad(Q(a1, yA, rr), Q(a0, yA, rr), Q(a0, yB, rr), Q(a1, yB, rr), new THREE.Vector3().addScaledVector(s.u, Math.cos(am)).addScaledVector(s.n, Math.sin(am)).normalize()); }
+          const ctr = P(s.c.x, s.c.y, yB).addScaledVector(s.n, .03); for (let k=0;k<SEG;k++) B.tri(ctr, Q(Math.PI*(k+1)/SEG, yB, rr), Q(Math.PI*k/SEG, yB, rr), up3); B.end(); };
+        band(z0, y1, R, 0); band(y1, y1 + .3, R + .08, 1); }
       // 'oriel@x/y:W:D:A-B[:l|g]' = a canted bay window W metres wide standing D metres out from the nearest wall from floor A to the top
       // of floor B: a front face and two faces at 45 degrees, a window in each face on each floor, a corbelled base and a cornice cap
       // (Valadarskaha 15, night review of 17 December 2026); when B is the top floor the bay rises through the cornice under its own cap
