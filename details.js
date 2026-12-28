@@ -804,6 +804,12 @@ export function buildDetails(ctx){
       B.box(ent, main.u, main.n, span + .6, 1.3, front*1.25 + .4);
       if (portico && !feats.has('portico_flat')) B.pediment(P(mid.x, mid.y, Math.max(mh,0) + up0 + .9 + colH + 1.3).addScaledVector(main.n, -.1), main.u, main.n, span + .6, Math.min(4.5, span*.2), front + .5);
       B.end();
+      // 'portico_oculus' = a round window in a white moulded ring in the middle of the pediment's tympanum (Academy of Music, review of 29 December 2026)
+      if (portico && !feats.has('portico_flat') && feats.has('portico_oculus')){ const ph = Math.min(4.5, span*.2), rr = Math.min(1.1, ph*.3);
+        const oc = P(mid.x, mid.y, Math.max(mh,0) + up0 + .9 + colH + 1.3 + ph*.38).addScaledVector(main.n, front + .42);
+        B.begin(5, bi, id); B.disc(oc, main.u, main.n, rr + .22, 18); B.end();
+        B.begin(6, bi, id); B.disc(oc.clone().addScaledVector(main.n, .03), main.u, main.n, rr, 18); B.end();
+        B.begin(5, bi, id); B.box(oc.clone().addScaledVector(main.n, .05).addScaledVector(up, -rr), main.u, main.n, .07, 2*rr, .02); B.box(oc.clone().addScaledVector(main.n, .05).addScaledVector(up, -.035), main.u, main.n, 2*rr, .07, .02); B.end(); }
     }
 
     /* --- raised corner block (GUM): 'raise:H' lifts a square block H metres above the eaves at the tower vertex --- */
