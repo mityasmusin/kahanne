@@ -83,6 +83,21 @@ SPEC = {
   'w25325844': dict(wall='#e9e2cf', roof=DARK, src='pano'),                                            # Kulman 5A, the restaurant (its painted round tower and windmill are not drawn)
   'w26475926': dict(wall='#e2e2de', roof=PARK, add='bigwin:2-6:b', face='all', src='pano'),                        # Kulman 5B: the car park with a ramp drum at each end, white parapets
   'w25325790': dict(wall='#e4e4de', base='#8d8f89', roof=DARK, cls='K', face='all', src='pano'),                   # Kulman 5, the service house: white over grey pebble-dash
+  # the back streets of the avenue strip (panoramas 27.577850,53.914116, 27.578617,53.914264, 27.576045,53.913726, 27.575425,53.912611, 27.581215,53.912071;
+  # houses standing in the yards are seen from no panorama: only their roofs are set, from the satellite picture)
+  'w25431386': dict(wall='#efe6c3', base='#8a5a4c', bt=1.0, roof=LIGHT, add='balconies', src='pano'),                  # Chyrvonaya 19: pale yellow on a red-brown plinth
+  'w25431372': dict(roof=RED, src='sat'),                                                                              # Chyrvonaya 21: wrapped in building mesh in 2026
+  'w25431422': dict(wall='#e9e0c6', roof=LIGHT, add='pilasters,balconies', shop=1, face='street', src='pano'),         # Chyrvonaya 18: cream, pilasters above, shops below
+  'w25431420': dict(wall='#d9cdaa', roof=LIGHT, add='balconies', src='pano'),                                          # Chyrvonaya 14: beige
+  'w25325881': dict(wall='#efe9d6', roof=MID, cls='S', add='pilasters', shop=1, face='street', src='pano'),            # Chyrvonaya 12: three floors, cream-white, giant pilasters
+  'w25431408': dict(roof=LIGHT, src='sat'),                                                                            # Chyrvonaya 16
+  'w37725961': dict(wall='#e3d5b4', roof=RED, add='balconies', shop=2, face='street', src='pano'),                     # Masherava 8: beige, red roof, arched shop windows
+  'w25325906': dict(roof=LIGHT, src='sat'),                                                                            # Masherava 6A
+  'w25431419': dict(wall='#d8d2c2', roof=DARK, add='balconies', src='pano'),                                           # Chyrvonazorkavaya 3: plain grey-beige (seen along the street from No. 1)
+  'w25431403': dict(roof=DARK, src='sat'), 'w25431404': dict(roof=DARK, src='sat'),                                    # Chyrvonazorkavaya 3A and 1A
+  'w25431397': dict(roof=MID, src='sat'), 'w25431392': dict(roof=DARK, src='sat'),                                     # Zalataja Horka 9 and 11
+  'w25431409': dict(roof=DARK, src='sat'), 'w25431418': dict(roof=DARK, src='sat'), 'w25431410': dict(roof=LIGHT, src='sat'),   # Independence 46B, 46A, 48A
+  'w379422967': dict(roof='#5d6b63', src='sat'),                                                                       # Independence 46D
 }
 PARTS = {   # the tower parts: tall arched openings in the stage above the cornice (bigwin over the two floors there); the university's red ground floor only on its tall square front
   'w25325850': [(lambda r: r[1] > 25, dict(add='bigwin:5-6:a,belts:4', bay=4.3, face='all'))],                      # three tall arched openings a face
