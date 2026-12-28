@@ -375,6 +375,16 @@ export function buildDetails(ctx){
       B.end();
     }
 
+    /* 'banded[:S]' = channelled rustication over the whole height of the facing walls: a shallow groove in shade every S metres (default
+       .55) from the plinth to the cornice, so the wall reads as long courses of stone (Internatsyanalnaya 25, review of 28 December 2026) */
+    { const bdF = [...feats].find(f => f === 'banded' || f.startsWith('banded:'));
+      if (bdF && H >= 2.5){ const gS = Math.max(.3, +bdF.split(':')[1] || .55); B.begin(8, bi, id);
+        for (const ed of edges){ if (!ed.facing || ed.L < 2) continue; const nb = win ? Math.max(1, Math.round(ed.L/(bayWs || 3.3))) : 1, bw = ed.L/nb;
+          // the grooves stop at the window columns (the middle 46 % of every bay)
+          for (let k=0;k<nb;k++) for (const [a0, a1] of (win ? [[0, .27], [.73, 1]] : [[0, 1]])){ const c2 = new THREE.Vector2().lerpVectors(ed.p, ed.q, (k + (a0 + a1)/2)*bw/ed.L);
+            for (let y = Math.max(mh, 0) + .9; y < eave - .8; y += gS) B.box(P(c2.x, c2.y, y).addScaledVector(ed.n, .02), ed.u, ed.n, (a1 - a0)*bw, .05, .03); } }
+        B.end(); } }
+
     /* 'lunette' = a half-round moulding in each gable end of a gabled roof, standing on the cornice (Asmolovka). The gable ends
        are the short sides of a four-sided house; the arch stays inside the gable triangle. */
     /* with 'lunette', a small half-moon window sits inside the moulding of each gable (Kamunistychnaya 34, 17 December 2026) */
