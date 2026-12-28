@@ -2024,12 +2024,20 @@ export function buildDetails(ctx){
         // side by side on each floor instead of one (Zalataya Horka 10, review of 26 December 2026)
         const nWr = Math.max(1, +(k.match(/[2-6]/) || ['1'])[0]);
         B.begin(k.includes('c') ? 14 : 0, bi, id); B.box(Q(0, z0, Dp/2), s.u, s.n, W, top - z0, Dp); B.end();
+        // b = on a two-tone house the bay's base storeys keep the base colour (wc2) up to the colour line (Internatsyanalnaya 29, review of 28 December 2026)
+        if (k.includes('b') && !k.includes('c') && wc2 && bt > z0 + .5 && bt < top){ B.begin(14, bi, id); B.box(Q(0, z0, Dp/2 + .01), s.u, s.n, W + .02, bt - z0, Dp + .02); B.end(); }
         // h = a heavy cornice standing well out over the bay's flat top, with a deep frieze under it (Valadarskaha 17, review of 27 December 2026)
         if (k.includes('h')){ B.begin(1, bi, id); B.box(Q(0, top - .25, Dp/2 + .35), s.u, s.n, W + 1.0, .55, Dp + 1.1); B.box(Q(0, top - .75, Dp/2 + .12), s.u, s.n, W + .5, .5, Dp + .4); B.end();
           B.begin(8, bi, id); B.box(Q(0, top - .3, Dp/2 + .35), s.u, s.n, W + .9, .06, Dp + 1.0); B.end(); }
         B.begin(1, bi, id); B.box(Q(0, top - .05, Dp/2 + .1), s.u, s.n, W + .4, .35, Dp + .4);
           for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .2), z0 + .3, Dp + .03), s.u, s.n, .4, top - z0 - .7, .06);
           B.box(Q(0, eave - .8, Dp + .03), s.u, s.n, W, .45, .06); B.end();
+        // P = giant pale pilasters, one between and either side of the window columns, from the top of the ground floor to the cornice,
+        // with a small raised panel under each window of the floors above the first upper floor (Internatsyanalnaya 29, review of 28 December 2026)
+        if (k.includes('P') && floors >= 2){ B.begin(1, bi, id);
+          for (let j=0; j<=nWr; j++){ const sx = Math.max(-W/2 + .32, Math.min(W/2 - .32, (j/nWr - .5)*W)); B.box(Q(sx, flY(1), Dp + .07), s.u, s.n, .6, eave - .8 - flY(1), .16); }
+          for (let f=2; f<floors; f++) for (let j=0; j<nWr; j++) B.box(Q((j - (nWr - 1)/2)*W/nWr, flY(f) - .05, Dp + .05), s.u, s.n, Math.min(1.3, W/nWr*.45), .5, .06);
+          B.end(); }
         const fTop = floors - 1, yTop = flY(fTop), fhT = eave - .8 - yTop;
         if (k.includes('A')){ const r = Math.min(W*.3, 1.5); doorArch(Q(0, z0 + .05, Dp + .02), s.u, s.n, r, Math.max(1, yTop + fhT*.82 - r - z0), bi, id);
           B.begin(1, bi, id); archBand(Q(0, Math.max(z0 + 1, yTop + fhT*.82 - r), Dp + .05), s.u, s.n, r, r + .35, 12);
@@ -2043,10 +2051,13 @@ export function buildDetails(ctx){
           if (f === 0 && k.includes('e')){ const r = Math.min(W*.3, 1.3), rise = Math.max(1, fh*.86 - r);
             B.begin(12, bi, id); B.box(Q(0, y0, Dp + .03), s.u, s.n, 2*r + .9, rise + r + .45, .06); B.end();
             doorArch(Q(0, y0 + .05, Dp + .07), s.u, s.n, r, rise, bi, id); continue; }
-          if ((f === fTop && k.includes('a')) || (f === 1 && k.includes('g'))){ const r = Math.min(W*.24, 1.1), ya = y0 + fh*.12, rise = Math.max(.6, fh*.82 - r);
-            B.begin(1, bi, id); archBand(Q(0, ya + rise, Dp + .04), s.u, s.n, r, r + .3, 12); for (const sx of [-1, 1]) B.box(Q(sx*(r + .15), ya, Dp + .04), s.u, s.n, .3, rise, .06); B.end();
-            B.begin(6, bi, id); archFace(Q(0, ya, Dp + .03), s.u, s.n, r, rise); B.end();
-            B.begin(5, bi, id); B.box(Q(0, ya, Dp + .05), s.u, s.n, .09, rise + r*.95, .02); B.box(Q(0, ya + rise, Dp + .05), s.u, s.n, 2*r, .09, .02); B.end(); continue; }
+          // with a digit, one round-headed window in each window column (Internatsyanalnaya 29, review of 28 December 2026)
+          if ((f === fTop && k.includes('a')) || (f === 1 && k.includes('g'))){ const r = Math.min(W/nWr*.24, 1.1), ya = y0 + fh*.12, rise = Math.max(.6, fh*.82 - r);
+            for (let j=0; j<nWr; j++){ const ox = (j - (nWr - 1)/2)*W/nWr;
+              B.begin(1, bi, id); archBand(Q(ox, ya + rise, Dp + .04), s.u, s.n, r, r + .3, 12); for (const sx of [-1, 1]) B.box(Q(ox + sx*(r + .15), ya, Dp + .04), s.u, s.n, .3, rise, .06); B.end();
+              B.begin(6, bi, id); archFace(Q(ox, ya, Dp + .03), s.u, s.n, r, rise); B.end();
+              B.begin(5, bi, id); B.box(Q(ox, ya, Dp + .05), s.u, s.n, .09, rise + r*.95, .02); B.box(Q(ox, ya + rise, Dp + .05), s.u, s.n, 2*r, .09, .02); B.end(); }
+            continue; }
           for (let j=0; j<nWr; j++) frameWin(Q((j - (nWr - 1)/2)*W/nWr, y0 + fh*.24, Dp + .03), s.u, s.n, Math.min(1.4, W/nWr*.5), Math.min(2.2, fh*.52), bi, id); } }
       // 'pierbands[:N]' = N thin pale stripes per floor across the wall piers between the window bays of the facing walls, so the piers read
       // as banded (red brick with white bands, say) while the windows stay clear (Tram House, Masherava 3, review of 25 December 2026)
