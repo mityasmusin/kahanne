@@ -594,11 +594,11 @@ export function buildDetails(ctx){
         const pattern = (k) => many ? (k % 2 === 1) : cls === 'M' ? (k % 2 === 1) : feats.has('loggias') ? (k % 3 === 1) : (k === Math.floor(cnt/2) || (cnt > 6 && (k === 1 || k === cnt-2)) || (cnt > 12 && k % 5 === 2));
         // 'balfront[:r]' = these balconies have solid sheet fronts instead of railings, pale or (r) dark red, and with 'balfloors:A+B' they
         // hang on floors A and B only (Very Kharuzhaj 9, 29 December 2026)
-        const bfr = feats.has('balfront:r') ? 15 : feats.has('balfront') ? 1 : 0, bfl = bfr ? (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })() : null;
+        const bfr = feats.has('balfront:r') ? 12 : feats.has('balfront') ? 1 : 0, bfl = bfr ? (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })() : null;
         for (let k=0;k<cnt;k++){
           if (!pattern(k)) continue;
           const c2 = at((k+.5)*bayW);
-          for (let f=1; f<floors-(cls==='M'?0:1); f++){
+          for (let f=1; f<floors-(cls==='M' || bfl ? 0 : 1); f++){   // listed floors may include the top one
             if (bfl ? !bfl.includes(f + 1) : (cls !== 'M' && !many && !feats.has('loggias') && !feats.has('balconies_all') && f !== 1 && f !== floors-2)) continue;
             const y = flY(f);
             if (y > eave - 2) continue;
