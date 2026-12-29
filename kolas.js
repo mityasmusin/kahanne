@@ -10,7 +10,10 @@
                    sparrow sits was not seen in any picture, so it is not drawn).
    Positions come from OpenStreetMap, sizes and poses from the panoramas and from photographs; every number is listed with
    its source in tools/districts/kamarouka_facts.json, and an inspector agent graded the result against the pictures.
-   Nothing here copies the sculptors' modelling: the figures are the map's own toy people in their poses. */
+   Nothing here copies the sculptors' modelling. The lady, the photographer and the horse are the map's own toy people in
+   their poses. The Kolas groups are eight metres tall, where a jointed toy reads as a crash-test dummy, so they are cast
+   by sculpt() below instead: the same poses as solid, simplified masses (a trunk, a lap under a long coat, thick tapered
+   limbs, a plain head) on rough boulders, with no likeness and none of the real drapery (29 December 2026). */
 import * as THREE from 'three';
 import { person, limb } from './people.js';
 
@@ -30,29 +33,90 @@ function kit(g){
 }
 const hitBox = (g, w, h, d, y) => { const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible:false })); hit.position.y = y; g.add(hit); return hit; };
 
+// ---- cast figures: solid masses in the people rig's own measures and pose points (people.js), so that a pose means the same in both ----
+const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]), AX = V3([1, 0, 0]), AY = V3([0, 1, 0]), AZ = V3([0, 0, 1]);
+const RIG = { hipY:.78, shY:1.31, hip:.1, P0:{ lE:[-.255, .28, .02], lH:[-.235, .03, .07], rE:[.255, .28, .02], rH:[.235, .03, .07], lK:[-.09, .42, .02], lF:[-.09, .07, .03], rK:[.09, .42, .02], rF:[.09, .07, .03] } };
+// one ring of a skin: centre c, the direction t the skin runs in, the side x its half-width rx is measured along (rz is the other half-size)
+const ring = (c, t, x, rx, rz) => { const X = x.clone().addScaledVector(t, -x.dot(t)).normalize(); return [c, X, new THREE.Vector3().crossVectors(t, X).normalize(), rx, rz]; };
+// a closed skin through rings; e squares the rings off (1 = round, .7 = a rounded box); n points a ring
+function loft(rings, mat, e, n){
+  const pos = [], idx = [], m = rings.length;
+  for (const [c, X, W, rx, rz] of rings) for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, ca = Math.cos(a), sa = Math.sin(a), u = Math.sign(ca)*Math.pow(Math.abs(ca), e)*rx, w = Math.sign(sa)*Math.pow(Math.abs(sa), e)*rz;
+    pos.push(c.x + X.x*u + W.x*w, c.y + X.y*u + W.y*w, c.z + X.z*u + W.z*w); }
+  for (let j=0;j<m-1;j++) for (let i=0;i<n;i++){ const a = j*n + i, b = j*n + (i + 1)%n; idx.push(a, b, b + n, a, b + n, a + n); }
+  for (const [j, flip] of [[0, 1], [m - 1, 0]]){ const c = rings[j][0], k = pos.length/3; pos.push(c.x, c.y, c.z); for (let i=0;i<n;i++){ const a = j*n + i, b = j*n + (i + 1)%n; if (flip) idx.push(k, b, a); else idx.push(k, a, b); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o;
+}
+// a tapered limb from a to b, a little fuller in the middle; flat squeezes it front to back
+const tube = (a, b, ra, rb, mat, flat) => { const t = b.clone().sub(a).normalize(), x = Math.abs(t.x) > .9 ? AZ : AX, f = flat || 1;
+  return loft([ring(a, t, x, ra, ra*f), ring(a.clone().lerp(b, .45), t, x, (ra + rb)*.54, (ra + rb)*.54*f), ring(b, t, x, rb, rb*f)], mat, 1, 10); };
+const lump = (mat, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat); o.position.set(x, y, z); o.scale.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; return o; };
+/* a cast figure at life size. o.pose as for person(); o.coat: a long open coat (one mass over the lap, tails at the sides, a skirt
+   hanging between the knees); o.bulk thickens the limbs; o.wide is the sideways stretch the caller will give the whole figure;
+   o.hairStyle 'short' or 'long'; o.hat 'cap'; o.beard; o.slim */
+function figure(o, BR, DK){
+  const g = new THREE.Group(), up = new THREE.Group(), head = new THREE.Group(), p = { ...RIG.P0, ...(o.pose || {}) }, s = o.slim ? .82 : 1, sh = RIG.shY - RIG.hipY, b = o.bulk || 1, w = o.wide || 1;
+  g.add(up); up.position.y = RIG.hipY; if (p.lean) up.rotation.set(p.lean[0] || 0, p.lean[1] || 0, p.lean[2] || 0, 'YXZ');
+  // the trunk: hips, waist, chest, shoulders, the root of the neck
+  up.add(loft((o.coat ? [[-.15, .275, .21], [-.02, .25, .19], [.14, .235, .18], [.34, .25, .19], [.46, .265, .16], [.545, .11, .1]] : [[-.06, .21, .16], [.14, .215, .165], [.34, .24, .18], [.46, .255, .15], [.545, .1, .095]]).map(([y, rx, rz]) => ring(V3([0, y, rz > .17 ? .012 : 0]), AY, AX, rx*s, rz*s)), BR, .82, 14));
+  up.add(tube(V3([0, sh - .03, 0]), V3([0, sh + .12, .01]), .068, .06, BR));
+  up.add(head); head.position.set(0, sh + .26, 0); head.scale.set(Math.pow(w, -.7), 1, Math.pow(1 + (w - 1)*.6, -.7));   // a widened figure keeps a head of its own width
+  if (p.nod) head.rotation.set(p.nod[0] || 0, p.nod[1] || 0, p.nod[2] || 0);
+  head.add(lump(BR, 0, 0, 0, .15, .182, .166)); head.add(lump(BR, 0, -.012, .15, .024, .04, .03));                                  // the skull, a plain wedge of a nose
+  if (o.hat === 'cap'){ head.add(lump(DK, 0, .125, -.01, .172, .075, .18)); head.add(lump(DK, 0, .1, .15, .11, .018, .08)); }
+  else head.add(lump(DK, 0, .05, -.03, .158, .15, .168));                                                                             // hair as one cap, clear of the brow
+  if (o.hairStyle === 'long') head.add(lump(DK, 0, -.13, -.09, .135, .2, .09));
+  if (o.beard) head.add(lump(DK, 0, -.13, .07, .1, .095, .085));
+  for (const sd of ['l', 'r']){ const k = sd === 'l' ? -1 : 1, S = V3([k*(.225*s), sh - .05, 0]), E = V3(p[sd + 'E']), H = V3(p[sd + 'H']);
+    up.add(lump(BR, S.x, S.y, S.z, .09*b, .088, .09*b)); up.add(tube(S, E, .08*b, .07*b, BR)); up.add(lump(BR, E.x, E.y, E.z, .07*b, .07*b, .07*b)); up.add(tube(E, H, .068*b, .054*b, BR)); up.add(lump(BR, H.x, H.y, H.z, .06*b, .052*b, .066*b));
+    const h = V3([k*RIG.hip, RIG.hipY, 0]), K = V3(p[sd + 'K']), F = V3(p[sd + 'F']);
+    g.add(tube(h, K, .112*b, .094*b, BR)); g.add(lump(BR, K.x, K.y, K.z, .095*b, .095*b, .095*b)); g.add(tube(K, V3([F.x, F.y + .03, F.z]), .09*b, .076*b, BR));
+    g.add(loft([ring(V3([F.x, F.y - .005, F.z - .085]), AZ, AX, .06*b, .055), ring(V3([F.x, F.y - .012, F.z + .07]), AZ, AX, .07*b, .05), ring(V3([F.x, F.y - .03, F.z + .21]), AZ, AX, .06*b, .032)], DK, .85, 10)); }
+  g.add(lump(BR, 0, RIG.hipY - .02, -.01, .2*s, .13, .15));                                                                           // the seat
+  if (o.coat){ const Hc = V3([0, RIG.hipY + .02, -.03]), Kc = V3(p.lK).add(V3(p.rK)).multiplyScalar(.5), t = Kc.clone().sub(Hc).normalize(), spread = Math.abs(p.rK[0] - p.lK[0])/2;
+    g.add(loft([ring(Hc, t, AX, .27, .17), ring(Hc.clone().lerp(Kc, .5), t, AX, (.27 + spread + .13)/2, .15), ring(Kc.clone().addScaledVector(t, .03), t, AX, spread + .13, .125)], BR, .78, 14));
+    for (const k of [-1, 1]) g.add(loft([ring(V3([k*.25, RIG.hipY + .1, -.04]), AY.clone().negate(), AZ, .18, .07), ring(V3([k*.29, RIG.hipY - .16, .03]), AY.clone().negate(), AZ, .25, .065), ring(V3([k*.31, RIG.hipY - .44, .08]), AY.clone().negate(), AZ, .28, .04)], BR, .8, 10));
+    g.add(loft([ring(V3([0, Kc.y + .03, Kc.z - .04]), AY.clone().negate(), AX, spread*.95, .06), ring(V3([0, Kc.y - .34, Kc.z - .01]), AY.clone().negate(), AX, spread*.8, .035)], BR, .8, 10)); }
+  return g;
+}
+// a rough boulder w wide, d deep, its flattish top h above the ground it is set on; q varies the faces (a whole number)
+function boulder(w, h, d, mat, x, y, z, ry, q){
+  const geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position, rnd = (a, b, c) => { const v = Math.sin(a*127.1 + b*311.7 + c*74.7 + q*19.19)*43758.5453; return v - Math.floor(v); };
+  for (let i=0;i<p.count;i++){ let px = p.getX(i), py = p.getY(i), pz = p.getZ(i); const r = rnd(Math.round(px*50), Math.round(py*50), Math.round(pz*50))*.3 + .84;
+    py = py < 0 ? py*.2 : py > .6 ? .6 + (py - .6)*.3 : py; p.setXYZ(i, px*r*w/2, py*(.9 + .2*rnd(Math.round(pz*50), Math.round(px*50), 7))*h/.72, pz*r*d/2); }
+  geo.computeVertexNormals(); const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry || 0; o.castShadow = o.receiveShadow = true; return o;
+}
+
 // sitting on the ground or on a low stone: hips down, knees up, feet out in front (the rig's own units)
 const SIT = { lK:[-.14, .98, .3], lF:[-.17, .66, .64], rK:[.14, .98, .3], rF:[.17, .66, .64] }, SEAT = .64;      // SEAT: how far above the rig's foot the stone under the hips lies
 
 export function buildKolas(){
   const g = new THREE.Group(), BR = lam(0x4f554f), DK = lam(0x3d433f), ROCK = lam(0x5c5c5e), GRAN = lam(0x8c8a88);
-  const { box, rod, blob, cast, rock } = kit(g);
-  box(62, .4, 12, GRAN, .5, 0, 1.2);                                                            // one low terrace of granite under all three groups
-  // the poet: eight metres of bronze from his feet to the top of his head, on a low boulder
+  const { rod, blob } = kit(g);
+  const sculpt = (o, x, y, z, ry, k, wide) => { const w = wide || 1, f = figure({ bulk:1.12, ...o, wide:w }, BR, DK); f.position.set(x, y, z); f.rotation.y = ry; f.scale.set(k*w, k, k*(1 + (w - 1)*.6)); g.add(f); return f; };
+  const stone = (w, h, d, mat, x, y, z, ry, q) => g.add(boulder(w, h, d, mat, x, y, z, ry, q));
+  // rough flat stones lie in a band along the front of all three groups, where the paving of the square ends (panorama of 2023)
+  for (let i=0;i<25;i++){ const a = Math.sin(i*12.9898)*43758.5453, r = a - Math.floor(a), c = Math.sin(i*78.233)*43758.5453, r2 = c - Math.floor(c);
+    stone(2.3 + 1.3*r, .2 + .12*r2, 1.7 + 1.1*r2, GRAN, -31 + i*2.6 + (r - .5), 0, 6.3 + 2.2*r2, r*3, i); }
+  // the poet: eight metres of bronze from his feet to the top of his head, seated on a boulder with his feet on its lower ledge
   const K = 5.5, ledge = 1.0, y0 = ledge - .3*K, zf = -1.0;
-  rock(8.5, ledge - .4, 7.0, ROCK, 0, .4, .4, .15); rock(5.6, y0 + SEAT*K - .4, 3.6, ROCK, 0, .4, zf - .6, -.1);
-  cast({ moustache:1, hairStyle:'short', pose:{ lean:[.2, 0, 0], nod:[.16, 0, 0], rE:[.2, .3, .22], rH:[.06, .66, .16], lE:[-.3, .22, .14], lH:[-.16, .02, .36], lK:[-.13, .74, .42], lF:[-.13, .3, .5], rK:[.13, .74, .42], rF:[.13, .3, .5] } }, BR, DK, 0, y0, zf, 0, K, 1.3);
+  stone(13, .6, 11, ROCK, 0, 0, .8, .2, 1); stone(8.2, y0 + SEAT*K + .1, 6.2, ROCK, 0, 0, zf - 1.3, -.1, 2); stone(9.6, ledge, 5.4, ROCK, .2, 0, zf + 3.3, .1, 3);
+  stone(4.2, 1.8, 3.8, ROCK, -4.6, 0, zf - .4, .5, 4); stone(3.8, 1.4, 3.2, ROCK, 4.7, 0, zf + .6, -.4, 5);
+  // one elbow on his knee and his chin on that hand, the other hand on his thigh, a long coat open over his knees
+  sculpt({ coat:1, bulk:1.3, hairStyle:'short', pose:{ lean:[.3, 0, 0], nod:[.2, 0, 0], rE:[.2, .2, .3], rH:[.07, .6, .16], lE:[-.3, .2, .16], lH:[-.15, .0, .37], lK:[-.2, .74, .42], lF:[-.22, .3, .5], rK:[.2, .74, .42], rF:[.22, .3, .5] } }, 0, y0, zf, 0, K, 1.3);
   // Symon the musician, sitting with his violin held to his chest, and Hanna lower beside him (to the viewer's left)
   const k = 1.9, sx = -21.2, sz = 4.1, top = 1.5;
-  rock(7, top - .4, 4.6, ROCK, sx, .4, sz, .25);
-  cast({ hairStyle:'short', pose:{ ...SIT, lean:[.12, .2, 0], nod:[.1, 0, 0], lE:[-.3, .26, .12], lH:[-.08, .34, .27], rE:[.3, .24, .14], rH:[.1, .26, .28] } }, BR, DK, sx + 1.0, top - SEAT*k, sz - .5, -.2, k);
+  stone(7.6, top, 5.2, ROCK, sx, 0, sz, .25, 6); stone(4.4, .7, 3.6, ROCK, sx - 3.2, 0, sz + 1.2, .9, 7);
+  sculpt({ hairStyle:'short', pose:{ ...SIT, lean:[.12, .2, 0], nod:[.1, 0, 0], lE:[-.3, .26, .12], lH:[-.08, .34, .27], rE:[.3, .24, .14], rH:[.1, .26, .28] } }, sx + 1.0, top - SEAT*k, sz - .5, -.2, k);
   { const vx = sx + .95, vy = top + (.78 - SEAT + .34)*k, vz = sz - .5 + .27*k; blob(.3, DK, vx, vy, vz, .75, 1.3, .4).rotation.z = .6; rod([vx + .12, vy + .2, vz], [vx + .5, vy + .78, vz], .045, DK); }
-  cast({ hairStyle:'long', slim:1, pose:{ ...SIT, lean:[.05, -.45, .1], nod:[-.2, .3, 0], lE:[-.28, .2, .1], lH:[-.2, .04, .3], rE:[.28, .2, .1], rH:[.2, .04, .3] } }, BR, DK, sx - 1.6, top - .25 - SEAT*1.7, sz + .2, .45, 1.7);
+  sculpt({ hairStyle:'long', slim:1, pose:{ ...SIT, lean:[.05, -.45, .1], nod:[-.2, .3, 0], lE:[-.28, .2, .1], lH:[-.2, .04, .3], rE:[.28, .2, .1], rH:[.2, .04, .3] } }, sx - 1.6, top - .25 - SEAT*1.7, sz + .2, .45, 1.7);
   // old Talash, his rifle slanting from his shoulder across his lap, and young Panas with one arm thrown out (to the viewer's right)
   const tx = 22.0, tz = .4;
-  rock(7, top - .4, 4.6, ROCK, tx, .4, tz, -.2);
-  cast({ beard:1, hat:'cap', pose:{ ...SIT, lean:[.2, .2, 0], nod:[-.05, 0, 0], lE:[-.3, .24, .16], lH:[-.2, .12, .38], rE:[.32, .26, .14], rH:[.24, .3, .34] } }, BR, DK, tx - 1.4, top - SEAT*k, tz - .3, .2, k);
+  stone(7.6, top, 5.2, ROCK, tx, 0, tz, -.2, 8); stone(4.2, .7, 3.4, ROCK, tx + 3.3, 0, tz + 1.3, .6, 9);
+  sculpt({ beard:1, hat:'cap', pose:{ ...SIT, lean:[.2, .2, 0], nod:[-.05, 0, 0], lE:[-.3, .24, .16], lH:[-.2, .12, .38], rE:[.32, .26, .14], rH:[.24, .3, .34] } }, tx - 1.4, top - SEAT*k, tz - .3, .2, k);
   { const hy = top + (.78 - SEAT)*k; rod([tx - .8, hy + .62*k, tz - .1], [tx - 2.4, hy + .1*k, tz + 1.0], .05, DK); }
-  cast({ hat:'cap', pose:{ ...SIT, lK:[-.14, .98, .3], rK:[.16, .8, .5], rF:[.2, .66, .78], lean:[.25, -.2, 0], nod:[-.2, 0, 0], rE:[.27, .56, .42], rH:[.25, .64, .88], lE:[-.3, .2, .1], lH:[-.24, .04, .3] } }, BR, DK, tx + 1.5, top - SEAT*k, tz + .1, -.2, k);
+  sculpt({ hat:'cap', pose:{ ...SIT, lK:[-.14, .98, .3], rK:[.16, .8, .5], rF:[.2, .66, .78], lean:[.25, -.2, 0], nod:[-.2, 0, 0], rE:[.27, .56, .42], rH:[.25, .64, .88], lE:[-.3, .2, .1], lH:[-.24, .04, .3] } }, tx + 1.5, top - SEAT*k, tz + .1, -.2, k);
   return { group:g, hit:hitBox(g, 12, 9.5, 9, 4.7) };
 }
 
