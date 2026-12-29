@@ -1292,6 +1292,14 @@ export function buildDetails(ctx){
       for (const [pt, w0, h0] of all('wincol')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.2, Hh = +h0 || Math.min(1.8, fl*.5);
         for (let f=0; f<floors; f++){ const y0 = flY(f), y1 = f < floors - 1 ? flY(f + 1) : eave; if (y1 - y0 < Hh + .6) continue;
           frameWin(P(s.c.x, s.c.y, y0 + (y1 - y0 - Hh)*.55).addScaledVector(s.n, .04), s.u, s.n, W, Hh, bi, id); } }
+      // 'garage@x/y[:W[:H[:N]]]' = a drive-in passage W metres wide (default 5) and H high (default 2.9) under the floor above on the nearest
+      // wall: the reveal and soffit in shade, N wooden garage doors at its back (default 2), a plain lintel over it (Rumiantsava 3, review of 29 December 2026)
+      for (const [pt, w0, h0, n0] of all('garage')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 5, Hg = +h0 || 2.9, N = Math.max(1, +n0 || 2);
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(8, bi, id); B.box(Q(0, 0, .03), s.u, s.n, W, Hg, .05); B.end();
+        B.begin(10, bi, id); const dw = (W - .3*(N + 1))/N; for (let k=0;k<N;k++) B.box(Q(-W/2 + .3 + dw/2 + k*(dw + .3), 0, .07), s.u, s.n, dw, Hg - .35, .04); B.end();
+        B.begin(5, bi, id); for (let k=0;k<N;k++) for (let q=1;q<5;q++) B.box(Q(-W/2 + .3 + dw/2 + k*(dw + .3), (Hg - .35)*q/5, .1), s.u, s.n, dw, .04, .02); B.end();
+        B.begin(1, bi, id); B.box(Q(0, Hg, .08), s.u, s.n, W + .4, .35, .16); B.end(); }
       // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
       // a fourth value t draws the strip in the pale trim colour, standing a little further out (white pilaster strips on a red school, No. 45, review of 24 December 2026)
