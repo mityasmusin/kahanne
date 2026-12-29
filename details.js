@@ -1261,14 +1261,21 @@ export function buildDetails(ctx){
       // moulded frame W metres wide (default 2) from the ground to under the cornice, the landing windows set half a storey off the floors
       // (framed glass with crossed bars), a round rosette on the wall between each pair of them, and at its foot the entrance: a wooden
       // door under a small gabled canopy; k = n leaves out the canopy (Leninhradskaya 3, review of 29 December 2026)
+      //   k = g: the 1930s kind instead, one tall glazed strip of small square panes from over the door to under the cornice, under a
+      //   flat metal canopy (Leninhradskaya 5, review of 29 December 2026)
       for (const [pt, w0, k0] of all('stairbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const nbh = Math.max(1, Math.round(s.L/(bayWs || 3.3))), bwh = s.L/nbh, kh = Math.min(nbh - 1, Math.max(0, Math.floor(s.t/bwh))), dt = (kh + .5)*bwh - s.t;
         const W = Math.min(+w0 || 2, bwh*.9), top = eave - .9, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx + dt).addScaledVector(s.n, d);
         B.begin(0, bi, id); B.box(Q(0, z0, .03), s.u, s.n, W, top - z0, .06); B.end();                         // the column's wall hides the painted windows
         B.begin(1, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(W/2 - .14), z0 + 3.2, .1), s.u, s.n, .28, top - z0 - 3.2, .1);
           B.box(Q(0, top - .3, .1), s.u, s.n, W, .3, .12); B.end();
-        const ww = Math.min(1.1, W - .8), wh = Math.min(1.7, fl*.48);
-        for (let f=1; f<floors; f++){ const yc = flY(f) - fl*.05; if (yc + wh/2 > top - .4) break;
+        const ww = Math.min(1.1, W - .8), wh = Math.min(1.7, fl*.48), glz = (k0 || '').includes('g');
+        if (glz){ const gw = Math.max(.8, W - .7), g0 = z0 + 3.0, g1 = top - .5;
+          B.begin(5, bi, id); B.box(Q(0, g0 - .12, .07), s.u, s.n, gw + .24, g1 - g0 + .24, .04); B.end();
+          B.begin(6, bi, id); B.box(Q(0, g0, .1), s.u, s.n, gw, g1 - g0, .03); B.end();
+          B.begin(5, bi, id); const nv = Math.max(2, Math.round(gw/.45)); for (let q=1;q<nv;q++) B.box(Q(-gw/2 + q*gw/nv, g0, .13), s.u, s.n, .05, g1 - g0, .02);
+            for (let yy = g0 + .5; yy < g1 - .1; yy += .5) B.box(Q(0, yy, .13), s.u, s.n, gw, .05, .02); B.end(); }
+        for (let f=1; f<(glz ? 0 : floors); f++){ const yc = flY(f) - fl*.05; if (yc + wh/2 > top - .4) break;
           frameWin(Q(0, yc - wh/2, .08), s.u, s.n, ww, wh, bi, id);
           B.begin(5, bi, id); for (const sg of [-1, 1]) for (let q=1;q<4;q++) B.box(Q(sg*(ww/2 - ww*q/4), yc - wh/2 + wh*q/4 - .03, .13), s.u, s.n, .05, .06, .02); B.end();   // a hint of the crossed bars
           const yr = yc + fl*.5; if (f < floors - 1 && yr < top - .6){ B.begin(1, bi, id); B.disc(Q(0, yr, .14), s.u, s.n, .32, 14); B.end(); B.begin(8, bi, id); B.disc(Q(0, yr, .16), s.u, s.n, .16, 10); B.end(); } }
@@ -1276,7 +1283,8 @@ export function buildDetails(ctx){
         B.begin(5, bi, id); B.box(Q(0, z0, .07), s.u, s.n, dw + .3, dh + .2, .05); B.end();
         B.begin(10, bi, id); B.box(Q(0, z0, .1), s.u, s.n, dw, dh, .04); B.end();
         B.begin(6, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*dw/4, z0 + dh*.45, .13), s.u, s.n, dw*.3, dh*.4, .02); B.end();
-        if (!(k0 || '').includes('n')){ B.begin(1, bi, id); B.box(Q(0, z0 + dh + .25, .55), s.u, s.n, dw + 1.2, .14, 1.1);
+        if (glz && !(k0 || '').includes('n')){ B.begin(2, bi, id); B.box(Q(0, z0 + dh + .3, .7), s.u, s.n, dw + 1.0, .22, 1.4); B.end(); }
+        else if (!(k0 || '').includes('n')){ B.begin(1, bi, id); B.box(Q(0, z0 + dh + .25, .55), s.u, s.n, dw + 1.2, .14, 1.1);
           B.pediment(Q(0, z0 + dh + .39, 0), s.u, s.n, dw + 1.3, .7, 1.15); B.end(); } }
       // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
