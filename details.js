@@ -1981,11 +1981,27 @@ export function buildDetails(ctx){
           B.end(); } }
       // 'gablewin@x/y:N[:w[:h]]' = N small glazed windows (w by h metres, default .8 by 1.1) in a row in the roof gable over the nearest wall, with
       // a moulded cornice across the foot of the gable so that it reads as a pediment (Enhelsa 18, review of 28 December 2026)
-      for (const [pt, n0, w0, h0] of all('gablewin')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
-        const N = Math.max(1, Math.min(6, +n0 || 3)), ww = +w0 || .8, wh = +h0 || 1.1, gap = Math.min(2.2, s.L*.5/N);
+      // a fourth value G spaces the windows G metres apart instead (two upper-floor windows in a low-eaved gable, Rumiantsava 4, review of 29 December 2026)
+      for (const [pt, n0, w0, h0, g0] of all('gablewin')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
+        const N = Math.max(1, Math.min(6, +n0 || 3)), ww = +w0 || .8, wh = +h0 || 1.1, gap = +g0 || Math.min(2.2, s.L*.5/N);
         const M = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, s.L/2 - s.t + sx).addScaledVector(s.n, d);   // centred on the wall
         B.begin(1, bi, id); B.box(M(0, eave + .05, .12), s.u, s.n, s.L + .3, .32, .32); B.end();
         for (let k=0;k<N;k++) frameWin(M((k - (N - 1)/2)*gap, eave + .6, .04), s.u, s.n, ww, wh, bi, id); }
+      // 'gablebay@x/y:W' = a narrow bay W metres wide (default 2.6) standing a little forward of a gable end, from the plinth up into the
+      // apex under its own small gable: a tall glazed balcony door over the eaves with a balcony in front of it, and a round-headed window
+      // high in the gable (Rumiantsava 4, review of 29 December 2026)
+      for (const [pt, w0] of all('gablebay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || ri < 0) continue;
+        let mz = 0; { const V = D.roofs[ri][0]; for (let i=2;i<V.length;i+=3) mz = Math.max(mz, V[i]); }
+        const W = +w0 || 2.6, M = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, s.L/2 - s.t + sx).addScaledVector(s.n, d);   // centred on the wall
+        const hE = Math.max(.5, mz*(1 - W/s.L) - .3), hP = Math.max(.4, mz*W/s.L);
+        B.begin(0, bi, id); B.box(M(0, z0, .15), s.u, s.n, W, eave + hE - z0, .3); B.end();
+        B.begin(1, bi, id); B.pediment(M(0, eave + hE, 0), s.u, s.n, W + .3, hP, .36); B.box(M(0, eave + hE - .15, .17), s.u, s.n, W + .3, .18, .38); B.end();
+        frameWin(M(0, eave + .25, .32), s.u, s.n, Math.min(1.2, W*.45), Math.min(2.3, hE*.55), bi, id);
+        inst.balcony.push([...[M(0, 0, .3)].map(v => [v.x, -v.z])[0], eave + .2, s.u, s.n, Math.min(2.4, W + .2), bi]);
+        inst.rail.push([...[M(0, 0, .3)].map(v => [v.x, -v.z])[0], eave + .32, s.u, s.n, Math.min(2.4, W + .2), bi]);
+        const r = Math.min(.5, W*.2), ya = eave + hE*.66; if (ya + 2*r < eave + hE + hP*.6){
+          B.begin(1, bi, id); archBand(M(0, ya + .5, .32), s.u, s.n, r, r + .16, 12); B.end();
+          B.begin(6, bi, id); archFace(M(0, ya, .33), s.u, s.n, r, .5); B.end(); } }
       // 'crest@x/y:W[:n]' = a half-round attic gable W metres wide (default 4) standing on the cornice of the nearest wall, in the wall colour
       // with a moulded rim, a glazed round window (oculus) in a stone ring and a small pedestal with an urn at each foot; it rises out of
       // the balustrade like the crests of the Stalin-era houses on Lenina Street (Lenina 9, review of 21 December 2026)
