@@ -2198,7 +2198,7 @@ export function buildDetails(ctx){
               B.box(Q(0, ya - .2, .2), s.u, s.n, 2*r + .7, .2, .2); B.end();
             B.begin(6, bi, id); archFace(Q(0, ya, .19), s.u, s.n, r, rise); B.end();
             B.begin(5, bi, id); B.box(Q(0, ya, .21), s.u, s.n, .1, rise + r*.95, .03); for (const fy of [.4, 1]) B.box(Q(0, ya + rise*fy, .21), s.u, s.n, 2*r, .1, .03); B.end(); } }); }
-      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony), D (a deep slab with a dark railing; Dc with a canopy) or G (an enclosed glazed balcony)
+      // 'balat@x/y:F[:W[:k]]' = one balcony W metres wide (default 2.4) on floor F of the nearest wall, at the point; k = b, s, B (a heavy stone balcony), P (a deep slab with a light solid parapet), D (a deep slab with a dark railing; Dc with a canopy) or G (an enclosed glazed balcony)
       //   a fourth value picks the front: none = wrought iron, 'b' = white stone balusters, 's' = a solid painted panel (Asmolovka, 17 December 2026)
       //   a fifth value 'd' puts a glazed balcony door in the wall behind it, from the slab to the window head (Chycherina 14, review of 20 December 2026)
       for (const [pt, f0, w0, k0, d0] of all('balat')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const F = Math.max(2, +f0 || 2), W = +w0 || 2.4, yB = flY(F - 1);
@@ -2219,6 +2219,11 @@ export function buildDetails(ctx){
             // Dp: a dense iron railing, its front closed by a dark metal panel so the stack reads as dark bands from across the street (No. 47, review of 24 December 2026)
             if (k0.includes('p')){ B.box(Q(0, .1, Dp - .06), s.u, s.n, W, .8, .02); for (const sx of [-W/2, W/2]) B.box(Q(sx, .1, Dp/2), s.u, s.n, .02, .8, Dp - .1); }
             B.end(); }
+        else if (k0 === 'P'){   // P: an open balcony of a post-war block: a deep slab and a light solid parapet panel on its front and ends, so a stack of them throws deep shade and reads from across the street (Karla Marksa 42, review of 30 December 2026)
+          const Dp = 1.4, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+          B.begin(2, bi, id); B.box(Q(0, -.2, Dp/2), s.u, s.n, W + .2, .22, Dp); B.end();
+          B.begin(1, bi, id); B.box(Q(0, .02, Dp - .06), s.u, s.n, W + .2, 1.0, .1);
+            for (const sx of [-W/2, W/2]) B.box(Q(sx, .02, Dp/2), s.u, s.n, .1, 1.0, Dp - .1); B.end(); }
         else if (k0 === 'B'){   // B: a heavy stone balcony, a thick slab on the wall with a row of white balusters and a top rail (Kamunistychnaya 18, review of 19 December 2026)
           const Dp = 1.15, Q = (sx, yy, d) => P(s.c.x, s.c.y, yB + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
           B.begin(1, bi, id); B.box(Q(0, -.3, Dp/2), s.u, s.n, W + .3, .32, Dp); B.box(Q(0, .92, Dp - .1), s.u, s.n, W + .2, .16, .26);
@@ -2363,6 +2368,21 @@ export function buildDetails(ctx){
       // 'winstrip@x/y' = one narrow vertical strip of small windows up an otherwise blank wall (the Metro tower)
       for (const [pt] of all('winstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         B.begin(6, bi, id); for (let yy = z0 + 1.6; yy < eave - 2.2; yy += fl) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .04), s.u, s.n, 1.0, 1.5, .05); B.end();
+      }
+      // 'stairgrid@x/y[:W[:C]]' = the stairwell shaft of a late-Soviet block of flats: a strip W metres wide (default 2) standing a little forward
+      // of the nearest wall from the ground to under the eaves, with a grid of small square landing windows, C columns (default 3) and one row
+      // every half storey, and at its foot the entrance: a panelled door with a glazed top under a flat slab canopy (Karla Marksa 42, review of 30 December 2026)
+      for (const [pt, w0, c0] of all('stairgrid')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 2, C = Math.max(1, +c0 || 3), Dp = .35;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, z0 + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), Ht = eave - z0 - .25;
+        B.begin(0, bi, id); B.box(Q(0, 0, Dp/2), s.u, s.n, W, Ht, Dp); B.end();
+        B.begin(1, bi, id); B.box(Q(0, Ht, Dp/2), s.u, s.n, W + .2, .25, Dp + .1); B.end();
+        const pw = Math.min(.6, W/C - .25), ph = Math.min(.6, fl*.25), y0 = 3.2;
+        B.begin(6, bi, id);
+        for (let yy = y0; yy + ph < Ht - .4; yy += fl/2) for (let k=0; k<C; k++) B.box(Q(-W/2 + (k + .5)*W/C - pw/2 + pw/2, yy, Dp + .02), s.u, s.n, pw, ph, .03);
+        B.box(Q(0, 2.05, Dp + .02), s.u, s.n, Math.min(1.3, W - .3), .45, .03);   // the glazed top over the door
+        B.end();
+        B.begin(10, bi, id); B.box(Q(0, 0, Dp + .02), s.u, s.n, Math.min(1.3, W - .3), 2.0, .04); B.end();
+        B.begin(2, bi, id); B.box(Q(0, 2.6, Dp + .7), s.u, s.n, W + .6, .16, 1.4); B.end();   // the slab canopy
       }
       // 'glasscentre@x/y:W' = a glazed centre section W metres wide, the full height of the facade, with the main entrance at its foot
       for (const [pt, w0] of all('glasscentre')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 14, y0 = z0 + .6, hh = eave - .9 - y0;
