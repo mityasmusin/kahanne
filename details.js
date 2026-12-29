@@ -2241,12 +2241,19 @@ export function buildDetails(ctx){
       // own little gabled roof running back into the main one; a half-round moulding with a half-moon window in it, or with 'w' a big
       // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026), or with 'p' nothing
       // with 'pf' a plain pediment that may stand on a flat-roofed part: the entablature over a portico (the Philharmonic, review of 24 December 2026)
-      for (const [pt, w0, k0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || (ri < 0 && k0 !== 'pf')) continue;
-        const W = +w0 || 9, hF = W/2*Math.tan(Math.PI/6), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
+      // an optional 4th field gives the pitch in degrees (default 30): a classical portico pediment is lower, about 18 (the Philharmonic, review of 30 December 2026)
+      for (const [pt, w0, k0, a0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || (ri < 0 && k0 !== 'pf')) continue;
+        const W = +w0 || 9, hF = W/2*Math.tan((+a0 || 30)*Math.PI/180), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         B.begin(3, bi, id); B.pediment(Q(0, -.02, -Dp), s.u, s.n, W + .7, hF + .25, Dp - .45); B.end();   // its roof, behind the gable wall
         B.begin(0, bi, id); B.pediment(Q(0, -.05, -.45), s.u, s.n, W, hF, .5); B.end();
         B.begin(1, bi, id); B.box(Q(0, -.25, .03), s.u, s.n, W + .3, .28, .2); B.end();   // the cornice runs across the foot of the gable
+        if (k0 === 'pf'){ // a raking cornice along both slopes, standing forward of the tympanum, so the pediment reads as a framed triangle
+          const sl = Math.hypot(W/2, hF) + .5;
+          B.begin(1, bi, id);
+          for (const sx of [-1, 1]){ const d = new THREE.Vector3().copy(s.u).multiplyScalar(W/2).addScaledVector(U, -sx*hF).normalize();
+            B.box(Q(sx*W/4, hF/2 - .1, .12), d, s.n, sl, .32, .5); }
+          B.end(); }
         if (k0 === 'p' || k0 === 'pf') continue;                                          // 'p' = a plain pediment, nothing in it (Kuibysheva 27)
         const win = k0 === 'w', R = win ? Math.min(1.7, hF*.78) : hF*.55, K = 16;
         const at = (r, a, t) => Q(0, .05, 0).addScaledVector(s.u, r*Math.cos(a)).addScaledVector(U, r*Math.sin(a)).addScaledVector(s.n, t);
