@@ -1286,6 +1286,12 @@ export function buildDetails(ctx){
         if (glz && !(k0 || '').includes('n')){ B.begin(2, bi, id); B.box(Q(0, z0 + dh + .3, .7), s.u, s.n, dw + 1.0, .22, 1.4); B.end(); }
         else if (!(k0 || '').includes('n')){ B.begin(1, bi, id); B.box(Q(0, z0 + dh + .25, .55), s.u, s.n, dw + 1.2, .14, 1.1);
           B.pediment(Q(0, z0 + dh + .39, 0), s.u, s.n, dw + 1.3, .7, 1.15); B.end(); } }
+      // 'wincol@x/y[:W[:H]]' = one column of plain framed windows W metres wide (default 1.2) and H high (default half a storey, at most
+      // 1.8) on every floor of the nearest wall at the point, not snapped to the bay grid; with 'blank@x/y' on that wall it draws the few
+      // windows of an end wall where they really are (Leninhradskaya 1A, review of 29 December 2026)
+      for (const [pt, w0, h0] of all('wincol')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 1.2, Hh = +h0 || Math.min(1.8, fl*.5);
+        for (let f=0; f<floors; f++){ const y0 = flY(f), y1 = f < floors - 1 ? flY(f + 1) : eave; if (y1 - y0 < Hh + .6) continue;
+          frameWin(P(s.c.x, s.c.y, y0 + (y1 - y0 - Hh)*.55).addScaledVector(s.n, .04), s.u, s.n, W, Hh, bi, id); } }
       // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
       // a fourth value t draws the strip in the pale trim colour, standing a little further out (white pilaster strips on a red school, No. 45, review of 24 December 2026)
