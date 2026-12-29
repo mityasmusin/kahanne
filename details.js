@@ -592,16 +592,21 @@ export function buildDetails(ctx){
         // 'balmany' = iron balconies in every other bay on every floor but the top one (the Europe hotel, review of 19 December 2026)
         const many = feats.has('balmany');
         const pattern = (k) => many ? (k % 2 === 1) : cls === 'M' ? (k % 2 === 1) : feats.has('loggias') ? (k % 3 === 1) : (k === Math.floor(cnt/2) || (cnt > 6 && (k === 1 || k === cnt-2)) || (cnt > 12 && k % 5 === 2));
+        // 'balfront[:r]' = these balconies have solid sheet fronts instead of railings, pale or (r) dark red, and with 'balfloors:A+B' they
+        // hang on floors A and B only (Very Kharuzhaj 9, 29 December 2026)
+        const bfr = feats.has('balfront:r') ? 15 : feats.has('balfront') ? 1 : 0, bfl = bfr ? (() => { const f = [...feats].find(f => f.startsWith('balfloors:')); return f ? f.slice(10).split('+').map(Number) : null; })() : null;
         for (let k=0;k<cnt;k++){
           if (!pattern(k)) continue;
           const c2 = at((k+.5)*bayW);
           for (let f=1; f<floors-(cls==='M'?0:1); f++){
-            if (cls !== 'M' && !many && !feats.has('loggias') && !feats.has('balconies_all') && f !== 1 && f !== floors-2) continue;
+            if (bfl ? !bfl.includes(f + 1) : (cls !== 'M' && !many && !feats.has('loggias') && !feats.has('balconies_all') && f !== 1 && f !== floors-2)) continue;
             const y = flY(f);
             if (y > eave - 2) continue;
             const w = Math.min(bayW*.8, 2.6);
             inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, w, bi]);
-            inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, w, bi]);
+            if (bfr){ const Q = (sx, d) => P(c2.x, c2.y, y + .12).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+              B.begin(bfr, bi, id); B.box(Q(0, .9), ed.u, ed.n, w, 1.0, .1); for (const sx of [-1, 1]) B.box(Q(sx*(w/2 - .05), .47), ed.u, ed.n, .1, 1.0, .86); B.end(); }
+            else inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, w, bi]);
           }
         }
       }
@@ -1191,6 +1196,47 @@ export function buildDetails(ctx){
         for (const ed of edges){ if (!ed.facing || ed.L < 3) continue; const c = new THREE.Vector2().lerpVectors(ed.p, ed.q, .5), Q = (sx, yy, d) => P(c.x, c.y, yy).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
           B.begin(2, bi, id); B.box(Q(0, eave - .05, ED/2), ed.u, ed.n, ed.L + ED*2, .3, ED); B.end();
           B.begin(1, bi, id); const nk = Math.max(2, Math.round(ed.L/1.3)); for (let k=0; k<=nk; k++) B.box(Q(-ed.L/2 + k*ed.L/nk, eave - .5, ED*.42), ed.u, ed.n, .16, .45, ED*.84); B.end(); } }
+      // 'floorband:A-B:k' = floors A to B of the wall are one unbroken band from end to end instead of separate windows (several may be given):
+      // k = d: open decks, as of a multi-storey car park or the balcony rings of a tower: on every floor a dark slot over a parapet in the
+      // wall colour, a thin post every six metres; k = g: one sheet of blue mirrored glass over all those floors with a frame line at every
+      // floor and thin mullions; k = k: the same in black glass (Kamarouka, 29 December 2026)
+      for (const fbT of [...feats].filter(f => f.startsWith('floorband:'))) for (const ed of edges){ const [, rngF, kF] = fbT.split(':'), [fa, fb] = rngF.split('-').map(Number);
+        if (!ed.facing || ed.L < 2 || !(fb >= fa)) continue;                                             // short walls too: a round tower is all short walls
+        const at = (d) => new THREE.Vector2().lerpVectors(ed.p, ed.q, d/ed.L), mid = at(ed.L/2);
+        const yA = flY(fa - 1), yB = Math.min(flY(fb), eave - .15), Q = (yy, d) => P(mid.x, mid.y, yy).addScaledVector(ed.n, d);
+        if (kF === 'd'){
+          B.begin(0, bi, id); B.box(Q(yA, .04), ed.u, ed.n, ed.L - .04, yB - yA, .06); B.end();
+          B.begin(4, bi, id); for (let f = fa; f <= fb; f++){ const y0 = flY(f - 1) + (flY(f) - flY(f - 1))*.46, y1 = Math.min(flY(f) - .22, eave - .3); if (y1 - y0 > .3) B.box(Q(y0, .07), ed.u, ed.n, ed.L - .5, y1 - y0, .05); } B.end();
+          B.begin(0, bi, id); const np = Math.max(1, Math.round(ed.L/6)); for (let k=0; k<=np; k++){ const c2 = at(Math.min(ed.L - .25, Math.max(.25, k*ed.L/np))); B.box(P(c2.x, c2.y, yA).addScaledVector(ed.n, .1), ed.u, ed.n, .34, yB - yA, .06); } B.end();
+        } else {
+          B.begin(kF === 'k' ? 16 : 7, bi, id); B.box(Q(yA + .12, .05), ed.u, ed.n, ed.L - .1, yB - yA - .24, .06); B.end();
+          B.begin(13, bi, id); for (let f = fa; f < fb; f++) B.box(Q(flY(f) - .05, .09), ed.u, ed.n, ed.L - .1, .1, .04);
+          const nm = Math.max(1, Math.round(ed.L/2.4)); for (let k=1; k<nm; k++){ const c2 = at(k*ed.L/nm); B.box(P(c2.x, c2.y, yA + .12).addScaledVector(ed.n, .09), ed.u, ed.n, .07, yB - yA - .24, .04); } B.end();
+        } }
+      // 'vaults:N[:R[:O]]' = the roof is N barrel vaults side by side along the outline's longest wall, each running square to it from
+      // wall to wall and O metres on past both (default .8), rising R metres over the eaves (default 2.2), in the roof colour; a
+      // segmental gable in the base storeys' colour (wc2) closes each end and a pale rib marks every valley (the covered rows of the
+      // Kamarouka market: long glazed vaults over lines of stalls, 29 December 2026); a fourth value 'l' turns the vaults to run along
+      // the longest wall instead (one long vault over a narrow pavilion: 'vaults:1:R:O:l')
+      for (const [n0, r0, o0, k0] of all('vaults')){ const NV = Math.max(1, Math.round(+n0 || 4)), RV = +r0 || 2.2, OV = o0 === undefined || o0 === '' ? .8 : +o0;
+        const le = edges.reduce((m, e2) => e2.L > m.L ? e2 : m, edges[0]), lv = le.q.clone().sub(le.p).normalize(), along = (k0 || '').includes('l'), ax = along ? new THREE.Vector2(-lv.y, lv.x) : lv, bx = along ? lv : new THREE.Vector2(-lv.y, lv.x);
+        let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of outer){ const a = q.dot(ax), b = q.dot(bx); a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
+        const wv = (a1 - a0)/NV, SG = 8, at = (a, b, h) => P(ax.x*a + bx.x*b, ax.y*a + bx.y*b, h), A3 = P(ax.x, ax.y, 0).sub(P(0, 0, 0)), B3 = P(bx.x, bx.y, 0).sub(P(0, 0, 0)), UP = new THREE.Vector3(0, 1, 0);
+        const face = (p1, p2, p3, p4, nn) => { const cr = new THREE.Vector3().crossVectors(p2.clone().sub(p1), p3.clone().sub(p1)); if (cr.dot(nn) >= 0) B.quad(p1, p2, p3, p4, nn); else B.quad(p1, p4, p3, p2, nn); };
+        for (let k=0; k<NV; k++){ const ac = a0 + (k + .5)*wv, rr = wv/2 - .12;
+          B.begin(3, bi, id);
+          for (let j=0; j<SG; j++){ const t0 = Math.PI*j/SG, t1 = Math.PI*(j + 1)/SG, tm = (t0 + t1)/2, nn = A3.clone().multiplyScalar(-Math.cos(tm)).addScaledVector(UP, Math.sin(tm)).normalize();
+            const u0 = ac - rr*Math.cos(t0), u1 = ac - rr*Math.cos(t1), h0 = eave + RV*Math.sin(t0), h1 = eave + RV*Math.sin(t1);
+            face(at(u0, b0 - OV, h0), at(u0, b1 + OV, h0), at(u1, b1 + OV, h1), at(u1, b0 - OV, h1), nn); }
+          B.end();
+          B.begin(14, bi, id);                                           // the two gables, set a little inside the ends of the vault
+          for (const [bb, sg] of [[b0 - OV + .25, -1], [b1 + OV - .25, 1]]){ const nn = B3.clone().multiplyScalar(sg), c0 = at(ac, bb, eave);
+            for (let j=0; j<SG; j++){ const t0 = Math.PI*j/SG, t1 = Math.PI*(j + 1)/SG, p1 = at(ac - rr*Math.cos(t0), bb, eave + RV*Math.sin(t0)), p2 = at(ac - rr*Math.cos(t1), bb, eave + RV*Math.sin(t1));
+              const cr = new THREE.Vector3().crossVectors(p1.clone().sub(c0), p2.clone().sub(c0)); if (cr.dot(nn) >= 0) B.tri(c0, p1, p2, nn); else B.tri(c0, p2, p1, nn); } }
+          B.end(); }
+        B.begin(1, bi, id);                                              // gutters in the valleys and along the two outer edges
+        for (let k=0; k<=NV; k++){ const c = at(a0 + k*wv, (b0 + b1)/2, eave - .05); B.box(c, B3.clone().normalize(), A3.clone().normalize(), b1 - b0 + 2*OV, .22, .34); }
+        B.end(); }
       // 'archwin@x/y:F[:m]' = the one window of floor F nearest the point, snapped to the window grid of that wall, redrawn as a tall
       // round-arched window as 'archwins:F' draws whole rows (glazed head with bars, pale moulded surround, keystone); m = a round stucco
       // medallion over the crown instead of the keystone (arched windows in single pilastered bays, Karla Marksa 34, review of 26 December 2026)

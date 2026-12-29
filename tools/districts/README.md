@@ -69,3 +69,22 @@ one and not in the other, on a model that does not stand on the OpenStreetMap ge
 chance. Run it with `check.py` before publishing. Then give the pictures to an inspector agent (`tools/review/INSPECTOR.md`)
 together with the list, and let it grade both the models and the list against the reference pictures.
 Reference pictures are looked at, never stored in the repository: the list keeps the panorama points and the searches.
+
+## 6. A second pass over a new area (Kamarouka, 29 December 2026)
+
+A new area that only has the map's automatic detail looks like a sketch: houses in the default colours, no trees, grass
+running straight up to the walls. Before calling it done:
+
+- Walk every street in the panoramas and give each house its line in `SPEC` (wall, ground floor, roof, style class,
+  features), marking `pano` or `sat`. A house whose walls were seen from no street keeps a plain pale wall and says so.
+- A free-standing block (a car park, a tower, a pavilion) needs `face='all'`: band windows, balconies and shop fronts
+  are drawn on street fronts only, and the map knows a street front only where a road runs by.
+- Open structures have their own features: the market rows are `vaults:N` over a low line of glazed stalls.
+- Modern blocks are bands, not window grids: `floorband:A-B:d` (open decks of a car park, the balcony rings of a tower),
+  `:g` and `:k` (one sheet of blue or black glass). Sheet-fronted balconies are `balfront[:r]` with `balfloors:A+B`.
+- After the first render give ten of the houses to the inspector; what it fails goes back into `SPEC` the same night.
+- Ground: pavement round every house, the lanes and yards the satellite picture shows, lawn only where there is lawn.
+- Trees: `satellite.py treesg` over the areas (see the tool for the settings of the larger browser pane), then look at
+  the points laid over the picture and name the lawns it took for crowns in the script. Street rows that stand in
+  shadow in the picture are planted along the kerbs from what the panoramas show.
+- Render each street from where the panoramas were taken, compare, and give the pictures to the inspector.
