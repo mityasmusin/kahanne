@@ -225,18 +225,18 @@
   {
    "file": "kolas.js",
    "name": "k",
-   "value": 1.9,
+   "value": 2.85,
    "kind": "estimate",
-   "src": "pano_kolas",
-   "what": "scale of the side figures: seated they are about a third of the middle group"
+   "src": "inspector",
+   "what": "scale of the side figures: the taller of each pair is a little under half the middle figure's height (the inspector's measure on the 2023 panorama, 29 December 2026; the first version had them a third smaller)"
   },
   {
    "file": "kolas.js",
    "name": "top",
-   "value": 1.5,
+   "value": 1.0,
    "kind": "estimate",
-   "src": "photo_kolas",
-   "what": "height of the slabs the side groups sit on"
+   "src": "inspector",
+   "what": "height of the low boulders the side groups sit on: under a third of the group's height in the panorama"
   },
   {
    "file": "kolas.js",
