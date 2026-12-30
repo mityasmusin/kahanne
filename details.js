@@ -734,11 +734,13 @@ export function buildDetails(ctx){
         }
       }
       // 'shutters' = a pale shutter leaf on each side of every window of the street fronts (wooden houses; review of 17 December 2026, No. 31A)
-      if (feats.has('shutters') && win){
-        const ww = Math.min(1.25, bayW*.42);
-        B.begin(5, bi, id);
+      //   'shutters:A-B[:w[m]]' = only on floors A to B; w = in brown painted wood (role 10) instead of pale; m = on the main front only (Internatsyanalnaya 6, review of 31 December 2026)
+      const shutTok = [...feats].find(f => f === 'shutters' || f.startsWith('shutters:')), shP = (shutTok || '').split(':');
+      if (shutTok && win && !((shP[2] || '').includes('m') && ed !== mainEd)){
+        const ww = Math.min(1.25, bayW*.42), shR = (shP[1] || '').split('-').map(Number), shA = shR[0] || 1, shB = shR[1] || shR[0] || floors;
+        B.begin((shP[2] || '').includes('w') ? 10 : 5, bi, id);
         for (let k=0;k<cnt;k++){ const c2 = at((k+.5)*bayW);
-          for (let f=0; f<floors; f++){ const fb = flY(f), ft = f < floors - 1 ? flY(f+1) : eave, hh = (ft - fb)*.5, y0 = fb + (ft - fb)*.22;
+          for (let f=0; f<floors; f++){ if (f + 1 < shA || f + 1 > shB) continue; const fb = flY(f), ft = f < floors - 1 ? flY(f+1) : eave, hh = (ft - fb)*.5, y0 = fb + (ft - fb)*.22;
             for (const sx of [-1, 1]) B.box(P(c2.x, c2.y, y0).addScaledVector(ed.u, sx*(ww/2 + .3)).addScaledVector(ed.n, .06), ed.u, ed.n, .5, hh, .08); } }
         B.end();
       }
@@ -2305,6 +2307,12 @@ export function buildDetails(ctx){
             B.begin(3, bi, id); B.box(Q(0, 0, -Dd/2), ed.u, nn, w, Hd, Dd); B.box(Q(0, Hd, -Dd/2 + .12), ed.u, nn, w + .3, .14, Dd + .24); B.end();
             const ww = Math.min(.9, (w - .5)/NW - .25), wh = Hd*.52;
             for (let m=0; m<NW; m++) frameWin(Q((m - (NW - 1)/2)*(w - .5)/NW, (Hd - wh)*.5, .01), ed.u, nn, ww, wh, bi, id); } } }
+      // 'awnrow@x/y[:N[:H]]' = a row of N shop awnings (default one per bay) over the ground floor of the nearest wall only, their tops H metres up
+      // (default just under the first floor); colour from 'awn:rrggbb'. For a short front, or one front of a corner house (Internatsyanalnaya 6, review of 31 December 2026)
+      for (const [pt, n0, h0] of all('awnrow')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const awTok = [...feats].find(f => f.startsWith('awn:')), awC = awTok ? parseInt(awTok.slice(4), 16) : 0x1f5a3c;
+        const N = Math.max(1, Math.round(+n0 || s.L/Math.max(2.4, bayWs || 3.2))), bw = s.L/N, hA = +h0 || Math.min((gh || fl) - .2, 3.4);
+        const p0 = s.c.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), -s.t);
+        for (let k=0; k<N; k++){ const c2 = p0.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), (k + .5)*bw); inst.awning.push([c2.x, c2.y, hA, s.u, s.n, bw*.82, awC, bi]); } }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
