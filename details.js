@@ -2376,8 +2376,14 @@ export function buildDetails(ctx){
         signs.push({ text:'М', c:c0.clone().add(new THREE.Vector3(0, 6.6, 0)).addScaledVector(s.n, .2), n:s.n.clone(), w:22, h:2.8, ink:'#c8102e' });
       }
       // 'winstrip@x/y' = one narrow vertical strip of small windows up an otherwise blank wall (the Metro tower)
-      for (const [pt] of all('winstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
-        B.begin(6, bi, id); for (let yy = z0 + 1.6; yy < eave - 2.2; yy += fl) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .04), s.u, s.n, 1.0, 1.5, .05); B.end();
+      // 'winstrip@x/y:W:C:R[:A]' = a grid of narrow slit windows over W metres: C columns, R slits a storey, from floor A (default 2) to under the
+      // eaves, standing a little proud so it shows on a blank stair tower face ('blankwall'), as on late-Soviet office stair towers (Bersana 14, review of 30 December 2026)
+      for (const [pt, w0, c0, r0, a0] of all('winstrip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        if (!w0){ B.begin(6, bi, id); for (let yy = z0 + 1.6; yy < eave - 2.2; yy += fl) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.n, .04), s.u, s.n, 1.0, 1.5, .05); B.end(); continue; }
+        const W = +w0, C = Math.max(1, +c0 || 4), R = Math.max(1, +r0 || 2), pw = Math.min(.5, W/C*.45), ph = fl/R*.62, y0 = flY(Math.max(1, +a0 || 2) - 1) + .3;
+        B.begin(6, bi, id);
+        for (let yy = y0; yy + ph < eave - .9; yy += fl/R) for (let k=0; k<C; k++) B.box(P(s.c.x, s.c.y, yy).addScaledVector(s.u, (k + .5)*W/C - W/2).addScaledVector(s.n, .14), s.u, s.n, pw, ph, .04);
+        B.end();
       }
       // 'stairgrid@x/y[:W[:C]]' = the stairwell shaft of a late-Soviet block of flats: a strip W metres wide (default 2) standing a little forward
       // of the nearest wall from the ground to under the eaves, with a grid of small square landing windows, C columns (default 3) and one row
