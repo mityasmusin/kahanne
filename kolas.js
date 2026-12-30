@@ -105,9 +105,9 @@ function bronze(o, mat, cell){
   C.melt(rodS(Hp(-.045, .115, .086), Hp(.045, .115, .086), .017*hs, .017*hs), .02); C.melt(rodS(Hp(0, .105, .098), Hp(0, .058, .118), .012*hs, .019*hs), .015);
   for (const s of [-1, 1]){ C.melt(egg(Hp(s*.034, .093, .1), he(.02, .014, .02), Hm), .015, 1); C.melt(egg(Hp(s*.083, .085, 0), he(.012, .03, .02), Hm), .01); }
   if (o.hat === 'cap'){ C.melt(egg(Hp(0, .185, 0), he(.1, .045, .108), Hm), .02); C.melt(slab(Hp(0, .162, .115), he(.06, .006, .04), .01, Hm), .015); }
-  else if (o.hat === 'fur') C.melt(egg(Hp(0, .17, -.005), he(.108, .055, .112), Hm), .02);
+  else if (o.hat === 'fur') C.melt(egg(Hp(0, .19, -.005), he(.108, .09, .112), Hm), .02);
   else C.melt(egg(Hp(0, .125, -.014), he(.087, .098, .102), Hm), .02);
-  if (o.hair === 'long'){ C.melt(egg(Hp(0, .11, -.01), he(.095, .105, .108), Hm), .02); C.melt(rodS(Hp(0, .05, -.09), Hp(.03, -.2, -.1), .035*hs, .025*hs), .02); }   // a headscarf, a braid down the back
+  if (o.hair === 'long'){ C.melt(egg(Hp(0, .11, -.01), he(.095, .105, .108), Hm), .02); C.melt(rodS(Hp(-.06, .05, -.05), Hp(-.09, -.2, .04), .035*hs, .025*hs), .02); }   // a headscarf, a braid over one shoulder
   if (o.beard) C.melt(egg(Hp(0, -.02, .055), he(.08, .085, .055), Hm), .025);
   // arms and legs: upper arm, forearm, fist; thigh, shin, boot
   for (const sd of ['l', 'r']){ const s = sd === 'l' ? -1 : 1, S = U(s*.215*w, .46, 0), E = p[sd + 'E'], H = p[sd + 'H'], K = p[sd + 'K'], F = p[sd + 'F'], T = p[sd + 'T'] || [0, 0, .2];
@@ -124,7 +124,8 @@ function bronze(o, mat, cell){
       C.melt(rodS(U(s*.1, .5, .09), U(s*.035, .2, .17), .03, .03), .02); C.melt(rodS(U(s*.12, .52, .05), U(0, .56, -.08), .036, .036), .03);   // lapels, collar
       for (const t of [.3, .75]) C.melt(rodS(U(s*.18*t, .36, -.25), [s*.3*t, low + .05, -.62], .018, .034), .05, 1); }   // two broad plain folds on each side of the back
     C.melt(egg([0, hy + .04, .2], [.27, .075, .2]), .06);  
-    C.melt(egg([0, hy - .08, .05], [.3, .2, .24]), .08); C.melt(rodS([0, hy - .05, .3], [0, low + .12, .36], .15, .12), .07); }   // the coat round the hips and hanging between the knees                                            // the lap
+    C.melt(egg([0, hy - .08, .05], [.3, .2, .24]), .08); C.melt(rodS([0, hy - .05, .3], [0, low + .12, .36], .15, .12), .07);
+    for (const sd of ['l', 'r']){ const s = sd === 'l' ? -1 : 1, K = p[sd + 'K']; C.melt(rodS([s*.22, hy + .01, .04], [K[0] + s*.03, K[1] - .05, K[2] - .1], .17, .13), .07); } }   // and heavy over each thigh   // the coat round the hips and hanging between the knees                                            // the lap
   return C.skin(mat, .6);
 }
 
@@ -157,30 +158,30 @@ export function buildKolas(){
   /* The poet leans forward on a high seat of stone, a coat over his shoulders falling to the slab behind him. The elbow
      of one arm stands on the knee of the leg he has drawn up, his chin on that fist; the other forearm lies along the
      other thigh (panoramas of 2023 and 2026, from the front and from his right). */
-  const P = { lean:[.36, 0, .03], nod:[.3, .06, 0], lE:[-.24, 1.08, .37], lH:[-.05, 1.22, .36], rE:[.3, .95, .18], rH:[.24, .84, .42], lK:[-.2, .97, .4], lF:[-.22, .45, .47], rK:[.22, .72, .43], rF:[.25, .2, .5] };
+  const P = { lean:[.36, 0, .03], nod:[.3, .06, 0], lE:[-.24, 1.08, .46], lH:[-.05, 1.22, .38], rE:[.3, .95, .18], rH:[.24, .84, .42], lK:[-.2, .97, .54], lF:[-.22, .45, .6], rK:[.22, .72, .46], rF:[.25, .2, .52] };
   const poet = bronze({ cape:P.rF[1] + .02, bulk:1.25, shin:1.45, sink:.04, pose:P }, BR, .0145); poet.geometry.computeBoundingBox();
   // TALL: the bronze from the sole of his lower foot to the top of his head, measured on two panoramas taken at right angles to each other
   const TALL = 6.0, ledge = 1.2, zf = -1.0, K = TALL/(poet.geometry.boundingBox.max.y - P.rF[1]), y0 = ledge - P.rF[1]*K, st = y0 + (SEAT + .01)*K, sp = y0 + P.lF[1]*K + .05;
   set(poet, 0, y0, zf, K);
-  // his boulder: one broad slab that shows behind the coat and before his feet, a block for the seat, a step under the raised foot
-  set(hewn([[[0, ledge/2, zf + .2], [2.9, ledge/2, 3.9], 1], [[0, st/2, zf - .5], [1.5, st/2, 1.5], 1], [[P.lF[0]*K - .1, sp/2, zf + P.lF[2]*K - .1], [1.0, sp/2, 1.1], 1]], ROCK, .16, 1, 36), 0, 0, 0, 1);
+  // his boulder: one broad slab that shows behind the coat and before his feet, a hump for the seat inside the coat, a step under the raised foot
+  set(hewn([[[0, ledge/2, zf + .2], [2.9, ledge/2, 3.9], 1], [[0, 0, zf - .1], [1.3, st, 1.3]], [[P.lF[0]*K - .1, 0, zf + P.lF[2]*K - .1], [1.1, sp + .05, 1.2]]], ROCK, .16, 1, 36), 0, 0, 0, 1);
   // flat slabs heaped in front of the boulder, stepping down to the band
   for (let i=0;i<8;i++) stone(3.0 + (i%3)*.3, (2.2 - ((i*53)%4)*.4)/4, 2.4 + (i%2)*.4, GRAN, i*1.32 - 4.6, 0, ((i*37)%5)*.5 + 4.7, i*.7, 40 + i);
   /* Symon the musician, in a cap, sits on the crown of a low mound, head up, one arm flung out level, his violin held
      upright against his chest, one knee drawn up and the other leg stretched down the slope towards the poet; Hanna, in
      a headscarf, sits lower on the far side, leaning back on her hands and looking up at him (panorama of 2023, enlarged). */
   const k = 2.25, sx = -21.2, sz = 4.1, top = 1.0;
-  set(hewn([[[.5, 0, -.4], [2.0, top + .03, 1.6]], [[-1.7, 0, .4], [1.7, top - .62, 1.6]], [[2.3, 0, .8], [1.4, top - .45, 1.2]], [[0, 0, 1.0], [2.8, .4, 1.2]]], ROCK, .15, 6, 30), sx, 0, sz, 1);
-  set(bronze({ hat:'cap', head:1.2, violin:[[.14, 1.02, .26], [0, 0, .25]], pose:{ lean:[-.12, -.3, 0], nod:[-.3, -.2, 0], lE:[-.42, 1.2, .1], lH:[-.66, 1.24, .2], rE:[.3, .98, .1], rH:[.16, 1.0, .26], lK:[.1, 1.08, .32], lF:[.22, .68, .5], rK:[.42, .74, .34], rF:[.82, .42, .5], lT:[.14, 0, .14], rT:[.18, 0, .08] } }, BR, .019), sx + .6, top - SEAT*k, sz - .3, k);
-  set(bronze({ hair:'long', dress:1, head:1.3, shoulders:.7, bulk:.95, pose:{ lean:[-.6, .5, 0], nod:[-.2, .35, 0], lE:[-.22, .96, -.24], lH:[-.26, .7, -.36], rE:[.22, .93, -.22], rH:[.28, .68, -.32], lK:[-.2, .8, .28], lF:[-.3, .6, .5], rK:[0, .8, .3], rF:[-.1, .6, .54] } }, BR, .019), sx - 1.7, top - .65 - SEAT*k*.85, sz + .3, k*.85);
+  set(hewn([[[.5, 0, -.4], [2.0, top + .03, 1.6]], [[-1.5, 0, .4], [1.7, top - .47, 1.6]], [[2.3, 0, .8], [1.4, top - .45, 1.2]], [[0, 0, 1.0], [2.8, .4, 1.2]]], ROCK, .15, 6, 30), sx, 0, sz, 1);
+  set(bronze({ hat:'cap', head:1.2, violin:[[.14, 1.02, .26], [0, 0, .25]], pose:{ lean:[-.12, -.3, 0], nod:[-.3, -.2, 0], lE:[-.42, 1.2, .1], lH:[-.66, 1.24, .2], rE:[.3, .98, .1], rH:[.16, 1.0, .26], lK:[.3, 1.05, .3], lF:[.4, .68, .46], rK:[.46, .74, .3], rF:[.82, .42, .5], lT:[.14, 0, .14], rT:[.18, 0, .08] } }, BR, .019), sx + .6, top - SEAT*k, sz - .3, k);
+  set(bronze({ hair:'long', dress:1, head:1.3, shoulders:.85, pose:{ lean:[-.3, .5, 0], nod:[-.25, .35, 0], lE:[-.24, .98, -.02], lH:[-.14, .86, .16], rE:[.24, .96, 0], rH:[.14, .86, .18], lK:[-.16, .84, .24], lF:[-.1, .64, .36], rK:[.1, .82, .26], rF:[.16, .64, .38] } }, BR, .019), sx - 1.4, top - .5 - SEAT*k*.7, sz + .3, k*.7);
   /* Old Talash sits hunched in his coat and fur hat, his long gun slanting from the stone beyond his knee up to his
      chest; young Panas, in a peaked cap, crouches close beside him on one knee, one hand planted on the stone, and
      reaches past him with a straight arm (panorama of 2023, enlarged). Their mound is a little lower than Symon's. */
   const tx = 22.0, tz = .4, tt = top*.85, fx = tx - 1.0, fy = tt - SEAT*k, fz = tz - .3;
-  set(hewn([[[-.9, 0, -.3], [2.0, tt + .03, 1.6]], [[1.0, 0, -.2], [1.6, tt + .13, 1.5]], [[-1.0, 0, .9], [1.4, tt - .1, 1.2]], [[2.2, 0, -.3], [1.1, tt - .2, 1.0]], [[.2, 0, 1.1], [2.7, tt - .35, 1.2]]], ROCK, .15, 8, 30), tx, 0, tz, 1);
-  set(bronze({ hat:'fur', beard:1, coat:1, bulk:1.32, sink:.07, pose:{ lean:[.42, .2, 0], nod:[-.15, .25, 0], lE:[-.38, 1.0, .3], lH:[-.45, .84, .49], rE:[.3, 1.0, .3], rH:[-.01, 1.16, .33], lK:[-.13, .98, .36], lF:[-.18, .66, .64], rK:[.13, .92, .4], rF:[.2, .6, .68] } }, BR, .019), fx, fy, fz, k);
-  rod([fx - .75*k, fy + .62*k, fz + .6*k], [fx + .12*k, fy + 1.25*k, fz + .28*k], .016*k, DK);
-  set(bronze({ hat:'cap', pose:{ lean:[.4, -.7, .35], nod:[-.1, -.3, 0], lE:[-.55, 1.1, .2], lH:[-.85, 1.1, .26], rE:[.3, .9, .3], rH:[.34, .66, .36], lK:[-.2, 1.0, .38], lF:[-.24, .6, .5], rK:[.3, .6, .2], rF:[.66, .62, -.08], rT:[.17, -.06, -.08] } }, BR, .019), tx + .85, tt + .1 - SEAT*k, tz - .1, k);
+  set(hewn([[[-.9, 0, -.3], [2.0, tt + .03, 1.6]], [[1.0, 0, -.2], [1.6, tt - .02, 1.5]], [[-1.4, 0, 1.0], [1.6, tt - .05, 1.3]], [[2.2, 0, -.3], [1.1, tt - .2, 1.0]], [[.2, 0, 1.1], [2.7, tt - .35, 1.2]]], ROCK, .15, 8, 30), tx, 0, tz, 1);
+  set(bronze({ hat:'fur', beard:1, coat:1, bulk:1.32, sink:.07, pose:{ lean:[.3, .2, 0], nod:[-.1, .25, 0], lE:[-.36, 1.0, .3], lH:[-.24, .79, .52], rE:[.3, 1.0, .3], rH:[.04, 1.13, .38], lK:[-.13, .98, .36], lF:[-.18, .66, .64], rK:[.13, .92, .4], rF:[.2, .6, .68] } }, BR, .019), fx, fy, fz, k);
+  rod([fx - .4*k, fy + .6*k, fz + .6*k], [fx + .12*k, fy + 1.22*k, fz + .34*k], .028*k, DK);
+  set(bronze({ hat:'cap', pose:{ lean:[.5, -.7, .35], nod:[-.1, -.3, 0], lE:[-.55, 1.1, .2], lH:[-.85, 1.1, .26], rE:[.3, .9, .3], rH:[.34, .66, .36], lK:[-.3, .72, .4], lF:[-.5, .4, .62], lT:[-.1, -.06, .16], rK:[.3, .6, .2], rF:[.66, .62, -.08], rT:[.17, -.06, -.08] } }, BR, .019), tx + .85, tt - .05 - SEAT*k, tz - .1, k);
   return { group:g, hit:hitBox(g, 9, 7.4, 8, 3.7) };
 }
 
