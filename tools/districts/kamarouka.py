@@ -39,15 +39,15 @@ HALL_RING = [576.8, 1517.6, 502.7, 1438.3, 422.3, 1512.2, 496.3, 1591.6]
 # ---------------- second pass (29 December 2026): what the panoramas and the satellite picture show ----------------
 RED, BRICKRED, LIGHT, MID, DARK, PARK = '#b4553f', '#a4574a', '#b7bdbf', '#8a9093', '#5f6569', '#9a9c98'   # roofs: red sheet, red-brown tiles, pale new metal, grey, dark flat, a parking deck
 BLUE = '#2f62ad'                                                 # the blue sheet cladding of the furniture house and the shops behind it
-# wall, base (ground floor colour; bt = how high it reaches, default the ground floor), roof, cls (style class), win (0 = no windows),
+# wall, base (ground floor colour; bt = how high it reaches, default the ground floor), roof, rise (the most a pitched roof may rise), cls (style class), win (0 = no windows),
 # add (features), eave, gh (ground floor height), shop (1 = shop windows on the street fronts), face ('all' or 'street': which walls
 # count as street fronts), tarch (arched top windows), src. A callable under 'part' narrows an entry to some parts of a house (by eaves height).
 SPEC = {
   # Yakub Kolas Square: the two tower houses at the mouth of Very Kharuzhaj Street (panoramas 27.582410,53.915739 and 27.581325,53.915036, 27.583030,53.916172)
-  'w25325850': dict(wall='#dc9c80', base='#5f4c44', roof=BRICKRED, cls='S', win=1, gh=4.6, add='rustic,pilasters,nodormers,nochim', face='street', src='pano',
-                    at=[('archwin@{}:2', 1287, 276), ('archwin@{}:2', 1300, 276), ('archwin@{}:2', 1309, 300), ('archwin@{}:2', 1309, 335), ('archwin@{}:2', 1309, 370)]),   # the printing house: salmon over a dark brown rusticated ground floor
-  'w25325857': dict(wall='#e9dcb0', roof=LIGHT, add='pilasters,nodormers,nochim', src='pano',
-                    at=[('archwin@{}:2', 1356, 281), ('archwin@{}:2', 1368, 281), ('archwin@{}:2', 1398, 278), ('archwin@{}:2', 1410, 278)]),                                                            # the sports university: cream, pale metal roof
+  'w25325850': dict(wall='#dd9b7a', base='#5f4c44', roof='#9c5f55', rise=1.2, cls='S', win=1, gh=4.6, add='smooth,rustic,pilasters,nodormers,nochim', face='street', src='pano',
+                    at=[('archwin@{}:3', 1287, 276), ('archwin@{}:3', 1300, 276), ('archwin@{}:3', 1309, 300), ('archwin@{}:3', 1309, 335), ('archwin@{}:3', 1309, 370)]),   # the printing house: salmon over a dark brown rusticated ground floor
+  'w25325857': dict(wall='#e8dbb4', roof=LIGHT, rise=2.6, add='smooth,pilasters,nodormers,nochim', src='pano',
+                    at=[('archwin@{}:3', 1356, 281), ('archwin@{}:3', 1368, 281), ('archwin@{}:3', 1398, 278), ('archwin@{}:3', 1410, 278)]),                                                            # the sports university: cream, pale metal roof
   # Very Kharuzhaj Street, the west side from the square to Kujbysheva Street
   'w25325805': dict(wall='#8ea2ac', roof=MID, cls='C', src='pano'),                                    # 1A: blue-green glass in grey bands
   'w25325841': dict(wall='#e9dfbd', roof=LIGHT, add='rustic', src='pano'),                             # 3: cream, rusticated ground floor
@@ -102,11 +102,11 @@ SPEC = {
   'w379422967': dict(roof='#5d6b63', src='sat'),                                                                       # Independence 46D
 }
 PARTS = {   # the tower parts: tall arched openings in the stage above the cornice (bigwin over the two floors there); the university's red ground floor only on its tall square front
-  'w25325850': [(lambda r: r[1] > 25, dict(add='bigwin:5-6:a,belts:4', bay=4.3, face='all'))],                      # three tall arched openings a face
+  'w25325850': [(lambda r: r[1] > 25, dict(add='bigwin:5-5:a,oculi:6,belts:4', bay=6.5, face='all'))],              # two arched openings a face, a round window over each
   'w25325857': [(lambda r: r[1] > 20, dict(add='bigwin:5-6:a,belts:4', bay=6.5, face='all', eave=25.2, fl=3.6)),                       # two a face
                 (lambda r: r[1] > 15, dict(base='#a8614d', add='rustic'))],
 }
-OWN = ('vaults', 'bigwin', 'clerestory', 'belts', 'floorband', 'facadetext', 'archwin', 'balfront', 'balfloors', 'roofslab', 'balconies', 'balsolid', 'aedicules')                         # features this script sets with values: a second run replaces them
+OWN = ('oculi', 'vaults', 'bigwin', 'clerestory', 'belts', 'floorband', 'facadetext', 'archwin', 'balfront', 'balfloors', 'roofslab', 'balconies', 'balsolid', 'aedicules')                         # features this script sets with values: a second run replaces them
 def apply_spec(D):
     sys.path.insert(0, HERE)
     from nemiga import street_edges
@@ -126,6 +126,9 @@ def apply_spec(D):
                 sp = {**sp, **extra, 'add': ','.join(x for x in (sp.get('add'), extra.get('add')) if x)}
         if sp.get('wall'): r[5] = sp['wall']; r[21] = 1
         if sp.get('roof'): r[6] = sp['roof']
+        if sp.get('rise') and r[7] is not None and r[7] >= 0:        # a low roof behind the cornice: the pitched roof is pressed down to this rise (the panoramas show none of it from the square)
+            V = D['roofs'][r[7]][0]; top = max(V[2::3]) or 1
+            if top > sp['rise'] + .05: V[2::3] = [round(z*sp['rise']/top, 2) for z in V[2::3]]
         if sp.get('cls'): r[10] = sp['cls']
         if 'win' in sp: r[9] = sp['win']
         if 'eave' in sp: r[1] = sp['eave']

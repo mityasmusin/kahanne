@@ -64,7 +64,7 @@ export const SPOTS = {
 
   kolas: { at:[848.6, 1056.5], monument:'kolas', pin:HIST, dist:46, dir:318, elev:10,
     en:{ h:'Yakub Kolas', sub:'Yakub Kolas Square \u00b7 1972', p:[
-      'The poet sits on a boulder with his chin on his hand, eight metres of bronze looking towards the avenue. On his right hand sit Symon the musician with his violin and Hanna, on his left old Talash with his rifle and young Panas: people out of his own books.',
+      'The poet sits on a boulder with his chin on his hand and looks towards the avenue. The books give the bronze eight metres; measured on the street panoramas the figure is about six, seven with its boulder. On his right hand sit Symon the musician with his violin and Hanna, on his left old Talash with his rifle and young Panas: people out of his own books.',
       'The monument was unveiled on 3 November 1972, the ninetieth anniversary of his birth. The sculptor was Zair Azgur, the architects Yury Hradau, Heorhi Zaborski and Leanid Levin. The square stands where the village of Kamarouka used to be.'] },
     be:{ h:'Якуб Колас', sub:'Плошча Якуба Коласа \u00b7 1972', p:[
       'Паэт сядзіць на валуне, падпёршы рукой падбароддзе: восем метраў бронзы, тварам да праспекта. Па правую руку ад яго сядзяць Сымон-музыка са скрыпкай і Ганна, па левую дзед Талаш са стрэльбай і малады Панас: героі яго ўласных кніг.',

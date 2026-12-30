@@ -1,9 +1,8 @@
 /* Bronze groups built from the people rig (people.js), in the frame used by the landmarks: +Z towards the viewer the group
    faces, +X to that viewer's right, Y up, metres.
-     buildKolas()  the Yakub Kolas monument (1972) on his square: the poet seated on a low boulder, chin on his hand, eight
-                   metres of bronze, with two groups from his books on either side of him on one low granite terrace
-                   (Symon the musician with his violin and Hanna on the left, old Talash with his rifle and young Panas
-                   on the right).
+     buildKolas()  the Yakub Kolas monument (1972) on his square: the poet seated on a boulder, chin on his hand, with two
+                   groups from his books on low mounds either side of him (Symon the musician with his violin and
+                   Hanna on the left, old Talash with his gun and young Panas on the right).
      buildLady()   the lady with a parasol and a little dog at a railing, and the photographer who holds out his hat
                    beside his camera (Kamarouka).
      buildHorse()  the saddled horse that lowers its head to the paving ("The Horse and the Sparrow", Kamarouka; where the
@@ -11,9 +10,9 @@
    Positions come from OpenStreetMap, sizes and poses from the panoramas and from photographs; every number is listed with
    its source in tools/districts/kamarouka_facts.json, and an inspector agent graded the result against the pictures.
    Nothing here copies the sculptors' modelling. The lady, the photographer and the horse are the map's own toy people in
-   their poses. The Kolas groups are eight metres tall, where a jointed toy reads as a crash-test dummy, so they are cast
-   by sculpt() below instead: the same poses as solid, simplified masses (a trunk, a lap under a long coat, thick tapered
-   limbs, a plain head) on rough boulders, with no likeness and none of the real drapery (29 December 2026). */
+   their poses. The Kolas groups are several metres tall, where a jointed toy reads as a crash-test dummy, so they are
+   modelled like clay instead (see "clay" below): the poses, sizes and places of the real groups, in plain rounded forms,
+   with no likeness of any face and none of the real drapery (30 December 2026). */
 import * as THREE from 'three';
 import { person, limb } from './people.js';
 
@@ -33,54 +32,109 @@ function kit(g){
 }
 const hitBox = (g, w, h, d, y) => { const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible:false })); hit.position.y = y; g.add(hit); return hit; };
 
-// ---- cast figures: solid masses in the people rig's own measures and pose points (people.js), so that a pose means the same in both ----
-const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]), AX = V3([1, 0, 0]), AY = V3([0, 1, 0]), AZ = V3([0, 0, 1]);
-const RIG = { hipY:.78, shY:1.31, hip:.1, P0:{ lE:[-.255, .28, .02], lH:[-.235, .03, .07], rE:[.255, .28, .02], rH:[.235, .03, .07], lK:[-.09, .42, .02], lF:[-.09, .07, .03], rK:[.09, .42, .02], rF:[.09, .07, .03] } };
-// one ring of a skin: centre c, the direction t the skin runs in, the side x its half-width rx is measured along (rz is the other half-size)
-const ring = (c, t, x, rx, rz) => { const X = x.clone().addScaledVector(t, -x.dot(t)).normalize(); return [c, X, new THREE.Vector3().crossVectors(t, X).normalize(), rx, rz]; };
-// a closed skin through rings; e squares the rings off (1 = round, .7 = a rounded box); n points a ring
-function loft(rings, mat, e, n){
-  const pos = [], idx = [], m = rings.length;
-  for (const [c, X, W, rx, rz] of rings) for (let i=0;i<n;i++){ const a = i/n*Math.PI*2, ca = Math.cos(a), sa = Math.sin(a), u = Math.sign(ca)*Math.pow(Math.abs(ca), e)*rx, w = Math.sign(sa)*Math.pow(Math.abs(sa), e)*rz;
-    pos.push(c.x + X.x*u + W.x*w, c.y + X.y*u + W.y*w, c.z + X.z*u + W.z*w); }
-  for (let j=0;j<m-1;j++) for (let i=0;i<n;i++){ const a = j*n + i, b = j*n + (i + 1)%n; idx.push(a, b, b + n, a, b + n, a + n); }
-  for (const [j, flip] of [[0, 1], [m - 1, 0]]){ const c = rings[j][0], k = pos.length/3; pos.push(c.x, c.y, c.z); for (let i=0;i<n;i++){ const a = j*n + i, b = j*n + (i + 1)%n; if (flip) idx.push(k, b, a); else idx.push(k, a, b); } }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o;
+// ---- clay: the Kolas groups are modelled, not assembled ----
+/* A block of space is filled with distances to the nearest surface. Simple solids (tapered rods for limbs, eggs for
+   skulls and chests, rounded slabs for cloth) are melted into it one after another, each join rounded over a set width,
+   and hollows are carved out the same way. The skin is then drawn where the distance is zero, by surface nets: one
+   corner in every cell the surface crosses, two triangles across every grid edge it cuts. Hollows are shaded darker,
+   as on old bronze: a sample of the block a little way out along the normal tells how open a spot is.
+   The measures are the people rig's (people.js): a standing man is 1.75 tall, his hips at RIG.hipY. */
+const RIG = { hipY:.78 };
+const M4 = e => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(e[0] || 0, e[1] || 0, e[2] || 0, 'YXZ'));
+const turn = (m, v) => { const e = m.elements; return [v[0]*e[0] + v[1]*e[4] + v[2]*e[8], v[0]*e[1] + v[1]*e[5] + v[2]*e[9], v[0]*e[2] + v[1]*e[6] + v[2]*e[10]]; };
+const local = (e, x, y, z) => e ? [x*e[0] + y*e[1] + z*e[2], x*e[4] + y*e[5] + z*e[6], x*e[8] + y*e[9] + z*e[10]] : [x, y, z];
+const around = (c, R) => [c[0] - R, c[1] - R, c[2] - R, c[0] + R, c[1] + R, c[2] + R];
+// a round rod from a to b, ra thick at a and rb thick at b
+const rodS = (a, b, ra, rb) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], l2 = bx*bx + by*by + bz*bz || 1e-9, R = Math.max(ra, rb);
+  return [(x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2]; let t = (px*bx + py*by + pz*bz)/l2; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(px - bx*t, py - by*t, pz - bz*t) - ra - (rb - ra)*t; },
+    [Math.min(a[0], b[0]) - R, Math.min(a[1], b[1]) - R, Math.min(a[2], b[2]) - R, Math.max(a[0], b[0]) + R, Math.max(a[1], b[1]) + R, Math.max(a[2], b[2]) + R]]; };
+// an egg: its centre, its three radii, and the turn of its axes (a matrix) when it does not stand upright
+const egg = (c, r, m) => { const e = m ? m.elements : null, rm = Math.min(r[0], r[1], r[2]);
+  return [(x, y, z) => { const p = local(e, x - c[0], y - c[1], z - c[2]), ax = p[0]/r[0], ay = p[1]/r[1], az = p[2]/r[2], k0 = Math.hypot(ax, ay, az), k1 = Math.hypot(ax/r[0], ay/r[1], az/r[2]); return k1 < 1e-9 ? -rm : k0*(k0 - 1)/k1; }, around(c, Math.max(r[0], r[1], r[2]))]; };
+// a slab with rounded edges: its centre, half its sizes, the radius of the rounding, its turn
+const slab = (c, h, rd, m) => { const e = m ? m.elements : null;
+  return [(x, y, z) => { const p = local(e, x - c[0], y - c[1], z - c[2]), qx = Math.abs(p[0]) - h[0], qy = Math.abs(p[1]) - h[1], qz = Math.abs(p[2]) - h[2]; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - rd; }, around(c, Math.hypot(h[0], h[1], h[2]) + rd)]; };
+// all that lies beyond a plane: n is the plane's normal (length one), h how far out along n the plane lies
+const beyond = (n, h) => [(x, y, z) => h - x*n[0] - y*n[1] - z*n[2], [-999, -999, -999, 999, 999, 999]];
+
+function clay(box, cell){
+  const x0 = box[0], y0 = box[1], z0 = box[2], nx = Math.ceil((box[3] - x0)/cell) + 1, ny = Math.ceil((box[4] - y0)/cell) + 1, nz = Math.ceil((box[5] - z0)/cell) + 1, nxy = nx*ny, f = new Float32Array(nxy*nz).fill(9);
+  const lo = (v, o) => Math.max(0, Math.floor((v - o)/cell)), hi = (v, o, n) => Math.min(n - 1, Math.ceil((v - o)/cell));
+  // melt a solid into the block, the join rounded over the width k; with cut, carve it out of the block instead
+  const melt = (solid, k, cut) => { const dist = solid[0], bb = solid[1], m = Math.max(k, cell*3), i1 = hi(bb[3] + m, x0, nx), j1 = hi(bb[4] + m, y0, ny), l1 = hi(bb[5] + m, z0, nz), sg = cut ? -1 : 1;
+    for (let iz=lo(bb[2] - m, z0); iz<=l1; iz++) for (let iy=lo(bb[1] - m, y0); iy<=j1; iy++) for (let ix=lo(bb[0] - m, x0); ix<=i1; ix++){
+      const q = ix + nx*iy + nxy*iz, a = f[q], d = sg*dist(x0 + ix*cell, y0 + iy*cell, z0 + iz*cell), h = Math.max(k - Math.abs(a - d), 0)/k;
+      f[q] = cut ? Math.max(a, d) + h*h*k*.25 : Math.min(a, d) - h*h*k*.25; } };
+  // the block's value at any point inside it, between the eight corners around the point
+  const at = (x, y, z) => { const u = Math.min(Math.max((x - x0)/cell, 0), nx - 1.001), v = Math.min(Math.max((y - y0)/cell, 0), ny - 1.001), w = Math.min(Math.max((z - z0)/cell, 0), nz - 1.001), i = u | 0, j = v | 0, l = w | 0, a = u - i, b = v - j, c = w - l, q = i + nx*j + nxy*l;
+    return ((f[q]*(1 - a) + f[q + 1]*a)*(1 - b) + (f[q + nx]*(1 - a) + f[q + nx + 1]*a)*b)*(1 - c) + ((f[q + nxy]*(1 - a) + f[q + nxy + 1]*a)*(1 - b) + (f[q + nxy + nx]*(1 - a) + f[q + nxy + nx + 1]*a)*b)*c; };
+  // the skin as a mesh; deep says how much darker the deepest hollow is drawn (0: no shading)
+  const skin = (mat, deep) => { const of = new Int32Array(nxy*nz).fill(-1), P = [], N = [], C = [], I = [], c = new Float32Array(8), reach = cell*6;
+    for (let iz=0; iz<nz-1; iz++) for (let iy=0; iy<ny-1; iy++) for (let ix=0; ix<nx-1; ix++){ const q = ix + nx*iy + nxy*iz; let neg=0, sx=0, sy=0, sz=0, n=0;
+      for (let i=0;i<8;i++){ c[i] = f[q + (i & 1) + nx*(i >> 1 & 1) + nxy*(i >> 2)]; if (c[i] < 0) neg++; }
+      if (!neg || neg > 7) continue;
+      for (let i=0;i<8;i++) for (let b=1;b<8;b*=2) if (!(i & b) && (c[i] < 0) !== (c[i | b] < 0)){ const t = c[i]/(c[i] - c[i | b]); sx += (i & 1) + (b < 2 ? t : 0); sy += (i >> 1 & 1) + (b === 2 ? t : 0); sz += (i >> 2) + (b > 2 ? t : 0); n++; }
+      const gx = c[1] + c[3] + c[5] + c[7] - c[0] - c[2] - c[4] - c[6], gy = c[2] + c[3] + c[6] + c[7] - c[0] - c[1] - c[4] - c[5], gz = c[4] + c[5] + c[6] + c[7] - c[0] - c[1] - c[2] - c[3], gl = Math.hypot(gx, gy, gz) || 1;
+      const x = x0 + (ix + sx/n)*cell, y = y0 + (iy + sy/n)*cell, z = z0 + (iz + sz/n)*cell, s = deep ? 1 - deep*(1 - Math.min(Math.max(at(x + gx/gl*reach, y + gy/gl*reach, z + gz/gl*reach)/reach, 0), 1)) : 1;
+      of[q] = P.length/3; P.push(x, y, z); N.push(gx/gl, gy/gl, gz/gl); C.push(s, s, s); }
+    const quad = (a, b, d, e, out) => { if (a < 0 || b < 0 || d < 0 || e < 0) return; if (out) I.push(a, b, d, a, d, e); else I.push(a, d, b, a, e, d); };
+    for (let iz=1; iz<nz-1; iz++) for (let iy=1; iy<ny-1; iy++) for (let ix=1; ix<nx-1; ix++){ const q = ix + nx*iy + nxy*iz, a = f[q] < 0;
+      if (a !== f[q + 1] < 0) quad(of[q - nx - nxy], of[q - nxy], of[q], of[q - nx], a);
+      if (a !== f[q + nx] < 0) quad(of[q - 1 - nxy], of[q - 1], of[q], of[q - nxy], a);
+      if (a !== f[q + nxy] < 0) quad(of[q - 1 - nx], of[q - nx], of[q], of[q - 1], a); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
+    const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; return o; };
+  return { melt, skin };
 }
-// a tapered limb from a to b, a little fuller in the middle; flat squeezes it front to back
-const tube = (a, b, ra, rb, mat, flat) => { const t = b.clone().sub(a).normalize(), x = Math.abs(t.x) > .9 ? AZ : AX, f = flat || 1;
-  return loft([ring(a, t, x, ra, ra*f), ring(a.clone().lerp(b, .45), t, x, (ra + rb)*.54, (ra + rb)*.54*f), ring(b, t, x, rb, rb*f)], mat, 1, 10); };
-const lump = (mat, x, y, z, rx, ry, rz) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mat); o.position.set(x, y, z); o.scale.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; return o; };
-/* a cast figure at life size. o.pose as for person(); o.coat: a long open coat (one mass over the lap, tails at the sides, a skirt
-   hanging between the knees); o.bulk thickens the limbs; o.wide is the sideways stretch the caller will give the whole figure;
-   o.head scales the head and o.sink lowers it into the shoulders; o.violin 'l' or 'r' puts a violin in that hand;
-   o.hairStyle 'short' or 'long'; o.hat 'cap'; o.beard; o.slim */
-function figure(o, BR, DK){
-  const g = new THREE.Group(), up = new THREE.Group(), head = new THREE.Group(), p = { ...RIG.P0, ...(o.pose || {}) }, s = o.slim ? .82 : 1, sh = RIG.shY - RIG.hipY, b = o.bulk || 1, w = o.wide || 1;
-  g.add(up); up.position.y = RIG.hipY; if (p.lean) up.rotation.set(p.lean[0] || 0, p.lean[1] || 0, p.lean[2] || 0, 'YXZ');
-  // the trunk: hips, waist, chest, shoulders, the root of the neck
-  up.add(loft((o.coat ? [[-.15, .275, .21], [-.02, .25, .19], [.14, .235, .18], [.34, .25, .19], [.46, .265, .16], [.545, .11, .1]] : [[-.06, .21, .16], [.14, .215, .165], [.34, .24, .18], [.46, .255, .15], [.545, .1, .095]]).map(([y, rx, rz]) => ring(V3([0, y, rz > .17 ? .012 : 0]), AY, AX, rx*s, rz*s)), BR, .82, 14));
-  up.add(tube(V3([0, sh - .03, 0]), V3([0, sh + .12, .01]), .068, .06, BR));
-  const hs = o.head || 1; up.add(head); head.position.set(0, sh + .26 - (o.sink || 0), o.sink ? .03 : 0); head.scale.set(hs*Math.pow(w, -.7), hs, hs*Math.pow(1 + (w - 1)*.6, -.7));   // a monument's head is small and sunk between the shoulders
-  if (p.nod) head.rotation.set(p.nod[0] || 0, p.nod[1] || 0, p.nod[2] || 0);
-  head.add(lump(BR, 0, 0, 0, .15, .182, .166)); head.add(lump(BR, 0, -.012, .15, .024, .04, .03));                                  // the skull, a plain wedge of a nose
-  if (o.hat === 'cap'){ head.add(lump(DK, 0, .125, -.01, .172, .075, .18)); head.add(lump(DK, 0, .1, .15, .11, .018, .08)); }
-  else head.add(lump(DK, 0, .05, -.03, .158, .15, .168));                                                                             // hair as one cap, clear of the brow
-  if (o.hairStyle === 'long') head.add(lump(DK, 0, -.13, -.09, .135, .2, .09));
-  if (o.beard) head.add(lump(DK, 0, -.13, .07, .1, .095, .085));
-  for (const sd of ['l', 'r']){ const k = sd === 'l' ? -1 : 1, S = V3([k*(.225*s), sh - .05, 0]), E = V3(p[sd + 'E']), H = V3(p[sd + 'H']);
-    up.add(lump(BR, S.x, S.y - (o.coat ? .02 : 0), S.z, (o.coat ? .075 : .09)*b, o.coat ? .07 : .088, .09*b)); up.add(tube(S, E, .08*b, .07*b, BR)); up.add(lump(BR, E.x, E.y, E.z, .07*b, .07*b, .07*b)); up.add(tube(E, H, .068*b, .054*b, BR)); up.add(lump(BR, H.x, H.y, H.z, .06*b, .052*b, .066*b));
-    if (o.violin === sd){ up.add(lump(DK, H.x + k*.02, H.y + .04, H.z + .05, .07, .13, .035)); up.add(tube(V3([H.x, H.y + .12, H.z + .05]), V3([H.x - k*.04, H.y + .36, H.z + .05]), .016, .014, DK)); }
-    const h = V3([k*RIG.hip, RIG.hipY, 0]), K = V3(p[sd + 'K']), F = V3(p[sd + 'F']);
-    g.add(tube(h, K, .112*b, .094*b, BR)); g.add(lump(BR, K.x, K.y, K.z, .095*b, .095*b, .095*b)); g.add(tube(K, V3([F.x, F.y + .03, F.z]), .09*b, .076*b, BR));
-    g.add(loft([ring(V3([F.x, F.y - .005, F.z - .085]), AZ, AX, .06*b, .055), ring(V3([F.x, F.y - .012, F.z + .07]), AZ, AX, .07*b, .05), ring(V3([F.x, F.y - .03, F.z + .21]), AZ, AX, .06*b, .032)], DK, .85, 10)); }
-  g.add(lump(BR, 0, RIG.hipY - .02, -.01, .2*s, .13, .15));                                                                           // the seat
-  if (o.coat){ const Hc = V3([0, RIG.hipY + .02, -.03]), Kc = V3(p.lK).add(V3(p.rK)).multiplyScalar(.5), t = Kc.clone().sub(Hc).normalize(), spread = Math.abs(p.rK[0] - p.lK[0])/2;
-    g.add(loft([ring(Hc, t, AX, .27, .16), ring(Hc.clone().lerp(Kc, .5), t, AX, (.27 + spread + .12)/2, .14), ring(Kc.clone().addScaledVector(t, .02), t, AX, spread + .12, .112), ring(Kc.clone().addScaledVector(t, .1), t, AX, spread + .07, .05)], BR, .78, 14));
-    for (const k of [-1, 1]) g.add(loft([ring(V3([k*.25, RIG.hipY + .1, -.04]), AY.clone().negate(), AZ, .18, .07), ring(V3([k*.29, RIG.hipY - .16, .03]), AY.clone().negate(), AZ, .25, .065), ring(V3([k*.31, RIG.hipY - .44, .08]), AY.clone().negate(), AZ, .28, .04)], BR, .8, 10));
-    g.add(loft([ring(V3([0, Kc.y + .03, Kc.z - .04]), AY.clone().negate(), AX, spread*.95, .06), ring(V3([0, Kc.y - .34, Kc.z - .01]), AY.clone().negate(), AX, spread*.8, .035)], BR, .8, 10)); }
-  return g;
+
+/* One bronze figure. The pose gives where the joints are (elbows lE rE, hands lH rH, knees lK rK, soles lF rF, toes
+   pointing along lT rT; 'l' is the side on the viewer's left when the figure faces the viewer), how the trunk leans
+   and how the head nods; flesh and cloth are laid over them. Options: bulk (thick clothes), sink (the head sunk
+   between the shoulders), hat 'cap' or 'fur', beard, hair 'long', dress, coat, cape (a coat thrown over the shoulders,
+   falling to this height behind), violin [where its body is, how it is turned]. No face is modelled beyond a brow, a
+   nose and two hollows for the eyes: these are not portraits. */
+function bronze(o, mat, cell){
+  const p = o.pose, b = o.bulk || 1.1, hs = o.head || 1, w = o.shoulders || 1, he = (x, y, z) => [x*hs, y*hs, z*hs], hy = RIG.hipY, L = M4(p.lean || []), Hm = L.clone().multiply(M4(p.nod || []));
+  const U = (x, y, z) => { const v = turn(L, [x, y, z]); return [v[0], v[1] + hy, v[2]]; }, nk = U(0, .63 - (o.sink || 0), .02), Hp = (x, y, z) => { const v = turn(Hm, he(x, y, z)); return [nk[0] + v[0], nk[1] + v[1], nk[2] + v[2]]; };
+  const pts = [p.lE, p.lH, p.rE, p.rH, p.lK, p.lF, p.rK, p.rF, Hp(0, .15, 0), [0, hy, 0]], C = clay([0, 1, 2].map(i => Math.min(...pts.map(q => q[i])) - (o.cape && i === 2 ? .8 : .42)).concat([0, 1, 2].map(i => Math.max(...pts.map(q => q[i])) + .42)), cell);
+  // the trunk: hips, belly, chest, the yoke of the shoulders, the neck
+  C.melt(egg([0, hy - .02, -.01], [.2*b, .14, .16*b]), .06); C.melt(egg(U(0, .16, 0), [.175*b, .15, .135*b], L), .06); C.melt(egg(U(0, .36, .01), [.205*b, .165, .145*b], L), .06);
+  C.melt(rodS(U(-.18*w, .47, 0), U(.18*w, .47, 0), .082*b, .082*b), .06); C.melt(rodS(U(0, .5, 0), nk, .056, .05), .04);
+  // the head: skull and jaw, a brow, a nose, hollows where the eyes are, ears; then hair or a hat
+  C.melt(egg(Hp(0, .1, .01), he(.08, .105, .098), Hm), .03); C.melt(egg(Hp(0, .035, .035), he(.064, .07, .07), Hm), .03);
+  C.melt(rodS(Hp(-.045, .115, .086), Hp(.045, .115, .086), .017*hs, .017*hs), .02); C.melt(rodS(Hp(0, .105, .098), Hp(0, .058, .118), .012*hs, .019*hs), .015);
+  for (const s of [-1, 1]){ C.melt(egg(Hp(s*.034, .093, .1), he(.02, .014, .02), Hm), .015, 1); C.melt(egg(Hp(s*.083, .085, 0), he(.012, .03, .02), Hm), .01); }
+  if (o.hat === 'cap'){ C.melt(egg(Hp(0, .185, 0), he(.1, .045, .108), Hm), .02); C.melt(slab(Hp(0, .162, .115), he(.06, .006, .04), .01, Hm), .015); }
+  else if (o.hat === 'fur') C.melt(egg(Hp(0, .17, -.005), he(.108, .055, .112), Hm), .02);
+  else C.melt(egg(Hp(0, .125, -.014), he(.087, .098, .102), Hm), .02);
+  if (o.hair === 'long'){ C.melt(egg(Hp(0, .11, -.01), he(.095, .105, .108), Hm), .02); C.melt(rodS(Hp(0, .05, -.09), Hp(.03, -.2, -.1), .035*hs, .025*hs), .02); }   // a headscarf, a braid down the back
+  if (o.beard) C.melt(egg(Hp(0, -.02, .055), he(.08, .085, .055), Hm), .025);
+  // arms and legs: upper arm, forearm, fist; thigh, shin, boot
+  for (const sd of ['l', 'r']){ const s = sd === 'l' ? -1 : 1, S = U(s*.215*w, .46, 0), E = p[sd + 'E'], H = p[sd + 'H'], K = p[sd + 'K'], F = p[sd + 'F'], T = p[sd + 'T'] || [0, 0, .2];
+    C.melt(rodS(S, E, .072*b, .062*b), .04); C.melt(rodS(E, H, .06*b, .046), .04); C.melt(egg(H, [.052, .056, .052]), .03);
+    C.melt(rodS([s*.1, hy - .02, 0], K, .112*b, .088*b), .05); C.melt(rodS(K, [F[0], F[1] + .1, F[2] - .02], .082*b*(o.shin || 1), .062*(o.shin || 1)), .05);
+    C.melt(rodS([F[0] - T[0]*.3, F[1] + .045, F[2] - T[2]*.3], [F[0] + T[0], F[1] + .045, F[2] + T[2]], .058, .046), .03); }
+  if (o.coat) C.melt(egg([0, hy - .03, .02], [.25, .15, .21]), .07);                                   // the skirts of a heavy coat round the hips
+  if (o.dress){ const mid = (a, c) => [(a[0] + c[0])/2, (a[1] + c[1])/2, (a[2] + c[2])/2], Kc = mid(p.lK, p.rK), Fc = mid(p.lF, p.rF); C.melt(rodS([0, hy, 0], Kc, .2, .17), .06); C.melt(rodS(Kc, [Fc[0], Fc[1] + .08, Fc[2]], .16, .15), .06); }
+  if (o.violin){ const v = o.violin[0], m = M4(o.violin[1]), t = turn(m, [0, .38, 0]); C.melt(egg(v, [.085, .14, .035], m), .02); C.melt(rodS(v, [v[0] + t[0], v[1] + t[1], v[2] + t[2]], .02, .018), .02); }
+  if (o.cape){ const low = o.cape;
+    C.melt(egg(U(0, .44, -.03), [.27, .11, .19], L), .07);                                              // the coat lies broad on the shoulders
+    for (const s of [-1, 0, 1]) C.melt(rodS(U(s*.15, .42, -.1), [s*.3, low, s ? -.36 : -.42], .15, s ? .19 : .22), .09);   // and falls down his back to the stone
+    for (const s of [-1, 1]){ C.melt(rodS(U(s*.22, .38, 0), [s*.34, low + .04, .06], .105, .125), .08);  // its fronts hang at his sides
+      C.melt(rodS(U(s*.1, .5, .09), U(s*.035, .2, .17), .03, .03), .02); C.melt(rodS(U(s*.12, .52, .05), U(0, .56, -.08), .036, .036), .03);   // lapels, collar
+      for (const t of [.3, .75]) C.melt(rodS(U(s*.18*t, .36, -.25), [s*.3*t, low + .05, -.62], .018, .034), .05, 1); }   // two broad plain folds on each side of the back
+    C.melt(egg([0, hy + .04, .2], [.27, .075, .2]), .06);  
+    C.melt(egg([0, hy - .08, .05], [.3, .2, .24]), .08); C.melt(rodS([0, hy - .05, .3], [0, low + .12, .36], .15, .12), .07); }   // the coat round the hips and hanging between the knees                                            // the lap
+  return C.skin(mat, .6);
+}
+
+// a hewn boulder: eggs [centre, radii] and slabs [centre, half sizes, 1] melted into one mass, then flat faces struck off it all round (q picks the faces: a whole number)
+function hewn(parts, mat, cell, q, cuts){
+  const lo = [0, 1, 2].map(i => Math.min(...parts.map(e => e[0][i] - e[1][i])) - cell*4), hi = [0, 1, 2].map(i => Math.max(...parts.map(e => e[0][i] + e[1][i])) + cell*4), C = clay([lo[0], -cell*2, lo[2], hi[0], hi[1], hi[2]], cell);
+  for (const e of parts) C.melt(e[2] ? slab(e[0], e[1], .2) : egg(e[0], e[1]), .35);
+  for (let i=0;i<cuts;i++){ const r = j => { const v = Math.sin(i*127.1 + j*311.7 + q*74.7)*43758.5453; return v - Math.floor(v); }, a = r(1)*6.2832, up = r(2)*.6, w = Math.sqrt(1 - up*up), n = [Math.cos(a)*w, up, Math.sin(a)*w];
+    C.melt(beyond(n, Math.max(...parts.map(e => e[0][0]*n[0] + e[0][1]*n[1] + e[0][2]*n[2] + (e[2] ? Math.abs(e[1][0]*n[0]) + Math.abs(e[1][1]*n[1]) + Math.abs(e[1][2]*n[2]) : Math.hypot(e[1][0]*n[0], e[1][1]*n[1], e[1][2]*n[2])))) - .15 - r(3)*.45), .03, 1); }
+  return C.skin(mat, .4);
 }
 // a rough boulder w wide, d deep, its flattish top h above the ground it is set on; q varies the faces (a whole number)
 function boulder(w, h, d, mat, x, y, z, ry, q){
@@ -90,37 +144,44 @@ function boulder(w, h, d, mat, x, y, z, ry, q){
   geo.computeVertexNormals(); const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.y = ry || 0; o.castShadow = o.receiveShadow = true; return o;
 }
 
-// sitting on the ground or on a low stone: hips down, knees up, feet out in front (the rig's own units)
-const SIT = { lK:[-.14, .98, .3], lF:[-.17, .66, .64], rK:[.14, .98, .3], rF:[.17, .66, .64] }, SEAT = .64;      // SEAT: how far above the rig's foot the stone under the hips lies
+const SEAT = .64;                                                                                      // a measure of the rig, not of the monument: how far above the rig's ground the underside of a sitting figure lies
 
 export function buildKolas(){
-  const g = new THREE.Group(), BR = lam(0x4f554f), DK = lam(0x3d433f), ROCK = lam(0x5c5c5e), GRAN = lam(0x8c8a88);
+  const g = new THREE.Group(), BR = new THREE.MeshLambertMaterial({ color:0x4f554f, vertexColors:true }), DK = lam(0x3d433f), ROCK = new THREE.MeshLambertMaterial({ color:0x5c5c5e, vertexColors:true, flatShading:true }), GRAN = lam(0x8c8a88);
   const { rod } = kit(g);
-  const sculpt = (o, x, y, z, ry, k, wide) => { const w = wide || 1, f = figure({ bulk:1.12, ...o, wide:w }, BR, DK); f.position.set(x, y, z); f.rotation.y = ry; f.scale.set(k*w, k, k*(1 + (w - 1)*.6)); g.add(f); return f; };
+  const set = (o, x, y, z, k) => { o.position.set(x, y, z); o.scale.setScalar(k); g.add(o); return o; };
   const stone = (w, h, d, mat, x, y, z, ry, q) => g.add(boulder(w, h, d, mat, x, y, z, ry, q));
   // rough flat stones lie edge to edge in one band along the front of all three groups, where the paving of the square ends (panorama of 2023)
   for (let i=0;i<34;i++){ const a = Math.sin(i*12.9898)*43758.5453, r = a - Math.floor(a), c = Math.sin(i*78.233)*43758.5453, r2 = c - Math.floor(c);
     stone(2.7 + .8*r, (r2 + 1.4)*.14, 2.0 + .9*r2, GRAN, i*1.9 - 31.4 + (r - .5)*.5, 0, r2*.9 + 7.6, r*3, i); }
-  // the poet: eight metres of bronze from his lower foot to the top of his head, on a faceted boulder with a step for each foot
-  const K = 5.5, ledge = 1.0, y0 = ledge - .3*K, zf = -1.0;
-  stone(8.4, .5, 7.4, ROCK, 0, 0, zf + 1.2, .2, 1); stone(7.0, y0 + SEAT*K + .1, 5.6, ROCK, 0, 0, zf - 1.0, -.1, 2);
-  stone(3.6, ledge, 3.4, ROCK, 1.9, 0, zf + 2.9, .1, 3); stone(3.4, ledge + .2*K, 3.4, ROCK, -1.8, 0, zf + 2.6, -.2, 4);
+  /* The poet leans forward on a high seat of stone, a coat over his shoulders falling to the slab behind him. The elbow
+     of one arm stands on the knee of the leg he has drawn up, his chin on that fist; the other forearm lies along the
+     other thigh (panoramas of 2023 and 2026, from the front and from his right). */
+  const P = { lean:[.36, 0, .03], nod:[.3, .06, 0], lE:[-.24, 1.08, .37], lH:[-.05, 1.22, .36], rE:[.3, .95, .18], rH:[.24, .84, .42], lK:[-.2, .97, .4], lF:[-.22, .45, .47], rK:[.22, .72, .43], rF:[.25, .2, .5] };
+  const poet = bronze({ cape:P.rF[1] + .02, bulk:1.25, shin:1.45, sink:.04, pose:P }, BR, .0145); poet.geometry.computeBoundingBox();
+  // TALL: the bronze from the sole of his lower foot to the top of his head, measured on two panoramas taken at right angles to each other
+  const TALL = 6.0, ledge = 1.2, zf = -1.0, K = TALL/(poet.geometry.boundingBox.max.y - P.rF[1]), y0 = ledge - P.rF[1]*K, st = y0 + (SEAT + .01)*K, sp = y0 + P.lF[1]*K + .05;
+  set(poet, 0, y0, zf, K);
+  // his boulder: one broad slab that shows behind the coat and before his feet, a block for the seat, a step under the raised foot
+  set(hewn([[[0, ledge/2, zf + .2], [2.9, ledge/2, 3.9], 1], [[0, st/2, zf - .5], [1.5, st/2, 1.5], 1], [[P.lF[0]*K - .1, sp/2, zf + P.lF[2]*K - .1], [1.0, sp/2, 1.1], 1]], ROCK, .16, 1, 36), 0, 0, 0, 1);
   // flat slabs heaped in front of the boulder, stepping down to the band
   for (let i=0;i<8;i++) stone(3.0 + (i%3)*.3, (2.2 - ((i*53)%4)*.4)/4, 2.4 + (i%2)*.4, GRAN, i*1.32 - 4.6, 0, ((i*37)%5)*.5 + 4.7, i*.7, 40 + i);
-  // he leans forward, the elbow of one arm on his raised knee and his chin on that fist, the other hand on the lower knee; a long coat open over both knees
-  sculpt({ coat:1, bulk:1.35, head:.68, sink:.1, hairStyle:'short', pose:{ lean:[.34, 0, 0], nod:[.3, 0, 0], lE:[-.3, .35, .28], lH:[-.08, .56, .2], rE:[.36, .3, .1], rH:[.3, .19, .31], lK:[-.3, .92, .4], lF:[-.32, .5, .5], rK:[.3, .74, .42], rF:[.32, .3, .52] } }, 0, y0, zf, 0, K, 1);
-  // Symon the musician leaning back with his violin raised and his legs stretched out, Hanna close beside him (to the viewer's left)
-  const k = 2.85, sx = -21.2, sz = 4.1, top = 1.0;
-  stone(7.2, top, 5.0, ROCK, sx, 0, sz, .25, 6); stone(4.4, .5, 3.6, ROCK, sx - 3.4, 0, sz + 1.4, .9, 7);
-  sculpt({ hairStyle:'short', violin:'l', pose:{ lean:[-.2, .2, 0], nod:[.1, 0, 0], lE:[-.36, .42, .12], lH:[-.5, .66, .2], rE:[.3, .24, .14], rH:[.12, .3, .3], lK:[.0, .9, .34], lF:[.3, .66, .62], rK:[.24, .86, .36], rF:[.5, .66, .6] } }, sx + 1.0, top - SEAT*k, sz - .5, -.2, k);
-  sculpt({ hairStyle:'long', slim:1, pose:{ ...SIT, lean:[.05, -.45, .1], nod:[-.2, .3, 0], lE:[-.28, .2, .1], lH:[-.2, .04, .3], rE:[.28, .2, .1], rH:[.2, .04, .3] } }, sx - 1.6, top - .2 - SEAT*k*.9, sz + .2, .45, k*.9);
-  // old Talash, his rifle slanting from his shoulder across his lap, and young Panas with one arm thrown out (to the viewer's right)
-  const tx = 22.0, tz = .4;
-  stone(7.2, top, 5.0, ROCK, tx, 0, tz, -.2, 8); stone(4.2, .5, 3.4, ROCK, tx + 3.5, 0, tz + 1.4, .6, 9);
-  sculpt({ beard:1, hat:'cap', pose:{ ...SIT, lean:[.2, .2, 0], nod:[-.05, 0, 0], lE:[-.3, .24, .16], lH:[-.2, .12, .38], rE:[.32, .26, .14], rH:[.24, .3, .34] } }, tx - 1.4, top - SEAT*k, tz - .3, .2, k);
-  { const hy = top + (.78 - SEAT)*k; rod([tx - .9, hy + .62*k, tz - .1], [tx - 3.3, hy + .1*k, tz + 1.4], .07, DK); }
-  sculpt({ hat:'cap', pose:{ ...SIT, lK:[-.14, .98, .3], rK:[.16, .8, .5], rF:[.2, .66, .78], lean:[.25, -.2, 0], nod:[-.2, 0, 0], rE:[.27, .56, .42], rH:[.25, .64, .88], lE:[-.3, .2, .1], lH:[-.24, .04, .3] } }, tx + 1.5, top - SEAT*k, tz + .1, -.2, k);
-  return { group:g, hit:hitBox(g, 12, 9.5, 9, 4.7) };
+  /* Symon the musician, in a cap, sits on the crown of a low mound, head up, one arm flung out level, his violin held
+     upright against his chest, one knee drawn up and the other leg stretched down the slope towards the poet; Hanna, in
+     a headscarf, sits lower on the far side, leaning back on her hands and looking up at him (panorama of 2023, enlarged). */
+  const k = 2.25, sx = -21.2, sz = 4.1, top = 1.0;
+  set(hewn([[[.5, 0, -.4], [2.0, top + .03, 1.6]], [[-1.7, 0, .4], [1.7, top - .62, 1.6]], [[2.3, 0, .8], [1.4, top - .45, 1.2]], [[0, 0, 1.0], [2.8, .4, 1.2]]], ROCK, .15, 6, 30), sx, 0, sz, 1);
+  set(bronze({ hat:'cap', head:1.2, violin:[[.14, 1.02, .26], [0, 0, .25]], pose:{ lean:[-.12, -.3, 0], nod:[-.3, -.2, 0], lE:[-.42, 1.2, .1], lH:[-.66, 1.24, .2], rE:[.3, .98, .1], rH:[.16, 1.0, .26], lK:[.1, 1.08, .32], lF:[.22, .68, .5], rK:[.42, .74, .34], rF:[.82, .42, .5], lT:[.14, 0, .14], rT:[.18, 0, .08] } }, BR, .019), sx + .6, top - SEAT*k, sz - .3, k);
+  set(bronze({ hair:'long', dress:1, head:1.3, shoulders:.7, bulk:.95, pose:{ lean:[-.6, .5, 0], nod:[-.2, .35, 0], lE:[-.22, .96, -.24], lH:[-.26, .7, -.36], rE:[.22, .93, -.22], rH:[.28, .68, -.32], lK:[-.2, .8, .28], lF:[-.3, .6, .5], rK:[0, .8, .3], rF:[-.1, .6, .54] } }, BR, .019), sx - 1.7, top - .65 - SEAT*k*.85, sz + .3, k*.85);
+  /* Old Talash sits hunched in his coat and fur hat, his long gun slanting from the stone beyond his knee up to his
+     chest; young Panas, in a peaked cap, crouches close beside him on one knee, one hand planted on the stone, and
+     reaches past him with a straight arm (panorama of 2023, enlarged). Their mound is a little lower than Symon's. */
+  const tx = 22.0, tz = .4, tt = top*.85, fx = tx - 1.0, fy = tt - SEAT*k, fz = tz - .3;
+  set(hewn([[[-.9, 0, -.3], [2.0, tt + .03, 1.6]], [[1.0, 0, -.2], [1.6, tt + .13, 1.5]], [[-1.0, 0, .9], [1.4, tt - .1, 1.2]], [[2.2, 0, -.3], [1.1, tt - .2, 1.0]], [[.2, 0, 1.1], [2.7, tt - .35, 1.2]]], ROCK, .15, 8, 30), tx, 0, tz, 1);
+  set(bronze({ hat:'fur', beard:1, coat:1, bulk:1.32, sink:.07, pose:{ lean:[.42, .2, 0], nod:[-.15, .25, 0], lE:[-.38, 1.0, .3], lH:[-.45, .84, .49], rE:[.3, 1.0, .3], rH:[-.01, 1.16, .33], lK:[-.13, .98, .36], lF:[-.18, .66, .64], rK:[.13, .92, .4], rF:[.2, .6, .68] } }, BR, .019), fx, fy, fz, k);
+  rod([fx - .75*k, fy + .62*k, fz + .6*k], [fx + .12*k, fy + 1.25*k, fz + .28*k], .016*k, DK);
+  set(bronze({ hat:'cap', pose:{ lean:[.4, -.7, .35], nod:[-.1, -.3, 0], lE:[-.55, 1.1, .2], lH:[-.85, 1.1, .26], rE:[.3, .9, .3], rH:[.34, .66, .36], lK:[-.2, 1.0, .38], lF:[-.24, .6, .5], rK:[.3, .6, .2], rF:[.66, .62, -.08], rT:[.17, -.06, -.08] } }, BR, .019), tx + .85, tt + .1 - SEAT*k, tz - .1, k);
+  return { group:g, hit:hitBox(g, 9, 7.4, 8, 3.7) };
 }
 
 export function buildLady(){
