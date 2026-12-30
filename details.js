@@ -2293,6 +2293,18 @@ export function buildDetails(ctx){
         B.begin(10, bi, id); B.box(Q(0, -.3, .1 - Dd/2), s.u, s.n, W, Hd + .3, Dd); B.pediment(Q(0, Hd, -Dd + .15), s.u, s.n, W + .35, 1.0, Dd + .05); B.end();
         B.begin(6, bi, id); B.box(Q(0, .2, .11), s.u, s.n, .95, 1.0, .02); B.end();
         B.begin(1, bi, id); B.box(Q(0, .12, .13), s.u, s.n, 1.15, .1, .05); B.box(Q(0, .7, .13), s.u, s.n, .06, 1.0, .04); B.end(); }
+      // 'boxdormers[:W[:S[:N]]]' = wide box dormers W metres wide (default 3.4), about S metres apart (default 8), on the roof slope over every
+      // street front 8 m or longer: flat-topped boxes clad in the roof colour (sheet metal), set a little back from the eave, each with a strip
+      // of N small framed windows (default 3). Add 'nodormers' as well to drop the small automatic dormers (Internatsyanalnaya 5, review of 31 December 2026)
+      for (const [w0, s0, n0] of all('boxdormers').concat(feats.has('boxdormers') ? [[]] : [])){ const W = +w0 || 3.4, S = +s0 || 8, NW = Math.max(1, Math.round(+n0 || 3)), Hd = 1.6, Dd = 2.6, back = .3;
+        for (const ed of edges){ if (!ed.facing || ed.L < 8) continue; const nn = ed.n.clone(); const mid = ed.p.clone().lerp(ed.q, .5);
+          if (insideR(mid.x + nn.x*.5, mid.y - nn.z*.5)) nn.negate();
+          const k = Math.max(1, Math.round((ed.L - 2)/S)), step = ed.L/k;
+          for (let j=0; j<k; j++){ const c = ed.p.clone().lerp(ed.q, (j + .5)/k), Q = (sx, yy, d) => P(c.x, c.y, eave + yy).addScaledVector(ed.u, sx).addScaledVector(nn, d - back);
+            const w = Math.min(W, step - 1.2); if (w < 1.4) continue;
+            B.begin(3, bi, id); B.box(Q(0, 0, -Dd/2), ed.u, nn, w, Hd, Dd); B.box(Q(0, Hd, -Dd/2 + .12), ed.u, nn, w + .3, .14, Dd + .24); B.end();
+            const ww = Math.min(.9, (w - .5)/NW - .25), wh = Hd*.52;
+            for (let m=0; m<NW; m++) frameWin(Q((m - (NW - 1)/2)*(w - .5)/NW, (Hd - wh)*.5, .01), ed.u, nn, ww, wh, bi, id); } } }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
