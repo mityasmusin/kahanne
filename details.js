@@ -1314,11 +1314,13 @@ export function buildDetails(ctx){
         const { bww, k } = snapW(s), dt = (k + .5)*bww - s.t, yA = flY(F - 1), fh = (F < floors ? flY(F) : eave - .75) - yA, yT = yA + fh*.82, w = Math.min(bww*.72, 2.2);
         const cc = P(s.c.x, s.c.y, yT).addScaledVector(s.u, dt);
         B.begin(1, bi, id); B.box(cc.clone().addScaledVector(s.n, .12), s.u, s.n, w + .3, .16, .24); B.pediment(cc.clone().add(new THREE.Vector3(0, .16, 0)).addScaledVector(s.n, .02), s.u, s.n, w + .3, .55, .22); B.end(); }
-      for (const [pt, w0] of all('spandrel')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || floors < 3) continue; const W = +w0 || 10;
+      // an optional third value H gives the panels' height (default .9), centred a little under the floor line, and narrows them to the window's
+      // width, flush with the wall, so the window columns read as recessed vertical bands of glass and grey panels (Chycherina 5, review of 30 December 2026)
+      for (const [pt, w0, h0] of all('spandrel')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || floors < 3) continue; const W = +w0 || 10, Hs = +h0 || 0;
         const { nbw, bww } = snapW(s), lo = s.t - W/2, hi = s.t + W/2;
         B.begin(8, bi, id);
         for (let k=0;k<nbw;k++){ const tc = (k + .5)*bww; if (tc < lo || tc > hi) continue; const dt = tc - s.t;
-          for (let f=2; f<floors; f++){ const yS = flY(f) - .95; B.box(P(s.c.x, s.c.y, yS).addScaledVector(s.u, dt).addScaledVector(s.n, .03), s.u, s.n, bww*.62, .9, .04); } }
+          for (let f=2; f<floors; f++){ const yS = Hs ? flY(f) - Hs*.5 : flY(f) - .95; B.box(P(s.c.x, s.c.y, yS).addScaledVector(s.u, dt).addScaledVector(s.n, Hs ? .012 : .03), s.u, s.n, Hs ? Math.min(1.5, bww*.42) : bww*.62, Hs || .9, Hs ? .015 : .04); } }
         B.end(); }
       // 'gate@x/y[:W[:H]]' = a tall double metal gate W wide and H high (default 3 by 4.2) in a plain stone surround: dark painted
       // panelled leaves with a gilt medallion on each and a gilt rail along the top (Haradski Val 2, night review of 17 December 2026)
