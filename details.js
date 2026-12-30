@@ -1094,12 +1094,14 @@ export function buildDetails(ctx){
         B.begin(6, bi, id); for (let k=0;k<np;k++) B.box(c0.clone().addScaledVector(s.u, ((k + .5)/np - .5)*(W - .5)).add(new THREE.Vector3(0, .6, 0)).addScaledVector(s.n, dP/2 - .22), s.u, s.n, (W - .5)/np - .7, hP - 1.3, .04); B.end();
       }
       // 'doorway@x/y' = a stone entrance portal with a dark door under a small pediment (National Bank)
-      for (const [pt] of all('doorway')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
-        const c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .35);
-        B.begin(1, bi, id); B.box(c0, s.u, s.n, 5.2, 5.6, .7); B.pediment(c0.clone().add(new THREE.Vector3(0, 5.6, 0)).addScaledVector(s.n, -.35), s.u, s.n, 6, 1.5, .9);
-        for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*2.3).addScaledVector(s.n, .3), s.u, s.n, .6, 5.6, .5);
+      // 'doorway@x/y:W:H' = the same portal W metres wide and H high (defaults 5.2 and 5.6), scaled, for a slim ground-floor entrance
+      // that stays under the windows of floor 2: two pilasters standing well out, a lintel and the pediment, no slab behind (Chyrvonaarmeiskaya 7, review of 30 December 2026)
+      for (const [pt, w0, h0] of all('doorway')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
+        const Wd = +w0 || 5.2, Hd = +h0 || 5.6, k = Wd/5.2, kh = Hd/5.6, c0 = P(s.c.x, s.c.y, z0).addScaledVector(s.n, .35*k);
+        B.begin(1, bi, id); if (!w0) B.box(c0, s.u, s.n, Wd, Hd, .7*k); else B.box(c0.clone().add(new THREE.Vector3(0, Hd - .45, 0)), s.u, s.n, Wd, .45, .7*k); B.pediment(c0.clone().add(new THREE.Vector3(0, Hd, 0)).addScaledVector(s.n, -.35*k), s.u, s.n, 6*k, 1.5*kh, .9*k);
+        for (const sx of [-1, 1]) B.box(c0.clone().addScaledVector(s.u, sx*2.3*k).addScaledVector(s.n, w0 ? .1 : .3*k), s.u, s.n, w0 ? .55 : .6*k, Hd, w0 ? .9 : .5*k);
         B.end();
-        B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3, 0)).addScaledVector(s.n, .36), s.u, s.n, 2.8, 4.4, .06); B.end();
+        B.begin(10, bi, id); B.box(c0.clone().add(new THREE.Vector3(0, .3*kh, 0)).addScaledVector(s.n, .36*k), s.u, s.n, 2.8*k, 4.4*kh, .06); B.end();
       }
       // 'canopy@x/y:W[:D[:N[:d]]]' = a flat concrete entrance canopy W metres wide standing D metres out (default 4) from the nearest wall
       // at ground-floor height, on N slender square piers (default 6) along its front, under a plain pale fascia; d = two glazed doors in
