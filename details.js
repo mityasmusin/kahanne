@@ -1302,10 +1302,17 @@ export function buildDetails(ctx){
         B.begin(1, bi, id); B.box(Q(0, Hg, .08), s.u, s.n, W + .4, .35, .16); B.end(); }
       // 'strip@x/y[:W[:A[:t]]]' = a plain flat pilaster strip W metres wide (default .8) up the nearest wall at the point from floor A (default 1)
       // to the cornice, in a deeper shade of the wall, dividing a long front into sections (Karla Marksa 3, review of 20 December 2026)
+      // (a fourth value may also hold w, a column of windows up the strip, see below)
       // a fourth value t draws the strip in the pale trim colour, standing a little further out (white pilaster strips on a red school, No. 45, review of 24 December 2026)
       for (const [pt, w0, a0, k0] of all('strip')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue;
         const W = +w0 || .8, y0 = Math.max(z0 + .3, flY(Math.max(1, +a0 || 1) - 1)), y1 = eave - .75, pale = (k0 || '').includes('t');
-        B.begin(pale ? 1 : 2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end(); }
+        B.begin(pale ? 1 : 2, bi, id); B.box(P(s.c.x, s.c.y, y0).addScaledVector(s.n, .07), s.u, s.n, W, y1 - y0, .14); B.end();
+        // w = a window stripe: one column of framed single windows up the strip, one per floor from floor A, with darker panels
+        // between them (Zalataya Horka 3, review of 30 December 2026)
+        if ((k0 || '').includes('w')){ const ww = Math.max(.5, W - .5);
+          for (let f = Math.max(0, (+a0 || 1) - 1); f < floors; f++){ const ya = flY(f), yb = f < floors - 1 ? flY(f + 1) : eave - .75, hh = Math.min(1.7, (yb - ya)*.5);
+            frameWin(P(s.c.x, s.c.y, ya + (yb - ya - hh)*.55).addScaledVector(s.n, .15), s.u, s.n, ww, hh, bi, id);
+            if (f < floors - 1){ B.begin(8, bi, id); B.box(P(s.c.x, s.c.y, ya + (yb - ya - hh)*.55 + hh + .15).addScaledVector(s.n, .145), s.u, s.n, ww, (yb - ya) - hh - .3, .01); B.end(); } } } }
       // 'winped@x/y:F' = a small triangular pediment on a cornice ledge over the one window of floor F nearest the point, snapped to the
       // window grid of that wall; 'spandrel@x/y:W' = dark grey panels between the floors in every window column over a stretch W metres
       // wide centred on the point, set in recessed bays between the piers (Chycherina 5, Academy of Music, review of 20 December 2026)
