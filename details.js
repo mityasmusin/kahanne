@@ -2246,8 +2246,9 @@ export function buildDetails(ctx){
       // own little gabled roof running back into the main one; a half-round moulding with a half-moon window in it, or with 'w' a big
       // half-round glazed window over a balcony with white balusters (Kisialiova 25, Chycheryna 10: Asmolovka, 17 December 2026), or with 'p' nothing
       // with 'pf' a plain pediment that may stand on a flat-roofed part: the entablature over a portico (the Philharmonic, review of 24 December 2026)
+      // with 'f' the half-moon moulding over a pediment that stands on a flat-roofed part, the gable rising from the parapet (Chyrvonaya 19, review of 30 December 2026)
       // an optional 4th field gives the pitch in degrees (default 30): a classical portico pediment is lower, about 18 (the Philharmonic, review of 30 December 2026)
-      for (const [pt, w0, k0, a0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || (ri < 0 && k0 !== 'pf')) continue;
+      for (const [pt, w0, k0, a0] of all('fronton')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s || (ri < 0 && !(k0 || '').includes('f'))) continue;
         const W = +w0 || 9, hF = W/2*Math.tan((+a0 || 30)*Math.PI/180), Dp = 5.5, U = new THREE.Vector3(0, 1, 0);
         const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
         B.begin(3, bi, id); B.pediment(Q(0, -.02, -Dp), s.u, s.n, W + .7, hF + .25, Dp - .45); B.end();   // its roof, behind the gable wall
