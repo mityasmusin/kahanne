@@ -2307,11 +2307,12 @@ export function buildDetails(ctx){
             B.begin(3, bi, id); B.box(Q(0, 0, -Dd/2), ed.u, nn, w, Hd, Dd); B.box(Q(0, Hd, -Dd/2 + .12), ed.u, nn, w + .3, .14, Dd + .24); B.end();
             const ww = Math.min(.9, (w - .5)/NW - .25), wh = Hd*.52;
             for (let m=0; m<NW; m++) frameWin(Q((m - (NW - 1)/2)*(w - .5)/NW, (Hd - wh)*.5, .01), ed.u, nn, ww, wh, bi, id); } } }
-      // 'awnrow@x/y[:N[:H]]' = a row of N shop awnings (default one per bay) over the ground floor of the nearest wall only, their tops H metres up
-      // (default just under the first floor); colour from 'awn:rrggbb'. For a short front, or one front of a corner house (Internatsyanalnaya 6, review of 31 December 2026)
-      for (const [pt, n0, h0] of all('awnrow')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const awTok = [...feats].find(f => f.startsWith('awn:')), awC = awTok ? parseInt(awTok.slice(4), 16) : 0x1f5a3c;
-        const N = Math.max(1, Math.round(+n0 || s.L/Math.max(2.4, bayWs || 3.2))), bw = s.L/N, hA = +h0 || Math.min((gh || fl) - .2, 3.4);
-        const p0 = s.c.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), -s.t);
+      // 'awnrow@x/y[:N[:H[:W]]]' = a row of N shop awnings (default one per bay) over the ground floor of the nearest wall only, their tops H metres up
+      // (default just under the first floor), over a stretch W metres long centred on the point (default the whole wall); colour from 'awn:rrggbb'.
+      // For a short front, part of a front, or one front of a corner house (Internatsyanalnaya 6 and 8, review of 31 December 2026)
+      for (const [pt, n0, h0, w0] of all('awnrow')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const awTok = [...feats].find(f => f.startsWith('awn:')), awC = awTok ? parseInt(awTok.slice(4), 16) : 0x1f5a3c;
+        const span = Math.min(s.L, +w0 || s.L), N = Math.max(1, Math.round(+n0 || span/Math.max(2.4, bayWs || 3.2))), bw = span/N, hA = +h0 || Math.min((gh || fl) - .2, 3.4);
+        const p0 = s.c.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), +w0 ? -span/2 : -s.t);
         for (let k=0; k<N; k++){ const c2 = p0.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), (k + .5)*bw); inst.awning.push([c2.x, c2.y, hA, s.u, s.n, bw*.82, awC, bi]); } }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
