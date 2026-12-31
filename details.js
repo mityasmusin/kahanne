@@ -2320,6 +2320,16 @@ export function buildDetails(ctx){
         const span = Math.min(s.L, +w0 || s.L), N = Math.max(1, Math.round(+n0 || span/Math.max(2.4, bayWs || 3.2))), bw = span/N, hA = +h0 || Math.min((gh || fl) - .2, 3.4);
         const p0 = s.c.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), +w0 ? -span/2 : -s.t);
         for (let k=0; k<N; k++){ const c2 = p0.clone().addScaledVector(new THREE.Vector2(s.u.x, -s.u.z), (k + .5)*bw); inst.awning.push([c2.x, c2.y, hA, s.u, s.n, bw*.82, awC, bi]); } }
+      // 'atticbay@x/y[:W[:H[:N]]]' = a square attic storey W metres wide (default 6) and H high (default 3) standing on the cornice of the nearest
+      // wall, flush with it, above the roofline only: N round-arched windows in a row (default 3), a cornice, and a low half-round crest with a
+      // moulded rim on top (the centre of the Garni hotel, Internatsyanalnaya 11, review of 31 December 2026)
+      for (const [pt, w0, h0, n0] of all('atticbay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 6, Ha = +h0 || 3, N = Math.max(1, Math.round(+n0 || 3)), Da = 2.6;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d), back = s.n.clone().negate();
+        B.begin(0, bi, id); B.box(Q(0, -.4, -Da/2 + .04), s.u, s.n, W, Ha + .4, Da); archFace(Q(0, Ha + .25, .03), s.u, s.n, W*.34, 0); archFace(Q(0, Ha + .25, -.3), s.u, back, W*.34, 0); B.end();
+        B.begin(1, bi, id); B.box(Q(0, Ha, -Da/2 + .12), s.u, s.n, W + .3, .25, Da + .25); archBand(Q(0, Ha + .25, .06), s.u, s.n, W*.34 - .18, W*.34, 12); B.end();
+        const ww = Math.min(1.1, W/N*.45), wh = Math.min(1.5, Ha*.5), y0 = Math.max(.3, (Ha - wh - ww/2)*.5);
+        for (let m=0; m<N; m++){ const sx = (m - (N - 1)/2)*W/N; frameWin(Q(sx, y0, .04), s.u, s.n, ww, wh, bi, id);
+          B.begin(6, bi, id); archFace(Q(sx, y0 + wh, .06), s.u, s.n, ww/2, 0, 8); B.end(); B.begin(5, bi, id); archBand(Q(sx, y0 + wh, .07), s.u, s.n, ww/2, ww/2 + .12, 8); B.end(); } }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
