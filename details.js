@@ -1030,7 +1030,13 @@ export function buildDetails(ctx){
           B.begin(2, bi, id); B.quad(Pt(-aw/2, ah, .33), Pt(-aw*.22, ah*.66, .33), Pt(aw*.34, ah*.66, .33), Pt(aw/2, ah, .33), s.n.clone()); B.end();   // the soffit running in, in deeper shade
           B.begin(9, bi, id); B.box(Pt(aw*.06, .02, .34), s.u, s.n, aw*.56, ah*.64, .02); B.end();
           B.begin(2, bi, id); B.quad(Pt(-aw/2, .03, .35), Pt(aw/2, .03, .35), Pt(aw*.31, .05, .35), Pt(-aw*.19, .05, .35), s.n.clone()); B.end(); }
-        else passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
+        else { passage(Pt(0, 0, .31), s.u, s.n, r, rise, bi, id);
+          if ((k0 || '').includes('l')){   // l: an open passage with a wrought-iron grille filling only its arch head, on a bar at the springing line (Internatsyanalnaya 14, review of 31 December 2026)
+            B.begin(4, bi, id); B.box(Pt(0, rise - .05, .4), s.u, s.n, aw - .1, .08, .05); const nr = 9;
+            for (let k=1; k<nr; k++){ const a = Math.PI*k/nr, cx = Math.cos(a)*(r - .1), cy = Math.sin(a)*(r - .1);
+              const c0 = Pt(cx*.18, rise + cy*.18, .42), c1 = Pt(cx, rise + cy, .42), w = new THREE.Vector3().crossVectors(s.n, c1.clone().sub(c0)).normalize().multiplyScalar(.03);
+              B.quad(c0.clone().sub(w), c1.clone().sub(w), c1.clone().add(w), c0.clone().add(w), s.n.clone()); }
+            archBand(Pt(0, rise, .41), s.u, s.n, r*.4, r*.47, 10); archBand(Pt(0, rise, .41), s.u, s.n, r - .14, r - .04, 12); B.end(); } }
         if (ah > 7){ inst.balcony.push([s.c.x, s.c.y, z0 + ah + 1.3, s.u, s.n, Math.min(aw, 2.8), bi]); inst.rail.push([s.c.x, s.c.y, z0 + ah + 1.42, s.u, s.n, Math.min(aw, 2.8), bi]); }
       }
       // 'archdoor@x/y:W:H[:t|r[:F]]' = a tall arched main entrance W metres wide and H high at the point: a deep stone surround with jambs
