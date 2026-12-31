@@ -426,6 +426,18 @@ export function buildDetails(ctx){
       const cnt = win ? (bayWs ? Math.max(1, Math.round(ed.L / bayWs)) : Math.round(ed.L / 3.3)) : 0; if (!cnt) continue;
       const bayW = ed.L / cnt;
       const at = (s) => new THREE.Vector2().lerpVectors(ed.p, ed.q, s / ed.L);
+      // 'colbands[:A[:W]]' = every window column of the street fronts sits in a plain white plaster band W bays wide (default .5) running from
+      // floor A (default 2) to just under the eaves, on a brick or coloured wall; the band carries its own framed windows, one per floor, since it
+      // hides the windows painted on the wall behind it (Kirava 11, review of 31 December 2026)
+      const cbTok = [...feats].find(f => f === 'colbands' || f.startsWith('colbands:'));
+      if (cbTok && floors >= 2){ const cbP = cbTok.split(':'), cA = Math.max(1, +cbP[1] || 2), cW = Math.min(.9, +cbP[2] || .5)*bayW, y0 = flY(cA - 1), y1 = eave - .6;
+        for (let k=0; k<cnt; k++){ const c2 = at((k + .5)*bayW), C = P(c2.x, c2.y, y0);
+          B.begin(5, bi, id); B.box(C.clone().addScaledVector(ed.n, .05), ed.u, ed.n, cW, y1 - y0, .1); B.end();
+          for (let f = cA - 1; f < floors; f++){ const fb = flY(f), ft = f < floors - 1 ? flY(f + 1) : eave - .6, fh = ft - fb, wh = Math.min(2.1, fh*.56);
+            const ww = Math.min(1.3, cW*.62), top = f === floors - 1, wh2 = top ? wh - ww/2 : wh, wc = P(c2.x, c2.y, fb + fh*.22).addScaledVector(ed.n, .11);
+            frameWin(wc, ed.u, ed.n, ww, wh2, bi, id);
+            if (top){ B.begin(6, bi, id); archFace(wc.clone().addScaledVector(ed.n, .02).add(new THREE.Vector3(0, wh2, 0)), ed.u, ed.n, ww/2, 0, 8); B.end();   // the top floor's windows have round heads
+              B.begin(5, bi, id); archBand(wc.clone().addScaledVector(ed.n, .03).add(new THREE.Vector3(0, wh2, 0)), ed.u, ed.n, ww/2, ww/2 + .1, 8); B.end(); } } } }
       // pilasters between bays
       const pierF = [...feats].find(f => f.startsWith('piers:'));   // 'piers:W:D' = heavy stone piers W wide and D deep in the plinth colour instead of pilaster strips (Beltelecom, review of 17 December 2026)
       if (pierF){ const [pw, pd] = pierF.slice(6).split(':').map(Number);
@@ -2332,6 +2344,24 @@ export function buildDetails(ctx){
         const ww = Math.min(1.1, W/N*.45), wh = Math.min(1.5, Ha*.5), y0 = Math.max(.3, (Ha - wh - ww/2)*.5);
         for (let m=0; m<N; m++){ const sx = (m - (N - 1)/2)*W/N; frameWin(Q(sx, y0, .04), s.u, s.n, ww, wh, bi, id);
           B.begin(6, bi, id); archFace(Q(sx, y0 + wh, .06), s.u, s.n, ww/2, 0, 8); B.end(); B.begin(5, bi, id); archBand(Q(sx, y0 + wh, .07), s.u, s.n, ww/2, ww/2 + .12, 8); B.end(); } }
+      // 'stepgable@x/y[:W[:H[:N]]]' = a crow-stepped gable W metres wide (default 5) rising H metres (default 3.6) over the eaves of the nearest wall,
+      // flush with it, in the wall colour with white coping on every step, N pointed-arch windows in its lower part (default 2) and a small one
+      // above them (Kirava 11, review of 31 December 2026)
+      for (const [pt, w0, h0, n0] of all('stepgable')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 5, Hg = +h0 || 3.6, N = Math.max(0, Math.round(n0 === undefined ? 2 : +n0)), S = 3, th = Hg/S, Dg = .45;
+        const Q = (sx, yy, d) => P(s.c.x, s.c.y, eave + yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        for (let k=0; k<S; k++){ const wk = W*(1 - k/(S + .6));
+          B.begin(0, bi, id); B.box(Q(0, k*th - (k ? 0 : .3), -Dg/2 + .02), s.u, s.n, wk, th + (k ? 0 : .3), Dg); B.end();
+          B.begin(5, bi, id); for (const sx of [-1, 1]) B.box(Q(sx*(wk/2 - .18), (k + 1)*th - .12, -Dg/2 + .05), s.u, s.n, .44, .18, Dg + .1); if (k === S - 1) B.box(Q(0, (k + 1)*th - .12, -Dg/2 + .05), s.u, s.n, wk, .18, Dg + .1); B.end(); }
+        const ww = Math.min(.8, W/(N + 1)*.6), wh = th*1.1;
+        for (let m=0; m<N; m++){ const sx = (m - (N - 1)/2)*ww*1.7; frameWin(Q(sx, .35, .04), s.u, s.n, ww, wh, bi, id); B.begin(6, bi, id); archFace(Q(sx, .35 + wh, .06), s.u, s.n, ww/2, 0, 6); B.end(); }
+        if (N) frameWin(Q(0, th*2 + .1, .04), s.u, s.n, ww*.7, th*.55, bi, id); }
+      // 'whitebay@x/y:W:A-B' = a plain white rendered panel W metres wide on floors A to B of the nearest wall (a rendered corner bay on a brick house),
+      // standing a little proud, with a small cornice on top and a pair of framed windows on each of its floors (Kirava 11, review of 31 December 2026)
+      for (const [pt, w0, fr] of all('whitebay')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 3, [fa, fb] = (fr || '2-3').split('-').map(Number), A = Math.max(1, fa || 2), Bf = Math.min(floors, fb || A);
+        const ya = flY(A - 1), yb = Bf < floors ? flY(Bf) : eave - .4, Q = (sx, yy, d) => P(s.c.x, s.c.y, yy).addScaledVector(s.u, sx).addScaledVector(s.n, d);
+        B.begin(5, bi, id); B.box(Q(0, ya, .08), s.u, s.n, W, yb - ya, .16); B.box(Q(0, yb, .18), s.u, s.n, W + .3, .22, .36); B.end();
+        for (let f = A - 1; f < Bf; f++){ const f0 = flY(f), f1 = f < floors - 1 ? flY(f + 1) : eave - .4, fh = f1 - f0, ww = Math.min(.9, W*.3);
+          for (const sx of [-1, 1]) frameWin(Q(sx*W*.22, f0 + fh*.24, .17), s.u, s.n, ww, fh*.52, bi, id); } }
       // 'podium@x/y:W:D:H' = a raised granite forecourt W metres wide and D deep in front of the nearest wall, H metres high, with a
       // wide flight of steps in the middle of its front and a stone balustrade along the rest (No. 27, review of 17 December 2026)
       for (const [pt, w0, d0, h0] of all('podium')){ const [x, y] = xy(pt), s = edgeAt(x, y); if (!s) continue; const W = +w0 || 20, Dp = +d0 || 10, Hp = +h0 || 1.6;
