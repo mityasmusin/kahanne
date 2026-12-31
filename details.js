@@ -510,8 +510,10 @@ export function buildDetails(ctx){
               inst.balcony.push([c2.x, c2.y, y, ed.u, ed.n, bw3, bi]);
               // 'balsolid' = post-war balconies with solid pale fronts (concrete or sheet panels) instead of open balusters, so the stacks
               // read as light boxes on the wall from across the street (Haradski Val 9, review of 23 December 2026)
-              if (solidBal){ const Q = (sx, d) => P(c2.x, c2.y, y + .12).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
-                B.begin(1, bi, id); B.box(Q(0, .9), ed.u, ed.n, bw3, 1.0, .1); for (const sx of [-1, 1]) B.box(Q(sx*(bw3/2 - .05), .47), ed.u, ed.n, .1, 1.0, .86); B.end(); }
+              // 'balfront[:r]' gives these listed stacks solid pale or (r) dark red sheet fronts too (Internatsyanalnaya 15, review of 31 December 2026)
+              const bfS = feats.has('balfront:r') ? 12 : feats.has('balfront') ? 1 : 0;
+              if (solidBal || bfS){ const Q = (sx, d) => P(c2.x, c2.y, y + .12).addScaledVector(ed.u, sx).addScaledVector(ed.n, d);
+                B.begin(bfS || 1, bi, id); B.box(Q(0, .9), ed.u, ed.n, bw3, 1.0, .1); for (const sx of [-1, 1]) B.box(Q(sx*(bw3/2 - .05), .47), ed.u, ed.n, .1, 1.0, .86); B.end(); }
               else inst.rail.push([c2.x, c2.y, y + .12, ed.u, ed.n, bw3, bi]); } }
           // 'widewin:k+k:F' = a wide three-light window with an arched hood on floor F in the listed bays of the main front (Valadarskaha 7, review of 17 December 2026)
           const wwF = [...feats].find(f => f.startsWith('widewin:'));
